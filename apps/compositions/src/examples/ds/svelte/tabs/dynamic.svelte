@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Button, CloseButton } from "@isbatak/svelte-ui/button"
   import { Heading } from "@isbatak/svelte-ui/heading"
   import { Icon } from "@isbatak/svelte-ui/icon"
@@ -30,14 +31,14 @@
   }
 </script>
 
-<Tabs.Root bind:value={selected} variant="folder" size="sm" w="full">
+<Tabs.Root bind:value={selected} variant="folder" size="sm" class={css({ w: "full" })}>
   <Tabs.List>
     {#each tabs as item (item.id)}
       <Tabs.Trigger value={item.id}>
         <Tabs.TriggerLabel>{item.title}</Tabs.TriggerLabel>
         <CloseButton
           size="2xs"
-          me="-2"
+          class={css({ me: "-2" })}
           onclick={(event: MouseEvent) => {
             event.stopPropagation()
             removeTab(item.id)
@@ -50,7 +51,7 @@
       </Tabs.Trigger>
     {/each}
     <Tabs.Indicator />
-    <Button alignSelf="center" ms="2" size="2xs" variant="ghost" onclick={addTab}>
+    <Button size="2xs" variant="ghost" onclick={addTab} class={css({ alignSelf: "center", ms: "2" })}>
       <Icon name="plus" />
       Add tab
     </Button>

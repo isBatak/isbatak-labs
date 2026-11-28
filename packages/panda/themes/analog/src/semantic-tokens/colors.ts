@@ -1,6 +1,10 @@
 import { defineSemanticTokens } from "@pandacss/dev"
 
 export const colors = defineSemanticTokens.colors({
+  currentBg: {
+    description: "Background of the nearest ancestor that set one; use with bg or bgColor",
+    value: "var(--bg-currentcolor, {colors.bg})",
+  },
   elevation: {
     sunken: {
       value: { base: "{colors.neutral.150}", _dark: "{colors.neutral.900}" },

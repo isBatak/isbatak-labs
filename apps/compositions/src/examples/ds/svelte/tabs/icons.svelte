@@ -1,9 +1,10 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Icon, StartIcon } from "@isbatak/svelte-ui/icon"
   import { Tabs } from "@isbatak/svelte-ui/tabs"
 </script>
 
-<Tabs.Root minW="sm" defaultValue="projects" variant="enclosed">
+<Tabs.Root defaultValue="projects" variant="enclosed" class={css({ minW: "sm" })}>
   <Tabs.List>
     <Tabs.Trigger value="projects">
       <StartIcon>

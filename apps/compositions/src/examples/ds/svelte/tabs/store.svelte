@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Code } from "@isbatak/svelte-ui/code"
   import { Icon, StartIcon } from "@isbatak/svelte-ui/icon"
   import { Stack } from "@isbatak/svelte-ui/stack"
@@ -10,7 +11,7 @@
 
 <Stack alignItems="flex-start">
   <Code>selected: {tabs().value}</Code>
-  <Tabs.RootProvider minW="sm" value={tabs}>
+  <Tabs.RootProvider value={tabs} class={css({ minW: "sm" })}>
     <Tabs.List>
       <Tabs.Trigger value="members">
         <StartIcon>

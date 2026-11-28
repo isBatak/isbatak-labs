@@ -54,8 +54,6 @@ const resolveBg = (value: string, { raw, token, utils }: TransformArgs) => {
   return { color, current: color }
 }
 
-const bgValues: PropertyConfig["values"] = (theme) => ({ ...theme("colors"), currentBg: "currentBg" })
-
 const iconPullMargin = (value: string, raw: unknown) => {
   const pull = raw === "0" || raw === 0 ? "" : `${value} + `
   return `calc((${pull}var(--icon-offset, 0px)) * -1)`
@@ -65,7 +63,7 @@ export const utilities = {
   background: {
     shorthand: "bg",
     className: "bg",
-    values: bgValues,
+    values: "colors",
     group: "Background",
     transform(value, args) {
       const { color, current } = resolveBg(value, args)
@@ -75,7 +73,7 @@ export const utilities = {
   backgroundColor: {
     shorthand: "bgColor",
     className: "bg-c",
-    values: bgValues,
+    values: "colors",
     group: "Background",
     transform(value, args) {
       const { color, current } = resolveBg(value, args)

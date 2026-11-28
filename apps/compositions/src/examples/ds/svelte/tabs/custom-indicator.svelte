@@ -3,10 +3,11 @@
   import { css } from "styled-system/css"
 </script>
 
-<Tabs.Root minW="sm"
+<Tabs.Root
   defaultValue="members"
   variant="plain"
   class={css({
+    minW: "sm",
     "--segment-indicator-bg": "colors.gray.subtle",
     "--segment-indicator-shadow": "shadows.xs",
     "--segment-radius": "radii.full",

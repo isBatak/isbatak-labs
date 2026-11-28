@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Tabs } from "@isbatak/svelte-ui/tabs"
   import { MediaQuery } from "svelte/reactivity"
   import { token } from "styled-system/tokens"
@@ -6,7 +7,7 @@
   const wide = new MediaQuery(`(min-width: ${token("breakpoints.md")})`, false)
 </script>
 
-<Tabs.Root minW="md" variant="subtle" defaultValue="members" orientation={wide.current ? "vertical" : "horizontal"}>
+<Tabs.Root variant="subtle" defaultValue="members" orientation={wide.current ? "vertical" : "horizontal"} class={css({ minW: "md" })}>
   <Tabs.List>
     <Tabs.Trigger value="members">Members</Tabs.Trigger>
     <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
