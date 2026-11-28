@@ -216,26 +216,26 @@ export const buttonRecipe = defineRecipe({
         borderColor: "var(--outline-color, var(--outline-color-legacy))",
         color: "colorPalette.fg",
         _hover: {
-          bg: "colorPalette.hover",
+          bg: "colorPalette.muted.alpha",
         },
         _active: {
-          bg: "colorPalette.active",
+          bg: "colorPalette.emphasized.alpha",
         },
         _expanded: {
-          bg: "colorPalette.hover",
+          bg: "colorPalette.muted.alpha",
         },
       },
       ghost: {
         bg: "transparent",
         color: "colorPalette.fg",
         _hover: {
-          bg: "colorPalette.hover",
+          bg: "colorPalette.muted.alpha",
         },
         _active: {
-          bg: "colorPalette.active",
+          bg: "colorPalette.emphasized.alpha",
         },
         _expanded: {
-          bg: "colorPalette.hover",
+          bg: "colorPalette.muted.alpha",
         },
       },
       plain: {

@@ -221,33 +221,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.gray.100}",
-        _dark: "{colors.gray.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.gray.100}",
+          _dark: "{colors.gray.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.gray.100.alpha}",
+          _dark: "{colors.gray.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.gray.200}",
-        _dark: "{colors.gray.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.gray.200}",
+          _dark: "{colors.gray.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.gray.200.alpha}",
+          _dark: "{colors.gray.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.gray.300}",
-        _dark: "{colors.gray.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.gray.300}",
+          _dark: "{colors.gray.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.gray.500/12}",
-        _dark: "{colors.gray.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.gray.500/20}",
-        _dark: "{colors.gray.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.gray.300.alpha}",
+          _dark: "{colors.gray.700.alpha}",
+        },
       },
     },
     solid: {
@@ -283,33 +295,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.red.100}",
-        _dark: "{colors.red.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.red.100}",
+          _dark: "{colors.red.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.red.100.alpha}",
+          _dark: "{colors.red.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.red.200}",
-        _dark: "{colors.red.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.red.200}",
+          _dark: "{colors.red.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.red.200.alpha}",
+          _dark: "{colors.red.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.red.300}",
-        _dark: "{colors.red.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.red.300}",
+          _dark: "{colors.red.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.red.500/12}",
-        _dark: "{colors.red.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.red.500/20}",
-        _dark: "{colors.red.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.red.300.alpha}",
+          _dark: "{colors.red.700.alpha}",
+        },
       },
     },
     solid: {
@@ -345,33 +369,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.orange.100}",
-        _dark: "{colors.orange.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.orange.100}",
+          _dark: "{colors.orange.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.orange.100.alpha}",
+          _dark: "{colors.orange.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.orange.200}",
-        _dark: "{colors.orange.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.orange.200}",
+          _dark: "{colors.orange.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.orange.200.alpha}",
+          _dark: "{colors.orange.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.orange.300}",
-        _dark: "{colors.orange.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.orange.300}",
+          _dark: "{colors.orange.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.orange.500/12}",
-        _dark: "{colors.orange.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.orange.500/20}",
-        _dark: "{colors.orange.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.orange.300.alpha}",
+          _dark: "{colors.orange.700.alpha}",
+        },
       },
     },
     solid: {
@@ -407,33 +443,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.green.100}",
-        _dark: "{colors.green.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.green.100}",
+          _dark: "{colors.green.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.green.100.alpha}",
+          _dark: "{colors.green.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.green.200}",
-        _dark: "{colors.green.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.green.200}",
+          _dark: "{colors.green.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.green.200.alpha}",
+          _dark: "{colors.green.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.green.300}",
-        _dark: "{colors.green.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.green.300}",
+          _dark: "{colors.green.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.green.500/12}",
-        _dark: "{colors.green.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.green.500/20}",
-        _dark: "{colors.green.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.green.300.alpha}",
+          _dark: "{colors.green.700.alpha}",
+        },
       },
     },
     solid: {
@@ -469,33 +517,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.blue.100}",
-        _dark: "{colors.blue.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.blue.100}",
+          _dark: "{colors.blue.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.blue.100.alpha}",
+          _dark: "{colors.blue.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.blue.200}",
-        _dark: "{colors.blue.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.blue.200}",
+          _dark: "{colors.blue.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.blue.200.alpha}",
+          _dark: "{colors.blue.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.blue.300}",
-        _dark: "{colors.blue.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.blue.300}",
+          _dark: "{colors.blue.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.blue.500/12}",
-        _dark: "{colors.blue.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.blue.500/20}",
-        _dark: "{colors.blue.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.blue.300.alpha}",
+          _dark: "{colors.blue.700.alpha}",
+        },
       },
     },
     solid: {
@@ -531,33 +591,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.yellow.100}",
-        _dark: "{colors.yellow.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.yellow.100}",
+          _dark: "{colors.yellow.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.yellow.100.alpha}",
+          _dark: "{colors.yellow.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.yellow.200}",
-        _dark: "{colors.yellow.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.yellow.200}",
+          _dark: "{colors.yellow.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.yellow.200.alpha}",
+          _dark: "{colors.yellow.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.yellow.300}",
-        _dark: "{colors.yellow.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.yellow.300}",
+          _dark: "{colors.yellow.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.yellow.500/12}",
-        _dark: "{colors.yellow.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.yellow.500/20}",
-        _dark: "{colors.yellow.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.yellow.300.alpha}",
+          _dark: "{colors.yellow.700.alpha}",
+        },
       },
     },
     solid: {
@@ -593,33 +665,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.teal.100}",
-        _dark: "{colors.teal.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.teal.100}",
+          _dark: "{colors.teal.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.teal.100.alpha}",
+          _dark: "{colors.teal.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.teal.200}",
-        _dark: "{colors.teal.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.teal.200}",
+          _dark: "{colors.teal.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.teal.200.alpha}",
+          _dark: "{colors.teal.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.teal.300}",
-        _dark: "{colors.teal.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.teal.300}",
+          _dark: "{colors.teal.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.teal.500/12}",
-        _dark: "{colors.teal.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.teal.500/20}",
-        _dark: "{colors.teal.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.teal.300.alpha}",
+          _dark: "{colors.teal.700.alpha}",
+        },
       },
     },
     solid: {
@@ -655,33 +739,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.purple.100}",
-        _dark: "{colors.purple.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.purple.100}",
+          _dark: "{colors.purple.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.purple.100.alpha}",
+          _dark: "{colors.purple.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.purple.200}",
-        _dark: "{colors.purple.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.purple.200}",
+          _dark: "{colors.purple.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.purple.200.alpha}",
+          _dark: "{colors.purple.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.purple.300}",
-        _dark: "{colors.purple.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.purple.300}",
+          _dark: "{colors.purple.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.purple.500/12}",
-        _dark: "{colors.purple.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.purple.500/20}",
-        _dark: "{colors.purple.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.purple.300.alpha}",
+          _dark: "{colors.purple.700.alpha}",
+        },
       },
     },
     solid: {
@@ -717,33 +813,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.pink.100}",
-        _dark: "{colors.pink.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.pink.100}",
+          _dark: "{colors.pink.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.pink.100.alpha}",
+          _dark: "{colors.pink.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.pink.200}",
-        _dark: "{colors.pink.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.pink.200}",
+          _dark: "{colors.pink.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.pink.200.alpha}",
+          _dark: "{colors.pink.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.pink.300}",
-        _dark: "{colors.pink.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.pink.300}",
+          _dark: "{colors.pink.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.pink.500/12}",
-        _dark: "{colors.pink.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.pink.500/20}",
-        _dark: "{colors.pink.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.pink.300.alpha}",
+          _dark: "{colors.pink.700.alpha}",
+        },
       },
     },
     solid: {
@@ -779,33 +887,45 @@ export const colors = defineSemanticTokens.colors({
       },
     },
     subtle: {
-      value: {
-        base: "{colors.cyan.100}",
-        _dark: "{colors.cyan.900}",
+      DEFAULT: {
+        value: {
+          base: "{colors.cyan.100}",
+          _dark: "{colors.cyan.900}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.cyan.100.alpha}",
+          _dark: "{colors.cyan.900.alpha}",
+        },
       },
     },
     muted: {
-      value: {
-        base: "{colors.cyan.200}",
-        _dark: "{colors.cyan.800}",
+      DEFAULT: {
+        value: {
+          base: "{colors.cyan.200}",
+          _dark: "{colors.cyan.800}",
+        },
+      },
+      alpha: {
+        value: {
+          base: "{colors.cyan.200.alpha}",
+          _dark: "{colors.cyan.800.alpha}",
+        },
       },
     },
     emphasized: {
-      value: {
-        base: "{colors.cyan.300}",
-        _dark: "{colors.cyan.700}",
+      DEFAULT: {
+        value: {
+          base: "{colors.cyan.300}",
+          _dark: "{colors.cyan.700}",
+        },
       },
-    },
-    hover: {
-      value: {
-        base: "{colors.cyan.500/12}",
-        _dark: "{colors.cyan.400/16}",
-      },
-    },
-    active: {
-      value: {
-        base: "{colors.cyan.500/20}",
-        _dark: "{colors.cyan.400/10}",
+      alpha: {
+        value: {
+          base: "{colors.cyan.300.alpha}",
+          _dark: "{colors.cyan.700.alpha}",
+        },
       },
     },
     solid: {

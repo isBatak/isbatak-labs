@@ -3,11 +3,6 @@ import { defineStyles } from "@pandacss/dev"
 export const segmentVars = defineStyles({
   "--segment-radius": "radii.l2",
   "--segment-padding": "spacing.1",
-  "--segment-indicator-bg": {
-    base: "colors.bg.panel",
-    _dark: "colors.bg.emphasized",
-  },
-  "--segment-indicator-shadow": "shadows.xs",
 })
 
 export const segmentItem = defineStyles({
@@ -123,9 +118,17 @@ export const segmentJustify = {
 
 export const segmentVariants = {
   enclosed: {
+    root: defineStyles({
+      "--segment-indicator-fg": "colors.fg",
+      "--segment-indicator-bg": {
+        base: "colors.bg.panel",
+        _dark: "colors.colorPalette.emphasized",
+      },
+      "--segment-indicator-shadow": "shadows.xs",
+    }),
     list: defineStyles({
       "--segment-radius": "radii.l3",
-      bg: "colorPalette.active",
+      bg: "colorPalette.muted.alpha/60",
       p: "var(--segment-padding)",
       gap: "0.5",
       borderRadius: "calc(var(--segment-radius) + var(--segment-padding))",
@@ -137,7 +140,7 @@ export const segmentVariants = {
       minW: "var(--segment-item-height)",
       borderRadius: "var(--segment-radius)",
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-        color: "fg",
+        color: "var(--segment-indicator-fg)",
       },
       "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
         bg: "var(--segment-indicator-bg)",
@@ -146,6 +149,11 @@ export const segmentVariants = {
     }),
   },
   line: {
+    root: defineStyles({
+      "--segment-indicator-fg": "colors.fg",
+      "--segment-indicator-bg": "colors.colorPalette.solid",
+      "--segment-indicator-shadow": "none",
+    }),
     list: defineStyles({
       display: "flex",
       borderColor: "border",
@@ -176,7 +184,7 @@ export const segmentVariants = {
       },
       transitionProperty: "color, scale",
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-        color: "fg",
+        color: "var(--segment-indicator-fg)",
       },
       "[data-slot=list]:not(:has(> [data-slot=indicator])) > &:is([aria-selected=true], [data-selected])": {
         _after: {
@@ -201,19 +209,17 @@ export const segmentVariants = {
       },
       "&:hover:not([data-disabled])": {
         _before: {
-          bg: "colorPalette.hover",
+          bg: "colorPalette.muted.alpha",
         },
       },
       "&:active:not([data-disabled])": {
         scale: "0.96",
         _before: {
-          bg: "colorPalette.active",
+          bg: "colorPalette.emphasized.alpha",
         },
       },
     }),
     indicator: defineStyles({
-      bg: "colorPalette.solid",
-      shadow: "none",
       borderRadius: "0",
       _horizontal: {
         top: "auto",
@@ -228,20 +234,26 @@ export const segmentVariants = {
     }),
   },
   subtle: {
+    root: defineStyles({
+      "--segment-indicator-fg": "colors.colorPalette.fg",
+      "--segment-indicator-bg": "colors.colorPalette.muted.alpha",
+      "--segment-indicator-shadow": "none",
+    }),
     item: defineStyles({
       height: "var(--segment-height)",
       minW: "var(--segment-height)",
       borderRadius: "var(--segment-radius)",
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-        color: "colorPalette.fg",
+        color: "var(--segment-indicator-fg)",
       },
-    }),
-    indicator: defineStyles({
-      bg: "colorPalette.hover",
-      shadow: "none",
     }),
   },
   outline: {
+    root: defineStyles({
+      "--segment-indicator-fg": "colors.colorPalette.fg",
+      "--segment-indicator-bg": "var(--bg-currentcolor, {colors.bg})",
+      "--segment-indicator-shadow": "none",
+    }),
     list: defineStyles({
       "--line-thickness": "1px",
       "--line-offset": "calc(var(--line-thickness) * -1)",
@@ -275,7 +287,7 @@ export const segmentVariants = {
       borderColor: "transparent",
       zIndex: 1,
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-        color: "colorPalette.fg",
+        color: "var(--segment-indicator-fg)",
       },
       _horizontal: {
         marginBottom: "var(--line-offset)",
@@ -292,8 +304,6 @@ export const segmentVariants = {
     }),
     indicator: defineStyles({
       zIndex: 0,
-      bg: "currentBg",
-      shadow: "none",
       borderWidth: "{spacing.px}",
       borderColor: "border",
       borderRadius: "0",
@@ -309,6 +319,7 @@ export const segmentVariants = {
   },
   plain: {
     root: defineStyles({
+      "--segment-indicator-fg": "colors.colorPalette.fg",
       "--segment-indicator-bg": "transparent",
       "--segment-indicator-shadow": "none",
     }),
@@ -317,7 +328,7 @@ export const segmentVariants = {
       minW: "var(--segment-height)",
       borderRadius: "var(--segment-radius)",
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-        color: "colorPalette.fg",
+        color: "var(--segment-indicator-fg)",
       },
       "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
         bg: "var(--segment-indicator-bg)",

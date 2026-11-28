@@ -36,12 +36,6 @@ export const colors = defineSemanticTokens.colors({
     emphasized: {
       value: { base: "{colors.neutral.250}", _dark: "{colors.neutral.700}" },
     },
-    hover: {
-      value: { base: "{colors.neutral.500/12}", _dark: "{colors.neutral.400/16}" },
-    },
-    active: {
-      value: { base: "{colors.neutral.500/20}", _dark: "{colors.neutral.400/10}" },
-    },
     inverted: {
       value: { base: "{colors.neutral.850}", _dark: "{colors.neutral.100}" },
     },
@@ -97,18 +91,17 @@ export const colors = defineSemanticTokens.colors({
     fg: {
       value: { base: "{colors.neutral.850}", _dark: "{colors.neutral.200}" },
     },
-    subtle: { value: "{colors.elevation.raised}" },
+    subtle: {
+      DEFAULT: { value: "{colors.elevation.raised}" },
+      alpha: { value: { base: "{colors.neutral.500/8}", _dark: "{colors.neutral.400/10}" } },
+    },
     muted: {
-      value: { base: "{colors.neutral.200}", _dark: "{colors.neutral.750}" },
+      DEFAULT: { value: { base: "{colors.neutral.200}", _dark: "{colors.neutral.750}" } },
+      alpha: { value: { base: "{colors.neutral.500/14}", _dark: "{colors.neutral.400/16}" } },
     },
     emphasized: {
-      value: { base: "{colors.neutral.250}", _dark: "{colors.neutral.700}" },
-    },
-    hover: {
-      value: { base: "{colors.neutral.500/12}", _dark: "{colors.neutral.400/16}" },
-    },
-    active: {
-      value: { base: "{colors.neutral.500/20}", _dark: "{colors.neutral.400/10}" },
+      DEFAULT: { value: { base: "{colors.neutral.250}", _dark: "{colors.neutral.700}" } },
+      alpha: { value: { base: "{colors.neutral.500/22}", _dark: "{colors.neutral.400/24}" } },
     },
     solid: {
       value: { base: "{colors.neutral.925}", _dark: "{colors.neutral.100}" },
@@ -126,19 +119,16 @@ export const colors = defineSemanticTokens.colors({
       value: { base: "{colors.accent.600}", _dark: "{colors.accent.400}" },
     },
     subtle: {
-      value: { base: "{colors.accent.50}", _dark: "{colors.accent.950}" },
+      DEFAULT: { value: { base: "{colors.accent.50}", _dark: "{colors.accent.950}" } },
+      alpha: { value: { base: "{colors.accent.500/8}", _dark: "{colors.accent.400/10}" } },
     },
     muted: {
-      value: { base: "{colors.accent.100}", _dark: "{colors.accent.900}" },
+      DEFAULT: { value: { base: "{colors.accent.100}", _dark: "{colors.accent.900}" } },
+      alpha: { value: { base: "{colors.accent.500/14}", _dark: "{colors.accent.400/16}" } },
     },
     emphasized: {
-      value: { base: "{colors.accent.200}", _dark: "{colors.accent.800}" },
-    },
-    hover: {
-      value: { base: "{colors.accent.500/12}", _dark: "{colors.accent.400/16}" },
-    },
-    active: {
-      value: { base: "{colors.accent.500/20}", _dark: "{colors.accent.400/10}" },
+      DEFAULT: { value: { base: "{colors.accent.200}", _dark: "{colors.accent.800}" } },
+      alpha: { value: { base: "{colors.accent.500/22}", _dark: "{colors.accent.400/24}" } },
     },
     solid: { value: "{colors.accent.500}" },
     focusRing: { value: "{colors.accent.500}" },

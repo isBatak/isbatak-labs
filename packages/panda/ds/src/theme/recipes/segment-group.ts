@@ -17,6 +17,7 @@ export const segmentGroupSlotRecipe = defineSlotRecipe({
   base: {
     root: {
       ...segmentVars,
+      ...segmentVariants.enclosed.root,
       ...segmentVariants.enclosed.list,
       display: "inline-flex",
       position: "relative",
@@ -57,6 +58,7 @@ export const segmentGroupSlotRecipe = defineSlotRecipe({
       true: {
         root: {
           "--segment-indicator-bg": "colors.colorPalette.subtle",
+          "--segment-indicator-fg": "colors.colorPalette.fg",
         },
         indicator: {
           transitionProperty: "colors",
@@ -65,9 +67,6 @@ export const segmentGroupSlotRecipe = defineSlotRecipe({
         item: {
           transitionProperty: "colors",
           transitionDuration: "moderate",
-          _checked: {
-            color: "colorPalette.fg",
-          },
         },
       },
     },

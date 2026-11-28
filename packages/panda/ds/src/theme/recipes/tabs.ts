@@ -137,19 +137,22 @@ export const tabsSlotRecipe = defineSlotRecipe({
     },
     variant: {
       enclosed: {
+        root: segmentVariants.enclosed.root,
         list: segmentVariants.enclosed.list,
         trigger: segmentVariants.enclosed.item,
       },
       line: {
+        root: segmentVariants.line.root,
         list: segmentVariants.line.list,
         trigger: segmentVariants.line.item,
         indicator: segmentVariants.line.indicator,
       },
       subtle: {
+        root: segmentVariants.subtle.root,
         trigger: segmentVariants.subtle.item,
-        indicator: segmentVariants.subtle.indicator,
       },
       outline: {
+        root: segmentVariants.outline.root,
         list: segmentVariants.outline.list,
         trigger: segmentVariants.outline.item,
         indicator: segmentVariants.outline.indicator,
@@ -161,6 +164,9 @@ export const tabsSlotRecipe = defineSlotRecipe({
       folder: {
         root: {
           "--tabs-panel-bg": "colors.bg.subtle",
+          "--segment-indicator-bg": "var(--tabs-panel-bg)",
+          "--segment-indicator-shadow": "none",
+          "--segment-indicator-fg": "colors.fg",
         },
         list: {
           zIndex: 1,
@@ -185,7 +191,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
             borderStartRadius: "var(--segment-radius)",
           },
           "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
-            color: "fg",
+            color: "var(--segment-indicator-fg)",
           },
           "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
             bg: "var(--tabs-panel-bg)",
@@ -203,10 +209,10 @@ export const tabsSlotRecipe = defineSlotRecipe({
             transitionDuration: "fast",
           },
           "&:hover:not([data-disabled], [aria-selected=true], [data-selected])": {
-            _before: { bg: "colorPalette.hover" },
+            _before: { bg: "colorPalette.muted.alpha" },
           },
           "&:active:not([data-disabled], [aria-selected=true], [data-selected])": {
-            _before: { bg: "colorPalette.active" },
+            _before: { bg: "colorPalette.emphasized.alpha" },
           },
         },
         content: {
@@ -223,8 +229,6 @@ export const tabsSlotRecipe = defineSlotRecipe({
           },
         },
         indicator: {
-          bg: "var(--tabs-panel-bg)",
-          shadow: "none",
           borderWidth: "1px",
           borderColor: "border",
           borderRadius: "0",

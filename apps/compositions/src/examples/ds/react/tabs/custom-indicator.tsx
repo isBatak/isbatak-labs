@@ -7,9 +7,10 @@ export function TabsCustomIndicatorDemo() {
       defaultValue="members"
       variant="plain"
       css={{
-        "--segment-indicator-bg": "colors.gray.subtle",
+        "--segment-indicator-bg": "colors.colorPalette.solid",
         "--segment-indicator-shadow": "shadows.xs",
         "--segment-radius": "radii.full",
+        "--segment-indicator-fg": "colors.colorPalette.contrast",
       }}
     >
       <Tabs.List>
