@@ -155,6 +155,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
         indicator: segmentVariants.outline.indicator,
       },
       plain: {
+        root: segmentVariants.plain.root,
         trigger: segmentVariants.plain.item,
       },
       folder: {

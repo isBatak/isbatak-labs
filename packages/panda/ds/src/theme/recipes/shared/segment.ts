@@ -125,7 +125,7 @@ export const segmentVariants = {
   enclosed: {
     list: defineStyles({
       "--segment-radius": "radii.l3",
-      bg: { base: "blackAlpha.50", _dark: "whiteAlpha.100" },
+      bg: "colorPalette.active",
       p: "var(--segment-padding)",
       gap: "0.5",
       borderRadius: "calc(var(--segment-radius) + var(--segment-padding))",
@@ -237,7 +237,7 @@ export const segmentVariants = {
       },
     }),
     indicator: defineStyles({
-      bg: "colorPalette.subtle",
+      bg: "colorPalette.hover",
       shadow: "none",
     }),
   },
@@ -308,6 +308,10 @@ export const segmentVariants = {
     }),
   },
   plain: {
+    root: defineStyles({
+      "--segment-indicator-bg": "transparent",
+      "--segment-indicator-shadow": "none",
+    }),
     item: defineStyles({
       height: "var(--segment-height)",
       minW: "var(--segment-height)",
