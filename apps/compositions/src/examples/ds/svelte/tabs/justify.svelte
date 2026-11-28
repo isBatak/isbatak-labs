@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Stack } from "@isbatak/svelte-ui/stack"
   import { Tabs } from "@isbatak/svelte-ui/tabs"
 </script>
 
 <Stack gap="8">
-  <Tabs.Root defaultValue="projects" justify="start">
+  <Tabs.Root defaultValue="projects" justify="start" class={css({ minW: "sm" })}>
     <Tabs.List>
       <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
       <Tabs.Trigger value="inbox">Inbox</Tabs.Trigger>
@@ -15,7 +16,7 @@
     <Tabs.Content value="inbox">Read the messages sent to you.</Tabs.Content>
     <Tabs.Content value="settings">Change your notification settings.</Tabs.Content>
   </Tabs.Root>
-  <Tabs.Root defaultValue="projects" justify="center">
+  <Tabs.Root defaultValue="projects" justify="center" class={css({ minW: "sm" })}>
     <Tabs.List>
       <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
       <Tabs.Trigger value="inbox">Inbox</Tabs.Trigger>
@@ -26,7 +27,7 @@
     <Tabs.Content value="inbox">Read the messages sent to you.</Tabs.Content>
     <Tabs.Content value="settings">Change your notification settings.</Tabs.Content>
   </Tabs.Root>
-  <Tabs.Root defaultValue="projects" justify="end">
+  <Tabs.Root defaultValue="projects" justify="end" class={css({ minW: "sm" })}>
     <Tabs.List>
       <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
       <Tabs.Trigger value="inbox">Inbox</Tabs.Trigger>

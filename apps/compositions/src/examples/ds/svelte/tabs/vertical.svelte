@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { css } from "styled-system/css"
   import { Tabs } from "@isbatak/svelte-ui/tabs"
 </script>
 
-<Tabs.Root defaultValue="projects" orientation="vertical">
+<Tabs.Root defaultValue="projects" orientation="vertical" class={css({ minW: "md" })}>
   <Tabs.List>
     <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
     <Tabs.Trigger value="inbox">Inbox</Tabs.Trigger>

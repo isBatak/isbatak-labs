@@ -1,3 +1,8 @@
+1. [ ] Style props on the Svelte components. Only `Box` and the layout components take them; recipe components
+       (`Tabs.*`, `Button`, `IconButton`, `Badge`, …) only split off variant props, so Svelte demos fall back to
+       `class={css(...)}` where React, Solid and Vue write `minW="sm"`. Split style props off in each recipe component
+       (Panda's `splitCssProps` or a shared helper) and merge them into the class, then switch the Svelte demos back to
+       style props.
 1. [ ] finish all components in ds
    1. [ ] port composition, partialy open and closed components (plan in [ds/README.md](./ds/README.md))
    1. [ ] code-block, alongside code-preview
@@ -51,8 +56,6 @@
 1. [ ] DS follow-ups from the component loop (details in `git show 95e87297:plans/progress.txt`)
    1. [ ] Vue boolean variants: a bare `striped` attribute arrives as `""` and misses the variant, so demos pass
           `:striped="true"` (virtualizer, card `interactive`). Declare them as Boolean props.
-   1. [ ] Svelte `Button`, `IconButton` and `Badge` take no style props, so demos fall back to `class={css(...)}` or
-          wrappers. Add style props like `Box`.
    1. [ ] svelte-check prints "Map maximum size exceeded" traces in `apps/compositions` and `storybook-svelte`, takes
           about 10 minutes, and crashed on ripple props passed to `Center`. Find the type that blows up.
    1. [ ] `api:generate` reorders `typeahead` in the listbox and tree-view entries of `ds-api.json` between runs. Sort

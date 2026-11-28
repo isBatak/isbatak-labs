@@ -1,6 +1,10 @@
 import { defineSemanticTokens } from "@pandacss/dev"
 
 export const colors = defineSemanticTokens.colors({
+  currentBg: {
+    description: "Background of the nearest ancestor that set one; use with bg or bgColor",
+    value: "var(--bg-currentcolor, {colors.bg})",
+  },
   elevation: {
     sunken: {
       value: { base: "{colors.neutral.150}", _dark: "{colors.neutral.900}" },
@@ -31,6 +35,12 @@ export const colors = defineSemanticTokens.colors({
     },
     emphasized: {
       value: { base: "{colors.neutral.250}", _dark: "{colors.neutral.700}" },
+    },
+    hover: {
+      value: { base: "{colors.neutral.500/12}", _dark: "{colors.neutral.400/16}" },
+    },
+    active: {
+      value: { base: "{colors.neutral.500/20}", _dark: "{colors.neutral.400/10}" },
     },
     inverted: {
       value: { base: "{colors.neutral.850}", _dark: "{colors.neutral.100}" },
@@ -94,6 +104,12 @@ export const colors = defineSemanticTokens.colors({
     emphasized: {
       value: { base: "{colors.neutral.250}", _dark: "{colors.neutral.700}" },
     },
+    hover: {
+      value: { base: "{colors.neutral.500/12}", _dark: "{colors.neutral.400/16}" },
+    },
+    active: {
+      value: { base: "{colors.neutral.500/20}", _dark: "{colors.neutral.400/10}" },
+    },
     solid: {
       value: { base: "{colors.neutral.925}", _dark: "{colors.neutral.100}" },
     },
@@ -117,6 +133,12 @@ export const colors = defineSemanticTokens.colors({
     },
     emphasized: {
       value: { base: "{colors.accent.200}", _dark: "{colors.accent.800}" },
+    },
+    hover: {
+      value: { base: "{colors.accent.500/12}", _dark: "{colors.accent.400/16}" },
+    },
+    active: {
+      value: { base: "{colors.accent.500/20}", _dark: "{colors.accent.400/10}" },
     },
     solid: { value: "{colors.accent.500}" },
     focusRing: { value: "{colors.accent.500}" },
