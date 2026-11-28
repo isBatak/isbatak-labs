@@ -8,7 +8,7 @@ const withSquircle = (config: PropertyConfig): PropertyConfig => ({
   transform: (value, args) => {
     const styles = config.transform?.(value, args) ?? {}
     if (value === "inherit") return { ...styles, cornerShape: "inherit" }
-    return isRound(value, args.raw) ? styles : { ...styles, cornerShape: "squircle" }
+    return { ...styles, cornerShape: isRound(value, args.raw) ? "round" : "squircle" }
   },
 })
 

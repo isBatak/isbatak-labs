@@ -1,7 +1,7 @@
 "use client"
 
 import { Drawer } from "@isbatak/react-ui/drawer"
-import { Button } from "@isbatak/react-ui/button"
+import { Button, CloseButton } from "@isbatak/react-ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -56,9 +56,9 @@ export function MobileNav() {
             </Drawer.Grabber>
             <Drawer.Header>
               <Drawer.CloseTrigger asChild>
-                <Button variant="ghost" size="xs" icon aria-label="Close navigation menu">
+                <CloseButton size="xs" aria-label="Close navigation menu">
                   <Icon size="sm" name="close" />
-                </Button>
+                </CloseButton>
               </Drawer.CloseTrigger>
             </Drawer.Header>
             <Drawer.Body>

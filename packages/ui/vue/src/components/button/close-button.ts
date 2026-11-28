@@ -11,7 +11,7 @@ export const CloseButton = defineComponent({
     return () =>
       h(
         IconButton,
-        { variant: "ghost", "aria-label": "Close" },
+        { variant: "ghost", rounded: "full", "aria-label": "Close" },
         { default: () => slots.default?.() ?? h(Icon, { name: "close" }) },
       )
   },
