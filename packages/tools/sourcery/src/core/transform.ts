@@ -88,7 +88,7 @@ export function transformJsx({
     const trailing = element.selfClosing ? " " : ""
     const value = `"${source}:${line}:${column}"`
     const tagged = bindings.has(getComponentRoot(element.name) ?? "")
-      ? `{...(${code.slice(element.name.start, element.name.end)} === Symbol.for("react.fragment") ? null : { "${attribute}": ${value} })}`
+      ? `{...(${code.slice(element.name.start, element.name.end)} === globalThis.Symbol.for("react.fragment") ? null : { "${attribute}": ${value} })}`
       : `${attribute}=${value}`
     output.prependLeft(insertAt, `${separator}${tagged}${trailing}`)
   })
