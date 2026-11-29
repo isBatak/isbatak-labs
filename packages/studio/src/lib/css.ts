@@ -1,6 +1,7 @@
 import { type StudioDoc, listRules, parseScope } from "./doc"
 import {
-  conditionSelector,
+  type ConditionRule,
+  conditionRule,
   getToken,
   partClassName,
   recipes,
@@ -43,7 +44,7 @@ function tokenCss(doc: StudioDoc) {
 }
 
 function recipeCss(doc: StudioDoc) {
-  const layers = new Map<string, Map<string, string[]>>()
+  const layers = new Map<string, Map<string, ConditionRule & { declarations: string[] }>>()
 
   for (const rule of listRules(doc)) {
     const recipe = recipes[rule.recipe]
@@ -53,24 +54,32 @@ function recipeCss(doc: StudioDoc) {
     const classes = Object.entries(parseScope(rule.scope)).map(([variant, value]) => `.${part}--${variant}_${value}`)
     const compound = classes.length > 1
     const base = compound ? `${classes[0]}:where(${classes.slice(1).join("")})` : (classes[0] ?? `.${part}`)
-    const selector = rule.state ? conditionSelector(rule.state, base) : base
-    if (!selector) continue
+    const target = rule.state ? conditionRule(rule.state, base) : { selector: base, atRules: [] }
+    if (!target) continue
 
     const layer = compound
       ? "utilities"
       : `recipes.${recipe.slots ? "slots." : ""}${rule.scope === "base" ? "base" : "variants"}`
     const declaration = `${kebab(rule.property)}: ${resolveStyleValue(utilityCategory(rule.property), rule.value)};`
 
-    const blocks = layers.get(layer) ?? new Map<string, string[]>()
-    blocks.set(selector, [...(blocks.get(selector) ?? []), declaration])
+    const blocks = layers.get(layer) ?? new Map()
+    const key = [...target.atRules, target.selector].join("\n")
+    const block = blocks.get(key) ?? { ...target, declarations: [] }
+    block.declarations.push(declaration)
+    blocks.set(key, block)
     layers.set(layer, blocks)
   }
 
   let css = ""
   for (const [layer, blocks] of layers) {
     css += `@layer ${layer} {\n`
-    for (const [selector, declarations] of blocks) {
-      css += `  ${selector} {\n    ${declarations.join("\n    ")}\n  }\n`
+    for (const { atRules, selector, declarations } of blocks.values()) {
+      const lines = [`${selector} {`, ...declarations.map((declaration) => `  ${declaration}`), "}"]
+      const nested = atRules.reduceRight(
+        (inner, atRule) => [`${atRule} {`, ...inner.map((line) => `  ${line}`), "}"],
+        lines,
+      )
+      css += nested.map((line) => `  ${line}\n`).join("")
     }
     css += "}\n"
   }
