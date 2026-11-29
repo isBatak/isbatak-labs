@@ -1,7 +1,7 @@
 import { ark } from "@ark-ui/vue/factory"
 import { type FlexProperties, flex } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/vue-ui/jsx"
-import { type FunctionalComponent, computed, defineComponent, h } from "vue"
+import { type Component, type FunctionalComponent, computed, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 
 import { patternProps } from "../../utils/pattern-props"
@@ -16,6 +16,6 @@ export const Flex = defineComponent({
   props: patternProps(flex.propKeys, ["inline"]),
   setup(props, { attrs, slots }) {
     const styles = computed(() => flex.raw(props as Parameters<typeof flex.raw>[0]))
-    return () => h(StyledFlex, { ...styles.value, ...attrs }, slots)
+    return () => h(StyledFlex as Component, { ...styles.value, ...attrs }, slots)
   },
 }) as unknown as FunctionalComponent<FlexProps>

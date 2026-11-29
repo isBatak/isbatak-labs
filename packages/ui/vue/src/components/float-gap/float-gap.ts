@@ -1,7 +1,7 @@
 import { ark } from "@ark-ui/vue/factory"
 import { type FloatGapProperties, floatGap } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/vue-ui/jsx"
-import { type FunctionalComponent, computed, defineComponent, h } from "vue"
+import { type Component, type FunctionalComponent, computed, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 
 import { patternProps } from "../../utils/pattern-props"
@@ -17,6 +17,6 @@ export const FloatGap = defineComponent({
   props: patternProps(floatGap.propKeys),
   setup(props, { attrs, slots }) {
     const styles = computed(() => floatGap.raw(props as Parameters<typeof floatGap.raw>[0]))
-    return () => h(StyledFloatGap, { ...styles.value, ...attrs }, slots)
+    return () => h(StyledFloatGap as Component, { ...styles.value, ...attrs }, slots)
   },
 }) as unknown as FunctionalComponent<FloatGapProps>
