@@ -74,7 +74,7 @@ export const actionItemSlotRecipe = defineSlotRecipe({
     variant: {
       subtle: {
         root: {
-          "--action-item-bg": "colors.bg.subtle",
+          "--action-item-bg": "colors.colorPalette.subtle",
           borderRadius: "l2",
         },
       },
