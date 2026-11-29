@@ -128,7 +128,7 @@ export const segmentVariants = {
     }),
     list: defineStyles({
       "--segment-radius": "radii.l3",
-      bg: "colorPalette.muted.alpha/60",
+      bg: "colorPalette.muted",
       p: "var(--segment-padding)",
       gap: "0.5",
       borderRadius: "calc(var(--segment-radius) + var(--segment-padding))",
