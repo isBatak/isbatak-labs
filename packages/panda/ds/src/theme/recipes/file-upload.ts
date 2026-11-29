@@ -122,7 +122,10 @@ export const fileUploadSlotRecipe = defineSlotRecipe({
       focusVisibleRing: "outside",
       _hover: {
         color: "fg",
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
     },
     itemPreview: {

@@ -79,8 +79,11 @@ export const commandSlotRecipe = defineSlotRecipe({
       focusVisibleRing: "inside",
       focusRingWidth: "2px",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
         color: "fg",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _icon: {
         boxSize: "3.5",
@@ -112,7 +115,10 @@ export const commandSlotRecipe = defineSlotRecipe({
       py: "var(--command-item-padding-y)",
       px: "var(--command-item-padding-x)",
       _highlighted: {
-        bg: "bg.emphasized/60",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _disabled: {
         layerStyle: "disabled",

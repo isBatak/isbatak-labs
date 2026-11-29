@@ -144,7 +144,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       outline: "0",
       focusVisibleRing: "outside",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
     },
     view: {
@@ -173,7 +176,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       focusVisibleRing: "inside",
       focusRingWidth: "2px",
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
     },
     prevTrigger: {
@@ -186,7 +192,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       focusVisibleRing: "inside",
       focusRingWidth: "2px",
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _focusVisible: {
         boxShadow: "0 0 0 2px var(--colors-color-palette-focus-ring)",
@@ -208,7 +217,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       focusVisibleRing: "inside",
       focusRingWidth: "2px",
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _focusVisible: {
         boxShadow: "0 0 0 2px var(--colors-color-palette-focus-ring)",
@@ -260,7 +272,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       cursor: "default",
       position: "relative",
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       "[data-view=month] &, [data-view=year] &": {
         width: "calc(var(--table-cell-size) * 1.75)",
@@ -278,6 +293,9 @@ export const datePickerSlotRecipe = defineSlotRecipe({
         _hover: {
           bg: "colorPalette.solid",
         },
+        _active: {
+          bg: "colorPalette.solid",
+        },
       },
       "&[data-in-range]": {
         bg: "colorPalette.subtle",
@@ -286,12 +304,18 @@ export const datePickerSlotRecipe = defineSlotRecipe({
         _hover: {
           bg: "colorPalette.subtle",
         },
+        _active: {
+          bg: "colorPalette.subtle",
+        },
       },
       "&[data-in-range][data-selected]": {
         bg: "colorPalette.solid",
         color: "colorPalette.contrast",
         borderRadius: "0",
         _hover: {
+          bg: "colorPalette.solid",
+        },
+        _active: {
           bg: "colorPalette.solid",
         },
         "&[data-range-start][data-range-end]": {

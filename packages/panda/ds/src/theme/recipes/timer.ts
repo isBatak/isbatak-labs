@@ -73,7 +73,10 @@ export const timerSlotRecipe = defineSlotRecipe({
       transitionDuration: "moderate",
       focusVisibleRing: "outside",
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _disabled: {
         layerStyle: "disabled",

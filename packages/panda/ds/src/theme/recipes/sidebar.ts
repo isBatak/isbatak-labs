@@ -73,7 +73,10 @@ export const sidebarSlotRecipe = defineSlotRecipe({
       bg: "transparent",
       textDecoration: "none",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _currentPage: {
         _before: {
@@ -104,7 +107,10 @@ export const sidebarSlotRecipe = defineSlotRecipe({
       px: "var(--sidebar-menu-item-padding-x)",
       py: "var(--sidebar-menu-item-padding-y)",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _selected: {
         bg: "bg.emphasized",

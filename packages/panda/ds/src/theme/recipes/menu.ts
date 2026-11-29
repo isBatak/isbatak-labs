@@ -151,12 +151,18 @@ export const menuSlotRecipe = defineSlotRecipe({
       subtle: {
         item: {
           _highlighted: {
-            bg: "bg.emphasized/60",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
         },
         triggerItem: {
           _highlighted: {
-            bg: "bg.emphasized/60",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
         },
       },

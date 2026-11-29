@@ -19,7 +19,10 @@ const nodeRow = {
   focusRingColor: "border.emphasized",
   focusRingWidth: "2px",
   "&:hover, &:focus-visible": {
-    bg: "bg.muted",
+    bg: "colorPalette.muted.alpha",
+  },
+  _active: {
+    bg: "colorPalette.emphasized.alpha",
   },
   _disabled: {
     layerStyle: "disabled",
@@ -166,6 +169,7 @@ export const treeViewSlotRecipe = defineSlotRecipe({
           _selected: {
             bg: "colorPalette.subtle",
             color: "colorPalette.fg",
+            _active: { bg: "colorPalette.subtle" },
           },
         },
       },
@@ -173,6 +177,7 @@ export const treeViewSlotRecipe = defineSlotRecipe({
         node: {
           _selected: {
             layerStyle: "fill.solid",
+            _active: { bg: "colorPalette.solid" },
             "& [data-tree-view-node-indicator]": {
               color: "currentColor",
             },

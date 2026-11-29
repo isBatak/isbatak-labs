@@ -53,7 +53,10 @@ export const toggleGroupSlotRecipe = defineSlotRecipe({
       },
       _hover: {
         color: "fg",
-        bg: "bg.emphasized/50",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _pressed: {
         color: "fg",
@@ -80,6 +83,9 @@ export const toggleGroupSlotRecipe = defineSlotRecipe({
             _hover: {
               bg: "var(--toggle-group-pressed-bg)",
             },
+            _active: {
+              bg: "var(--toggle-group-pressed-bg)",
+            },
           },
         },
       },
@@ -98,6 +104,9 @@ export const toggleGroupSlotRecipe = defineSlotRecipe({
             _hover: {
               bg: "colorPalette.muted",
             },
+            _active: {
+              bg: "colorPalette.muted",
+            },
           },
         },
       },
@@ -114,6 +123,9 @@ export const toggleGroupSlotRecipe = defineSlotRecipe({
             bg: "colorPalette.subtle",
             color: "colorPalette.fg",
             _hover: {
+              bg: "colorPalette.muted",
+            },
+            _active: {
               bg: "colorPalette.muted",
             },
           },

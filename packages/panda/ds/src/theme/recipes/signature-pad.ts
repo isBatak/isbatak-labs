@@ -73,8 +73,11 @@ export const signaturePadSlotRecipe = defineSlotRecipe({
       transitionDuration: "moderate",
       focusVisibleRing: "outside",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
         color: "fg",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _icon: {
         boxSize: "4",
@@ -104,7 +107,10 @@ export const signaturePadSlotRecipe = defineSlotRecipe({
         },
         clearTrigger: {
           _hover: {
-            bg: "bg.emphasized",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
         },
       },

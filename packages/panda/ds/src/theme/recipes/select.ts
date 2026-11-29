@@ -155,7 +155,10 @@ export const selectSlotRecipe = defineSlotRecipe({
       pointerEvents: "auto",
       focusVisibleRing: "inside",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _icon: {
         boxSize: "3.5",
@@ -222,7 +225,10 @@ export const selectSlotRecipe = defineSlotRecipe({
       userSelect: "none",
       cursor: "option",
       _highlighted: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _disabled: {
         pointerEvents: "none",
@@ -302,7 +308,10 @@ export const selectSlotRecipe = defineSlotRecipe({
           "--input-border-hover-color": "transparent",
           bg: "transparent",
           _hover: {
-            bg: "bg.muted",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
         },
       },

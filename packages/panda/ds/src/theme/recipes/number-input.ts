@@ -48,10 +48,10 @@ export const numberInputSlotRecipe = defineSlotRecipe({
         opacity: "0.5",
       },
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
       },
       _active: {
-        bg: "bg.emphasized",
+        bg: "colorPalette.emphasized.alpha",
       },
       borderStartEndRadius: "var(--stepper-radius)",
     },
@@ -73,10 +73,10 @@ export const numberInputSlotRecipe = defineSlotRecipe({
         opacity: "0.5",
       },
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
       },
       _active: {
-        bg: "bg.emphasized",
+        bg: "colorPalette.emphasized.alpha",
       },
       borderEndEndRadius: "var(--stepper-radius)",
     },

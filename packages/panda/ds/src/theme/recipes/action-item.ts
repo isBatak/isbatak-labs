@@ -24,10 +24,10 @@ export const actionItemSlotRecipe = defineSlotRecipe({
       "&:not(:has([data-slot=controlElement]))": {
         cursor: "button",
         _hover: {
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
         },
         _active: {
-          bg: "bg.emphasized",
+          bg: "colorPalette.emphasized.alpha",
         },
       },
     },

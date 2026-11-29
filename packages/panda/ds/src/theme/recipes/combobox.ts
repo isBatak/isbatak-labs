@@ -125,7 +125,10 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       pointerEvents: "auto",
       focusVisibleRing: "inside",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _icon: {
         boxSize: "3.5",
@@ -181,7 +184,10 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       userSelect: "none",
       cursor: "option",
       _highlighted: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _disabled: {
         pointerEvents: "none",

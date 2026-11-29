@@ -111,7 +111,10 @@ export const listboxSlotRecipe = defineSlotRecipe({
         },
         item: {
           _hover: {
-            bg: "bg.emphasized/60",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
           _selected: {
             bg: "bg.muted",

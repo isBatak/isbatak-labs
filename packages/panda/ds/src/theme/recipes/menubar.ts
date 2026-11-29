@@ -46,10 +46,13 @@ export const menubarSlotRecipe = defineSlotRecipe({
         zIndex: "1",
       },
       _hover: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _expanded: {
-        bg: "colorPalette.subtle",
+        bg: "colorPalette.muted.alpha",
       },
       _disabled: {
         layerStyle: "disabled",
@@ -78,10 +81,13 @@ export const menubarSlotRecipe = defineSlotRecipe({
         },
         trigger: {
           _hover: {
-            bg: "bg.emphasized",
+            bg: "colorPalette.muted.alpha",
+          },
+          _active: {
+            bg: "colorPalette.emphasized.alpha",
           },
           _expanded: {
-            bg: "bg.emphasized",
+            bg: "colorPalette.muted.alpha",
           },
         },
       },

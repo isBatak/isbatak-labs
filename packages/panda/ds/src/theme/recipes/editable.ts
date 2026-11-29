@@ -37,7 +37,10 @@ export const editableSlotRecipe = defineSlotRecipe({
       transitionDuration: "moderate",
       cursor: "text",
       _hover: {
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
+      },
+      _active: {
+        bg: "colorPalette.emphasized.alpha",
       },
       _disabled: {
         userSelect: "none",
