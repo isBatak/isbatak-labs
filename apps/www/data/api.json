@@ -239,8 +239,8 @@
         "description": "Extra element or component names to leave untagged, on top of `Fragment`, `Suspense`, `script`, `style`, `template` and `slot`."
       },
       "panda": {
-        "type": "boolean | { modules?: string[] | undefined } | undefined",
-        "description": "Also record where Panda CSS `styled()`, `withProvider()`, `withContext()` and `withRootProvider()` components are\ndefined. Hold ⌥ with the hotkeys to open that definition. `modules` lists the import paths treated as Panda's `jsx`\nentry, matched as suffixes.",
+        "type": "boolean | { modules?: string[] | undefined; hotKey?: HotKey | undefined } | undefined",
+        "description": "Also record where Panda CSS `styled()`, `withProvider()`, `withContext()` and `withRootProvider()` components are\ndefined. Hold `hotKey` with the hotkeys to open that definition. `modules` lists the import paths treated as Panda's\n`jsx` entry, matched as suffixes. `hotKey` must not be one of `hotKeys`.",
         "defaultValue": "false"
       }
     }

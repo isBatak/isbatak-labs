@@ -60,6 +60,9 @@ Calls to `styled`, and to `withProvider`, `withContext` and `withRootProvider` f
 `jsx` entry (`styled-system/jsx`, `@your/design-system/jsx`, …) are touched; pass `panda: { modules: ["@acme/ds/jsx"] }`
 to list them yourself.
 
+The Panda key is <kbd>⌥</kbd> unless you pick another with `panda: { hotKey: "ctrlKey" }`. It has to differ from
+`hotKeys`, so remapping `hotKeys` to `["altKey", "shiftKey"]` also needs a new `panda.hotKey`.
+
 ## Options
 
 | Option       | Default                            | Description                                                    |

@@ -46,7 +46,16 @@ describe("sourcery vite plugin", () => {
   test("adds the client to index.html", async () => {
     const [tag] = (await setup()).transformIndexHtml.handler()
     expect(tag?.children).toBe(
-      `import { startSourcery } from "@isbatak/sourcery/client";startSourcery({"port":5678,"attribute":"data-sourcery","styledAttribute":null,"hotKeys":null});`,
+      `import { startSourcery } from "@isbatak/sourcery/client";startSourcery({"port":5678,"attribute":"data-sourcery","styledAttribute":null,"styledHotKey":"altKey","hotKeys":null});`,
+    )
+  })
+
+  test("passes the panda hotkey to the client", async () => {
+    const [tag] = (
+      await setup({ hotKeys: ["altKey", "shiftKey"], panda: { hotKey: "metaKey" } })
+    ).transformIndexHtml.handler()
+    expect(tag?.children).toContain(
+      `"styledAttribute":"data-sourcery-styled","styledHotKey":"metaKey","hotKeys":["altKey","shiftKey"]`,
     )
   })
 

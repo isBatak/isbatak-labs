@@ -289,6 +289,18 @@ Sourcery adds the location to the `defaultProps` of `styled()` and of the `withP
 `withRootProvider` functions from `createSlotRecipeContext`. It only touches imports from a Panda `jsx` entry such as
 `styled-system/jsx`. List your own with `panda: { modules: ["@acme/design-system/jsx"] }`.
 
+To use a key other than <Kbd>⌥</Kbd>, set `panda.hotKey`. It must not be one of `hotKeys`, so if you move the hotkeys to
+
+<Kbd>⌥</Kbd>
+<Kbd>⇧</Kbd> to stay clear of macOS screenshots, give Panda its own key:
+
+```ts
+export default withSourcery(nextConfig, {
+  hotKeys: ["altKey", "shiftKey"],
+  panda: { hotKey: "metaKey" },
+})
+```
+
 ## Options
 
 <ApiTable name="sourcery" kind="context" />

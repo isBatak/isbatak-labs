@@ -23,10 +23,10 @@ export interface SourceryOptions {
   ignoreTags?: string[] | undefined
   /**
    * Also record where Panda CSS `styled()`, `withProvider()`, `withContext()` and `withRootProvider()` components are
-   * defined. Hold ⌥ with the hotkeys to open that definition. `modules` lists the import paths treated as Panda's `jsx`
-   * entry, matched as suffixes. @default false
+   * defined. Hold `hotKey` with the hotkeys to open that definition. `modules` lists the import paths treated as Panda's
+   * `jsx` entry, matched as suffixes. `hotKey` must not be one of `hotKeys`. @default false
    */
-  panda?: boolean | { modules?: string[] | undefined } | undefined
+  panda?: boolean | { modules?: string[] | undefined; hotKey?: HotKey | undefined } | undefined
 }
 
 export interface ResolvedOptions {
@@ -39,12 +39,14 @@ export interface ResolvedOptions {
   attribute: string
   ignoreTags: string[]
   styled: StyledOptions | null
+  styledHotKey: HotKey
 }
 
 export interface ClientOptions {
   port: number
   attribute: string
   styledAttribute: string | null
+  styledHotKey: HotKey
   hotKeys: HotKey[] | null
 }
 
@@ -66,6 +68,7 @@ export function resolveOptions(options: SourceryOptions): ResolvedOptions {
     styled: options.panda
       ? { attribute: `${attribute}-styled`, modules: options.panda === true ? null : (options.panda.modules ?? null) }
       : null,
+    styledHotKey: (typeof options.panda === "object" && options.panda.hotKey) || "altKey",
   }
 }
 
@@ -74,6 +77,7 @@ export function getClientOptions(options: ResolvedOptions): ClientOptions {
     port: options.port,
     attribute: options.attribute,
     styledAttribute: options.styled?.attribute ?? null,
+    styledHotKey: options.styledHotKey,
     hotKeys: options.hotKeys,
   }
 }

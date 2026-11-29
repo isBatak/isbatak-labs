@@ -90,5 +90,6 @@ const withPanda = withPandaCss(nextConfig, {
 export default withSourcery(withPanda, {
   injectTo: resolve("components/providers.tsx"),
   exclude: ["/packages/"],
-  panda: true,
+  hotKeys: ["altKey", "shiftKey"],
+  panda: { hotKey: "metaKey" },
 })
