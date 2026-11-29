@@ -6,9 +6,10 @@ export function TabsCustomIndicatorDemo() {
       minW="sm"
       defaultValue="members"
       variant="plain"
+      colorPalette="orange"
       css={{
         "--segment-indicator-bg": "colors.colorPalette.solid",
-        "--segment-indicator-shadow": "shadows.xs",
+        "--segment-indicator-shadow": "shadows.glaze",
         "--segment-radius": "radii.full",
         "--segment-indicator-fg": "colors.colorPalette.contrast",
       }}
@@ -17,7 +18,7 @@ export function TabsCustomIndicatorDemo() {
         <Tabs.Trigger value="members">Members</Tabs.Trigger>
         <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
         <Tabs.Trigger value="settings">Settings</Tabs.Trigger>
-        <Tabs.Indicator />
+        <Tabs.Indicator cornerShape="round" />
       </Tabs.List>
       <Tabs.Content value="members">Manage your team members.</Tabs.Content>
       <Tabs.Content value="projects">Manage your projects.</Tabs.Content>

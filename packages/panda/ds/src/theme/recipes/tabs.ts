@@ -208,11 +208,15 @@ export const tabsSlotRecipe = defineSlotRecipe({
             transitionProperty: "background-color",
             transitionDuration: "fast",
           },
-          "&:hover:not([data-disabled], [aria-selected=true], [data-selected])": {
-            _before: { bg: "colorPalette.muted.alpha" },
-          },
-          "&:active:not([data-disabled], [aria-selected=true], [data-selected])": {
-            _before: { bg: "colorPalette.emphasized.alpha" },
+          "&:not([aria-selected=true], [data-selected])": {
+            _hover: {
+              _before: { bg: "colorPalette.muted.alpha" },
+            },
+            _active: {
+              _before: {
+                bg: "colorPalette.emphasized.alpha",
+              },
+            },
           },
         },
         content: {

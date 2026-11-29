@@ -124,7 +124,7 @@ export const segmentVariants = {
         base: "colors.bg.panel",
         _dark: "colors.colorPalette.emphasized",
       },
-      "--segment-indicator-shadow": "shadows.xs",
+      "--segment-indicator-shadow": "shadows.raised",
     }),
     list: defineStyles({
       "--segment-radius": "radii.l3",
@@ -167,11 +167,6 @@ export const segmentVariants = {
     item: defineStyles({
       height: "var(--segment-height)",
       minW: "var(--segment-height)",
-      _disabled: {
-        _active: {
-          bg: "initial",
-        },
-      },
       _before: {
         content: '""',
         position: "absolute",
@@ -207,12 +202,12 @@ export const segmentVariants = {
           },
         },
       },
-      "&:hover:not([data-disabled])": {
+      _hover: {
         _before: {
           bg: "colorPalette.muted.alpha",
         },
       },
-      "&:active:not([data-disabled])": {
+      _active: {
         scale: "0.96",
         _before: {
           bg: "colorPalette.emphasized.alpha",

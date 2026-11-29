@@ -44,6 +44,13 @@ export const shadows = defineSemanticTokens.shadows({
       _dark: "inset 0 2px 4px 0 {colors.black}",
     },
   },
+  glaze: {
+    description: "Raised surface with a lit top edge, for selected pills and pressable controls",
+    value: {
+      base: "0 1px 1px 0 {colors.black/8}, inset 0 0 0 1px {colors.black/6}, inset 0 1px 0 0 {colors.white/60}",
+      _dark: "0 1px 1px 0 {colors.black/24}, inset 0 0 0 1px {colors.white/4}, inset 0 1px 0 0 {colors.white/6}",
+    },
+  },
   inset: {
     description: "Hairline ring drawn inside the element instead of a border",
     value: {
