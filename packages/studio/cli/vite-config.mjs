@@ -15,7 +15,8 @@ const inspector = () =>
     ...(studioRoot.includes("/node_modules/") && { enabled: false }),
     root: studioRoot,
     exclude: ["/packages/ui/", "/packages/panda/"],
-    panda: { modules: ["styled-system/jsx", "@isbatak/panda-ds/jsx"] },
+    hotKeys: ["altKey", "shiftKey"],
+    panda: { modules: ["styled-system/jsx", "@isbatak/panda-ds/jsx"], hotKey: "metaKey" },
   })
 
 function studioProject(project) {

@@ -153,7 +153,7 @@ describe("transformJsx", () => {
 })
 
 describe("injectClient", () => {
-  const options = { port: 5678, attribute, styledAttribute: null, hotKeys: null }
+  const options = { port: 5678, attribute, styledAttribute: null, styledHotKey: "altKey" as const, hotKeys: null }
 
   test("injects after directives without adding lines", () => {
     const code = `"use client"\n\nexport function Providers() {}`
@@ -167,7 +167,7 @@ describe("injectClient", () => {
   test("injects at the top when there is no directive", () => {
     const output = injectClient(`export const a = 1`, "/project/entry.ts", options)
     expect(output).toBe(
-      `import { startSourcery as __startSourcery } from "@isbatak/sourcery/client";__startSourcery({"port":5678,"attribute":"data-sourcery","styledAttribute":null,"hotKeys":null});export const a = 1`,
+      `import { startSourcery as __startSourcery } from "@isbatak/sourcery/client";__startSourcery({"port":5678,"attribute":"data-sourcery","styledAttribute":null,"styledHotKey":"altKey","hotKeys":null});export const a = 1`,
     )
   })
 })

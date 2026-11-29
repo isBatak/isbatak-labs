@@ -1,4 +1,4 @@
-import { type HotKey, getDefaultHotKeys } from "../core/hot-keys"
+import { HOT_KEY_LABELS, type HotKey, getDefaultHotKeys } from "../core/hot-keys"
 import type { ClientOptions } from "../core/options"
 
 declare global {
@@ -47,7 +47,8 @@ export function startSourcery(options: ClientOptions) {
   window.__sourcery = true
 
   const hotKeys = options.hotKeys ?? getDefaultHotKeys(/Mac|iPhone|iPad/.test(navigator.userAgent))
-  const styledKey: HotKey | null = options.styledAttribute && !hotKeys.includes("altKey") ? "altKey" : null
+  const styledKey: HotKey | null =
+    options.styledAttribute && !hotKeys.includes(options.styledHotKey) ? options.styledHotKey : null
   const overlay = createOverlay()
 
   let pointer: { x: number; y: number; styled: boolean } | null = null
@@ -66,10 +67,13 @@ export function startSourcery(options: ClientOptions) {
       return
     }
     const location = element.getAttribute(attributeFor(styled)) ?? ""
-    const hint = !styled && styledKey && options.styledAttribute && element.hasAttribute(options.styledAttribute)
+    const hint =
+      !styled && styledKey && options.styledAttribute && element.hasAttribute(options.styledAttribute)
+        ? HOT_KEY_LABELS[styledKey]
+        : null
     const label = styled
       ? `styled  ${location}`
-      : `${element.tagName.toLowerCase()}  ${location}${hint ? "  ⌥ styled" : ""}`
+      : `${element.tagName.toLowerCase()}  ${location}${hint ? `  ${hint} styled` : ""}`
     overlay.show(element, label, styled)
   }
 

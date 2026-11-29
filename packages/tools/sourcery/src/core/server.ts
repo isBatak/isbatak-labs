@@ -25,6 +25,11 @@ async function listen(options: ResolvedOptions) {
   console.log(
     `${styleText("magenta", "sourcery")} hold ${formatHotKeys(hotKeys)} and click an element to open its source`,
   )
+  if (options.styled && hotKeys.includes(options.styledHotKey)) {
+    console.warn(
+      `${styleText("magenta", "sourcery")} panda.hotKey ${formatHotKeys([options.styledHotKey])} is one of hotKeys, so panda mode is off; set panda.hotKey to another key`,
+    )
+  }
   return port
 }
 
