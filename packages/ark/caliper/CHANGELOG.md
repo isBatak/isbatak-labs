@@ -1,5 +1,22 @@
 # @isbatak/ark-caliper
 
+## 0.2.0
+
+### Minor Changes
+
+- a7c3b02: The overlay is a Zag machine. `connect(service, normalize)` replaces `connect(normalize)`, and it still runs
+  without a service for marks drawn outside a `Root`. `props` and `splitProps` replace `rootProps` and `splitRootProps`,
+  `Props` replaces `RootProps`, and `onOverlayChange` now receives `{ overlay }`. The api exposes `overlay`, `toggled`
+  and `setOverlay`, and applies the motion defaults once the overlay has changed. The Ark parts are built with
+  `@isbatak/ark-kit`.
+
+### Patch Changes
+
+- Updated dependencies [a7c3b02]
+- Updated dependencies [a7c3b02]
+  - @isbatak/ark-kit@0.1.0
+  - @isbatak/zag-caliper@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

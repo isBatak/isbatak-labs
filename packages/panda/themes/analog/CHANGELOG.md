@@ -1,5 +1,27 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.0
+
+### Minor Changes
+
+- 585e7c2: Interactive items with no fill of their own hover or highlight with `colorPalette.muted.alpha` and press with
+  `colorPalette.emphasized.alpha`, translucent fills that tint whatever surface they sit on. That covers ghost and
+  outline buttons, line and folder tabs, menu, listbox, select, combobox and command items, tree and JSON tree nodes,
+  sidebar and navigation-menu links, menubar triggers, number-input steppers, date-picker triggers and days,
+  toggle-group items, action items, the editable preview, and the small icon triggers in select, combobox, command,
+  file-upload, signature-pad and timer. Folder tabs gain a hover and press fill on unselected tabs. Analog's `neutral`
+  and `accent` palettes gain `subtle.alpha`, `muted.alpha` and `emphasized.alpha` too.
+
+### Patch Changes
+
+- Updated dependencies [90e4007]
+- Updated dependencies [4f09490]
+- Updated dependencies [bd9ab61]
+- Updated dependencies [585e7c2]
+- Updated dependencies [4f09490]
+- Updated dependencies [585e7c2]
+  - @isbatak/panda-ds@1.1.0
+
 ## 0.2.0
 
 ### Minor Changes

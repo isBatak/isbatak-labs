@@ -1,5 +1,23 @@
 # @isbatak/solid-ui
 
+## 0.2.0
+
+### Minor Changes
+
+- 585e7c2: Tabs adds `Tabs.RootProvider` and exports `useTabs` and `useTabsContext`, to control tabs from outside with a
+  store. `Tabs.TriggerLabel` wraps a trigger's text in the recipe's `triggerLabel` slot.
+
+### Patch Changes
+
+- d16f8c3: `CloseButton` is a full circle by default. Pass `rounded` to change it.
+- Updated dependencies [90e4007]
+- Updated dependencies [4f09490]
+- Updated dependencies [bd9ab61]
+- Updated dependencies [585e7c2]
+- Updated dependencies [4f09490]
+- Updated dependencies [585e7c2]
+  - @isbatak/panda-ds@1.1.0
+
 ## 0.1.0
 
 ### Minor Changes
