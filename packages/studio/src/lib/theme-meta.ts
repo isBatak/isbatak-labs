@@ -198,17 +198,41 @@ export function utilityCategory(property: string): string | undefined {
   return typeof values === "string" ? values : undefined
 }
 
-const conditions: Record<string, string> = {
-  ...((presetBase as Dict).conditions as Record<string, string>),
-  ...((dsConditions as Dict).extend as Record<string, string>),
+type ConditionTemplate = string | { [key: string]: ConditionTemplate }
+
+const conditions: Record<string, ConditionTemplate> = {
+  ...((presetBase as Dict).conditions as Record<string, ConditionTemplate>),
+  ...((dsConditions as Dict).extend as Record<string, ConditionTemplate>),
 }
 
 export const conditionNames = Object.keys(conditions)
 
+export interface ConditionRule {
+  selector: string
+  atRules: string[]
+}
+
+function flattenCondition(template: ConditionTemplate | undefined): { selector?: string; atRules: string[] } {
+  if (template === undefined || template === "@slot") return { atRules: [] }
+  if (typeof template === "string")
+    return template.startsWith("@") ? { atRules: [template] } : { selector: template, atRules: [] }
+  const entries = Object.entries(template)
+  if (entries.length !== 1) return { atRules: [] }
+  const [key, value] = entries[0]!
+  const inner = flattenCondition(value)
+  if (key.startsWith("@")) return { selector: inner.selector, atRules: [key, ...inner.atRules] }
+  return { selector: inner.selector ? inner.selector.replace(/&/g, key) : key, atRules: inner.atRules }
+}
+
+export function conditionRule(condition: string, selector: string): ConditionRule | undefined {
+  if (!Object.hasOwn(conditions, condition)) return undefined
+  const flat = flattenCondition(conditions[condition])
+  if (!flat.selector) return undefined
+  return { selector: flat.selector.replace(/&/g, selector), atRules: flat.atRules }
+}
+
 export function conditionSelector(condition: string, selector: string) {
-  const template = conditions[condition]
-  if (typeof template !== "string" || template.startsWith("@")) return undefined
-  return template.replace(/&/g, selector)
+  return conditionRule(condition, selector)?.selector
 }
 
 /* -------------------------------------------------------------------------------------------------

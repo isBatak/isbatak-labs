@@ -69,8 +69,10 @@ describe("generateCss", () => {
         }
       }
       @layer recipes.variants {
-        .button--variant_outline:is(:hover, [data-hover]) {
-          background: var(--colors-blue-100);
+        @media (hover: hover) {
+          .button--variant_outline:is(:hover, [data-hover]):not(:disabled, [data-disabled]) {
+            background: var(--colors-blue-100);
+          }
         }
       }
       @layer recipes.slots.base {
