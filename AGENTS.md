@@ -4,6 +4,8 @@
 - Write scripts in TypeScript (`.ts` or `.mts`) and run them with plain `node`, which strips the types.
 - Every image in docs, demos and stories is a public-domain painting or painter portrait from Wikimedia Commons, never a
   stock photo or placeholder service.
+- After a change, run `pnpm exec vitest run --since-last-run` in the package to test only what it affects; before you
+  finish, run `pnpm test` once for the whole suite.
 - Adding or changing a design-system component (recipe, framework component, demo, docs page): read
   `docs/ds-component.md` for where each file lives.
 

@@ -17,17 +17,14 @@ allowBuilds:
 minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - "@ikona/cli@0.2.2"
-  - "@zag-js/dismissable@2.0.0-next.4"
-  - "@zag-js/interact-outside@2.0.0-next.4"
-  - "@zag-js/dom-query@2.0.0-next.4"
-  - "@zag-js/utils@2.0.0-next.4"
-  - "@zag-js/types@2.0.0-next.4"
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
 trustPolicyExclude:
   # Legacy-line releases published without provenance after newer lines had it (long-vetted)
   - chokidar@4.0.3
   - semver@6.3.1
+  # Every tsrs release has oxc-project/tsrs provenance; pnpm ranks its earlier staged publishes above trusted publisher
+  - tsrs@7.1.0-beta.tsrs5
 
 catalog:
   "@ark-ui/react": 6.0.0-next.0
@@ -79,7 +76,7 @@ catalog:
   react-dom: ^19.3.1
   jsdom: ^30.1.3
   lit: ^3.3.3
-  vitest: 4.1.12
+  vitest: 5.1.2
 
 overrides:
   "@zag-js/dismissable": 2.0.0-next.4
