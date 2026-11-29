@@ -60,7 +60,7 @@ describe("transformJsx", () => {
     const code = `const Body = ({ Row, ...props }) => <><Row /><props.as.Item></props.as.Item><span /></>`
     const output = transform(code) ?? ""
     expect(output).toBe(
-      `const Body = ({ Row, ...props }) => <><Row {...(Row === Symbol.for("react.fragment") ? null : { "data-sourcery": "app/page.tsx:1:39" })} /><props.as.Item {...(props.as.Item === Symbol.for("react.fragment") ? null : { "data-sourcery": "app/page.tsx:1:46" })}></props.as.Item><span data-sourcery="app/page.tsx:1:77" /></>`,
+      `const Body = ({ Row, ...props }) => <><Row {...(Row === globalThis.Symbol.for("react.fragment") ? null : { "data-sourcery": "app/page.tsx:1:39" })} /><props.as.Item {...(props.as.Item === globalThis.Symbol.for("react.fragment") ? null : { "data-sourcery": "app/page.tsx:1:46" })}></props.as.Item><span data-sourcery="app/page.tsx:1:77" /></>`,
     )
     const guard = (component: unknown) =>
       new Function("Row", `return (${output.slice(output.indexOf("(Row ==="), output.indexOf(")} />") + 1)})`)(
@@ -81,10 +81,30 @@ describe("transformJsx", () => {
     ].join("\n")
     const output = transform(code) ?? ""
     for (const name of ["A", "B", "C"])
-      expect(output).toContain(`<${name} {...(${name} === Symbol.for("react.fragment")`)
+      expect(output).toContain(`<${name} {...(${name} === globalThis.Symbol.for("react.fragment")`)
     expect(output).toContain(`<D data-sourcery="app/page.tsx:6:28" />`)
     expect(output).toContain(`<E data-sourcery="app/page.tsx:6:33" />`)
   })
+
+  test.each([[`import { Symbol } from "x"`], [`function Symbol() {}`], [`const Symbol = { for: () => "local" }`]])(
+    "guards with the global Symbol when the module shadows it: %s",
+    (declaration) => {
+      const code = [declaration, `const Body = (props) => {`, `  const C = props.as`, `  return <C />`, `}`].join("\n")
+      const output = transform(code) ?? ""
+      expect(output).toBe(
+        code.replace(
+          "<C />",
+          `<C {...(C === globalThis.Symbol.for("react.fragment") ? null : { "data-sourcery": "app/page.tsx:4:10" })} />`,
+        ),
+      )
+      expect(output.match(/\bSymbol\b/g)).toHaveLength(2)
+      const guard = output.slice(output.indexOf("(C ==="), output.indexOf(")} />") + 1)
+      const run = (component: unknown) =>
+        new Function("C", `const Symbol = { for: () => "local" }; return (${guard})`)(component)
+      expect(run(globalThis.Symbol.for("react.fragment"))).toBeNull()
+      expect(run("local")).toEqual({ "data-sourcery": "app/page.tsx:4:10" })
+    },
+  )
 
   test("strips its attributes from props spread onto a fragment", () => {
     const code = `const a = <Fragment {...rest}>{value}</Fragment>`

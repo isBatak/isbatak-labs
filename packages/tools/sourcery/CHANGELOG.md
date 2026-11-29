@@ -1,5 +1,11 @@
 # @isbatak/sourcery
 
+## 0.2.3
+
+### Patch Changes
+
+- Fix crash when a module shadows the global `Symbol`.
+
 ## 0.2.2
 
 ### Patch Changes
