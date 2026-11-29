@@ -1,7 +1,7 @@
 import { ark } from "@ark-ui/vue/factory"
 import { type GridProperties, type GridItemProperties, grid, gridItem } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/vue-ui/jsx"
-import { type FunctionalComponent, computed, defineComponent, h } from "vue"
+import { type Component, type FunctionalComponent, computed, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 
 import { patternProps } from "../../utils/pattern-props"
@@ -16,7 +16,7 @@ export const Grid = defineComponent({
   props: patternProps(grid.propKeys, ["inline"]),
   setup(props, { attrs, slots }) {
     const styles = computed(() => grid.raw(props as Parameters<typeof grid.raw>[0]))
-    return () => h(StyledGrid, { ...styles.value, ...attrs }, slots)
+    return () => h(StyledGrid as Component, { ...styles.value, ...attrs }, slots)
   },
 }) as unknown as FunctionalComponent<GridProps>
 
@@ -31,6 +31,6 @@ export const GridItem = defineComponent({
   props: patternProps(gridItem.propKeys),
   setup(props, { attrs, slots }) {
     const styles = computed(() => gridItem.raw(props as Parameters<typeof gridItem.raw>[0]))
-    return () => h(StyledGridItem, { ...styles.value, ...attrs }, slots)
+    return () => h(StyledGridItem as Component, { ...styles.value, ...attrs }, slots)
   },
 }) as unknown as FunctionalComponent<GridItemProps>
