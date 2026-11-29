@@ -1,5 +1,22 @@
 # @isbatak/panda-studio
 
+## 0.0.2
+
+### Patch Changes
+
+- 0765e54: Read conditions that nest their selector inside an at-rule, like the design system's `hover`, so states and
+  edits on them work again
+- Updated dependencies [90e4007]
+- Updated dependencies [d16f8c3]
+- Updated dependencies [4f09490]
+- Updated dependencies [bd9ab61]
+- Updated dependencies [585e7c2]
+- Updated dependencies [4f09490]
+- Updated dependencies [585e7c2]
+- Updated dependencies [585e7c2]
+  - @isbatak/panda-ds@1.1.0
+  - @isbatak/react-ui@0.2.0
+
 ## 0.0.1
 
 ### Patch Changes

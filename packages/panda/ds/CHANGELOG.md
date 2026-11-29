@@ -1,5 +1,45 @@
 # @isbatak/panda-ds
 
+## 1.1.0
+
+### Minor Changes
+
+- 4f09490: `_hover` and `_active`, and their `group` and `peer` variants, skip disabled elements, so recipes no longer
+  need `:not([data-disabled])` guards. `_hover` only applies on devices that can hover, so touch screens don't keep a
+  hover state after a tap, and `_active` skips elements whose popup is open (`[data-state=open]`).
+- bd9ab61: Every palette step has an alpha twin, `colors.<palette>.<step>.alpha`, that renders exactly as the opaque
+  step over the page background: steps up to `500` over the light page, darker steps over the dark page.
+  `{colors.gray.100}` still resolves to the opaque color. The semantic `subtle`, `muted` and `emphasized` tokens gain an
+  `alpha` twin built on them (`colorPalette.subtle.alpha`), which on other surfaces tints by the same amount instead of
+  disappearing. `scripts/alpha-colors.mts` recomputes the twins from the hex palette.
+- 585e7c2: Interactive items with no fill of their own hover or highlight with `colorPalette.muted.alpha` and press with
+  `colorPalette.emphasized.alpha`, translucent fills that tint whatever surface they sit on. That covers ghost and
+  outline buttons, line and folder tabs, menu, listbox, select, combobox and command items, tree and JSON tree nodes,
+  sidebar and navigation-menu links, menubar triggers, number-input steppers, date-picker triggers and days,
+  toggle-group items, action items, the editable preview, and the small icon triggers in select, combobox, command,
+  file-upload, signature-pad and timer. Folder tabs gain a hover and press fill on unselected tabs. Analog's `neutral`
+  and `accent` palettes gain `subtle.alpha`, `muted.alpha` and `emphasized.alpha` too.
+- 4f09490: New `glaze` shadow token: a short drop, a faint ring and a lit top edge, for selected pills and pressable
+  controls.
+- 585e7c2: `bg` and `bgColor` take `currentBg`, the background of the nearest ancestor that set one, falling back to
+  `bg`. Every `bg` now also sets `--bg-currentcolor`. The outline tabs and timeline indicators use it to match the
+  surface they sit on.
+
+  Tabs and segment group pull `data-icon-start` and `data-icon-end` icons toward the item's edge at every size, like
+  button. The folder tabs variant draws the selected tab with `Tabs.Indicator`, so it slides between tabs. A new
+  `triggerLabel` slot gives the trigger's text a `4ch` minimum width, so short labels still make a comfortable tab. Line
+  tabs without a `Tabs.Indicator` underline the selected trigger in place. The subtle tabs indicator uses
+  `colorPalette.muted.alpha`, so it tints whatever surface it sits on, and the enclosed track (tabs and segment group)
+  fills with an opaque `colorPalette.muted`. Plain tabs mark the selected trigger with text color only; set
+  `--segment-indicator-bg` and `--segment-indicator-shadow` to give the indicator a fill. Every variant sets its
+  indicator look through `--segment-indicator-bg` and `--segment-indicator-shadow`, and the selected text color through
+  `--segment-indicator-fg`, on the root, so all three override any variant.
+
+### Patch Changes
+
+- 90e4007: The subtle action item fills with `colorPalette.subtle`, matching the subtle button, and follows its color
+  palette.
+
 ## 1.0.0
 
 ### Major Changes

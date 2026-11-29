@@ -1,6 +1,6 @@
 {
   "name": "@isbatak/panda-studio",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Visual editor for Panda CSS design systems built on @isbatak/panda-ds",
   "private": true,
   "license": "MIT",
