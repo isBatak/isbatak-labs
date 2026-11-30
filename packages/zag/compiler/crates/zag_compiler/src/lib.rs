@@ -1,0 +1,21 @@
+use oxc_allocator::Allocator;
+use oxc_parser::Parser;
+use oxc_span::SourceType;
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParseSummary {
+    pub statements: usize,
+    pub errors: Vec<String>,
+}
+
+pub fn parse_summary(source: &str, filename: &str) -> ParseSummary {
+    let allocator = Allocator::default();
+    let source_type = SourceType::from_path(filename).unwrap_or_default();
+    let parsed = Parser::new(&allocator, source, source_type).parse();
+    ParseSummary {
+        statements: parsed.program.body.len(),
+        errors: parsed.diagnostics.iter().map(ToString::to_string).collect(),
+    }
+}

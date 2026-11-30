@@ -1,0 +1,9 @@
+---
+source: crates/zag_compiler/tests/smoke.rs
+assertion_line: 17
+expression: summary
+---
+ParseSummary {
+    statements: 3,
+    errors: [],
+}

@@ -1,0 +1,17 @@
+## Iteration 1: Cargo workspace (done)
+
+- packages/zag/compiler is a Cargo workspace (resolver 3, edition 2024, rust-version 1.96) with
+  crates/zag_compiler (core) and crates/zag_compiler_napi (cdylib, napi 3 + napi-derive 3, build.rs calls
+  napi_build::setup()). Shared deps live in [workspace.dependencies]; add new ones there.
+- Toolchain on this machine is Homebrew rustc/cargo 1.96, no rustup, so rust-toolchain.toml (channel "stable") is
+  ignored locally. oxc is pinned to 0.152.0 because 0.153+ needs Rust 1.97 and 0.160+ needs 1.98. Check
+  `cargo info <crate>@<ver> | grep rust-version` before bumping any oxc crate (oxc_resolver too; it versions
+  separately) and keep all oxc_* crates on the same version.
+- OXC 0.152 API: `Parser::new(&allocator, source, SourceType::from_path(name).unwrap_or_default()).parse()` returns
+  ParserReturn with `program`, `module_record`, `diagnostics` (not `errors`), `irregular_whitespaces`, `tokens`.
+- Smoke test: crates/zag_compiler/tests/smoke.rs with an insta snapshot in tests/snapshots/. Run cargo test with
+  INSTA_UPDATE=new to get .snap.new files, review, then rename them; never leave .snap.new behind.
+- napi crate has `test = false` (cdylib only). `cargo build -p zag_compiler_napi` gives
+  target/debug/libzag_compiler_napi.dylib; copying it to a .node file and require()-ing it works
+  (`version()` returns "0.0.0"). packages/zag/compiler/.gitignore ignores target and *.node.
+- No package.json yet, so pnpm ignores the folder; the next item adds it.

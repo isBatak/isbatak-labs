@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+zag_compiler = { path = "crates/zag_compiler" }
+oxc_allocator = "0.152.0"
+oxc_parser = "0.152.0"
+oxc_span = "0.152.0"
+napi = { version = "3", default-features = false, features = ["napi4"] }
+napi-derive = "3"
+napi-build = "2"
+insta = "1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"

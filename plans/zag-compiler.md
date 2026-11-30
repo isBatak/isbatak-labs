@@ -192,7 +192,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Setup
 
-- [ ] Cargo workspace in `packages/zag/compiler`: crates `zag_compiler` (core) and `zag_compiler_napi`, `rust-version`
+- [x] Cargo workspace in `packages/zag/compiler`: crates `zag_compiler` (core) and `zag_compiler_napi`, `rust-version`
       in `Cargo.toml`, a `rust-toolchain.toml` pinning stable for rustup users, `insta` as a dev dependency, and a smoke
       test
 - [ ] `package.json` for `@isbatak/zag-compiler` (private until it's ready) with scripts that call cargo
