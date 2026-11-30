@@ -33,3 +33,24 @@
   the M2 machines as devDependencies when their items start.
 - Root `pnpm test` (turbo) now runs cargo test through this package's `test` script, so it needs cargo on PATH.
 - zsh does not word-split `$F`; pass file lists to oxlint/oxfmt literally or it reports "No files found to lint".
+
+## Iteration 3: diagnostics model (done)
+
+- crates/zag_compiler/src/diagnostics.rs: `Severity` (Warning < Error < Critical, ordered), `DiagnosticCode`
+  (ParseError, UnsupportedCoreVersion, UnsupportedConstruct, OptedOut, Invariant; kebab-case `as_str`, each with a
+  `default_severity`), `Diagnostic { code, severity, message, span: oxc_span::Span }` with `new`, `with_severity`,
+  `unsupported_construct(name, span)` and Display `severity[code] message (start..end)`.
+- `PanicThreshold` (default None) parses from "none" | "critical" | "all" via FromStr (error type
+  `InvalidPanicThreshold`). `panics_on`: none never, critical only Critical, all Error and Critical. Warnings never
+  panic. `first_panic(&[Diagnostic])` gives the diagnostic the napi/Vite layer should throw on. Bailouts (unsupported
+  construct, unsupported core version) are Error, so `"all"` fails CI on any bailout; parse errors and invariants are
+  Critical. Add new codes to the enum with a default severity rather than free-form strings.
+- crates/zag_compiler/src/directives.rs: `USE_NO_ZAG`, `has_use_no_zag(&[Directive])`, `module_opts_out(&Program)`,
+  `function_opts_out(&FunctionBody)`, `arrow_opts_out(&ArrowFunctionExpression)` (concise-body arrows never opt out).
+  Directives only count in the prologue; OXC puts them in `directives`, not `statements`. Compare
+  `directive.expression.value` (unescaped), not `directive.directive` (raw).
+- OXC 0.152 AST quirks: `export function f() {}` is `Statement::ExportDeclaration` with a non-optional
+  `declaration: Declaration`; `ExportNamedDeclaration` only holds specifiers (`export { a }`). Arrow bodies are
+  `ArrowFunctionBody::FunctionBody(Box<FunctionBody>)` or an expression variant.
+- oxc_ast 0.152.0 is now a workspace dependency of the core crate.
+- Not wired into napi yet; the napi item should return diagnostics as `{ code, severity, message, start, end }`.

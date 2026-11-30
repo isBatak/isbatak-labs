@@ -1,3 +1,13 @@
+pub mod diagnostics;
+pub mod directives;
+
+pub use diagnostics::{
+    Diagnostic, DiagnosticCode, InvalidPanicThreshold, PanicThreshold, Severity,
+};
+pub use directives::{
+    USE_NO_ZAG, arrow_opts_out, function_opts_out, has_use_no_zag, module_opts_out,
+};
+
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;

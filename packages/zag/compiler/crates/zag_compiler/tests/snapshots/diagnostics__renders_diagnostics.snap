@@ -1,0 +1,9 @@
+---
+source: crates/zag_compiler/tests/diagnostics.rs
+expression: rendered
+---
+[
+    "warning[opted-out] \"use no zag\" in Tabs (0..12)",
+    "error[unsupported-construct] unsupported construct: dynamic machine config (20..40)",
+    "critical[invariant] state missing (50..60)",
+]

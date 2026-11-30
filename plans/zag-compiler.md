@@ -198,7 +198,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] `package.json` for `@isbatak/zag-compiler` (private until it's ready) with scripts that call cargo
       (`build:native`, `test:rust`) and `test` running both cargo and vitest. Add `@zag-js/tabs`, `@zag-js/popover`,
       `@zag-js/tooltip` and the M2 machines to the pnpm catalog
-- [ ] Diagnostics model in core: a diagnostic type with a code, severity, message and span; `panicThreshold`
+- [x] Diagnostics model in core: a diagnostic type with a code, severity, message and span; `panicThreshold`
       (`"none" | "critical" | "all"`), and the `"use no zag"` directive check
 
 #### Machine IR (tabs first)

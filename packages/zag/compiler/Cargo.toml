@@ -12,6 +12,7 @@ publish = false
 [workspace.dependencies]
 zag_compiler = { path = "crates/zag_compiler" }
 oxc_allocator = "0.152.0"
+oxc_ast = "0.152.0"
 oxc_parser = "0.152.0"
 oxc_span = "0.152.0"
 napi = { version = "3", default-features = false, features = ["napi4"] }
