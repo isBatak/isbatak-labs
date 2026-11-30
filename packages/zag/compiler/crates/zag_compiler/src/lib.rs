@@ -10,9 +10,10 @@ pub use directives::{
     USE_NO_ZAG, arrow_opts_out, function_opts_out, has_use_no_zag, module_opts_out,
 };
 pub use ir::{
-    BindableIr, ContextIr, EventIr, FunctionIr, GuardIr, ImplementationsIr, InitialState,
-    MachineIr, NamedFunctionIr, PropEntry, PropsIr, RefEntry, RefsIr, StateIr, TrackIr,
-    TransitionIr, WatchIr, build_machine_ir, build_machine_ir_from_source,
+    ActionsIr, BindableIr, ChooseBranchIr, ChooseIr, CleanupIr, ContextIr, EffectIr, EventIr,
+    FunctionIr, GuardIr, ImplementationsIr, InitialState, MachineIr, NamedFunctionIr, PropEntry,
+    PropsIr, RefEntry, RefsIr, StateIr, TrackIr, TransitionIr, WatchEffectIr, WatchIr,
+    build_machine_ir, build_machine_ir_from_source,
 };
 pub use machine_loader::{
     LoadedMachine, MachineLoader, SUPPORTED_CORE_VERSION, SourceModule, ZAG_CORE,

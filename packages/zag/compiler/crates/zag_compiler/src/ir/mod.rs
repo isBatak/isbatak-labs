@@ -1,5 +1,6 @@
 mod build;
 mod dump;
+mod helpers;
 
 use oxc_span::Span;
 
@@ -16,6 +17,9 @@ pub struct MachineIr {
     pub computed: Vec<NamedFunctionIr>,
     pub refs: Option<RefsIr>,
     pub watch: Option<WatchIr>,
+    pub entry: ActionsIr,
+    pub exit: ActionsIr,
+    pub effects: Vec<String>,
     pub implementations: ImplementationsIr,
 }
 
@@ -58,7 +62,7 @@ pub struct NamedFunctionIr {
 pub struct ImplementationsIr {
     pub guards: Vec<NamedFunctionIr>,
     pub actions: Vec<NamedFunctionIr>,
-    pub effects: Vec<NamedFunctionIr>,
+    pub effects: Vec<EffectIr>,
 }
 
 impl ImplementationsIr {
@@ -70,9 +74,33 @@ impl ImplementationsIr {
         self.actions.iter().find(|action| action.name == name)
     }
 
-    pub fn effect(&self, name: &str) -> Option<&NamedFunctionIr> {
+    pub fn effect(&self, name: &str) -> Option<&EffectIr> {
         self.effects.iter().find(|effect| effect.name == name)
     }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EffectIr {
+    pub name: String,
+    pub property: Span,
+    pub method: bool,
+    pub function: FunctionIr,
+    pub cleanup: CleanupIr,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CleanupIr {
+    None,
+    Returned,
+    WatchEffect(WatchEffectIr),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WatchEffectIr {
+    pub span: Span,
+    pub deps: Vec<Span>,
+    pub setup: FunctionIr,
+    pub setup_returns: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -161,7 +189,7 @@ pub struct EventIr {
 pub struct TransitionIr {
     pub span: Span,
     pub target: Option<String>,
-    pub actions: Vec<String>,
+    pub actions: ActionsIr,
     pub guard: Option<GuardIr>,
     pub reenter: bool,
 }
@@ -170,6 +198,76 @@ pub struct TransitionIr {
 pub enum GuardIr {
     Named(String),
     Inline(Span),
+    And(Vec<GuardIr>),
+    Or(Vec<GuardIr>),
+    Not(Box<GuardIr>),
+}
+
+impl GuardIr {
+    pub fn names(&self) -> Vec<&str> {
+        match self {
+            Self::Named(name) => vec![name.as_str()],
+            Self::Inline(_) => Vec::new(),
+            Self::And(guards) | Self::Or(guards) => guards.iter().flat_map(Self::names).collect(),
+            Self::Not(guard) => guard.names(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ActionsIr {
+    List(Vec<String>),
+    Choose(ChooseIr),
+}
+
+impl Default for ActionsIr {
+    fn default() -> Self {
+        Self::List(Vec::new())
+    }
+}
+
+impl ActionsIr {
+    pub fn is_empty(&self) -> bool {
+        match self {
+            Self::List(actions) => actions.is_empty(),
+            Self::Choose(_) => false,
+        }
+    }
+
+    pub fn names(&self) -> Vec<&str> {
+        match self {
+            Self::List(actions) => actions.iter().map(String::as_str).collect(),
+            Self::Choose(choose) => choose
+                .branches
+                .iter()
+                .flat_map(|branch| branch.actions.iter().map(String::as_str))
+                .collect(),
+        }
+    }
+
+    pub fn guards(&self) -> Vec<&GuardIr> {
+        match self {
+            Self::List(_) => Vec::new(),
+            Self::Choose(choose) => choose
+                .branches
+                .iter()
+                .filter_map(|branch| branch.guard.as_ref())
+                .collect(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChooseIr {
+    pub span: Span,
+    pub branches: Vec<ChooseBranchIr>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChooseBranchIr {
+    pub span: Span,
+    pub guard: Option<GuardIr>,
+    pub actions: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -177,4 +275,8 @@ pub struct StateIr {
     pub name: String,
     pub span: Span,
     pub on: Vec<EventIr>,
+    pub tags: Vec<String>,
+    pub entry: ActionsIr,
+    pub exit: ActionsIr,
+    pub effects: Vec<String>,
 }

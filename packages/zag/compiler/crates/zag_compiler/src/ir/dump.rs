@@ -2,7 +2,10 @@ use std::fmt::Write;
 
 use oxc_span::Span;
 
-use super::{EventIr, FunctionIr, GuardIr, InitialState, MachineIr, NamedFunctionIr, PropEntry};
+use super::{
+    ActionsIr, CleanupIr, EventIr, FunctionIr, GuardIr, InitialState, MachineIr, NamedFunctionIr,
+    PropEntry,
+};
 
 impl MachineIr {
     pub fn dump(&self, source: &str) -> String {
@@ -131,9 +134,22 @@ impl MachineIr {
             }
         }
 
+        dump_lifecycle(&mut out, "", &self.entry, &self.exit, &self.effects, &text);
+
         let _ = writeln!(out, "states:");
         for state in &self.states {
             let _ = writeln!(out, "  {}:", state.name);
+            if !state.tags.is_empty() {
+                let _ = writeln!(out, "    tags: [{}]", state.tags.join(", "));
+            }
+            dump_lifecycle(
+                &mut out,
+                "    ",
+                &state.entry,
+                &state.exit,
+                &state.effects,
+                &text,
+            );
             if !state.on.is_empty() {
                 let _ = writeln!(out, "    on:");
                 dump_events(&mut out, &state.on, "      ", &text);
@@ -142,7 +158,6 @@ impl MachineIr {
         let implementations = [
             ("guards", &self.implementations.guards),
             ("actions", &self.implementations.actions),
-            ("effects", &self.implementations.effects),
         ];
         for (kind, functions) in implementations {
             if !functions.is_empty() {
@@ -150,7 +165,99 @@ impl MachineIr {
                 named(&mut out, "  ", functions);
             }
         }
+        if !self.implementations.effects.is_empty() {
+            let _ = writeln!(out, "effects:");
+            for effect in &self.implementations.effects {
+                let _ = writeln!(
+                    out,
+                    "  {}{} {}",
+                    effect.name,
+                    params(&effect.function),
+                    body(&effect.function)
+                );
+                match &effect.cleanup {
+                    CleanupIr::None => {}
+                    CleanupIr::Returned => {
+                        let _ = writeln!(out, "    cleanup: returned");
+                    }
+                    CleanupIr::WatchEffect(watch_effect) => {
+                        let deps = watch_effect
+                            .deps
+                            .iter()
+                            .map(|dep| text(*dep))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        let returns = if watch_effect.setup_returns {
+                            "returned"
+                        } else {
+                            "none"
+                        };
+                        let _ = writeln!(
+                            out,
+                            "    cleanup: watchEffect [{deps}], setup cleanup {returns}"
+                        );
+                    }
+                }
+            }
+        }
         out
+    }
+}
+
+fn dump_lifecycle(
+    out: &mut String,
+    indent: &str,
+    entry: &ActionsIr,
+    exit: &ActionsIr,
+    effects: &[String],
+    text: &dyn Fn(Span) -> String,
+) {
+    if !entry.is_empty() {
+        let _ = writeln!(out, "{indent}entry: {}", actions_text(entry, text));
+    }
+    if !exit.is_empty() {
+        let _ = writeln!(out, "{indent}exit: {}", actions_text(exit, text));
+    }
+    if !effects.is_empty() {
+        let _ = writeln!(out, "{indent}effects: [{}]", effects.join(", "));
+    }
+}
+
+fn guard_text(guard: &GuardIr, text: &dyn Fn(Span) -> String) -> String {
+    let list = |guards: &[GuardIr]| {
+        guards
+            .iter()
+            .map(|guard| guard_text(guard, text))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    match guard {
+        GuardIr::Named(name) => name.clone(),
+        GuardIr::Inline(span) => text(*span),
+        GuardIr::And(guards) => format!("and({})", list(guards)),
+        GuardIr::Or(guards) => format!("or({})", list(guards)),
+        GuardIr::Not(guard) => format!("not({})", guard_text(guard, text)),
+    }
+}
+
+fn actions_text(actions: &ActionsIr, text: &dyn Fn(Span) -> String) -> String {
+    match actions {
+        ActionsIr::List(names) => format!("[{}]", names.join(", ")),
+        ActionsIr::Choose(choose) => {
+            let branches = choose
+                .branches
+                .iter()
+                .map(|branch| {
+                    let actions = format!("[{}]", branch.actions.join(", "));
+                    match &branch.guard {
+                        Some(guard) => format!("guard {} => {actions}", guard_text(guard, text)),
+                        None => actions,
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("; ");
+            format!("choose({branches})")
+        }
     }
 }
 
@@ -160,10 +267,7 @@ fn dump_events(out: &mut String, events: &[EventIr], indent: &str, text: &dyn Fn
         for transition in &event.transitions {
             let mut parts = Vec::new();
             if let Some(guard) = &transition.guard {
-                parts.push(match guard {
-                    GuardIr::Named(name) => format!("guard {name}"),
-                    GuardIr::Inline(span) => format!("guard {}", text(*span)),
-                });
+                parts.push(format!("guard {}", guard_text(guard, text)));
             }
             if let Some(target) = &transition.target {
                 parts.push(format!("target {target}"));
@@ -172,7 +276,10 @@ fn dump_events(out: &mut String, events: &[EventIr], indent: &str, text: &dyn Fn
                 parts.push("reenter".to_string());
             }
             if !transition.actions.is_empty() {
-                parts.push(format!("actions [{}]", transition.actions.join(", ")));
+                parts.push(format!(
+                    "actions {}",
+                    actions_text(&transition.actions, text)
+                ));
             }
             let _ = writeln!(out, "{indent}  - {}", parts.join("; "));
         }

@@ -209,7 +209,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       states, root and state `on` transitions (`target`, `actions`, `guard`). Debug dump with an insta snapshot for tabs
 - [x] IR: implementations (`actions`, `guards`, `effects`) captured as function bodies with their parameters, plus
       `computed`, `refs` and `watch`/`track`
-- [ ] IR: guard combinators (`and`, `or`, `not`), `choose`, entry and exit actions, effects with cleanup, `tags`
+- [x] IR: guard combinators (`and`, `or`, `not`), `choose`, entry and exit actions, effects with cleanup, `tags`
 - [ ] IR: `after` and `every` timers, and sending events to the machine from effects
 - [ ] Unsupported-construct detection: any machine shape the IR can't represent produces a diagnostic, never a panic.
       Test with hand-written machines

@@ -145,3 +145,42 @@
   concise arrows that may call `computed("other")` and `refs.get(..)`; covered by a hand-written test.
 - Dump prints computed, refs, watch and guards/actions/effects as `name({ params }) <body>` (concise bodies as
   `=> expr`); snapshots ir__dumps_tabs and ir__dumps_popover updated. Tooltip still doesn't build (guard combinators).
+
+## Iteration 7: IR for guard combinators, choose, entry/exit, effects with cleanup, tags (done)
+
+- New crates/zag_compiler/src/ir/helpers.rs: `Helpers::from_module(source)` parses the *whole* machine module once and
+  maps local names to `Helper::{And, Or, Not, Choose}`. Recognised bindings (top-level vars only, imports must come
+  from `@zag-js/core`): `var { and, not: negate } = createGuards()`, `var { guards, choose } = setup()` then
+  `var { and } = guards`, and `var { guards: { not } } = setup()`. Renames work. A call to anything else in a guard is
+  "guard call that is not and/or/not from createGuards()"; in actions/entry/exit it is "actions call that is not
+  choose from setup()". `machine_loader::top_level_variables` is now pub(crate) for this.
+- `GuardIr` gained `And(Vec)`, `Or(Vec)`, `Not(Box)`; args recurse, so nested combinators and inline functions inside
+  them work (runtime `params.guard(fn)` calls functions). `GuardIr::names()` lists every named guard inside.
+  `not()` needs exactly one arg; `and()`/`or()` with zero args are allowed (runtime: every → true, some → false).
+- `ActionsIr::List(Vec<String>) | Choose(ChooseIr { span, branches: Vec<ChooseBranchIr { span, guard, actions }> })`,
+  `Default` = empty list, helpers `is_empty`, `names`, `guards`. Used by `TransitionIr.actions` (was Vec<String>),
+  `MachineIr.entry/exit` and `StateIr.entry/exit`. Runtime `choose(transitions)` takes an array or a single object and
+  runs the *first* branch whose guard passes (no guard = passes); only `guard` and `actions` (string list) are allowed
+  in a branch — `target` is a diagnostic (chooseFn only returns `.actions`). Only combobox uses choose (`entry`).
+- `MachineIr.effects: Vec<String>` and `StateIr { tags, entry, exit, effects }`. Effects lists must be string arrays
+  (runtime allows a function too; no machine in scope uses it). LATER_* key lists are gone; every config key the core
+  types define is now handled. `check_implementations` also checks combinator/choose guards, entry/exit actions and
+  machine/state effect names ("effect \"x\" without an implementation").
+- `ImplementationsIr.effects` is now `Vec<EffectIr { name, property, method, function, cleanup }>` with
+  `CleanupIr::None | Returned | WatchEffect(WatchEffectIr { span, deps, setup, setup_returns })`. `Returned` means
+  the body has a `return <value>` outside nested functions (oxc_ast_visit `Visit`, skipping visit_function /
+  visit_arrow_function_expression); concise effects count as Returned. It's only "may return a cleanup": the runtime
+  checks `isFunction(result)` dynamically, so codegen must keep a `typeof c === "function"` check. Effects taking
+  `watchEffect` must be exactly `return watchEffect([concise arrows], () => {...})` (every popover/dialog use is).
+  `named_functions_with(expr, what, map)` lets a caller build richer IR from the function AST.
+- oxc_ast_visit 0.152.0 is a new workspace dependency (rust-version 1.96 OK). `ScopeFlags` is in
+  `oxc_syntax::scope`.
+- Runtime ordering to mirror in codegen (react/dist/machine.mjs `state` onChange): stopEffects(exiting) → exit
+  actions(exiting) → transition actions → startEffects(entering) → on first start machine.entry + machine.effects →
+  entry actions(entering). Same-state transition without reenter runs only its actions. Unmount: run effect cleanups
+  with "exit", then machine.exit in a microtask. watchEffect records re-run setup in a microtask when deps change
+  (compared with `isEqual`), calling cleanup("restart") first.
+- Tooltip now builds; snapshot ir__dumps_tooltip added. Tooltip has no `after` key: its delays are effects
+  (`waitForOpenDelay`/`waitForCloseDelay`) calling setTimeout and returning a clearTimeout cleanup. The `after`/`every`
+  item should still check M2 machines (menu, select, combobox, dialog) for those keys before designing the IR.
+- Combobox still fails: nested states (`states` inside `closed`). That's an M2 problem.

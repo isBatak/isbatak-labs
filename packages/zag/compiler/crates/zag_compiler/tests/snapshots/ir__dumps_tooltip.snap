@@ -1,0 +1,157 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+assertion_line: 63
+expression: "dump(\"@zag-js/tooltip\")"
+---
+initialState({ prop }): dynamic
+  ({ prop }) => { const open = prop("open") || prop("defaultOpen"); return open ? "open" : "closed"; }
+props({ props }):
+  prelude: ensureProps(props, ["id"]);
+  prelude: const closeOnClick = props.closeOnClick ?? true;
+  prelude: const closeOnPointerDown = props.closeOnPointerDown ?? closeOnClick;
+  default openDelay: 400
+  default closeDelay: 150
+  default closeOnEscape: true
+  default interactive: false
+  default closeOnScroll: true
+  default disabled: false
+  ...props
+  override closeOnPointerDown: closeOnPointerDown
+  override closeOnClick: closeOnClick
+  override positioning: { placement: "bottom", ...props.positioning }
+context({ bindable, prop, scope }):
+  currentPlacement:
+    defaultValue: void 0
+  hasPointerMoveOpened:
+    defaultValue: null
+  isPointer:
+    defaultValue: false
+  triggerValue:
+    defaultValue: prop("defaultTriggerValue") ?? null
+    value: prop("triggerValue")
+    onChange: (value) { const onTriggerValueChange = prop("onTriggerValueChange"); if (!onTriggerValueChange) return; const triggerElement = dom.getActiveTriggerEl(scope, value); onTriggerValueChange({ value, triggerElement }); }
+    controlled by prop "triggerValue"
+on:
+  TRIGGER_VALUE.SET:
+    - actions [setTriggerValue, repositionImmediate]
+watch({ track, action, prop }):
+  track [prop("disabled")]: actions [closeIfDisabled]
+  track [prop("open")]: actions [toggleVisibility]
+  track [prop("triggerValue")]: actions [repositionImmediate]
+effects: [trackFocusVisible, trackStore]
+states:
+  closed:
+    entry: [clearGlobalId, clearIsPointer]
+    on:
+      CONTROLLED.OPEN:
+        - target open
+      OPEN:
+        - guard isOpenControlled; actions [setTriggerValue, invokeOnOpen]
+        - target open; actions [setTriggerValue, invokeOnOpen]
+      POINTER_LEAVE:
+        - actions [clearPointerMoveOpened]
+      POINTER_MOVE:
+        - guard and(noVisibleTooltip, not(hasPointerMoveOpened)); target opening; actions [setTriggerValue]
+        - guard not(hasPointerMoveOpened); target open; actions [setPointerMoveOpened, setIsPointer, invokeOnOpen, setTriggerValue]
+  opening:
+    effects: [trackScroll, trackPointerlockChange, waitForOpenDelay]
+    on:
+      OPEN_DELAY:
+        - guard isOpenControlled; actions [setPointerMoveOpened, setIsPointer, invokeOnOpen]
+        - target open; actions [setPointerMoveOpened, setIsPointer, invokeOnOpen]
+      CONTROLLED.OPEN:
+        - target open
+      CONTROLLED.CLOSE:
+        - target closed
+      OPEN:
+        - guard isOpenControlled; actions [setTriggerValue, invokeOnOpen]
+        - target open; actions [setTriggerValue, invokeOnOpen]
+      POINTER_LEAVE:
+        - guard isOpenControlled; actions [clearPointerMoveOpened, invokeOnClose, toggleVisibility]
+        - target closed; actions [clearPointerMoveOpened, invokeOnClose]
+      CLOSE:
+        - guard isOpenControlled; actions [invokeOnClose, toggleVisibility]
+        - target closed; actions [invokeOnClose]
+  open:
+    entry: [setGlobalId]
+    effects: [trackEscapeKey, trackScroll, trackPointerlockChange, trackPositioning, trackSafeArea]
+    on:
+      CONTROLLED.CLOSE:
+        - target closed
+      CLOSE:
+        - guard isOpenControlled; actions [invokeOnClose]
+        - target closed; actions [invokeOnClose]
+      POINTER_LEAVE:
+        - guard and(not(isInteractive), isVisible); target closing; actions [clearPointerMoveOpened]
+        - guard and(not(isInteractive), isOpenControlled); actions [clearPointerMoveOpened, invokeOnClose]
+        - guard not(isInteractive); target closed; actions [clearPointerMoveOpened, invokeOnClose]
+      SAFE_AREA.EXIT:
+        - target closing; actions [clearPointerMoveOpened]
+      POSITIONING.SET:
+        - actions [reposition]
+      TRIGGER_VALUE.SET:
+        - target closing; actions [setTriggerValue, immediateReopen]
+  closing:
+    effects: [trackPositioning, waitForCloseDelay]
+    on:
+      CLOSE_DELAY:
+        - guard isOpenControlled; actions [invokeOnClose]
+        - target closed; actions [invokeOnClose]
+      CONTROLLED.CLOSE:
+        - target closed
+      CONTROLLED.OPEN:
+        - target open
+      CLOSE:
+        - guard isOpenControlled; actions [invokeOnClose]
+        - target closed; actions [invokeOnClose]
+      POINTER_MOVE:
+        - guard isOpenControlled; actions [setPointerMoveOpened, setIsPointer, setTriggerValue, invokeOnOpen, toggleVisibility]
+        - target open; actions [setPointerMoveOpened, setIsPointer, setTriggerValue, invokeOnOpen]
+      TRIGGER_VALUE.SET:
+        - target open; actions [setTriggerValue, repositionImmediate]
+      REOPEN:
+        - target open
+      CONTENT_POINTER_MOVE:
+        - guard isInteractive; target open
+      POSITIONING.SET:
+        - actions [reposition]
+guards:
+  noVisibleTooltip() => store.get("id") === null
+  isVisible({ prop }) => prop("id") === store.get("id")
+  isInteractive({ prop }) => !!prop("interactive")
+  hasPointerMoveOpened({ context }) => !!context.get("hasPointerMoveOpened")
+  isOpenControlled({ prop }) => prop("open") !== void 0
+actions:
+  setGlobalId({ prop, event }) { const prevId = store.get("id"); const isInstant = event.src === "trigger.focus" || prevId !== null && prevId !== prop("id"); store.update({ id: prop("id"), prevId: isInstant && prevId !== null ? prevId : null, instant: isInstant }); }
+  clearGlobalId({ prop }) { if (prop("id") === store.get("id")) { store.update({ id: null, prevId: null, instant: false }); } }
+  invokeOnOpen({ prop }) { prop("onOpenChange")?.({ open: true }); }
+  invokeOnClose({ prop }) { prop("onOpenChange")?.({ open: false }); }
+  closeIfDisabled({ prop, send }) { if (!prop("disabled")) return; send({ type: "CLOSE", src: "disabled.change" }); }
+  reposition({ context, event, prop, scope }) { if (event.type !== "POSITIONING.SET") return; const getPositionerEl2 = () => dom.getPositionerEl(scope); const getTriggerEl = () => dom.getActiveTriggerEl(scope, context.get("triggerValue")); getPlacement(getTriggerEl, getPositionerEl2, { getArrowElement: () => dom.getArrowEl(scope), ...prop("positioning"), ...event.options, listeners: false, onComplete(data) { context.set("currentPlacement", data.placement); } }); }
+  repositionImmediate({ context, event, prop, scope }) { const triggerValue = event.value ?? context.get("triggerValue"); const getPositionerEl2 = () => dom.getPositionerEl(scope); const getTriggerEl = () => dom.getActiveTriggerEl(scope, triggerValue); return getPlacement(getTriggerEl, getPositionerEl2, { getArrowElement: () => dom.getArrowEl(scope), ...prop("positioning"), onComplete(data) { context.set("currentPlacement", data.placement); } }); }
+  toggleVisibility({ prop, event, send }) { queueMicrotask(() => { send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event }); }); }
+  setPointerMoveOpened({ context, event }) { const triggerId = event.triggerId ?? event.previousEvent?.triggerId; context.set("hasPointerMoveOpened", triggerId ?? null); }
+  clearPointerMoveOpened({ context }) { context.set("hasPointerMoveOpened", null); }
+  setIsPointer({ context }) { context.set("isPointer", true); }
+  clearIsPointer({ context }) { context.set("isPointer", false); }
+  setTriggerValue({ context, event }) { if (event.value === void 0) return; context.set("triggerValue", event.value); }
+  immediateReopen({ send }) { queueMicrotask(() => { send({ type: "REOPEN" }); }); }
+effects:
+  trackFocusVisible({ scope }) { return trackFocusVisible({ root: scope.getRootNode?.() }); }
+    cleanup: returned
+  trackSafeArea({ send, prop, scope, context }) { if (!prop("interactive")) return; return trackSafeArea({ getTriggerEl: () => dom.getActiveTriggerEl(scope, context.get("triggerValue")), getContentEl: () => dom.getContentEl(scope), openedByPointer: () => context.get("isPointer"), defer: true, onLeave() { send({ type: "SAFE_AREA.EXIT" }); } }); }
+    cleanup: returned
+  trackPositioning({ context, prop, scope }) { if (!context.get("currentPlacement")) { context.set("currentPlacement", prop("positioning").placement); } const getPositionerEl2 = () => dom.getPositionerEl(scope); const getTriggerEl = () => dom.getActiveTriggerEl(scope, context.get("triggerValue")); return getPlacement(getTriggerEl, getPositionerEl2, { getArrowElement: () => dom.getArrowEl(scope), ...prop("positioning"), defer: true, onComplete(data) { context.set("currentPlacement", data.placement); } }); }
+    cleanup: returned
+  trackPointerlockChange({ send, scope }) { const doc = scope.getDoc(); const onChange = () => send({ type: "CLOSE", src: "pointerlock:change" }); return addDomEvent(doc, "pointerlockchange", onChange, false); }
+    cleanup: returned
+  trackScroll({ send, prop, scope, context }) { if (!prop("closeOnScroll")) return; const triggerValue = context.get("triggerValue"); const triggerEl = dom.getActiveTriggerEl(scope, triggerValue); if (!triggerEl) return; const overflowParents = getOverflowAncestors(triggerEl); const cleanups = overflowParents.map((overflowParent) => { const onScroll = () => { send({ type: "CLOSE", src: "scroll" }); }; return addDomEvent(overflowParent, "scroll", onScroll, { passive: true, capture: true }); }); return () => { cleanups.forEach((fn) => fn?.()); }; }
+    cleanup: returned
+  trackStore({ prop, send }) { let cleanup; queueMicrotask(() => { cleanup = store.subscribe(() => { const id = store.get("id"); if (id !== null && id !== prop("id")) { send({ type: "CLOSE", src: "id.change" }); } }); }); return () => cleanup?.(); }
+    cleanup: returned
+  trackEscapeKey({ send, prop }) { if (!prop("closeOnEscape")) return; const onKeyDown = (event) => { if (isComposingEvent(event)) return; if (event.key !== "Escape") return; event.stopPropagation(); send({ type: "CLOSE", src: "keydown.escape" }); }; return addDomEvent(document, "keydown", onKeyDown, true); }
+    cleanup: returned
+  waitForOpenDelay({ send, prop, event }) { const id = setTimeout(() => { send({ type: "OPEN_DELAY", previousEvent: event }); }, prop("openDelay")); return () => clearTimeout(id); }
+    cleanup: returned
+  waitForCloseDelay({ send, prop, event }) { const id = setTimeout(() => { send({ type: "CLOSE_DELAY", previousEvent: event }); }, prop("closeDelay")); return () => clearTimeout(id); }
+    cleanup: returned

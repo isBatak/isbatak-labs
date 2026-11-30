@@ -45,6 +45,8 @@ refs():
 watch({ context, prop, track, action }):
   track [context.get("value")]: actions [syncIndicatorAnimation, syncIndicatorRect, syncTabIndex, navigateIfNeeded]
   track [prop("dir"), prop("orientation")]: actions [syncIndicatorRect]
+entry: [syncPrevValue, syncIndicatorRect, syncTabIndex, syncSsr]
+exit: [cleanupObserver]
 states:
   idle:
     on:

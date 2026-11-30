@@ -1,0 +1,36 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+assertion_line: 401
+expression: ir.dump(&source)
+---
+initialState(): idle
+on:
+  GO:
+    - guard or(a, and(not(b), () => true)); target open; actions choose(guard a => [focus])
+    - guard not(a); target open
+entry: choose(guard and(a, not(b)) => [focus]; [noop])
+exit: [noop]
+effects: [track]
+states:
+  idle:
+    tags: [closed]
+    entry: [noop]
+  open:
+    tags: [open, focused]
+    entry: [focus]
+    exit: [noop]
+    effects: [watched, silent]
+guards:
+  a() => true
+  b() => false
+actions:
+  focus() {}
+  noop() {}
+effects:
+  track({ scope }) { if (!scope) return; const items = [1].map((item) => { return item; }); return () => items.length; }
+    cleanup: returned
+  silent() { function inner() { return 1; } inner(); return; }
+  concise() => listen()
+    cleanup: returned
+  watched({ prop, watchEffect }) { return watchEffect([() => prop("modal"), () => prop("trap")], () => { if (!prop("modal")) return; }); }
+    cleanup: watchEffect [prop("modal"), prop("trap")], setup cleanup none

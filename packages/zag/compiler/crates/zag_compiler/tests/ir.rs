@@ -2,8 +2,8 @@ use std::path::{Path, PathBuf};
 
 use oxc_span::Span;
 use zag_compiler::{
-    DiagnosticCode, GuardIr, InitialState, MachineIr, MachineLoader, build_machine_ir,
-    build_machine_ir_from_source,
+    ActionsIr, CleanupIr, DiagnosticCode, GuardIr, InitialState, MachineIr, MachineLoader,
+    build_machine_ir, build_machine_ir_from_source,
 };
 
 fn package_root() -> PathBuf {
@@ -19,14 +19,26 @@ fn dump(specifier: &str) -> String {
 }
 
 fn build(config: &str) -> Result<MachineIr, Vec<zag_compiler::Diagnostic>> {
-    let source = format!("var machine = createMachine({config});");
-    let start = source.find('{').unwrap() as u32;
-    let end = source.rfind('}').unwrap() as u32 + 1;
-    build_machine_ir_from_source(&source, Span::new(start, end))
+    build_module("", config).map(|(ir, _)| ir)
+}
+
+fn build_module(
+    prelude: &str,
+    config: &str,
+) -> Result<(MachineIr, String), Vec<zag_compiler::Diagnostic>> {
+    let head = format!("{prelude}\nvar machine = createMachine(");
+    let source = format!("{head}{config});");
+    let start = head.len() as u32;
+    let end = start + config.len() as u32;
+    build_machine_ir_from_source(&source, Span::new(start, end)).map(|ir| (ir, source))
 }
 
 fn messages(config: &str) -> Vec<String> {
-    build(config)
+    module_messages("", config)
+}
+
+fn module_messages(prelude: &str, config: &str) -> Vec<String> {
+    build_module(prelude, config)
         .unwrap_err()
         .iter()
         .map(|diagnostic| {
@@ -44,6 +56,11 @@ fn dumps_tabs() {
 #[test]
 fn dumps_popover() {
     insta::assert_snapshot!(dump("@zag-js/popover"));
+}
+
+#[test]
+fn dumps_tooltip() {
+    insta::assert_snapshot!(dump("@zag-js/tooltip"));
 }
 
 #[test]
@@ -255,5 +272,213 @@ fn reports_unsupported_implementation_shapes() {
             "unsupported construct: action \"gone\" without an implementation",
             "unsupported construct: action \"missing\" without an implementation",
         ]
+    );
+}
+
+const HELPERS: &str = r#"import { createGuards, setup } from "@zag-js/core";
+var { and, not: negate } = createGuards();
+var { guards, choose } = setup();
+var { or } = guards;"#;
+
+#[test]
+fn reads_guard_combinators_choose_and_lifecycle() {
+    let (ir, source) = build_module(
+        HELPERS,
+        r#"{
+  initialState: () => "idle",
+  entry: choose([{ guard: and("a", negate("b")), actions: ["focus"] }, { actions: ["noop"] }]),
+  exit: ["noop"],
+  effects: ["track"],
+  on: {
+    GO: [
+      { guard: or("a", and(negate("b"), () => true)), target: "open", actions: choose({ guard: "a", actions: ["focus"] }) },
+      { guard: negate("a"), target: "open" },
+    ],
+  },
+  states: {
+    idle: { tags: ["closed"], entry: ["noop"] },
+    open: { tags: ["open", "focused"], entry: ["focus"], exit: ["noop"], effects: ["watched", "silent"] },
+  },
+  implementations: {
+    guards: { a: () => true, b: () => false },
+    actions: { focus() {}, noop() {} },
+    effects: {
+      track({ scope }) {
+        if (!scope) return;
+        const items = [1].map((item) => { return item; });
+        return () => items.length;
+      },
+      silent() {
+        function inner() { return 1; }
+        inner();
+        return;
+      },
+      concise: () => listen(),
+      watched({ prop, watchEffect }) {
+        return watchEffect([() => prop("modal"), () => prop("trap")], () => {
+          if (!prop("modal")) return;
+        });
+      },
+    },
+  },
+}"#,
+    )
+    .unwrap();
+
+    let named = |name: &str| GuardIr::Named(name.to_string());
+    let ActionsIr::Choose(entry) = &ir.entry else {
+        panic!("expected choose()");
+    };
+    let branches = entry
+        .branches
+        .iter()
+        .map(|branch| (branch.guard.clone(), branch.actions.clone()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        branches,
+        [
+            (
+                Some(GuardIr::And(vec![
+                    named("a"),
+                    GuardIr::Not(Box::new(named("b")))
+                ])),
+                vec!["focus".to_string()],
+            ),
+            (None, vec!["noop".to_string()]),
+        ]
+    );
+    assert_eq!(ir.exit, ActionsIr::List(vec!["noop".to_string()]));
+    assert_eq!(ir.effects, ["track"]);
+
+    let transitions = &ir.on[0].transitions;
+    let Some(GuardIr::Or(guards)) = &transitions[0].guard else {
+        panic!("expected or()");
+    };
+    assert_eq!(guards[0], named("a"));
+    let GuardIr::And(inner) = &guards[1] else {
+        panic!("expected and()");
+    };
+    assert_eq!(inner[0], GuardIr::Not(Box::new(named("b"))));
+    let GuardIr::Inline(inline) = inner[1] else {
+        panic!("expected an inline guard");
+    };
+    assert_eq!(
+        &source[inline.start as usize..inline.end as usize],
+        "() => true"
+    );
+    assert!(matches!(transitions[0].actions, ActionsIr::Choose(_)));
+    assert_eq!(
+        transitions[1].guard,
+        Some(GuardIr::Not(Box::new(named("a"))))
+    );
+
+    let open = ir.state("open").unwrap();
+    assert_eq!(open.tags, ["open", "focused"]);
+    assert_eq!(open.entry, ActionsIr::List(vec!["focus".to_string()]));
+    assert_eq!(open.exit, ActionsIr::List(vec!["noop".to_string()]));
+    assert_eq!(open.effects, ["watched", "silent"]);
+    assert_eq!(ir.state("idle").unwrap().tags, ["closed"]);
+
+    let effects = &ir.implementations;
+    assert_eq!(
+        effects.effect("track").unwrap().cleanup,
+        CleanupIr::Returned
+    );
+    assert_eq!(effects.effect("silent").unwrap().cleanup, CleanupIr::None);
+    assert_eq!(
+        effects.effect("concise").unwrap().cleanup,
+        CleanupIr::Returned
+    );
+    let CleanupIr::WatchEffect(watched) = &effects.effect("watched").unwrap().cleanup else {
+        panic!("expected watchEffect");
+    };
+    let deps = watched
+        .deps
+        .iter()
+        .map(|dep| &source[dep.start as usize..dep.end as usize])
+        .collect::<Vec<_>>();
+    assert_eq!(deps, [r#"prop("modal")"#, r#"prop("trap")"#]);
+    assert!(watched.setup.params.is_empty());
+    assert!(!watched.setup_returns);
+
+    insta::assert_snapshot!(ir.dump(&source));
+}
+
+#[test]
+fn reports_unsupported_combinators_choose_and_lifecycle() {
+    assert_eq!(
+        module_messages(
+            HELPERS,
+            r#"{
+  initialState: () => "a",
+  entry: pick(["x"]),
+  exit: choose([{ target: "a", actions: ["noop"] }, "bad"]),
+  effects: "track",
+  on: {
+    GO: [
+      { guard: all("a", "b") },
+      { guard: negate("a", "b") },
+      { guard: and(...list) },
+      { guard: or("a", 1) },
+    ],
+  },
+  states: { a: { tags: [open], effects: ["gone"], entry: ["missing"] } },
+  implementations: {
+    guards: { a: () => true, b: () => true },
+    actions: { noop() {} },
+    effects: {
+      misused({ watchEffect }) {
+        const stop = watchEffect([() => 1], () => {});
+        return stop;
+      },
+      badDeps({ watchEffect }) {
+        return watchEffect([dep], (arg) => {});
+      },
+    },
+  },
+}"#
+        ),
+        [
+            "unsupported construct: actions call that is not choose from setup()",
+            "unsupported construct: choose branch key \"target\"",
+            "unsupported construct: choose branch that is not an object literal",
+            "unsupported construct: effects that are not an array literal",
+            "unsupported construct: guard call that is not and/or/not from createGuards()",
+            "unsupported construct: not() without exactly one guard",
+            "unsupported construct: spread guard combinator argument",
+            "unsupported construct: guard that is not a name or function",
+            "unsupported construct: tag that is not a string literal",
+            "unsupported construct: effect \"misused\" that uses watchEffect other than as its only return",
+            "unsupported construct: watchEffect dep that is not a parameterless concise arrow",
+            "unsupported construct: watchEffect setup with parameters",
+            "unsupported construct: action \"missing\" without an implementation",
+            "unsupported construct: effect \"gone\" without an implementation",
+        ]
+    );
+}
+
+#[test]
+fn combinators_need_create_guards_bindings() {
+    assert_eq!(
+        messages(
+            r#"{ initialState: () => "a", states: { a: { on: { GO: { guard: and("x", "y") } } } } }"#
+        ),
+        ["unsupported construct: guard call that is not and/or/not from createGuards()"]
+    );
+    assert_eq!(
+        module_messages(
+            r#"import { createGuards } from "./local"; var { and } = createGuards();"#,
+            r#"{ initialState: () => "a", states: { a: { on: { GO: { guard: and("x", "y") } } } } }"#
+        ),
+        ["unsupported construct: guard call that is not and/or/not from createGuards()"]
+    );
+    let (ir, _) = build_module(
+        r#"import { setup as s } from "@zag-js/core"; var { guards: { not } } = s();"#,
+        r#"{ initialState: () => "a", states: { a: { on: { GO: { guard: not("x") } } } }, implementations: { guards: { x: () => true } } }"#,
+    )
+    .unwrap();
+    assert_eq!(
+        ir.state("a").unwrap().on[0].transitions[0].guard,
+        Some(GuardIr::Not(Box::new(GuardIr::Named("x".to_string()))))
     );
 }

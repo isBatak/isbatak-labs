@@ -1,22 +1,22 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    Argument, ArrayExpressionElement, ArrowFunctionBody, BindingPattern, Expression,
-    FormalParameters, FunctionBody, ObjectExpression, ObjectProperty, ObjectPropertyKind,
-    Statement,
+    Argument, ArrayExpression, ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression,
+    BindingPattern, CallExpression, Expression, FormalParameters, Function, FunctionBody,
+    ObjectExpression, ObjectProperty, ObjectPropertyKind, ReturnStatement, Statement,
 };
+use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
+use oxc_syntax::scope::ScopeFlags;
 
+use super::helpers::{Helper, Helpers};
 use super::{
-    BindableIr, ContextIr, EventIr, FunctionIr, GuardIr, ImplementationsIr, InitialState,
-    MachineIr, NamedFunctionIr, PropEntry, PropsIr, RefEntry, RefsIr, StateIr, TrackIr,
-    TransitionIr, WatchIr,
+    ActionsIr, BindableIr, ChooseBranchIr, ChooseIr, CleanupIr, ContextIr, EffectIr, EventIr,
+    FunctionIr, GuardIr, ImplementationsIr, InitialState, MachineIr, NamedFunctionIr, PropEntry,
+    PropsIr, RefEntry, RefsIr, StateIr, TrackIr, TransitionIr, WatchEffectIr, WatchIr,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::machine_loader::LoadedMachine;
-
-const LATER_MACHINE_KEYS: &[&str] = &["entry", "exit", "effects"];
-const LATER_STATE_KEYS: &[&str] = &["entry", "exit", "effects", "tags"];
 
 pub fn build_machine_ir(machine: &LoadedMachine) -> Result<MachineIr, Vec<Diagnostic>> {
     build_machine_ir_from_source(&machine.machine_module.source, machine.machine_config)
@@ -38,6 +38,7 @@ pub fn build_machine_ir_from_source(
         })?;
     let mut builder = Builder {
         base: config.start,
+        helpers: Helpers::from_module(source),
         diagnostics: Vec::new(),
     };
     let ir = builder.machine(&expression, config);
@@ -49,6 +50,7 @@ pub fn build_machine_ir_from_source(
 
 struct Builder {
     base: u32,
+    helpers: Helpers,
     diagnostics: Vec<Diagnostic>,
 }
 
@@ -96,6 +98,9 @@ impl Builder {
         let mut computed = Vec::new();
         let mut refs = None;
         let mut watch = None;
+        let mut entry = ActionsIr::default();
+        let mut exit = ActionsIr::default();
+        let mut effects = Vec::new();
         let mut implementations = ImplementationsIr::default();
 
         for (key, property) in self.properties(object, "machine config") {
@@ -109,8 +114,10 @@ impl Builder {
                 "refs" => refs = self.refs(&property.value),
                 "watch" => watch = self.watch(&property.value),
                 "implementations" => implementations = self.implementations(&property.value),
+                "entry" => entry = self.actions(&property.value),
+                "exit" => exit = self.actions(&property.value),
+                "effects" => effects = self.name_list(&property.value, "effect"),
                 "debug" => {}
-                key if LATER_MACHINE_KEYS.contains(&key) => {}
                 key => self.unsupported(format!("machine config key \"{key}\""), property.span),
             }
         }
@@ -130,6 +137,9 @@ impl Builder {
             computed,
             refs,
             watch,
+            entry,
+            exit,
+            effects,
             implementations,
         };
         self.check_targets(&ir);
@@ -167,27 +177,55 @@ impl Builder {
     }
 
     fn check_implementations(&mut self, ir: &MachineIr) {
+        let implementations = &ir.implementations;
         let mut missing = Vec::new();
+        let check_guard = |guard: &GuardIr, span: Span, missing: &mut Vec<(String, Span)>| {
+            for name in guard.names() {
+                if implementations.guard(name).is_none() {
+                    missing.push((format!("guard \"{name}\""), span));
+                }
+            }
+        };
+        let check_actions = |actions: &ActionsIr, span: Span, missing: &mut Vec<_>| {
+            for guard in actions.guards() {
+                check_guard(guard, span, missing);
+            }
+            for name in actions.names() {
+                if implementations.action(name).is_none() {
+                    missing.push((format!("action \"{name}\""), span));
+                }
+            }
+        };
         let transitions = ir
             .on
             .iter()
             .chain(ir.states.iter().flat_map(|state| state.on.iter()))
             .flat_map(|event| event.transitions.iter());
         for transition in transitions {
-            if let Some(GuardIr::Named(name)) = &transition.guard
-                && ir.implementations.guard(name).is_none()
-            {
-                missing.push((format!("guard \"{name}\""), transition.span));
+            if let Some(guard) = &transition.guard {
+                check_guard(guard, transition.span, &mut missing);
             }
-            for action in &transition.actions {
-                if ir.implementations.action(action).is_none() {
-                    missing.push((format!("action \"{action}\""), transition.span));
-                }
+            check_actions(&transition.actions, transition.span, &mut missing);
+        }
+        check_actions(&ir.entry, ir.config, &mut missing);
+        check_actions(&ir.exit, ir.config, &mut missing);
+        for state in &ir.states {
+            check_actions(&state.entry, state.span, &mut missing);
+            check_actions(&state.exit, state.span, &mut missing);
+        }
+        let effects = ir.effects.iter().map(|effect| (effect, ir.config)).chain(
+            ir.states
+                .iter()
+                .flat_map(|state| state.effects.iter().map(|effect| (effect, state.span))),
+        );
+        for (effect, span) in effects {
+            if implementations.effect(effect).is_none() {
+                missing.push((format!("effect \"{effect}\""), span));
             }
         }
         for track in ir.watch.iter().flat_map(|watch| watch.tracks.iter()) {
             for action in track.actions.iter().flatten() {
-                if ir.implementations.action(action).is_none() {
+                if implementations.action(action).is_none() {
                     missing.push((format!("action \"{action}\""), track.span));
                 }
             }
@@ -306,6 +344,15 @@ impl Builder {
     }
 
     fn named_functions(&mut self, expression: &Expression<'_>, what: &str) -> Vec<NamedFunctionIr> {
+        self.named_functions_with(expression, what, |_, named, _| named)
+    }
+
+    fn named_functions_with<T>(
+        &mut self,
+        expression: &Expression<'_>,
+        what: &str,
+        mut map: impl FnMut(&mut Self, NamedFunctionIr, &FunctionParts<'_, '_>) -> T,
+    ) -> Vec<T> {
         let Expression::ObjectExpression(object) = expression.without_parentheses() else {
             self.unsupported(
                 format!("{what} that is not an object literal"),
@@ -320,12 +367,13 @@ impl Builder {
                 continue;
             };
             let function = self.function_ir(&parts, &what);
-            functions.push(NamedFunctionIr {
+            let named = NamedFunctionIr {
                 name,
                 property: self.abs(property.span),
                 method: property.method,
                 function,
-            });
+            };
+            functions.push(map(self, named, &parts));
         }
         functions
     }
@@ -346,7 +394,8 @@ impl Builder {
                     implementations.actions = self.named_functions(&property.value, "action");
                 }
                 "effects" => {
-                    implementations.effects = self.named_functions(&property.value, "effect");
+                    implementations.effects =
+                        self.named_functions_with(&property.value, "effect", Self::effect);
                 }
                 key => self.unsupported(format!("implementations key \"{key}\""), property.span),
             }
@@ -430,27 +479,7 @@ impl Builder {
             self.unsupported("track deps that are not an array literal", deps.span());
             return None;
         };
-        let mut dep_spans = Vec::new();
-        for element in &array.elements {
-            let dep = match element {
-                ArrayExpressionElement::ArrowFunctionExpression(arrow)
-                    if arrow.params.items.is_empty() && arrow.params.rest.is_none() =>
-                {
-                    match &arrow.body {
-                        ArrowFunctionBody::FunctionBody(_) => None,
-                        body => body.as_expression().map(GetSpan::span),
-                    }
-                }
-                _ => None,
-            };
-            match dep {
-                Some(span) => dep_spans.push(self.abs(span)),
-                None => self.unsupported(
-                    "track dep that is not a parameterless concise arrow",
-                    element.span(),
-                ),
-            }
-        }
+        let dep_spans = self.deps(array, "track");
         let Some(callback) = callback.as_expression() else {
             self.unsupported("spread track callback", callback.span());
             return None;
@@ -467,6 +496,112 @@ impl Builder {
             deps: dep_spans,
             callback,
             actions,
+        })
+    }
+
+    fn deps(&mut self, array: &ArrayExpression<'_>, what: &str) -> Vec<Span> {
+        let mut deps = Vec::new();
+        for element in &array.elements {
+            let dep = match element {
+                ArrayExpressionElement::ArrowFunctionExpression(arrow)
+                    if arrow.params.items.is_empty() && arrow.params.rest.is_none() =>
+                {
+                    match &arrow.body {
+                        ArrowFunctionBody::FunctionBody(_) => None,
+                        body => body.as_expression().map(GetSpan::span),
+                    }
+                }
+                _ => None,
+            };
+            match dep {
+                Some(span) => deps.push(self.abs(span)),
+                None => self.unsupported(
+                    format!("{what} dep that is not a parameterless concise arrow"),
+                    element.span(),
+                ),
+            }
+        }
+        deps
+    }
+
+    fn effect(&mut self, named: NamedFunctionIr, parts: &FunctionParts<'_, '_>) -> EffectIr {
+        let cleanup = self.cleanup(&named, parts);
+        EffectIr {
+            name: named.name,
+            property: named.property,
+            method: named.method,
+            function: named.function,
+            cleanup,
+        }
+    }
+
+    fn cleanup(&mut self, named: &NamedFunctionIr, parts: &FunctionParts<'_, '_>) -> CleanupIr {
+        if !named
+            .function
+            .params
+            .iter()
+            .any(|param| param == "watchEffect")
+        {
+            return if returns_value(parts) {
+                CleanupIr::Returned
+            } else {
+                CleanupIr::None
+            };
+        }
+        let returned = match parts.body {
+            Body::Expression(expression) => Some(expression),
+            Body::Block(body) => match body.statements.as_slice() {
+                [Statement::ReturnStatement(statement)] => statement.argument.as_ref(),
+                _ => None,
+            },
+        };
+        if let Some(Expression::CallExpression(call)) =
+            returned.map(Expression::without_parentheses)
+            && matches!(&call.callee, Expression::Identifier(id) if id.name == "watchEffect")
+        {
+            return self
+                .watch_effect(call)
+                .map_or(CleanupIr::None, CleanupIr::WatchEffect);
+        }
+        self.unsupported(
+            format!(
+                "effect \"{}\" that uses watchEffect other than as its only return",
+                named.name
+            ),
+            parts.span,
+        );
+        CleanupIr::None
+    }
+
+    fn watch_effect(&mut self, call: &CallExpression<'_>) -> Option<WatchEffectIr> {
+        let [deps, setup] = call.arguments.as_slice() else {
+            self.unsupported("watchEffect call without deps and a setup", call.span);
+            return None;
+        };
+        let Some(Expression::ArrayExpression(array)) = deps.as_expression() else {
+            self.unsupported(
+                "watchEffect deps that are not an array literal",
+                deps.span(),
+            );
+            return None;
+        };
+        let deps = self.deps(array, "watchEffect");
+        let Some(setup) = setup.as_expression() else {
+            self.unsupported("spread watchEffect setup", setup.span());
+            return None;
+        };
+        let parts = self.function(setup, "watchEffect setup")?;
+        if !parts.params.items.is_empty() || parts.params.rest.is_some() {
+            self.unsupported("watchEffect setup with parameters", parts.params.span);
+            return None;
+        }
+        let setup_returns = returns_value(&parts);
+        let setup = self.function_ir(&parts, "watchEffect setup");
+        Some(WatchEffectIr {
+            span: self.abs(call.span),
+            deps,
+            setup,
+            setup_returns,
         })
     }
 
@@ -723,22 +858,31 @@ impl Builder {
                 );
                 continue;
             };
-            let mut on = Vec::new();
+            let mut state = StateIr {
+                name,
+                span: self.abs(property.span),
+                on: Vec::new(),
+                tags: Vec::new(),
+                entry: ActionsIr::default(),
+                exit: ActionsIr::default(),
+                effects: Vec::new(),
+            };
             for (key, entry) in self.properties(node, "state") {
                 match key.as_str() {
-                    "on" => on = self.transition_map(&entry.value),
-                    key if LATER_STATE_KEYS.contains(&key) => {}
+                    "on" => state.on = self.transition_map(&entry.value),
+                    "tags" => state.tags = self.name_list(entry.value.without_parentheses(), "tag"),
+                    "entry" => state.entry = self.actions(&entry.value),
+                    "exit" => state.exit = self.actions(&entry.value),
+                    "effects" => {
+                        state.effects = self.name_list(entry.value.without_parentheses(), "effect");
+                    }
                     "states" | "initial" | "id" => {
                         self.unsupported(format!("nested state key \"{key}\""), entry.span);
                     }
                     key => self.unsupported(format!("state key \"{key}\""), entry.span),
                 }
             }
-            states.push(StateIr {
-                name,
-                span: self.abs(property.span),
-                on,
-            });
+            states.push(state);
         }
         states
     }
@@ -784,7 +928,7 @@ impl Builder {
         let mut transition = TransitionIr {
             span: self.abs(object.span),
             target: None,
-            actions: Vec::new(),
+            actions: ActionsIr::default(),
             guard: None,
             reenter: false,
         };
@@ -795,7 +939,7 @@ impl Builder {
                     Some(target) => transition.target = Some(target),
                     None => self.unsupported("target that is not a string literal", value.span()),
                 },
-                "actions" => transition.actions = self.action_list(value),
+                "actions" => transition.actions = self.actions(value),
                 "guard" => transition.guard = self.guard(value),
                 "reenter" => match value {
                     Expression::BooleanLiteral(literal) => transition.reenter = literal.value,
@@ -810,18 +954,137 @@ impl Builder {
     }
 
     fn action_list(&mut self, expression: &Expression<'_>) -> Vec<String> {
+        self.name_list(expression, "action")
+    }
+
+    fn name_list(&mut self, expression: &Expression<'_>, what: &str) -> Vec<String> {
         let Expression::ArrayExpression(array) = expression else {
-            self.unsupported("actions that are not an array literal", expression.span());
+            self.unsupported(
+                format!("{what}s that are not an array literal"),
+                expression.span(),
+            );
             return Vec::new();
         };
-        let mut actions = Vec::new();
+        let mut names = Vec::new();
         for element in &array.elements {
             match element.as_expression().and_then(string_literal) {
-                Some(action) => actions.push(action),
-                None => self.unsupported("action that is not a string literal", element.span()),
+                Some(name) => names.push(name),
+                None => {
+                    self.unsupported(
+                        format!("{what} that is not a string literal"),
+                        element.span(),
+                    );
+                }
             }
         }
-        actions
+        names
+    }
+
+    fn helper(&self, call: &CallExpression<'_>) -> Option<Helper> {
+        match &call.callee {
+            Expression::Identifier(id) => self.helpers.get(id.name.as_str()),
+            _ => None,
+        }
+    }
+
+    fn actions(&mut self, expression: &Expression<'_>) -> ActionsIr {
+        let expression = expression.without_parentheses();
+        match expression {
+            Expression::CallExpression(call) if self.helper(call) == Some(Helper::Choose) => self
+                .choose(call)
+                .map_or_else(ActionsIr::default, ActionsIr::Choose),
+            Expression::CallExpression(call) => {
+                self.unsupported("actions call that is not choose from setup()", call.span);
+                ActionsIr::default()
+            }
+            expression => ActionsIr::List(self.action_list(expression)),
+        }
+    }
+
+    fn choose(&mut self, call: &CallExpression<'_>) -> Option<ChooseIr> {
+        let [argument] = call.arguments.as_slice() else {
+            self.unsupported("choose without a single argument", call.span);
+            return None;
+        };
+        let Some(argument) = argument.as_expression() else {
+            self.unsupported("spread choose argument", argument.span());
+            return None;
+        };
+        let branches = match argument.without_parentheses() {
+            Expression::ArrayExpression(array) => array
+                .elements
+                .iter()
+                .filter_map(|element| match element.as_expression() {
+                    Some(branch) => self.choose_branch(branch),
+                    None => {
+                        self.unsupported("spread or hole in choose", element.span());
+                        None
+                    }
+                })
+                .collect(),
+            branch => self.choose_branch(branch).into_iter().collect(),
+        };
+        Some(ChooseIr {
+            span: self.abs(call.span),
+            branches,
+        })
+    }
+
+    fn choose_branch(&mut self, expression: &Expression<'_>) -> Option<ChooseBranchIr> {
+        let Expression::ObjectExpression(object) = expression.without_parentheses() else {
+            self.unsupported(
+                "choose branch that is not an object literal",
+                expression.span(),
+            );
+            return None;
+        };
+        let mut branch = ChooseBranchIr {
+            span: self.abs(object.span),
+            guard: None,
+            actions: Vec::new(),
+        };
+        for (key, property) in self.properties(object, "choose branch") {
+            let value = property.value.without_parentheses();
+            match key.as_str() {
+                "guard" => branch.guard = self.guard(value),
+                "actions" => branch.actions = self.action_list(value),
+                key => self.unsupported(format!("choose branch key \"{key}\""), property.span),
+            }
+        }
+        Some(branch)
+    }
+
+    fn guard_combinator(&mut self, call: &CallExpression<'_>) -> Option<GuardIr> {
+        let helper = self.helper(call);
+        if !matches!(helper, Some(Helper::And | Helper::Or | Helper::Not)) {
+            self.unsupported(
+                "guard call that is not and/or/not from createGuards()",
+                call.span,
+            );
+            return None;
+        }
+        let mut guards = Vec::new();
+        for argument in &call.arguments {
+            match argument.as_expression() {
+                Some(expression) => guards.push(self.guard(expression.without_parentheses())),
+                None => self.unsupported("spread guard combinator argument", argument.span()),
+            }
+        }
+        if guards.len() != call.arguments.len() {
+            return None;
+        }
+        let guards = guards.into_iter().collect::<Option<Vec<_>>>()?;
+        match helper {
+            Some(Helper::And) => Some(GuardIr::And(guards)),
+            Some(Helper::Or) => Some(GuardIr::Or(guards)),
+            _ => match <[GuardIr; 1]>::try_from(guards) {
+                Ok([guard]) => Some(GuardIr::Not(Box::new(guard))),
+                Err(_) => {
+                    self.unsupported("not() without exactly one guard", call.span);
+                    None
+                }
+            },
+        }
     }
 
     fn guard(&mut self, expression: &Expression<'_>) -> Option<GuardIr> {
@@ -830,16 +1093,41 @@ impl Builder {
             Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
                 Some(GuardIr::Inline(self.abs(expression.span())))
             }
-            Expression::CallExpression(_) => {
-                self.unsupported("guard combinator", expression.span());
-                None
-            }
+            Expression::CallExpression(call) => self.guard_combinator(call),
             _ => {
                 self.unsupported("guard that is not a name or function", expression.span());
                 None
             }
         }
     }
+}
+
+fn returns_value(parts: &FunctionParts<'_, '_>) -> bool {
+    match parts.body {
+        Body::Expression(_) => true,
+        Body::Block(body) => {
+            let mut finder = ReturnFinder::default();
+            finder.visit_function_body(body);
+            finder.found
+        }
+    }
+}
+
+#[derive(Default)]
+struct ReturnFinder {
+    found: bool,
+}
+
+impl<'a> Visit<'a> for ReturnFinder {
+    fn visit_return_statement(&mut self, statement: &ReturnStatement<'a>) {
+        if statement.argument.is_some() {
+            self.found = true;
+        }
+    }
+
+    fn visit_function(&mut self, _function: &Function<'a>, _flags: ScopeFlags) {}
+
+    fn visit_arrow_function_expression(&mut self, _arrow: &ArrowFunctionExpression<'a>) {}
 }
 
 fn property_key(property: &ObjectProperty<'_>) -> Option<String> {

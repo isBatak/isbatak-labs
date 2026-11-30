@@ -310,7 +310,7 @@ fn parse<'a>(
     Ok(parsed)
 }
 
-fn top_level_variables<'p, 'a>(
+pub(crate) fn top_level_variables<'p, 'a>(
     program: &'p Program<'a>,
 ) -> impl Iterator<Item = &'p VariableDeclaration<'a>> {
     program.body.iter().filter_map(|statement| match statement {

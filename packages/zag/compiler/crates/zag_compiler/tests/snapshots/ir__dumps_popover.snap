@@ -30,6 +30,7 @@ on:
     - actions [setTriggerValue, reposition]
 watch({ track, prop, action }):
   track [prop("open")]: actions [toggleVisibility]
+entry: [checkRenderedElements]
 states:
   closed:
     on:
@@ -42,6 +43,7 @@ states:
         - guard isOpenControlled; actions [invokeOnOpen, setTriggerValue]
         - target open; actions [invokeOnOpen, setTriggerValue, setInitialFocus]
   open:
+    effects: [trapFocus, preventScroll, hideContentBelow, trackDismissableElement, trackPositioning, proxyTabFocus]
     on:
       CONTROLLED.CLOSE:
         - target closed; actions [setFinalFocus]
@@ -66,8 +68,14 @@ actions:
   toggleVisibility({ event, send, prop }) { send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event }); }
 effects:
   trackPositioning({ context, prop, scope }) { context.set("currentPlacement", prop("positioning").placement); const anchorEl = dom.getAnchorEl(scope); const getPositionerEl2 = () => dom.getPositionerEl(scope); const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, context.get("triggerValue")); return getPlacement(getTriggerEl, getPositionerEl2, { getArrowElement: () => dom.getArrowEl(scope), ...prop("positioning"), defer: true, onComplete(data) { context.set("currentPlacement", data.placement); } }); }
+    cleanup: returned
   trackDismissableElement({ send, prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { const getContentEl2 = () => dom.getContentEl(scope); let restoreFocus = true; return trackDismissableElement(getContentEl2, { type: "popover", pointerBlocking: prop("modal"), onLayerChange(layer) { context.set("layer", layer); }, exclude: dom.getTriggerEls(scope), defer: true, onEscapeKeyDown(event) { prop("onEscapeKeyDown")?.(event); if (prop("closeOnEscape")) return; event.preventDefault(); }, onInteractOutside(event) { prop("onInteractOutside")?.(event); if (event.defaultPrevented) return; restoreFocus = !(event.detail.focusable || event.detail.contextmenu); if (!prop("closeOnInteractOutside")) { event.preventDefault(); } }, onPointerDownOutside: prop("onPointerDownOutside"), onFocusOutside: prop("onFocusOutside"), persistentElements: prop("persistentElements"), onRequestDismiss: prop("onRequestDismiss"), onDismiss() { send({ type: "CLOSE", src: "interact-outside", restoreFocus }); } }); }); }
+    cleanup: watchEffect [prop("modal")], setup cleanup returned
   proxyTabFocus({ prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { if (prop("modal")) return; const getContentEl2 = () => dom.getContentEl(scope); let cleanup; const rafCleanup = raf(() => { const triggerEl = dom.getActiveTriggerEl(scope, context.get("triggerValue")); const contentEl = getContentEl2(); if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return; cleanup = proxyTabFocus(getContentEl2, { triggerElement: triggerEl, getShadowRoot: true, onFocus(el) { el.focus({ preventScroll: true }); } }); }); return () => { rafCleanup(); cleanup?.(); }; }); }
+    cleanup: watchEffect [prop("modal")], setup cleanup returned
   hideContentBelow({ prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { if (!prop("modal")) return; const getElements = () => [ dom.getContentEl(scope), dom.getActiveTriggerEl(scope, context.get("triggerValue")) ]; return ariaHidden(getElements, { defer: true }); }); }
+    cleanup: watchEffect [prop("modal")], setup cleanup returned
   preventScroll({ prop, scope, watchEffect }) { return watchEffect([() => prop("modal")], () => { if (!prop("modal")) return; return preventBodyScroll(scope.getDoc()); }); }
+    cleanup: watchEffect [prop("modal")], setup cleanup returned
   trapFocus({ prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { if (!prop("modal")) return; const contentEl = () => dom.getContentEl(scope); const destroy = trapFocus(contentEl, { preventScroll: true, returnFocusOnDeactivate: !!prop("restoreFocus"), initialFocus: () => getInitialFocus({ root: dom.getContentEl(scope), getInitialEl: prop("initialFocusEl"), enabled: prop("autoFocus") }), setReturnFocus: (el) => { const finalFocusEl = prop("finalFocusEl")?.(); if (finalFocusEl) return finalFocusEl; const triggerValue = context.get("triggerValue"); if (triggerValue) { const activeTriggerEl = dom.getActiveTriggerEl(scope, triggerValue); if (activeTriggerEl) return activeTriggerEl; } const fallbackTrigger = dom.getTriggerEls(scope)[0]; if (fallbackTrigger) return fallbackTrigger; return el; }, getShadowRoot: true }); return () => destroy({ returnFocus: !!prop("restoreFocus") && !!prop("modal") }); }); }
+    cleanup: watchEffect [prop("modal")], setup cleanup returned
