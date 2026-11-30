@@ -1,5 +1,13 @@
 # @isbatak/sourcery
 
+## 0.3.0
+
+### Minor Changes
+
+- dbbade2: Add `panda.hotKey` to pick the key that switches to Panda mode (default `altKey`). Remapping `hotKeys` to
+  include ⌥ used to turn Panda mode off silently; now you give it another key, and the dev server warns when the two
+  clash.
+
 ## 0.2.3
 
 ### Patch Changes
