@@ -31,6 +31,7 @@ pub enum DiagnosticCode {
     ParseError,
     UnsupportedCoreVersion,
     UnsupportedConstruct,
+    UnresolvedMachine,
     OptedOut,
     Invariant,
 }
@@ -41,6 +42,7 @@ impl DiagnosticCode {
             Self::ParseError => "parse-error",
             Self::UnsupportedCoreVersion => "unsupported-core-version",
             Self::UnsupportedConstruct => "unsupported-construct",
+            Self::UnresolvedMachine => "unresolved-machine",
             Self::OptedOut => "opted-out",
             Self::Invariant => "invariant",
         }
@@ -49,7 +51,9 @@ impl DiagnosticCode {
     pub fn default_severity(self) -> Severity {
         match self {
             Self::OptedOut => Severity::Warning,
-            Self::UnsupportedCoreVersion | Self::UnsupportedConstruct => Severity::Error,
+            Self::UnsupportedCoreVersion | Self::UnsupportedConstruct | Self::UnresolvedMachine => {
+                Severity::Error
+            }
             Self::ParseError | Self::Invariant => Severity::Critical,
         }
     }

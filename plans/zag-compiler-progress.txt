@@ -54,3 +54,36 @@
   `ArrowFunctionBody::FunctionBody(Box<FunctionBody>)` or an expression variant.
 - oxc_ast 0.152.0 is now a workspace dependency of the core crate.
 - Not wired into napi yet; the napi item should return diagnostics as `{ code, severity, message, start, end }`.
+
+## Iteration 4: machine loader (done)
+
+- crates/zag_compiler/src/machine_loader.rs: `MachineLoader::new().load(from_dir, "@zag-js/tabs")` returns
+  `LoadedMachine { package, version, core_version, machine_module, machine_config: Span, connect_module, connect: Span }`
+  or a `Diagnostic`. `SourceModule { path, source }` owns the text; spans index into it (`slice`,
+  `machine_config_source()`, `connect_source()`). IR items should re-parse `machine_module.source` with their own
+  Allocator and find the ObjectExpression at `machine_config` (or parse just the slice with `parse_expression`).
+- Resolver options: condition_names import/module/default, main_fields module/main, extensions .mjs/.js/.json, so it
+  picks `dist/index.mjs`. `Resolution::package_json()` gives name/version. Core version is resolved from the machine
+  module's own directory and must equal `SUPPORTED_CORE_VERSION` ("2.0.0-next.3"), else `UnsupportedCoreVersion`.
+- New `DiagnosticCode::UnresolvedMachine` ("unresolved-machine", Error): missing package, missing export, unreadable
+  file, export chain deeper than 16. Loader diagnostics use `Span::default()` (no user span); the call-site item should
+  replace the span with the user's import/call span.
+- Export following uses `ParserReturn.module_record`: local_export_entries (and if the local is an import binding,
+  follows the import), indirect_export_entries (`export { a } from`), star_export_entries (`export *`, skipped for
+  "default"). In oxc 0.152 `import { machine } from "./x"; export { machine }` stays a *local* export entry whose local
+  name is an import binding; it is not rewritten to an indirect entry, so check import_entries.
+  Module-record types live in `oxc_syntax::module_record` (oxc_syntax 0.152.0 is now a workspace dep).
+- Three createMachine binding styles in the installed packages, all handled: tabs `var { createMachine } = setup()`
+  (setup from @zag-js/core), popover and tooltip `import { createMachine } from "@zag-js/core"`. Only `createMachine({
+  inline object })` assigned to a top-level var is accepted; anything else is `UnsupportedConstruct`.
+- `connect` is `function connect(service, normalize)` in all three; a `const connect = (..) =>` / function expression
+  is also accepted.
+- Config top-level keys (snapshots in tests/snapshots/machine_loader__*.snap):
+  tabs: props, initialState, context, refs, watch, on, entry, exit, states, implementations.
+  popover: props, initialState, context, watch, entry, on, states, implementations.
+  tooltip: initialState (arrow property, not a method), props, effects (root-level effect list), context, watch, on,
+  states, implementations. Tooltip also uses `createGuards()` → `{ and, not }` and imports `./tooltip.store.mjs`
+  (the shared global store); the IR items need to resolve those.
+- Tests write throwaway packages to `std::env::temp_dir()` (per-pid dir, removed on Drop) for star exports, arrow
+  connect, wrong core version, missing package/export, and non-createMachine machines.
+- oxc_resolver 11.24.3 (rust-version 1.95) works with the Homebrew 1.96 toolchain.

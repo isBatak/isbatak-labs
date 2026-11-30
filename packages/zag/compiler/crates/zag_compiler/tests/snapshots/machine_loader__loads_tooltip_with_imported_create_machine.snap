@@ -1,0 +1,12 @@
+---
+source: crates/zag_compiler/tests/machine_loader.rs
+assertion_line: 91
+expression: summary(&tooltip)
+---
+package: @zag-js/tooltip
+version: 2.0.0-next.3
+core: 2.0.0-next.3
+machine module: tooltip.machine.mjs
+machine config keys: initialState, props, effects, context, watch, on, states, implementations
+connect module: tooltip.connect.mjs
+connect: function connect(service, normalize) {

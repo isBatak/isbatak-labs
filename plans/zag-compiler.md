@@ -203,7 +203,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Machine IR (tabs first)
 
-- [ ] Machine loader: resolve `@zag-js/tabs` with `oxc_resolver`, parse its published JS with `oxc_parser`, find the
+- [x] Machine loader: resolve `@zag-js/tabs` with `oxc_resolver`, parse its published JS with `oxc_parser`, find the
       `createMachine(...)` config and the exported `connect`. Fixture test against the installed version
 - [ ] IR: `props` defaults, `context` bindables (default, controlled value, `onChange`, `isEqual`), `initialState`,
       states, root and state `on` transitions (`target`, `actions`, `guard`). Debug dump with an insta snapshot for tabs

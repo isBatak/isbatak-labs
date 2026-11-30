@@ -1,11 +1,16 @@
 pub mod diagnostics;
 pub mod directives;
+pub mod machine_loader;
 
 pub use diagnostics::{
     Diagnostic, DiagnosticCode, InvalidPanicThreshold, PanicThreshold, Severity,
 };
 pub use directives::{
     USE_NO_ZAG, arrow_opts_out, function_opts_out, has_use_no_zag, module_opts_out,
+};
+
+pub use machine_loader::{
+    LoadedMachine, MachineLoader, SUPPORTED_CORE_VERSION, SourceModule, ZAG_CORE,
 };
 
 use oxc_allocator::Allocator;
