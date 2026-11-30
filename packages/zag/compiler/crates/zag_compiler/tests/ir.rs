@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use oxc_span::Span;
 use zag_compiler::{
     ActionsIr, CleanupIr, DiagnosticCode, GuardIr, InitialState, MachineIr, MachineLoader,
-    build_machine_ir, build_machine_ir_from_source,
+    TimerKind, build_machine_ir, build_machine_ir_from_source,
 };
 
 fn package_root() -> PathBuf {
@@ -480,5 +480,127 @@ fn combinators_need_create_guards_bindings() {
     assert_eq!(
         ir.state("a").unwrap().on[0].transitions[0].guard,
         Some(GuardIr::Not(Box::new(GuardIr::Named("x".to_string()))))
+    );
+}
+
+#[test]
+fn captures_sends_and_timers_in_effects() {
+    let (ir, source) = build_module(
+        "",
+        r#"{
+  initialState: () => "idle",
+  watch({ track, send, prop }) {
+    track([() => prop("open")], () => {
+      send({ type: prop("open") ? "OPEN" : "CLOSE", replaces: "open" });
+    });
+  },
+  states: {
+    idle: { effects: ["poll"], on: { TICK: { actions: ["tick"] }, OPEN: { target: "open" } } },
+    open: { effects: ["waitToClose"], on: { CLOSE: { target: "idle" } } },
+  },
+  implementations: {
+    actions: {
+      tick({ send, event }) {
+        send(event.next);
+        send({ ...event, type: "TICK" });
+      },
+    },
+    effects: {
+      poll({ send }) {
+        const id = setInterval(() => send({ type: "TICK" }), 100);
+        return () => clearInterval(id);
+      },
+      waitToClose: ({ send, prop }) => {
+        const id = setTimeout(() => {
+          send({ type: "CLOSE", src: "timer" });
+        }, prop("delay"));
+        return () => clearTimeout(id);
+      },
+    },
+  },
+}"#,
+    )
+    .unwrap();
+    let text = |span: Span| &source[span.start as usize..span.end as usize];
+
+    let poll = ir.implementations.effect("poll").unwrap();
+    assert_eq!(poll.cleanup, CleanupIr::Returned);
+    assert_eq!(poll.function.timers.len(), 1);
+    assert_eq!(poll.function.timers[0].kind, TimerKind::Interval);
+    assert_eq!(text(poll.function.timers[0].delay.unwrap()), "100");
+    assert_eq!(poll.function.sends[0].types, Some(vec!["TICK".to_string()]));
+
+    let wait = ir.implementations.effect("waitToClose").unwrap();
+    assert_eq!(wait.function.timers[0].kind, TimerKind::Timeout);
+    assert_eq!(
+        text(wait.function.timers[0].delay.unwrap()),
+        "prop(\"delay\")"
+    );
+    assert_eq!(wait.function.sends.len(), 1);
+    let send = &wait.function.sends[0];
+    assert_eq!(send.types, Some(vec!["CLOSE".to_string()]));
+    assert_eq!(text(send.event), r#"{ type: "CLOSE", src: "timer" }"#);
+    assert_eq!(send.replaces, None);
+
+    let tick = ir.implementations.action("tick").unwrap();
+    assert!(tick.function.timers.is_empty());
+    assert_eq!(
+        tick.function
+            .sends
+            .iter()
+            .map(|send| send.types.clone())
+            .collect::<Vec<_>>(),
+        [None, None]
+    );
+
+    let track = &ir.watch.as_ref().unwrap().tracks[0];
+    let send = &track.callback.sends[0];
+    assert_eq!(
+        send.types,
+        Some(vec!["OPEN".to_string(), "CLOSE".to_string()])
+    );
+    assert_eq!(text(send.replaces.unwrap()), "\"open\"");
+
+    assert!(ir.handles_event("TICK"));
+    assert!(ir.handles_event("CLOSE"));
+    assert!(!ir.handles_event("MISSING"));
+}
+
+#[test]
+fn tooltip_delays_are_timer_effects_that_send_to_self() {
+    let loaded = MachineLoader::new()
+        .load(&package_root(), "@zag-js/tooltip")
+        .unwrap();
+    let ir = build_machine_ir(&loaded).unwrap();
+    for (effect, event) in [
+        ("waitForOpenDelay", "OPEN_DELAY"),
+        ("waitForCloseDelay", "CLOSE_DELAY"),
+    ] {
+        let effect = ir.implementations.effect(effect).unwrap();
+        assert_eq!(effect.cleanup, CleanupIr::Returned);
+        assert_eq!(effect.function.timers.len(), 1);
+        assert_eq!(effect.function.timers[0].kind, TimerKind::Timeout);
+        assert_eq!(
+            effect.function.sends[0].types,
+            Some(vec![event.to_string()])
+        );
+        assert!(ir.handles_event(event));
+    }
+}
+
+#[test]
+fn reports_after_and_every_timers() {
+    assert_eq!(
+        messages(
+            r#"{
+  initialState: () => "a",
+  after: { 100: "a" },
+  states: { a: { every: { 1000: ["tick"] } } },
+}"#
+        ),
+        [
+            "unsupported construct: \"after\" timers, which @zag-js/core 2.0.0-next.3 does not run; use an effect with a cleanup",
+            "unsupported construct: \"every\" timers, which @zag-js/core 2.0.0-next.3 does not run; use an effect with a cleanup",
+        ]
     );
 }

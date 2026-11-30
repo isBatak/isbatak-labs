@@ -1,6 +1,6 @@
 ---
 source: crates/zag_compiler/tests/ir.rs
-assertion_line: 46
+assertion_line: 58
 expression: "dump(\"@zag-js/popover\")"
 ---
 initialState({ prop }): dynamic
@@ -66,10 +66,12 @@ actions:
   invokeOnOpen({ prop, flush }) { flush(() => { prop("onOpenChange")?.({ open: true }); }); }
   invokeOnClose({ prop, flush }) { flush(() => { prop("onOpenChange")?.({ open: false }); }); }
   toggleVisibility({ event, send, prop }) { send({ type: prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE", previousEvent: event }); }
+    sends: [CONTROLLED.OPEN | CONTROLLED.CLOSE]
 effects:
   trackPositioning({ context, prop, scope }) { context.set("currentPlacement", prop("positioning").placement); const anchorEl = dom.getAnchorEl(scope); const getPositionerEl2 = () => dom.getPositionerEl(scope); const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, context.get("triggerValue")); return getPlacement(getTriggerEl, getPositionerEl2, { getArrowElement: () => dom.getArrowEl(scope), ...prop("positioning"), defer: true, onComplete(data) { context.set("currentPlacement", data.placement); } }); }
     cleanup: returned
   trackDismissableElement({ send, prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { const getContentEl2 = () => dom.getContentEl(scope); let restoreFocus = true; return trackDismissableElement(getContentEl2, { type: "popover", pointerBlocking: prop("modal"), onLayerChange(layer) { context.set("layer", layer); }, exclude: dom.getTriggerEls(scope), defer: true, onEscapeKeyDown(event) { prop("onEscapeKeyDown")?.(event); if (prop("closeOnEscape")) return; event.preventDefault(); }, onInteractOutside(event) { prop("onInteractOutside")?.(event); if (event.defaultPrevented) return; restoreFocus = !(event.detail.focusable || event.detail.contextmenu); if (!prop("closeOnInteractOutside")) { event.preventDefault(); } }, onPointerDownOutside: prop("onPointerDownOutside"), onFocusOutside: prop("onFocusOutside"), persistentElements: prop("persistentElements"), onRequestDismiss: prop("onRequestDismiss"), onDismiss() { send({ type: "CLOSE", src: "interact-outside", restoreFocus }); } }); }); }
+    sends: [CLOSE]
     cleanup: watchEffect [prop("modal")], setup cleanup returned
   proxyTabFocus({ prop, scope, context, watchEffect }) { return watchEffect([() => prop("modal")], () => { if (prop("modal")) return; const getContentEl2 = () => dom.getContentEl(scope); let cleanup; const rafCleanup = raf(() => { const triggerEl = dom.getActiveTriggerEl(scope, context.get("triggerValue")); const contentEl = getContentEl2(); if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return; cleanup = proxyTabFocus(getContentEl2, { triggerElement: triggerEl, getShadowRoot: true, onFocus(el) { el.focus({ preventScroll: true }); } }); }); return () => { rafCleanup(); cleanup?.(); }; }); }
     cleanup: watchEffect [prop("modal")], setup cleanup returned

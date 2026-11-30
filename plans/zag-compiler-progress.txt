@@ -184,3 +184,33 @@
   (`waitForOpenDelay`/`waitForCloseDelay`) calling setTimeout and returning a clearTimeout cleanup. The `after`/`every`
   item should still check M2 machines (menu, select, combobox, dialog) for those keys before designing the IR.
 - Combobox still fails: nested states (`states` inside `closed`). That's an M2 problem.
+
+## Iteration 8: IR for after/every timers and sends from effects (done)
+
+- @zag-js/core 2.0.0-next.3 has NO `after`/`every`: they are absent from `Machine`/`MachineState` in types.d.mts and
+  @zag-js/react's machine.mjs never reads them. No machine in scope (M1 or M2) uses them. Every timer in this version
+  is an effect that calls setTimeout and returns a clearTimeout cleanup (tooltip waitForOpenDelay/waitForCloseDelay,
+  menu waitForOpenDelay/waitForCloseDelay/waitForLongPress). So the "timers owned by the state, cleared on exit"
+  decision is met by inlining effects with their cleanups; there is no separate timer IR to schedule.
+  `after`/`every` at machine or state level are now a specific UnsupportedConstruct ("\"after\" timers, which
+  @zag-js/core 2.0.0-next.3 does not run; use an effect with a cleanup") instead of the generic unknown-key message.
+- `FunctionIr` gained `sends: Vec<SendIr>` and `timers: Vec<TimerIr>`, filled in `function_ir` by a `CallFinder`
+  visitor over the whole body, nested callbacks included (so an effect lists the sends inside its watchEffect setup
+  and its DOM listeners; the WatchEffectIr.setup FunctionIr lists them again for its own body). Only bare
+  `send(...)` / `setTimeout(...)` / `setInterval(...)` identifier calls count; `refs.get("parent")?.send(..)` and
+  `child.send(..)` (menu) are other machines and are not self-sends.
+- `SendIr { span, event, types: Option<Vec<String>>, replaces: Option<Span> }`. `types` is Some for a `type` that is a
+  string literal or a ternary of string literals (`prop("open") ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE"`), None for
+  anything dynamic, a non-object event (`send(event.next)`) or an object with a spread. `TimerIr { span, kind:
+  TimerKind::{Timeout, Interval}, delay: Option<Span> }`.
+- `MachineIr::handles_event(type)` is true when the root `on` or any state `on` has that event; codegen can drop sends
+  of static types nobody handles (the runtime finds no transition and returns).
+- Runtime send semantics codegen must mirror (react/dist/machine.mjs): `send` is a stable fn that, when the event has
+  `replaces: key`, claims a fresh token in a replace tracker (core replace-tracker.mjs; newest token per key wins),
+  then `queueMicrotask(() => transition(event))`; a replaced event is dropped. `transition` returns early unless the
+  status is Started, sets previous/current event refs, finds the transition (state `on` first, then root), runs
+  `choose` over guards, and for a target change does `flushSync(() => state.set(target))`; same-state with reenter
+  re-invokes the state, else just runs the actions. `replaces` is only used by connect functions (dialog, combobox,
+  hover-card, ... `setOpen`), never inside machine implementations in scope.
+- Dump prints `sends: [A | B replaces "open", dynamic]` and `timers: [setTimeout(prop("openDelay"))]` under each
+  action/guard/computed, free-form track callback and effect. Popover and tooltip snapshots updated.

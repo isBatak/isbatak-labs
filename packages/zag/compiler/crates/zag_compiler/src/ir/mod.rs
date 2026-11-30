@@ -32,6 +32,13 @@ impl MachineIr {
         self.computed.iter().find(|computed| computed.name == name)
     }
 
+    pub fn handles_event(&self, event: &str) -> bool {
+        self.on
+            .iter()
+            .chain(self.states.iter().flat_map(|state| state.on.iter()))
+            .any(|handler| handler.event == event)
+    }
+
     pub fn bindable(&self, key: &str) -> Option<&BindableIr> {
         self.context.as_ref().and_then(|context| {
             context
@@ -48,6 +55,38 @@ pub struct FunctionIr {
     pub params: Vec<String>,
     pub body: Span,
     pub concise: bool,
+    pub sends: Vec<SendIr>,
+    pub timers: Vec<TimerIr>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SendIr {
+    pub span: Span,
+    pub event: Span,
+    pub types: Option<Vec<String>>,
+    pub replaces: Option<Span>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimerKind {
+    Timeout,
+    Interval,
+}
+
+impl TimerKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Timeout => "setTimeout",
+            Self::Interval => "setInterval",
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TimerIr {
+    pub span: Span,
+    pub kind: TimerKind,
+    pub delay: Option<Span>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

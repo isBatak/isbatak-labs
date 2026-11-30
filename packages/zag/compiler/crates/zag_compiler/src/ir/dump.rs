@@ -33,6 +33,38 @@ impl MachineIr {
                 text(function.body)
             }
         };
+        let calls = |out: &mut String, indent: &str, function: &FunctionIr| {
+            if !function.sends.is_empty() {
+                let sends = function
+                    .sends
+                    .iter()
+                    .map(|send| {
+                        let types = send
+                            .types
+                            .as_ref()
+                            .map_or_else(|| "dynamic".to_string(), |types| types.join(" | "));
+                        match send.replaces {
+                            Some(replaces) => format!("{types} replaces {}", text(replaces)),
+                            None => types,
+                        }
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let _ = writeln!(out, "{indent}  sends: [{sends}]");
+            }
+            if !function.timers.is_empty() {
+                let timers = function
+                    .timers
+                    .iter()
+                    .map(|timer| {
+                        let delay = timer.delay.map(&text).unwrap_or_default();
+                        format!("{}({delay})", timer.kind.as_str())
+                    })
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let _ = writeln!(out, "{indent}  timers: [{timers}]");
+            }
+        };
         let named = |out: &mut String, indent: &str, functions: &[NamedFunctionIr]| {
             for named in functions {
                 let _ = writeln!(
@@ -42,6 +74,7 @@ impl MachineIr {
                     params(&named.function),
                     body(&named.function)
                 );
+                calls(out, indent, &named.function);
             }
         };
         let mut out = String::new();
@@ -129,6 +162,7 @@ impl MachineIr {
                     }
                     None => {
                         let _ = writeln!(out, "  track [{deps}]: {}", body(&track.callback));
+                        calls(&mut out, "  ", &track.callback);
                     }
                 }
             }
@@ -175,6 +209,7 @@ impl MachineIr {
                     params(&effect.function),
                     body(&effect.function)
                 );
+                calls(&mut out, "  ", &effect.function);
                 match &effect.cleanup {
                     CleanupIr::None => {}
                     CleanupIr::Returned => {

@@ -4,7 +4,7 @@ use oxc_ast::ast::{
     BindingPattern, CallExpression, Expression, FormalParameters, Function, FunctionBody,
     ObjectExpression, ObjectProperty, ObjectPropertyKind, ReturnStatement, Statement,
 };
-use oxc_ast_visit::Visit;
+use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::scope::ScopeFlags;
@@ -13,10 +13,11 @@ use super::helpers::{Helper, Helpers};
 use super::{
     ActionsIr, BindableIr, ChooseBranchIr, ChooseIr, CleanupIr, ContextIr, EffectIr, EventIr,
     FunctionIr, GuardIr, ImplementationsIr, InitialState, MachineIr, NamedFunctionIr, PropEntry,
-    PropsIr, RefEntry, RefsIr, StateIr, TrackIr, TransitionIr, WatchEffectIr, WatchIr,
+    PropsIr, RefEntry, RefsIr, SendIr, StateIr, TimerIr, TimerKind, TrackIr, TransitionIr,
+    WatchEffectIr, WatchIr,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
-use crate::machine_loader::LoadedMachine;
+use crate::machine_loader::{LoadedMachine, SUPPORTED_CORE_VERSION};
 
 pub fn build_machine_ir(machine: &LoadedMachine) -> Result<MachineIr, Vec<Diagnostic>> {
     build_machine_ir_from_source(&machine.machine_module.source, machine.machine_config)
@@ -75,6 +76,15 @@ impl Builder {
         Span::new(span.start + self.base, span.end + self.base)
     }
 
+    fn abs_send(&self, send: SendIr) -> SendIr {
+        SendIr {
+            span: self.abs(send.span),
+            event: self.abs(send.event),
+            types: send.types,
+            replaces: send.replaces.map(|replaces| self.abs(replaces)),
+        }
+    }
+
     fn unsupported(&mut self, construct: impl AsRef<str>, span: Span) {
         let span = self.abs(span);
         self.diagnostics
@@ -118,6 +128,7 @@ impl Builder {
                 "exit" => exit = self.actions(&property.value),
                 "effects" => effects = self.name_list(&property.value, "effect"),
                 "debug" => {}
+                "after" | "every" => self.unsupported(timer_key(&key), property.span),
                 key => self.unsupported(format!("machine config key \"{key}\""), property.span),
             }
         }
@@ -331,15 +342,36 @@ impl Builder {
     }
 
     fn function_ir(&mut self, parts: &FunctionParts<'_, '_>, what: &str) -> FunctionIr {
+        let mut calls = CallFinder::default();
         let (body, concise) = match parts.body {
-            Body::Expression(expression) => (expression.span(), true),
-            Body::Block(body) => (body.span, false),
+            Body::Expression(expression) => {
+                calls.visit_expression(expression);
+                (expression.span(), true)
+            }
+            Body::Block(body) => {
+                calls.visit_function_body(body);
+                (body.span, false)
+            }
         };
         FunctionIr {
             span: self.abs(parts.span),
             params: self.params(parts.params, what),
             body: self.abs(body),
             concise,
+            sends: calls
+                .sends
+                .into_iter()
+                .map(|send| self.abs_send(send))
+                .collect(),
+            timers: calls
+                .timers
+                .into_iter()
+                .map(|timer| TimerIr {
+                    span: self.abs(timer.span),
+                    kind: timer.kind,
+                    delay: timer.delay.map(|delay| self.abs(delay)),
+                })
+                .collect(),
         }
     }
 
@@ -879,6 +911,7 @@ impl Builder {
                     "states" | "initial" | "id" => {
                         self.unsupported(format!("nested state key \"{key}\""), entry.span);
                     }
+                    "after" | "every" => self.unsupported(timer_key(&key), entry.span),
                     key => self.unsupported(format!("state key \"{key}\""), entry.span),
                 }
             }
@@ -1128,6 +1161,87 @@ impl<'a> Visit<'a> for ReturnFinder {
     fn visit_function(&mut self, _function: &Function<'a>, _flags: ScopeFlags) {}
 
     fn visit_arrow_function_expression(&mut self, _arrow: &ArrowFunctionExpression<'a>) {}
+}
+
+fn timer_key(key: &str) -> String {
+    format!(
+        "\"{key}\" timers, which @zag-js/core {SUPPORTED_CORE_VERSION} does not run; use an effect with a cleanup"
+    )
+}
+
+#[derive(Default)]
+struct CallFinder {
+    sends: Vec<SendIr>,
+    timers: Vec<TimerIr>,
+}
+
+impl<'a> Visit<'a> for CallFinder {
+    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+        if let Expression::Identifier(callee) = &call.callee {
+            let first = call.arguments.first().and_then(Argument::as_expression);
+            match callee.name.as_str() {
+                "send" => {
+                    if let Some(event) = first {
+                        self.sends.push(send_ir(call.span, event));
+                    }
+                }
+                "setTimeout" | "setInterval" => {
+                    let kind = if callee.name == "setTimeout" {
+                        TimerKind::Timeout
+                    } else {
+                        TimerKind::Interval
+                    };
+                    self.timers.push(TimerIr {
+                        span: call.span,
+                        kind,
+                        delay: call.arguments.get(1).map(GetSpan::span),
+                    });
+                }
+                _ => {}
+            }
+        }
+        walk::walk_call_expression(self, call);
+    }
+}
+
+fn send_ir(span: Span, event: &Expression<'_>) -> SendIr {
+    let mut types = None;
+    let mut replaces = None;
+    if let Expression::ObjectExpression(object) = event.without_parentheses() {
+        for property in &object.properties {
+            let ObjectPropertyKind::ObjectProperty(property) = property else {
+                types = None;
+                break;
+            };
+            match property_key(property).as_deref() {
+                Some("type") => types = event_types(&property.value),
+                Some("replaces") => replaces = Some(property.value.span()),
+                _ => {}
+            }
+        }
+    }
+    SendIr {
+        span,
+        event: event.span(),
+        types,
+        replaces,
+    }
+}
+
+fn event_types(expression: &Expression<'_>) -> Option<Vec<String>> {
+    match expression.without_parentheses() {
+        Expression::StringLiteral(literal) => Some(vec![literal.value.to_string()]),
+        Expression::ConditionalExpression(conditional) => {
+            let mut types = event_types(&conditional.consequent)?;
+            for event in event_types(&conditional.alternate)? {
+                if !types.contains(&event) {
+                    types.push(event);
+                }
+            }
+            Some(types)
+        }
+        _ => None,
+    }
 }
 
 fn property_key(property: &ObjectProperty<'_>) -> Option<String> {
