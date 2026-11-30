@@ -163,48 +163,156 @@ Modelled on the React Compiler playground.
 - Turbopack and Next.js integration.
 - Solid, Vue, Svelte, Preact and Lit adapters.
 
+## Checks
+
+Run these after every todo item, and fix everything they report before ticking the item.
+
+- Rust, in `packages/zag/compiler`:
+  - `cargo fmt --check`
+  - `cargo clippy --workspace --all-targets -- -D warnings`
+  - `cargo test --workspace`
+  - Review every new or changed `insta` snapshot and commit it. Never leave a `.snap.new` file behind.
+- JS, in every package or app you touched:
+  - `pnpm exec vitest run --since-last-run`
+  - `pnpm typecheck`
+- At the root, on the files you changed: `pnpm exec oxlint <files>`, then `pnpm exec oxfmt <files>`.
+- Once the differential tests exist, they must pass for every machine compiled so far, both raw and Ark.
+- Once the React Compiler test exists, it must pass: our output compiles with no React Compiler bailouts.
+- Once `apps/zag-bench` exists: `pnpm build` there must build all 4 variants.
+- Before the commit, run `pnpm test` at the root once.
+
+Wasm items are marked **[wasm]**. They need `rustup` with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
+`plans/ralph-compiler.sh` tells each iteration whether these are installed. When they aren't, skip [wasm] items.
+
 ## Todo
+
+Work top to bottom. Each item is one iteration and ends with passing checks and a commit.
 
 ### M1: tabs, popover, tooltip, Phase 1
 
-- [ ] Cargo workspace in `packages/zag/compiler`, `rust-toolchain.toml`, pnpm scripts that call cargo
-- [ ] Core crate: resolve and parse the machines, build the Machine IR covering timers, refs, computed, effects with
-      cleanup, watch/track and guard combinators, and report unsupported constructs
-- [ ] Codegen: machine plus connect into a specialised hook, with source maps
-- [ ] Call-site detection and rewrite in user modules and in `@ark-ui/react` hooks; `"use no zag"`; `panicThreshold`
-- [ ] `@isbatak/ark-kit` `definePrimitive` specialisation per call site
-- [ ] napi binding and wasm build; unplugin facade with the Vite plugin; `optimizeDeps` exclusion for handled packages
-- [ ] Differential tests for Ark Tabs, Popover and Tooltip (runtime vs compiled)
-- [ ] `insta` snapshots for the tabs, popover and tooltip output
-- [ ] Differential tests for tabs, popover and tooltip (runtime vs compiled), with fake timers for tooltip delays and
-      checks on positioning and dismiss outcomes for popover
-- [ ] Test that React Compiler compiles our output without bailouts
-- [ ] `apps/zag-bench`: tabs, popover and tooltip fixtures, 4 variants, Playwright and Vitest suites, JSON and HTML
-      report
-- [ ] `apps/zag-playground`: editors, pass dumps, statechart view, side-by-side preview, URL-hash sharing
-- [ ] First benchmark numbers recorded here
+#### Setup
+
+- [ ] Cargo workspace in `packages/zag/compiler`: crates `zag_compiler` (core) and `zag_compiler_napi`, `rust-version`
+      in `Cargo.toml`, a `rust-toolchain.toml` pinning stable for rustup users, `insta` as a dev dependency, and a smoke
+      test
+- [ ] `package.json` for `@isbatak/zag-compiler` (private until it's ready) with scripts that call cargo
+      (`build:native`, `test:rust`) and `test` running both cargo and vitest. Add `@zag-js/tabs`, `@zag-js/popover`,
+      `@zag-js/tooltip` and the M2 machines to the pnpm catalog
+- [ ] Diagnostics model in core: a diagnostic type with a code, severity, message and span; `panicThreshold`
+      (`"none" | "critical" | "all"`), and the `"use no zag"` directive check
+
+#### Machine IR (tabs first)
+
+- [ ] Machine loader: resolve `@zag-js/tabs` with `oxc_resolver`, parse its published JS with `oxc_parser`, find the
+      `createMachine(...)` config and the exported `connect`. Fixture test against the installed version
+- [ ] IR: `props` defaults, `context` bindables (default, controlled value, `onChange`, `isEqual`), `initialState`,
+      states, root and state `on` transitions (`target`, `actions`, `guard`). Debug dump with an insta snapshot for tabs
+- [ ] IR: implementations (`actions`, `guards`, `effects`) captured as function bodies with their parameters, plus
+      `computed`, `refs` and `watch`/`track`
+- [ ] IR: guard combinators (`and`, `or`, `not`), `choose`, entry and exit actions, effects with cleanup, `tags`
+- [ ] IR: `after` and `every` timers, and sending events to the machine from effects
+- [ ] Unsupported-construct detection: any machine shape the IR can't represent produces a diagnostic, never a panic.
+      Test with hand-written machines
+
+#### Codegen (tabs)
+
+- [ ] Hook codegen for tabs: a `useState` per bindable with controlled-prop handling, state as `useState`, a
+      switch-based `send`, actions inlined with `context.set` rewritten to setters, and `prop()`/`scope` reads
+      rewritten. Insta snapshot of the output
+- [ ] Inline `connect`: `state.matches`, `context.get`, `send` and `prop` inside `connect` point to the hook's locals.
+      The hook returns the same `api` shape. Helpers are imported from `@zag-js/dom-query`/`@zag-js/utils`
+- [ ] Effects and `watch`/`track` codegen: `useEffect`/`useLayoutEffect` with the same ordering and cleanup as the
+      runtime; ids from `useId` the same way `@zag-js/react` does it
+- [ ] Call-site detection in user modules: a `useMachine(x.machine, props)` + `x.connect(service, normalizeProps)` pair
+      in one component or hook, where `x` comes from `@zag-js/*`. Rewrite it to the generated hook, with a source map.
+      Respect `"use no zag"`
+- [ ] napi binding: `transform(code, id, options) → { code, map, diagnostics }`; built from `pnpm build:native` and
+      loaded from Node
+- [ ] unplugin facade with the Vite plugin (`enforce: "pre"`), the `panicThreshold` option, and diagnostics printed as
+      Vite warnings or errors
+
+#### Verification harness
+
+- [ ] Differential test harness: Vitest browser mode on Playwright Chromium (new for this repo). It builds one fixture
+      as runtime and as compiled, runs an interaction script, and compares DOM snapshots and callback logs after every
+      step
+- [ ] Differential tests for raw tabs: click, arrow, Home/End, manual vs automatic activation, controlled and
+      uncontrolled value, `onValueChange`/`onFocusChange` order
+- [ ] React Compiler test: run our output through React Compiler with bailouts treated as errors (`@vitejs/plugin-react`
+      `compiler: true`, or `babel-plugin-react-compiler` with `panicThreshold: "all_errors"`), and fail on any bailout
+
+#### Ark
+
+- [ ] Transform `@ark-ui/react` hooks in `node_modules`, starting with `useTabs`; the Vite plugin removes handled
+      packages from `optimizeDeps`. Keep Ark's parity rules: `getRootNode` from the environment context, `dir` from the
+      locale context, `useId` ids
+- [ ] Differential tests for Ark Tabs
+- [ ] `@isbatak/ark-kit` `definePrimitive` specialisation per call site, with a test using `@isbatak/zag-caliper`
+
+#### Popover and tooltip
+
+- [ ] Popover: fill IR and codegen gaps (positioning through `@zag-js/popper`, dismissable layers through
+      `@zag-js/dismissable`, focus on open and close, portal). Insta snapshot
+- [ ] Differential tests for raw and Ark Popover: open and close, outside click, Escape, focus return, placement
+      attributes
+- [ ] Tooltip: fill IR and codegen gaps (`after` timers for open and close delays, the shared global store across
+      instances). Insta snapshot
+- [ ] Differential tests for raw and Ark Tooltip with fake timers: delays, pointer and focus triggers, one open tooltip
+      at a time
+
+#### Benchmark
+
+- [ ] `apps/zag-bench` Vite app with 4 build variants (runtime, RC only, zag only, zag + RC) selected by mode
+- [ ] Fixtures: tabs, popover and tooltip, each raw and Ark, plus unrelated parent re-renders
+- [ ] Playwright runner: mount and interaction scripts, scripting time, React Profiler commit durations, render counts,
+      heap, N iterations per scenario
+- [ ] Vitest micro bench for pure transition cost, runtime vs compiled
+- [ ] Gzip bundle size per variant; `pnpm bench` writes JSON plus a static HTML report (median, p95, confidence
+      intervals, charts)
+- [ ] Run `pnpm bench` and record the first numbers in this file
+
+#### Playground
+
+- [ ] [wasm] Wasm build of the core crate with wasm-bindgen, exposing `transform` and the pass dumps
+- [ ] [wasm] `apps/zag-playground` Vite app: component and machine editors, machine presets, URL-hash sharing with
+      lz-string
+- [ ] [wasm] Output tabs: Machine IR with a statechart view, every pass dump, generated JS, JS after React Compiler,
+      diagnostics
+- [ ] [wasm] Live preview: runtime and compiled side by side, with an interaction log and a render-count overlay
 
 ### M2: dashboard, Phase 1
 
-- [ ] accordion, checkbox, switch, toggle-group, menu, select, combobox and dialog compile with no bailouts
-- [ ] Differential tests for each
-- [ ] Dashboard fixture in `apps/zag-bench`
-- [ ] Benchmark numbers recorded here (the baseline for M3)
+Each machine item covers IR and codegen gaps, an insta snapshot, and differential tests for both raw and Ark.
+
+- [ ] accordion
+- [ ] checkbox
+- [ ] switch
+- [ ] toggle-group
+- [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
+- [ ] select (typeahead, positioning, hidden native select)
+- [ ] menu (nested menus, typeahead, pointer intent)
+- [ ] combobox (live input, list filtering, positioning)
+- [ ] Dashboard fixture, raw Zag version
+- [ ] Dashboard fixture, Ark version
+- [ ] Run `pnpm bench` and record the numbers here (the baseline for M3)
 
 ### M3: Phase 2 and specialisation, raw Zag and Ark
 
-- [ ] Escape analysis for `api`; inline prop getters into the JSX
+- [ ] Escape analysis for `api` in one component, with diagnostics on escape
+- [ ] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
 - [ ] Literal-prop specialisation: fold guards, remove dead branches, events and handlers
 - [ ] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`
-- [ ] Zag library manifest format and loader; manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope
-      machine
-- [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
-- [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
 - [ ] Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?) in
       `facebook/react/compiler/crates`, and align the manifest's naming with it
-- [ ] Benchmark against the M2 baseline
+- [ ] Zag library manifest format and loader
+- [ ] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine
+- [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
+- [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
+- [ ] Run `pnpm bench` and record the numbers against the M2 baseline
 
 ### Later
 
+- [ ] Per-platform npm packages for the napi binary, plus a `wasm32-wasip1-threads` fallback, the way
+      `@pandacss/compiler` ships them
 - [ ] Turbopack loader for `apps/www`
 - [ ] Optional CI benchmark job
