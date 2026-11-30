@@ -118,3 +118,30 @@
 - Dump: `MachineIr::dump(source)` with whitespace-collapsed source text; snapshots ir__dumps_tabs and
   ir__dumps_popover. Zag core `Transition` has only target/actions/guard/reenter; `BindableParams` has
   defaultValue/value/hash/isEqual/onChange/debug/sync (types.d.mts in @zag-js/core).
+
+## Iteration 6: IR for implementations, computed, refs, watch/track (done)
+
+- `FunctionIr` now also has `body: Span` (block incl. braces, or the concise expression) and `concise: bool`. Codegen
+  should emit `return <body>` for concise bodies and splice the block otherwise.
+- New IR on `MachineIr`: `computed: Vec<NamedFunctionIr>`, `refs: Option<RefsIr>`, `watch: Option<WatchIr>`,
+  `implementations: ImplementationsIr { guards, actions, effects }` (each `Vec<NamedFunctionIr>`, source order kept,
+  lookups `guard/action/effect(name)`; `ir.computed(name)`). `NamedFunctionIr { name, property, method, function }`;
+  `method` is true for shorthand `name({..}) {}` (most tabs/popover actions), false for `name: (..) => ..`.
+- `RefsIr { function, entries: Vec<RefEntry { key, value }> }`; refs must be a bare `return { .. }`/concise object.
+- `WatchIr { function, tracks }`: the watch body may only hold `track([..deps], callback)` expression statements.
+  Deps must be parameterless concise arrows; `TrackIr.deps` holds the dep *expression* spans (e.g. `prop("dir")`,
+  `context.hash("value")`). Callbacks take no params. `TrackIr.actions` is `Some(names)` when the callback is exactly
+  one `action([...string literals])` call, otherwise `None` and codegen inlines `callback.body` (menu has an early
+  `if (..) return;` before `action`, combobox calls `send(..)` in a track). `action`/`send`/`context` inside a free
+  callback resolve through the watch function's params.
+- `check_implementations` reports "guard/action \"x\" without an implementation" for named guards and transition
+  actions and for track `actions`. Entry/exit/effects name checks belong to the next item (they are still in
+  LATER_MACHINE_KEYS = entry, exit, effects and LATER_STATE_KEYS). Inline guards are not checked.
+- Popover effects use the `watchEffect` param (`return watchEffect([() => prop("modal")], () => {...})`) for
+  dependency-restarted effects; it's captured as a plain effect body for now. The effects/codegen items must handle
+  `watchEffect` (core exports `watchEffect`/`isWatchEffect` in watch-effect.d.mts; deps are primitives, refs not
+  tracked).
+- computed in M2 machines (select, combobox, menu; the packages are in node_modules/.pnpm but not devDeps yet) are all
+  concise arrows that may call `computed("other")` and `refs.get(..)`; covered by a hand-written test.
+- Dump prints computed, refs, watch and guards/actions/effects as `name({ params }) <body>` (concise bodies as
+  `=> expr`); snapshots ir__dumps_tabs and ir__dumps_popover updated. Tooltip still doesn't build (guard combinators).

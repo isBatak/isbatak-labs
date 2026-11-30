@@ -39,6 +39,12 @@ on:
     - actions [syncTabIndex]
   INDICATOR_TRANSITION_END:
     - actions [clearIndicatorAnimation]
+refs():
+  indicatorCleanup: null
+  prevValue: null
+watch({ context, prop, track, action }):
+  track [context.get("value")]: actions [syncIndicatorAnimation, syncIndicatorRect, syncTabIndex, navigateIfNeeded]
+  track [prop("dir"), prop("orientation")]: actions [syncIndicatorRect]
 states:
   idle:
     on:
@@ -66,3 +72,24 @@ states:
         - actions [setFocusedValue]
       TAB_BLUR:
         - target idle; actions [clearFocusedValue]
+guards:
+  selectOnFocus({ prop }) => prop("activationMode") === "automatic"
+actions:
+  selectFocusedTab({ context, prop }) { raf(() => { const focusedValue = context.get("focusedValue"); if (!focusedValue) return; const nullable = prop("deselectable") && context.get("value") === focusedValue; const value = nullable ? null : focusedValue; context.set("value", value); }); }
+  setFocusedValue({ context, event, flush }) { if (event.value == null) return; flush(() => { context.set("focusedValue", event.value); }); }
+  clearFocusedValue({ context }) { context.set("focusedValue", null); }
+  setValue({ context, event, prop }) { const nullable = prop("deselectable") && context.get("value") === context.get("focusedValue"); context.set("value", nullable ? null : event.value); }
+  clearValue({ context }) { context.set("value", null); }
+  focusFirstTab({ scope }) { raf(() => { dom.getFirstTriggerEl(scope)?.focus(); }); }
+  focusLastTab({ scope }) { raf(() => { dom.getLastTriggerEl(scope)?.focus(); }); }
+  focusNextTab({ context, prop, scope, event }) { const focusedValue = event.value ?? context.get("focusedValue"); if (!focusedValue) return; const triggerEl = dom.getNextTriggerEl(scope, { value: focusedValue, loopFocus: prop("loopFocus") }); raf(() => { if (prop("virtualFocus")) { if (triggerEl?.dataset.value != null) { context.set("focusedValue", triggerEl.dataset.value); } } else { triggerEl?.focus(); } }); }
+  focusPrevTab({ context, prop, scope, event }) { const focusedValue = event.value ?? context.get("focusedValue"); if (!focusedValue) return; const triggerEl = dom.getPrevTriggerEl(scope, { value: focusedValue, loopFocus: prop("loopFocus") }); raf(() => { if (prop("virtualFocus")) { if (triggerEl?.dataset.value != null) { context.set("focusedValue", triggerEl.dataset.value); } } else { triggerEl?.focus(); } }); }
+  syncTabIndex({ context, scope }) { raf(() => { const value = context.get("value"); if (!value) return; const contentEl = dom.getContentEl(scope, value); if (!contentEl) return; const focusables = getFocusables(contentEl); if (focusables.length > 0) { contentEl.removeAttribute("tabindex"); } else { contentEl.setAttribute("tabindex", "0"); } }); }
+  cleanupObserver({ refs }) { const cleanup = refs.get("indicatorCleanup"); if (cleanup) cleanup(); }
+  setIndicatorRect({ context, event, scope }) { const value = event.id ?? context.get("value"); const indicatorEl = dom.getIndicatorEl(scope); if (!indicatorEl) return; if (!value) return; const triggerEl = dom.getTriggerEl(scope, value); if (!triggerEl) return; context.set("indicatorRect", dom.getRectByValue(scope, value)); }
+  syncSsr({ context }) { context.set("ssr", false); }
+  syncPrevValue({ context, refs }) { refs.set("prevValue", context.get("value")); }
+  syncIndicatorAnimation({ context, refs }) { const prevValue = refs.get("prevValue"); const nextValue = context.get("value"); const animate = prevValue != null && nextValue != null && prevValue !== nextValue; context.set("animateIndicator", animate); refs.set("prevValue", nextValue); }
+  clearIndicatorAnimation({ context }) { context.set("animateIndicator", false); }
+  syncIndicatorRect({ context, refs, scope }) { const cleanup = refs.get("indicatorCleanup"); if (cleanup) cleanup(); const indicatorEl = dom.getIndicatorEl(scope); if (!indicatorEl) return; const exec = () => { const triggerEl = dom.getTriggerEl(scope, context.get("value")); if (!triggerEl) return; const rect = dom.getOffsetRect(triggerEl); context.set("indicatorRect", (prev) => isEqual(prev, rect) ? prev : rect); }; exec(); const triggerEls = dom.getElements(scope); const listEl = dom.getListEl(scope); const indicatorCleanup = callAll( ...triggerEls.map((el) => resizeObserverBorderBox.observe(el, exec)), ...listEl ? [resizeObserverBorderBox.observe(listEl, exec)] : [] ); refs.set("indicatorCleanup", indicatorCleanup); }
+  navigateIfNeeded({ context, prop, scope }) { const value = context.get("value"); if (!value) return; const triggerEl = dom.getTriggerEl(scope, value); if (isAnchorElement(triggerEl)) { prop("navigate")?.({ value, node: triggerEl, href: triggerEl.href }); } }

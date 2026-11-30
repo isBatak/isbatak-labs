@@ -8,21 +8,14 @@ use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType, Span};
 
 use super::{
-    BindableIr, ContextIr, EventIr, FunctionIr, GuardIr, InitialState, MachineIr, PropEntry,
-    PropsIr, StateIr, TransitionIr,
+    BindableIr, ContextIr, EventIr, FunctionIr, GuardIr, ImplementationsIr, InitialState,
+    MachineIr, NamedFunctionIr, PropEntry, PropsIr, RefEntry, RefsIr, StateIr, TrackIr,
+    TransitionIr, WatchIr,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::machine_loader::LoadedMachine;
 
-const LATER_MACHINE_KEYS: &[&str] = &[
-    "refs",
-    "watch",
-    "computed",
-    "implementations",
-    "entry",
-    "exit",
-    "effects",
-];
+const LATER_MACHINE_KEYS: &[&str] = &["entry", "exit", "effects"];
 const LATER_STATE_KEYS: &[&str] = &["entry", "exit", "effects", "tags"];
 
 pub fn build_machine_ir(machine: &LoadedMachine) -> Result<MachineIr, Vec<Diagnostic>> {
@@ -100,6 +93,10 @@ impl Builder {
         let mut context = None;
         let mut on = Vec::new();
         let mut states = Vec::new();
+        let mut computed = Vec::new();
+        let mut refs = None;
+        let mut watch = None;
+        let mut implementations = ImplementationsIr::default();
 
         for (key, property) in self.properties(object, "machine config") {
             match key.as_str() {
@@ -108,6 +105,10 @@ impl Builder {
                 "context" => context = self.context(&property.value),
                 "on" => on = self.transition_map(&property.value),
                 "states" => states = self.states(&property.value),
+                "computed" => computed = self.named_functions(&property.value, "computed"),
+                "refs" => refs = self.refs(&property.value),
+                "watch" => watch = self.watch(&property.value),
+                "implementations" => implementations = self.implementations(&property.value),
                 "debug" => {}
                 key if LATER_MACHINE_KEYS.contains(&key) => {}
                 key => self.unsupported(format!("machine config key \"{key}\""), property.span),
@@ -126,8 +127,13 @@ impl Builder {
             context,
             on,
             states,
+            computed,
+            refs,
+            watch,
+            implementations,
         };
         self.check_targets(&ir);
+        self.check_implementations(&ir);
         Some(ir)
     }
 
@@ -155,6 +161,40 @@ impl Builder {
         for (target, span) in unknown {
             self.diagnostics.push(Diagnostic::unsupported_construct(
                 &format!("target \"{target}\" that is not a top-level state"),
+                span,
+            ));
+        }
+    }
+
+    fn check_implementations(&mut self, ir: &MachineIr) {
+        let mut missing = Vec::new();
+        let transitions = ir
+            .on
+            .iter()
+            .chain(ir.states.iter().flat_map(|state| state.on.iter()))
+            .flat_map(|event| event.transitions.iter());
+        for transition in transitions {
+            if let Some(GuardIr::Named(name)) = &transition.guard
+                && ir.implementations.guard(name).is_none()
+            {
+                missing.push((format!("guard \"{name}\""), transition.span));
+            }
+            for action in &transition.actions {
+                if ir.implementations.action(action).is_none() {
+                    missing.push((format!("action \"{action}\""), transition.span));
+                }
+            }
+        }
+        for track in ir.watch.iter().flat_map(|watch| watch.tracks.iter()) {
+            for action in track.actions.iter().flatten() {
+                if ir.implementations.action(action).is_none() {
+                    missing.push((format!("action \"{action}\""), track.span));
+                }
+            }
+        }
+        for (name, span) in missing {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                &format!("{name} without an implementation"),
                 span,
             ));
         }
@@ -253,9 +293,202 @@ impl Builder {
     }
 
     fn function_ir(&mut self, parts: &FunctionParts<'_, '_>, what: &str) -> FunctionIr {
+        let (body, concise) = match parts.body {
+            Body::Expression(expression) => (expression.span(), true),
+            Body::Block(body) => (body.span, false),
+        };
         FunctionIr {
             span: self.abs(parts.span),
             params: self.params(parts.params, what),
+            body: self.abs(body),
+            concise,
+        }
+    }
+
+    fn named_functions(&mut self, expression: &Expression<'_>, what: &str) -> Vec<NamedFunctionIr> {
+        let Expression::ObjectExpression(object) = expression.without_parentheses() else {
+            self.unsupported(
+                format!("{what} that is not an object literal"),
+                expression.span(),
+            );
+            return Vec::new();
+        };
+        let mut functions = Vec::new();
+        for (name, property) in self.properties(object, what) {
+            let what = format!("{what} \"{name}\"");
+            let Some(parts) = self.function(&property.value, &what) else {
+                continue;
+            };
+            let function = self.function_ir(&parts, &what);
+            functions.push(NamedFunctionIr {
+                name,
+                property: self.abs(property.span),
+                method: property.method,
+                function,
+            });
+        }
+        functions
+    }
+
+    fn implementations(&mut self, expression: &Expression<'_>) -> ImplementationsIr {
+        let mut implementations = ImplementationsIr::default();
+        let Expression::ObjectExpression(object) = expression.without_parentheses() else {
+            self.unsupported(
+                "implementations that are not an object literal",
+                expression.span(),
+            );
+            return implementations;
+        };
+        for (key, property) in self.properties(object, "implementations") {
+            match key.as_str() {
+                "guards" => implementations.guards = self.named_functions(&property.value, "guard"),
+                "actions" => {
+                    implementations.actions = self.named_functions(&property.value, "action");
+                }
+                "effects" => {
+                    implementations.effects = self.named_functions(&property.value, "effect");
+                }
+                key => self.unsupported(format!("implementations key \"{key}\""), property.span),
+            }
+        }
+        implementations
+    }
+
+    fn refs(&mut self, expression: &Expression<'_>) -> Option<RefsIr> {
+        let parts = self.function(expression, "refs")?;
+        let function = self.function_ir(&parts, "refs");
+        let returned = self.returned(&parts, "refs")?;
+        if let Some(first) = returned.prelude.first() {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                "statements before the return in refs",
+                *first,
+            ));
+        }
+        let Expression::ObjectExpression(object) = returned.value else {
+            self.unsupported(
+                "refs that do not return an object literal",
+                returned.value.span(),
+            );
+            return None;
+        };
+        let entries = self
+            .properties(object, "refs")
+            .into_iter()
+            .map(|(key, property)| RefEntry {
+                key,
+                value: self.abs(property.value.span()),
+            })
+            .collect();
+        Some(RefsIr { function, entries })
+    }
+
+    fn watch(&mut self, expression: &Expression<'_>) -> Option<WatchIr> {
+        let parts = self.function(expression, "watch")?;
+        let function = self.function_ir(&parts, "watch");
+        let Body::Block(body) = parts.body else {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                "watch with an expression body",
+                function.body,
+            ));
+            return None;
+        };
+        let tracks = body
+            .statements
+            .iter()
+            .filter_map(|statement| match statement {
+                Statement::ExpressionStatement(statement) => self.track(&statement.expression),
+                statement => {
+                    self.unsupported(
+                        "statement in watch other than a track call",
+                        statement.span(),
+                    );
+                    None
+                }
+            })
+            .collect();
+        Some(WatchIr { function, tracks })
+    }
+
+    fn track(&mut self, expression: &Expression<'_>) -> Option<TrackIr> {
+        let call = match expression.without_parentheses() {
+            Expression::CallExpression(call) if matches!(&call.callee, Expression::Identifier(id) if id.name == "track") => {
+                call
+            }
+            expression => {
+                self.unsupported(
+                    "statement in watch other than a track call",
+                    expression.span(),
+                );
+                return None;
+            }
+        };
+        let [deps, callback] = call.arguments.as_slice() else {
+            self.unsupported("track call without deps and a callback", call.span);
+            return None;
+        };
+        let Some(Expression::ArrayExpression(array)) = deps.as_expression() else {
+            self.unsupported("track deps that are not an array literal", deps.span());
+            return None;
+        };
+        let mut dep_spans = Vec::new();
+        for element in &array.elements {
+            let dep = match element {
+                ArrayExpressionElement::ArrowFunctionExpression(arrow)
+                    if arrow.params.items.is_empty() && arrow.params.rest.is_none() =>
+                {
+                    match &arrow.body {
+                        ArrowFunctionBody::FunctionBody(_) => None,
+                        body => body.as_expression().map(GetSpan::span),
+                    }
+                }
+                _ => None,
+            };
+            match dep {
+                Some(span) => dep_spans.push(self.abs(span)),
+                None => self.unsupported(
+                    "track dep that is not a parameterless concise arrow",
+                    element.span(),
+                ),
+            }
+        }
+        let Some(callback) = callback.as_expression() else {
+            self.unsupported("spread track callback", callback.span());
+            return None;
+        };
+        let parts = self.function(callback, "track callback")?;
+        if !parts.params.items.is_empty() || parts.params.rest.is_some() {
+            self.unsupported("track callback with parameters", parts.params.span);
+            return None;
+        }
+        let actions = self.track_actions(&parts);
+        let callback = self.function_ir(&parts, "track callback");
+        Some(TrackIr {
+            span: self.abs(call.span),
+            deps: dep_spans,
+            callback,
+            actions,
+        })
+    }
+
+    fn track_actions(&mut self, parts: &FunctionParts<'_, '_>) -> Option<Vec<String>> {
+        let expression = match parts.body {
+            Body::Expression(expression) => expression,
+            Body::Block(body) => match body.statements.as_slice() {
+                [Statement::ExpressionStatement(statement)] => &statement.expression,
+                _ => return None,
+            },
+        };
+        let Expression::CallExpression(call) = expression.without_parentheses() else {
+            return None;
+        };
+        if !matches!(&call.callee, Expression::Identifier(id) if id.name == "action") {
+            return None;
+        }
+        match call.arguments.as_slice() {
+            [argument] => argument
+                .as_expression()
+                .map(|expression| self.action_list(expression.without_parentheses())),
+            _ => None,
         }
     }
 

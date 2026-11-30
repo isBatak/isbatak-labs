@@ -82,6 +82,7 @@ fn reads_hand_written_machine_shapes() {
     closed: { on: { OPEN: { target: "open", guard: ({ prop }) => !prop("disabled") } } },
     open: { on: { CLOSE: [{ guard: "isControlled" }, { target: "closed", reenter: true }] } },
   },
+  implementations: { guards: { isControlled: ({ prop }) => prop("open") != null } },
 }"#,
     )
     .unwrap();
@@ -133,5 +134,126 @@ fn reports_unsupported_shapes_without_panicking() {
     assert_eq!(
         messages("{ states: {} }"),
         ["unsupported construct: machine without initialState"]
+    );
+}
+
+#[test]
+fn captures_tabs_implementations_refs_and_watch() {
+    let loaded = MachineLoader::new()
+        .load(&package_root(), "@zag-js/tabs")
+        .unwrap();
+    let source = &loaded.machine_module;
+    let ir = build_machine_ir(&loaded).unwrap();
+
+    let guard = ir.implementations.guard("selectOnFocus").unwrap();
+    assert!(guard.function.concise && !guard.method);
+    assert_eq!(guard.function.params, ["prop"]);
+    assert_eq!(
+        source.slice(guard.function.body),
+        "prop(\"activationMode\") === \"automatic\""
+    );
+
+    let action = ir.implementations.action("clearValue").unwrap();
+    assert!(action.method && !action.function.concise);
+    assert_eq!(action.function.params, ["context"]);
+    assert_eq!(
+        source.slice(action.function.body),
+        "{\n        context.set(\"value\", null);\n      }"
+    );
+
+    let refs = ir.refs.as_ref().unwrap();
+    assert_eq!(
+        refs.entries
+            .iter()
+            .map(|entry| entry.key.as_str())
+            .collect::<Vec<_>>(),
+        ["indicatorCleanup", "prevValue"]
+    );
+
+    let watch = ir.watch.as_ref().unwrap();
+    assert_eq!(
+        watch.function.params,
+        ["context", "prop", "track", "action"]
+    );
+    let deps: Vec<_> = watch.tracks[1]
+        .deps
+        .iter()
+        .map(|dep| source.slice(*dep))
+        .collect();
+    assert_eq!(deps, ["prop(\"dir\")", "prop(\"orientation\")"]);
+    assert_eq!(
+        watch.tracks[1].actions.as_deref(),
+        Some(&["syncIndicatorRect".to_string()][..])
+    );
+}
+
+#[test]
+fn reads_computed_and_free_form_track_callbacks() {
+    let ir = build(
+        r#"{
+  initialState: () => "idle",
+  computed: {
+    isRtl: ({ prop }) => prop("dir") === "rtl",
+    label({ computed, context }) { return computed("isRtl") ? context.get("a") : ""; },
+  },
+  watch({ track, send, context }) {
+    track([() => context.hash("value")], () => { send({ type: "CHANGE" }); });
+    track([() => context.get("anchor")], () => {
+      if (!context.get("anchor")) return;
+      action(["reposition"]);
+    });
+  },
+  states: { idle: {} },
+}"#,
+    )
+    .unwrap();
+    assert_eq!(ir.computed.len(), 2);
+    assert!(ir.computed("isRtl").unwrap().function.concise);
+    let label = ir.computed("label").unwrap();
+    assert!(label.method);
+    assert_eq!(label.function.params, ["computed", "context"]);
+    let tracks = &ir.watch.as_ref().unwrap().tracks;
+    assert_eq!(tracks.len(), 2);
+    assert!(tracks.iter().all(|track| track.actions.is_none()));
+}
+
+#[test]
+fn reports_unsupported_implementation_shapes() {
+    assert_eq!(
+        messages(
+            r#"{
+  initialState: () => "a",
+  refs: () => { const x = 1; return { x }; },
+  watch({ track }) {
+    const y = 1;
+    track(deps, () => {});
+    track([() => { return 1; }], (value) => {});
+    track([() => prop("open")], () => action(["missing"]));
+    other();
+  },
+  computed: { bad: 1 },
+  implementations: {
+    guards: { async: async () => true },
+    actions: { imported },
+    services: {},
+  },
+  states: { a: { on: { GO: { guard: "nope", actions: ["gone"] } } } },
+}"#
+        ),
+        [
+            "unsupported construct: statements before the return in refs",
+            "unsupported construct: statement in watch other than a track call",
+            "unsupported construct: track deps that are not an array literal",
+            "unsupported construct: track dep that is not a parameterless concise arrow",
+            "unsupported construct: track callback with parameters",
+            "unsupported construct: statement in watch other than a track call",
+            "unsupported construct: computed \"bad\" that is not a synchronous function",
+            "unsupported construct: guard \"async\" that is not a synchronous function",
+            "unsupported construct: action \"imported\" that is not a synchronous function",
+            "unsupported construct: implementations key \"services\"",
+            "unsupported construct: guard \"nope\" without an implementation",
+            "unsupported construct: action \"gone\" without an implementation",
+            "unsupported construct: action \"missing\" without an implementation",
+        ]
     );
 }

@@ -207,7 +207,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       `createMachine(...)` config and the exported `connect`. Fixture test against the installed version
 - [x] IR: `props` defaults, `context` bindables (default, controlled value, `onChange`, `isEqual`), `initialState`,
       states, root and state `on` transitions (`target`, `actions`, `guard`). Debug dump with an insta snapshot for tabs
-- [ ] IR: implementations (`actions`, `guards`, `effects`) captured as function bodies with their parameters, plus
+- [x] IR: implementations (`actions`, `guards`, `effects`) captured as function bodies with their parameters, plus
       `computed`, `refs` and `watch`/`track`
 - [ ] IR: guard combinators (`and`, `or`, `not`), `choose`, entry and exit actions, effects with cleanup, `tags`
 - [ ] IR: `after` and `every` timers, and sending events to the machine from effects

@@ -2,7 +2,7 @@ use std::fmt::Write;
 
 use oxc_span::Span;
 
-use super::{EventIr, FunctionIr, GuardIr, InitialState, MachineIr, PropEntry};
+use super::{EventIr, FunctionIr, GuardIr, InitialState, MachineIr, NamedFunctionIr, PropEntry};
 
 impl MachineIr {
     pub fn dump(&self, source: &str) -> String {
@@ -21,6 +21,24 @@ impl MachineIr {
                 text(entry.property)
             } else {
                 format!("{}: {}", entry.key, text(entry.value))
+            }
+        };
+        let body = |function: &FunctionIr| {
+            if function.concise {
+                format!("=> {}", text(function.body))
+            } else {
+                text(function.body)
+            }
+        };
+        let named = |out: &mut String, indent: &str, functions: &[NamedFunctionIr]| {
+            for named in functions {
+                let _ = writeln!(
+                    out,
+                    "{indent}{}{} {}",
+                    named.name,
+                    params(&named.function),
+                    body(&named.function)
+                );
             }
         };
         let mut out = String::new();
@@ -81,12 +99,55 @@ impl MachineIr {
             dump_events(&mut out, &self.on, "  ", &text);
         }
 
+        if !self.computed.is_empty() {
+            let _ = writeln!(out, "computed:");
+            named(&mut out, "  ", &self.computed);
+        }
+
+        if let Some(refs) = &self.refs {
+            let _ = writeln!(out, "refs{}:", params(&refs.function));
+            for entry in &refs.entries {
+                let _ = writeln!(out, "  {}: {}", entry.key, text(entry.value));
+            }
+        }
+
+        if let Some(watch) = &self.watch {
+            let _ = writeln!(out, "watch{}:", params(&watch.function));
+            for track in &watch.tracks {
+                let deps = track
+                    .deps
+                    .iter()
+                    .map(|dep| text(*dep))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                match &track.actions {
+                    Some(actions) => {
+                        let _ = writeln!(out, "  track [{deps}]: actions [{}]", actions.join(", "));
+                    }
+                    None => {
+                        let _ = writeln!(out, "  track [{deps}]: {}", body(&track.callback));
+                    }
+                }
+            }
+        }
+
         let _ = writeln!(out, "states:");
         for state in &self.states {
             let _ = writeln!(out, "  {}:", state.name);
             if !state.on.is_empty() {
                 let _ = writeln!(out, "    on:");
                 dump_events(&mut out, &state.on, "      ", &text);
+            }
+        }
+        let implementations = [
+            ("guards", &self.implementations.guards),
+            ("actions", &self.implementations.actions),
+            ("effects", &self.implementations.effects),
+        ];
+        for (kind, functions) in implementations {
+            if !functions.is_empty() {
+                let _ = writeln!(out, "{kind}:");
+                named(&mut out, "  ", functions);
             }
         }
         out

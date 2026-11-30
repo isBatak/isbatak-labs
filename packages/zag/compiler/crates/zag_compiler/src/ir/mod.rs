@@ -13,11 +13,19 @@ pub struct MachineIr {
     pub context: Option<ContextIr>,
     pub on: Vec<EventIr>,
     pub states: Vec<StateIr>,
+    pub computed: Vec<NamedFunctionIr>,
+    pub refs: Option<RefsIr>,
+    pub watch: Option<WatchIr>,
+    pub implementations: ImplementationsIr,
 }
 
 impl MachineIr {
     pub fn state(&self, name: &str) -> Option<&StateIr> {
         self.states.iter().find(|state| state.name == name)
+    }
+
+    pub fn computed(&self, name: &str) -> Option<&NamedFunctionIr> {
+        self.computed.iter().find(|computed| computed.name == name)
     }
 
     pub fn bindable(&self, key: &str) -> Option<&BindableIr> {
@@ -34,6 +42,63 @@ impl MachineIr {
 pub struct FunctionIr {
     pub span: Span,
     pub params: Vec<String>,
+    pub body: Span,
+    pub concise: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NamedFunctionIr {
+    pub name: String,
+    pub property: Span,
+    pub method: bool,
+    pub function: FunctionIr,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ImplementationsIr {
+    pub guards: Vec<NamedFunctionIr>,
+    pub actions: Vec<NamedFunctionIr>,
+    pub effects: Vec<NamedFunctionIr>,
+}
+
+impl ImplementationsIr {
+    pub fn guard(&self, name: &str) -> Option<&NamedFunctionIr> {
+        self.guards.iter().find(|guard| guard.name == name)
+    }
+
+    pub fn action(&self, name: &str) -> Option<&NamedFunctionIr> {
+        self.actions.iter().find(|action| action.name == name)
+    }
+
+    pub fn effect(&self, name: &str) -> Option<&NamedFunctionIr> {
+        self.effects.iter().find(|effect| effect.name == name)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RefsIr {
+    pub function: FunctionIr,
+    pub entries: Vec<RefEntry>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RefEntry {
+    pub key: String,
+    pub value: Span,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WatchIr {
+    pub function: FunctionIr,
+    pub tracks: Vec<TrackIr>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrackIr {
+    pub span: Span,
+    pub deps: Vec<Span>,
+    pub callback: FunctionIr,
+    pub actions: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
