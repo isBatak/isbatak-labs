@@ -1,0 +1,38 @@
+{
+  "name": "@isbatak/zag-compiler",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compiles Zag machines used from React into specialised inline hooks",
+  "keywords": [
+    "zag",
+    "compiler",
+    "react",
+    "oxc"
+  ],
+  "author": "Ivica Batinic <ivicabatinic123@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/isBatak/isbatak-labs/tree/main/packages/zag/compiler#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isBatak/isbatak-labs.git",
+    "directory": "packages/zag/compiler"
+  },
+  "bugs": {
+    "url": "https://github.com/isBatak/isbatak-labs/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "build:native": "node scripts/build-native.ts",
+    "test": "pnpm test:rust && vitest run",
+    "test:rust": "cargo test --workspace",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@zag-js/core": "catalog:",
+    "@zag-js/popover": "catalog:",
+    "@zag-js/tabs": "catalog:",
+    "@zag-js/tooltip": "catalog:",
+    "vitest": "catalog:"
+  }
+}

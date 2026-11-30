@@ -111,6 +111,12 @@ catalogs:
     '@zag-js/svelte':
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
+    '@zag-js/tabs':
+      specifier: 2.0.0-next.3
+      version: 2.0.0-next.3
+    '@zag-js/tooltip':
+      specifier: 2.0.0-next.3
+      version: 2.0.0-next.3
     '@zag-js/types':
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
@@ -1511,7 +1517,7 @@ importers:
         version: link:../tools/sourcery
       '@pandacss/dev':
         specifier: 'catalog:'
-        version: 2.6.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)(postcss@8.5.32)
+        version: 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(postcss@8.5.32)
       '@pandacss/preset-base':
         specifier: 'catalog:'
         version: 2.6.0
@@ -1737,6 +1743,27 @@ importers:
       '@zag-js/vanilla':
         specifier: 'catalog:'
         version: 2.0.0-next.3
+
+  packages/zag/compiler:
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 25.9.5
+      '@zag-js/core':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/popover':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/tabs':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/tooltip':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@25.9.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
 
   packages/zag/lit:
     dependencies:
@@ -9272,7 +9299,6 @@ snapshots:
     dependencies:
       '@emnapi/wasi-threads': 1.2.1
       tslib: 2.8.1
-    optional: true
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -9291,7 +9317,6 @@ snapshots:
   '@emnapi/runtime@1.9.2':
     dependencies:
       tslib: 2.8.1
-    optional: true
 
   '@emnapi/runtime@2.0.0-beta.2':
     dependencies:
@@ -9300,7 +9325,6 @@ snapshots:
   '@emnapi/wasi-threads@1.2.1':
     dependencies:
       tslib: 2.8.1
-    optional: true
 
   '@emnapi/wasi-threads@1.2.2':
     dependencies:
@@ -10021,7 +10045,6 @@ snapshots:
       '@emnapi/core': 1.9.2
       '@emnapi/runtime': 1.9.2
       '@tybys/wasm-util': 0.10.4
-    optional: true
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
@@ -10322,6 +10345,22 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
+  '@pandacss/cli@2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)':
+    dependencies:
+      '@clack/prompts': 1.7.0
+      '@pandacss/compiler': 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
+      '@pandacss/compiler-shared': 2.6.0
+      '@pandacss/config': 2.6.0
+      '@pandacss/types': 2.6.0
+      '@parcel/watcher': 2.5.6
+      citty: 0.2.2
+      fflate: 0.8.3
+      picocolors: 1.1.1
+      string-width: 7.2.0
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+
   '@pandacss/cli@2.6.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
       '@clack/prompts': 1.7.0
@@ -10385,6 +10424,25 @@ snapshots:
       - '@emnapi/core'
       - '@emnapi/runtime'
 
+  '@pandacss/compiler@2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)':
+    dependencies:
+      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
+      '@pandacss/compiler-shared': 2.6.0
+      '@pandacss/config': 2.6.0
+      '@pandacss/types': 2.6.0
+    optionalDependencies:
+      '@pandacss/compiler-darwin-arm64': 2.6.0
+      '@pandacss/compiler-darwin-x64': 2.6.0
+      '@pandacss/compiler-linux-arm64-gnu': 2.6.0
+      '@pandacss/compiler-linux-arm64-musl': 2.6.0
+      '@pandacss/compiler-linux-x64-gnu': 2.6.0
+      '@pandacss/compiler-linux-x64-musl': 2.6.0
+      '@pandacss/compiler-win32-arm64-msvc': 2.6.0
+      '@pandacss/compiler-win32-x64-msvc': 2.6.0
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+
   '@pandacss/compiler@2.6.0(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
     dependencies:
       '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
@@ -10422,6 +10480,19 @@ snapshots:
       '@pandacss/compiler': 2.6.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
       '@pandacss/config': 2.6.0
       '@pandacss/postcss': 2.6.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(postcss@8.5.32)
+      '@pandacss/types': 2.6.0
+    optionalDependencies:
+      postcss: 8.5.32
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+
+  '@pandacss/dev@2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(postcss@8.5.32)':
+    dependencies:
+      '@pandacss/cli': 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
+      '@pandacss/compiler': 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
+      '@pandacss/config': 2.6.0
+      '@pandacss/postcss': 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(postcss@8.5.32)
       '@pandacss/types': 2.6.0
     optionalDependencies:
       postcss: 8.5.32
@@ -10467,6 +10538,15 @@ snapshots:
   '@pandacss/postcss@2.6.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)(postcss@8.5.32)':
     dependencies:
       '@pandacss/compiler': 2.6.0(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
+      '@pandacss/compiler-shared': 2.6.0
+      postcss: 8.5.32
+    transitivePeerDependencies:
+      - '@emnapi/core'
+      - '@emnapi/runtime'
+
+  '@pandacss/postcss@2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)(postcss@8.5.32)':
+    dependencies:
+      '@pandacss/compiler': 2.6.0(@emnapi/core@1.9.2)(@emnapi/runtime@1.9.2)
       '@pandacss/compiler-shared': 2.6.0
       postcss: 8.5.32
     transitivePeerDependencies:

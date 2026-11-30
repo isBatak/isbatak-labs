@@ -15,3 +15,21 @@
   target/debug/libzag_compiler_napi.dylib; copying it to a .node file and require()-ing it works
   (`version()` returns "0.0.0"). packages/zag/compiler/.gitignore ignores target and *.node.
 - No package.json yet, so pnpm ignores the folder; the next item adds it.
+
+## Iteration 2: package.json and catalog (done)
+
+- packages/zag/compiler/package.json is `@isbatak/zag-compiler`, private, version 0.0.0. Scripts: `build:native`
+  (node scripts/build-native.ts; release by default, `--debug` for a debug build), `test:rust` (cargo test
+  --workspace), `test` (test:rust then vitest run), `typecheck` (tsc --noEmit over scripts and tests).
+- build-native.ts runs `cargo build -p zag_compiler_napi` and copies the cdylib to
+  `zag-compiler.<platform>-<arch>.node` in the package root (ignored by the `*.node` rule). `require()` of it returns
+  `version() === "0.0.0"`. The napi item should load that filename from its JS entry.
+- tsconfig sets `allowImportingTsExtensions` so scripts can import .ts files when needed.
+- Catalog now has every M1 and M2 machine at 2.0.0-next.3: tabs, popover, tooltip, accordion, checkbox, switch,
+  toggle-group, menu, select, combobox, dialog. `@zag-js/dismissable` stays an override at 2.0.0-next.4 (outside the
+  catalog block; don't fold it in).
+- @zag-js/core, tabs, popover and tooltip are devDependencies of the compiler package so the machine loader can resolve
+  them from packages/zag/compiler with oxc_resolver. tests/catalog.test.ts checks they resolve to 2.0.0-next.3. Add
+  the M2 machines as devDependencies when their items start.
+- Root `pnpm test` (turbo) now runs cargo test through this package's `test` script, so it needs cargo on PATH.
+- zsh does not word-split `$F`; pass file lists to oxlint/oxfmt literally or it reports "No files found to lint".

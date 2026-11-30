@@ -1,0 +1,8 @@
+import { createRequire } from "node:module"
+
+const require = createRequire(import.meta.url)
+
+test.each(["@zag-js/tabs", "@zag-js/popover", "@zag-js/tooltip"])("%s resolves to the catalog version", (name) => {
+  const manifest = require(`${name}/package.json`) as { version: string }
+  expect(manifest.version).toBe("2.0.0-next.3")
+})

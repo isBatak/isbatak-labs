@@ -41,19 +41,28 @@ catalog:
   "@pandacss/transformer": 2.6.0
   "@pandacss/types": 2.6.0
   "@pandacss/vite": 2.6.0
+  "@zag-js/accordion": 2.0.0-next.3
   "@zag-js/anatomy": 2.0.0-next.3
   "@zag-js/checkbox": 2.0.0-next.3
   "@zag-js/collection": 2.0.0-next.3
+  "@zag-js/combobox": 2.0.0-next.3
   "@zag-js/core": 2.0.0-next.3
   "@zag-js/date-input": 2.0.0-next.3
+  "@zag-js/dialog": 2.0.0-next.3
   "@zag-js/dom-query": 2.0.0-next.3
   "@zag-js/focus-visible": 2.0.0-next.3
+  "@zag-js/menu": 2.0.0-next.3
   "@zag-js/popover": 2.0.0-next.3
   "@zag-js/preact": 2.0.0-next.3
   "@zag-js/react": 2.0.0-next.3
+  "@zag-js/select": 2.0.0-next.3
   "@zag-js/solid": 2.0.0-next.3
   "@zag-js/store": 2.0.0-next.3
   "@zag-js/svelte": 2.0.0-next.3
+  "@zag-js/switch": 2.0.0-next.3
+  "@zag-js/tabs": 2.0.0-next.3
+  "@zag-js/toggle-group": 2.0.0-next.3
+  "@zag-js/tooltip": 2.0.0-next.3
   "@zag-js/types": 2.0.0-next.3
   "@zag-js/utils": 2.0.0-next.3
   "@zag-js/vanilla": 2.0.0-next.3
