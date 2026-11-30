@@ -214,3 +214,36 @@
   hover-card, ... `setOpen`), never inside machine implementations in scope.
 - Dump prints `sends: [A | B replaces "open", dynamic]` and `timers: [setTimeout(prop("openDelay"))]` under each
   action/guard/computed, free-form track callback and effect. Popover and tooltip snapshots updated.
+
+## Iteration 9: unsupported-construct detection (done)
+
+- Audit of ir/build.rs for panics and silent misrepresentation. Fixed:
+  - `build_machine_ir_from_source` slices with `source.get(..)`; a span out of range, reversed or off a UTF-8 boundary
+    is an `Invariant` diagnostic instead of a panic. If the builder ever returns no IR without a diagnostic, it emits
+    an `Invariant` ("machine IR was not built and no diagnostic says why"), so `Err` is never empty.
+  - `properties()` rejects getters/setters (`PropertyKind::Get/Set`; a getter in `actions` used to be taken as the
+    action itself) and duplicate keys ("duplicate key \"x\" in states"); duplicate states/events/implementations
+    used to make `ir.state(name)` pick the wrong one, while JS keeps the last. Props' return object also rejects
+    getters (its own loop; duplicates there are left to JS semantics since codegen re-emits the object).
+  - Parameters are checked against what @zag-js/react 2.0.0-next.3 machine.mjs actually passes. Constants in
+    build.rs: PARAMS (guards, actions, watch, inline guards: state context event prop send action guard track refs
+    computed flush scope choose), EFFECT_PARAMS (+ watchEffect), PROPS_PARAMS (props scope), CONTEXT_PARAMS (prop
+    bindable scope flush getContext getComputed getRefs getEvent), COMPUTED_PARAMS (context event prop refs scope
+    computed), INITIAL_STATE_PARAMS (prop), REFS_PARAMS (prop context). `function_ir`, `named_functions(_with)` and
+    `params` now take an `allowed` list; track callbacks and watchEffect setups pass `&[]`. Default parameter values
+    (`({ prop } = {})`) are a diagnostic.
+  - `this`, `super` and `arguments` in any function the IR captures (ReceiverFinder; stops at non-arrow functions and
+    classes, which bind their own) are a diagnostic, since codegen inlines bodies and would change what they refer to.
+  - Inline guard functions now go through `function` + `function_ir` for validation (async, non-destructured or
+    unknown params, `this`); the IR still stores only `GuardIr::Inline(span)`.
+  - The bindable factory's silent `?` on a bodiless arrow now reports a diagnostic.
+- tests/unsupported.rs: hand-written machines for each new diagnostic, invariant spans (out of range, reversed,
+  mid-codepoint), and a sweep that builds tabs/popover/tooltip from truncated and shifted config spans and asserts it
+  never panics and never returns an empty Err.
+- Not covered by the IR yet, for codegen to handle: free module-level identifiers referenced by implementations
+  (`dom.getTriggerEl`, imported helpers from @zag-js/dom-query, local consts). The IR stores bodies as spans, so codegen
+  must resolve every free identifier in a spliced body against the machine module's top-level scope and import or copy
+  it (oxc_semantic over the machine module is the natural tool). Local shadowing of `send`/`setTimeout` still makes
+  CallFinder over-report; harmless until codegen relies on it.
+- M2 machines were not rebuilt against the new parameter check (they are not devDependencies yet); expect the M2
+  items to surface any param the check is too strict about. Widen the constants only if the runtime passes it.

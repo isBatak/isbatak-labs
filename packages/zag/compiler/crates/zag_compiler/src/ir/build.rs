@@ -1,8 +1,9 @@
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression,
-    BindingPattern, CallExpression, Expression, FormalParameters, Function, FunctionBody,
-    ObjectExpression, ObjectProperty, ObjectPropertyKind, ReturnStatement, Statement,
+    BindingPattern, CallExpression, Class, Expression, FormalParameters, Function, FunctionBody,
+    IdentifierReference, ObjectExpression, ObjectProperty, ObjectPropertyKind, PropertyKind,
+    ReturnStatement, Statement, Super, ThisExpression,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -19,6 +20,41 @@ use super::{
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::machine_loader::{LoadedMachine, SUPPORTED_CORE_VERSION};
 
+const PARAMS: &[&str] = &[
+    "state", "context", "event", "prop", "send", "action", "guard", "track", "refs", "computed",
+    "flush", "scope", "choose",
+];
+const EFFECT_PARAMS: &[&str] = &[
+    "state",
+    "context",
+    "event",
+    "prop",
+    "send",
+    "action",
+    "guard",
+    "track",
+    "refs",
+    "computed",
+    "flush",
+    "scope",
+    "choose",
+    "watchEffect",
+];
+const PROPS_PARAMS: &[&str] = &["props", "scope"];
+const CONTEXT_PARAMS: &[&str] = &[
+    "prop",
+    "bindable",
+    "scope",
+    "flush",
+    "getContext",
+    "getComputed",
+    "getRefs",
+    "getEvent",
+];
+const COMPUTED_PARAMS: &[&str] = &["context", "event", "prop", "refs", "scope", "computed"];
+const INITIAL_STATE_PARAMS: &[&str] = &["prop"];
+const REFS_PARAMS: &[&str] = &["prop", "context"];
+
 pub fn build_machine_ir(machine: &LoadedMachine) -> Result<MachineIr, Vec<Diagnostic>> {
     build_machine_ir_from_source(&machine.machine_module.source, machine.machine_config)
 }
@@ -28,7 +64,13 @@ pub fn build_machine_ir_from_source(
     config: Span,
 ) -> Result<MachineIr, Vec<Diagnostic>> {
     let allocator = Allocator::default();
-    let slice = &source[config.start as usize..config.end as usize];
+    let Some(slice) = source.get(config.start as usize..config.end as usize) else {
+        return Err(vec![Diagnostic::new(
+            DiagnosticCode::Invariant,
+            "machine config span is outside the machine module",
+            config,
+        )]);
+    };
     let expression = Parser::new(&allocator, slice, SourceType::mjs())
         .parse_expression()
         .map_err(|errors| {
@@ -45,7 +87,13 @@ pub fn build_machine_ir_from_source(
     let ir = builder.machine(&expression, config);
     match ir {
         Some(ir) if builder.diagnostics.is_empty() => Ok(ir),
-        _ => Err(builder.diagnostics),
+        Some(_) => Err(builder.diagnostics),
+        None if builder.diagnostics.is_empty() => Err(vec![Diagnostic::new(
+            DiagnosticCode::Invariant,
+            "machine IR was not built and no diagnostic says why",
+            config,
+        )]),
+        None => Err(builder.diagnostics),
     }
 }
 
@@ -120,7 +168,9 @@ impl Builder {
                 "context" => context = self.context(&property.value),
                 "on" => on = self.transition_map(&property.value),
                 "states" => states = self.states(&property.value),
-                "computed" => computed = self.named_functions(&property.value, "computed"),
+                "computed" => {
+                    computed = self.named_functions(&property.value, "computed", COMPUTED_PARAMS);
+                }
                 "refs" => refs = self.refs(&property.value),
                 "watch" => watch = self.watch(&property.value),
                 "implementations" => implementations = self.implementations(&property.value),
@@ -254,10 +304,21 @@ impl Builder {
         object: &'b ObjectExpression<'a>,
         what: &str,
     ) -> Vec<(String, &'b ObjectProperty<'a>)> {
-        let mut properties = Vec::new();
+        let mut properties: Vec<(String, &'b ObjectProperty<'a>)> = Vec::new();
         for kind in &object.properties {
             match kind {
+                ObjectPropertyKind::ObjectProperty(property)
+                    if property.kind != PropertyKind::Init =>
+                {
+                    self.unsupported(format!("getter or setter in {what}"), property.span);
+                }
                 ObjectPropertyKind::ObjectProperty(property) => match property_key(property) {
+                    Some(key) if properties.iter().any(|(seen, _)| *seen == key) => {
+                        self.unsupported(
+                            format!("duplicate key \"{key}\" in {what}"),
+                            property.span,
+                        );
+                    }
                     Some(key) => properties.push((key, &**property)),
                     None => self.unsupported(format!("computed key in {what}"), property.span),
                 },
@@ -305,7 +366,12 @@ impl Builder {
         parts
     }
 
-    fn params(&mut self, params: &FormalParameters<'_>, what: &str) -> Vec<String> {
+    fn params(
+        &mut self,
+        params: &FormalParameters<'_>,
+        what: &str,
+        allowed: &[&str],
+    ) -> Vec<String> {
         let mut names = Vec::new();
         if params.rest.is_some() || params.items.len() > 1 {
             self.unsupported(format!("{what} with more than one parameter"), params.span);
@@ -314,6 +380,12 @@ impl Builder {
         let Some(param) = params.items.first() else {
             return names;
         };
+        if let Some(initializer) = &param.initializer {
+            self.unsupported(
+                format!("default value for {what} parameter"),
+                initializer.span(),
+            );
+        }
         let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
             self.unsupported(
                 format!("{what} parameter that is not destructured"),
@@ -329,6 +401,14 @@ impl Builder {
                 .then(|| property.key.static_name())
                 .flatten();
             match (key, &property.value) {
+                (Some(key), BindingPattern::BindingIdentifier(id))
+                    if id.name == key.as_ref() && !allowed.contains(&key.as_ref()) =>
+                {
+                    self.unsupported(
+                        format!("parameter \"{key}\" in {what}, which the runtime does not pass"),
+                        property.span,
+                    );
+                }
                 (Some(key), BindingPattern::BindingIdentifier(id)) if id.name == key.as_ref() => {
                     names.push(key.to_string());
                 }
@@ -341,7 +421,13 @@ impl Builder {
         names
     }
 
-    fn function_ir(&mut self, parts: &FunctionParts<'_, '_>, what: &str) -> FunctionIr {
+    fn function_ir(
+        &mut self,
+        parts: &FunctionParts<'_, '_>,
+        what: &str,
+        allowed: &[&str],
+    ) -> FunctionIr {
+        self.check_receiver(parts, what);
         let mut calls = CallFinder::default();
         let (body, concise) = match parts.body {
             Body::Expression(expression) => {
@@ -355,7 +441,7 @@ impl Builder {
         };
         FunctionIr {
             span: self.abs(parts.span),
-            params: self.params(parts.params, what),
+            params: self.params(parts.params, what, allowed),
             body: self.abs(body),
             concise,
             sends: calls
@@ -375,14 +461,31 @@ impl Builder {
         }
     }
 
-    fn named_functions(&mut self, expression: &Expression<'_>, what: &str) -> Vec<NamedFunctionIr> {
-        self.named_functions_with(expression, what, |_, named, _| named)
+    fn check_receiver(&mut self, parts: &FunctionParts<'_, '_>, what: &str) {
+        let mut finder = ReceiverFinder::default();
+        match parts.body {
+            Body::Expression(expression) => finder.visit_expression(expression),
+            Body::Block(body) => finder.visit_function_body(body),
+        }
+        for (name, span) in finder.found {
+            self.unsupported(format!("{name} in {what}"), span);
+        }
+    }
+
+    fn named_functions(
+        &mut self,
+        expression: &Expression<'_>,
+        what: &str,
+        allowed: &[&str],
+    ) -> Vec<NamedFunctionIr> {
+        self.named_functions_with(expression, what, allowed, |_, named, _| named)
     }
 
     fn named_functions_with<T>(
         &mut self,
         expression: &Expression<'_>,
         what: &str,
+        allowed: &[&str],
         mut map: impl FnMut(&mut Self, NamedFunctionIr, &FunctionParts<'_, '_>) -> T,
     ) -> Vec<T> {
         let Expression::ObjectExpression(object) = expression.without_parentheses() else {
@@ -398,7 +501,7 @@ impl Builder {
             let Some(parts) = self.function(&property.value, &what) else {
                 continue;
             };
-            let function = self.function_ir(&parts, &what);
+            let function = self.function_ir(&parts, &what, allowed);
             let named = NamedFunctionIr {
                 name,
                 property: self.abs(property.span),
@@ -421,13 +524,20 @@ impl Builder {
         };
         for (key, property) in self.properties(object, "implementations") {
             match key.as_str() {
-                "guards" => implementations.guards = self.named_functions(&property.value, "guard"),
+                "guards" => {
+                    implementations.guards = self.named_functions(&property.value, "guard", PARAMS);
+                }
                 "actions" => {
-                    implementations.actions = self.named_functions(&property.value, "action");
+                    implementations.actions =
+                        self.named_functions(&property.value, "action", PARAMS);
                 }
                 "effects" => {
-                    implementations.effects =
-                        self.named_functions_with(&property.value, "effect", Self::effect);
+                    implementations.effects = self.named_functions_with(
+                        &property.value,
+                        "effect",
+                        EFFECT_PARAMS,
+                        Self::effect,
+                    );
                 }
                 key => self.unsupported(format!("implementations key \"{key}\""), property.span),
             }
@@ -437,7 +547,7 @@ impl Builder {
 
     fn refs(&mut self, expression: &Expression<'_>) -> Option<RefsIr> {
         let parts = self.function(expression, "refs")?;
-        let function = self.function_ir(&parts, "refs");
+        let function = self.function_ir(&parts, "refs", REFS_PARAMS);
         let returned = self.returned(&parts, "refs")?;
         if let Some(first) = returned.prelude.first() {
             self.diagnostics.push(Diagnostic::unsupported_construct(
@@ -465,7 +575,7 @@ impl Builder {
 
     fn watch(&mut self, expression: &Expression<'_>) -> Option<WatchIr> {
         let parts = self.function(expression, "watch")?;
-        let function = self.function_ir(&parts, "watch");
+        let function = self.function_ir(&parts, "watch", PARAMS);
         let Body::Block(body) = parts.body else {
             self.diagnostics.push(Diagnostic::unsupported_construct(
                 "watch with an expression body",
@@ -522,7 +632,7 @@ impl Builder {
             return None;
         }
         let actions = self.track_actions(&parts);
-        let callback = self.function_ir(&parts, "track callback");
+        let callback = self.function_ir(&parts, "track callback", &[]);
         Some(TrackIr {
             span: self.abs(call.span),
             deps: dep_spans,
@@ -628,7 +738,7 @@ impl Builder {
             return None;
         }
         let setup_returns = returns_value(&parts);
-        let setup = self.function_ir(&parts, "watchEffect setup");
+        let setup = self.function_ir(&parts, "watchEffect setup", &[]);
         Some(WatchEffectIr {
             span: self.abs(call.span),
             deps,
@@ -693,7 +803,7 @@ impl Builder {
 
     fn props(&mut self, expression: &Expression<'_>) -> Option<PropsIr> {
         let parts = self.function(expression, "props")?;
-        let function = self.function_ir(&parts, "props");
+        let function = self.function_ir(&parts, "props", PROPS_PARAMS);
         let returned = self.returned(&parts, "props")?;
         let Expression::ObjectExpression(object) = returned.value else {
             self.unsupported(
@@ -719,6 +829,10 @@ impl Builder {
                     spread = Some(self.abs(element.span));
                 }
                 ObjectPropertyKind::ObjectProperty(property) => {
+                    if property.kind != PropertyKind::Init {
+                        self.unsupported("getter or setter in props", property.span);
+                        continue;
+                    }
                     let Some(key) = property_key(property) else {
                         self.unsupported("computed key in props", property.span);
                         continue;
@@ -749,7 +863,7 @@ impl Builder {
 
     fn initial_state(&mut self, expression: &Expression<'_>) -> Option<InitialState> {
         let parts = self.function(expression, "initialState")?;
-        let function = self.function_ir(&parts, "initialState");
+        let function = self.function_ir(&parts, "initialState", INITIAL_STATE_PARAMS);
         let literal = match parts.body {
             Body::Expression(expression) => string_literal(expression),
             Body::Block(body) => match body.statements.as_slice() {
@@ -767,7 +881,7 @@ impl Builder {
 
     fn context(&mut self, expression: &Expression<'_>) -> Option<ContextIr> {
         let parts = self.function(expression, "context")?;
-        let function = self.function_ir(&parts, "context");
+        let function = self.function_ir(&parts, "context", CONTEXT_PARAMS);
         let returned = self.returned(&parts, "context")?;
         if let Some(first) = returned.prelude.first() {
             self.diagnostics.push(Diagnostic::unsupported_construct(
@@ -813,13 +927,21 @@ impl Builder {
             );
             return None;
         };
+        let body = match &factory.body {
+            ArrowFunctionBody::FunctionBody(body) => Some(Body::Block(body)),
+            body => body.as_expression().map(Body::Expression),
+        };
+        let Some(body) = body else {
+            self.unsupported(
+                format!("bindable \"{key}\" factory without a body"),
+                factory.span,
+            );
+            return None;
+        };
         let factory_parts = FunctionParts {
             span: factory.span,
             params: &factory.params,
-            body: match &factory.body {
-                ArrowFunctionBody::FunctionBody(body) => Body::Block(body),
-                body => Body::Expression(body.as_expression()?),
-            },
+            body,
         };
         if !factory.params.items.is_empty() || factory.r#async {
             self.unsupported(
@@ -1124,6 +1246,8 @@ impl Builder {
         match expression {
             Expression::StringLiteral(literal) => Some(GuardIr::Named(literal.value.to_string())),
             Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_) => {
+                let parts = self.function(expression, "inline guard")?;
+                self.function_ir(&parts, "inline guard", PARAMS);
                 Some(GuardIr::Inline(self.abs(expression.span())))
             }
             Expression::CallExpression(call) => self.guard_combinator(call),
@@ -1133,6 +1257,31 @@ impl Builder {
             }
         }
     }
+}
+
+#[derive(Default)]
+struct ReceiverFinder {
+    found: Vec<(&'static str, Span)>,
+}
+
+impl<'a> Visit<'a> for ReceiverFinder {
+    fn visit_this_expression(&mut self, this: &ThisExpression) {
+        self.found.push(("this", this.span));
+    }
+
+    fn visit_super(&mut self, sup: &Super) {
+        self.found.push(("super", sup.span));
+    }
+
+    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+        if id.name == "arguments" {
+            self.found.push(("arguments", id.span));
+        }
+    }
+
+    fn visit_function(&mut self, _function: &Function<'a>, _flags: ScopeFlags) {}
+
+    fn visit_class(&mut self, _class: &Class<'a>) {}
 }
 
 fn returns_value(parts: &FunctionParts<'_, '_>) -> bool {
