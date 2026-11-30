@@ -1,5 +1,6 @@
 pub mod diagnostics;
 pub mod directives;
+pub mod ir;
 pub mod machine_loader;
 
 pub use diagnostics::{
@@ -8,7 +9,10 @@ pub use diagnostics::{
 pub use directives::{
     USE_NO_ZAG, arrow_opts_out, function_opts_out, has_use_no_zag, module_opts_out,
 };
-
+pub use ir::{
+    BindableIr, ContextIr, EventIr, FunctionIr, GuardIr, InitialState, MachineIr, PropEntry,
+    PropsIr, StateIr, TransitionIr, build_machine_ir, build_machine_ir_from_source,
+};
 pub use machine_loader::{
     LoadedMachine, MachineLoader, SUPPORTED_CORE_VERSION, SourceModule, ZAG_CORE,
 };

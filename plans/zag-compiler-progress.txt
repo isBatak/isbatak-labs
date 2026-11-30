@@ -87,3 +87,34 @@
 - Tests write throwaway packages to `std::env::temp_dir()` (per-pid dir, removed on Drop) for star exports, arrow
   connect, wrong core version, missing package/export, and non-createMachine machines.
 - oxc_resolver 11.24.3 (rust-version 1.95) works with the Homebrew 1.96 toolchain.
+
+## Iteration 5: IR for props, context, initialState, states, transitions (done)
+
+- crates/zag_compiler/src/ir/{mod,build,dump}.rs. `build_machine_ir(&LoadedMachine)` or
+  `build_machine_ir_from_source(source, config_span)` → `Result<MachineIr, Vec<Diagnostic>>`. It parses only the
+  config slice with `parse_expression` and shifts every span by `config.start`, so all IR spans index into
+  `machine_module.source` (use `SourceModule::slice`). The IR owns no arena data: names are Strings, code is Spans.
+- `MachineIr { config, props: Option<PropsIr>, initial_state, context: Option<ContextIr>, on: Vec<EventIr>, states }`.
+  `FunctionIr { span, params }` where params are the destructured names (`({ prop, bindable })` → ["prop",
+  "bindable"]); renamed/nested/rest params are a diagnostic. Lookups: `ir.state(name)`, `ir.bindable(key)`.
+- PropsIr: `prelude` (statement spans before the final return; tooltip has `ensureProps` and consts there),
+  `defaults` (entries before `...props`), `spread`, `overrides` (after it; popover/tooltip `positioning`).
+  `PropEntry { key, property, value, method }`; tabs `navigate(details) {}` is a method entry.
+- InitialState: `Static { state, function }` when the body is one `return "x"` / concise string, else `Dynamic`.
+- BindableIr: default_value/value/on_change/is_equal/hash as value spans, `sync: bool` (literal only),
+  `controlled_by: Some("value")` when `value: prop("value")` exactly. `debug` is ignored. Context and bindable
+  factories must be a bare `return {..}`/concise object; prelude statements are a diagnostic.
+- Transitions: `EventIr { event, transitions }` (single object or array both become a Vec, order kept),
+  `TransitionIr { span, target, actions: Vec<String>, guard: Option<GuardIr>, reenter }`.
+  `GuardIr::Named | Inline(span)`; a call guard (`and(...)`, `not(...)`) is currently an "unsupported construct:
+  guard combinator" diagnostic, so tooltip does NOT build yet. The combinators item must add GuardIr variants and
+  resolve `createGuards()` bindings. Non-string actions (e.g. `choose`) are likewise a diagnostic for now.
+- Keys owned by later items are skipped silently: machine `refs, watch, computed, implementations, entry, exit,
+  effects`; state `entry, exit, effects, tags` (LATER_MACHINE_KEYS / LATER_STATE_KEYS in build.rs). Remove each from
+  those lists when its item fills it in. Unknown keys and nested states (`states`/`initial`/`id` inside a state) are
+  diagnostics. Targets must name a top-level state (checked for transitions and a static initialState).
+- Builder collects every diagnostic (never panics) and returns Err if any. Hand-written machines in tests use
+  `build_machine_ir_from_source` over `var machine = createMachine({...});`.
+- Dump: `MachineIr::dump(source)` with whitespace-collapsed source text; snapshots ir__dumps_tabs and
+  ir__dumps_popover. Zag core `Transition` has only target/actions/guard/reenter; `BindableParams` has
+  defaultValue/value/hash/isEqual/onChange/debug/sync (types.d.mts in @zag-js/core).

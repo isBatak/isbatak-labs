@@ -1,0 +1,119 @@
+use std::fmt::Write;
+
+use oxc_span::Span;
+
+use super::{EventIr, FunctionIr, GuardIr, InitialState, MachineIr, PropEntry};
+
+impl MachineIr {
+    pub fn dump(&self, source: &str) -> String {
+        let text = |span: Span| {
+            source[span.start as usize..span.end as usize]
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        let params = |function: &FunctionIr| match function.params.as_slice() {
+            [] => "()".to_string(),
+            names => format!("({{ {} }})", names.join(", ")),
+        };
+        let entry = |entry: &PropEntry| {
+            if entry.method {
+                text(entry.property)
+            } else {
+                format!("{}: {}", entry.key, text(entry.value))
+            }
+        };
+        let mut out = String::new();
+
+        match &self.initial_state {
+            InitialState::Static { state, function } => {
+                let _ = writeln!(out, "initialState{}: {state}", params(function));
+            }
+            InitialState::Dynamic { function } => {
+                let _ = writeln!(out, "initialState{}: dynamic", params(function));
+                let _ = writeln!(out, "  {}", text(function.span));
+            }
+        }
+
+        if let Some(props) = &self.props {
+            let _ = writeln!(out, "props{}:", params(&props.function));
+            for statement in &props.prelude {
+                let _ = writeln!(out, "  prelude: {}", text(*statement));
+            }
+            for prop in &props.defaults {
+                let _ = writeln!(out, "  default {}", entry(prop));
+            }
+            if let Some(spread) = props.spread {
+                let _ = writeln!(out, "  {}", text(spread));
+            }
+            for prop in &props.overrides {
+                let _ = writeln!(out, "  override {}", entry(prop));
+            }
+        }
+
+        if let Some(context) = &self.context {
+            let _ = writeln!(out, "context{}:", params(&context.function));
+            for bindable in &context.bindables {
+                let _ = writeln!(out, "  {}:", bindable.key);
+                let fields = [
+                    ("defaultValue", bindable.default_value),
+                    ("value", bindable.value),
+                    ("onChange", bindable.on_change),
+                    ("isEqual", bindable.is_equal),
+                    ("hash", bindable.hash),
+                ];
+                for (name, span) in fields {
+                    if let Some(span) = span {
+                        let _ = writeln!(out, "    {name}: {}", text(span));
+                    }
+                }
+                if let Some(prop) = &bindable.controlled_by {
+                    let _ = writeln!(out, "    controlled by prop \"{prop}\"");
+                }
+                if bindable.sync {
+                    let _ = writeln!(out, "    sync");
+                }
+            }
+        }
+
+        if !self.on.is_empty() {
+            let _ = writeln!(out, "on:");
+            dump_events(&mut out, &self.on, "  ", &text);
+        }
+
+        let _ = writeln!(out, "states:");
+        for state in &self.states {
+            let _ = writeln!(out, "  {}:", state.name);
+            if !state.on.is_empty() {
+                let _ = writeln!(out, "    on:");
+                dump_events(&mut out, &state.on, "      ", &text);
+            }
+        }
+        out
+    }
+}
+
+fn dump_events(out: &mut String, events: &[EventIr], indent: &str, text: &dyn Fn(Span) -> String) {
+    for event in events {
+        let _ = writeln!(out, "{indent}{}:", event.event);
+        for transition in &event.transitions {
+            let mut parts = Vec::new();
+            if let Some(guard) = &transition.guard {
+                parts.push(match guard {
+                    GuardIr::Named(name) => format!("guard {name}"),
+                    GuardIr::Inline(span) => format!("guard {}", text(*span)),
+                });
+            }
+            if let Some(target) = &transition.target {
+                parts.push(format!("target {target}"));
+            }
+            if transition.reenter {
+                parts.push("reenter".to_string());
+            }
+            if !transition.actions.is_empty() {
+                parts.push(format!("actions [{}]", transition.actions.join(", ")));
+            }
+            let _ = writeln!(out, "{indent}  - {}", parts.join("; "));
+        }
+    }
+}

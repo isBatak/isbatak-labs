@@ -1,0 +1,53 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+assertion_line: 46
+expression: "dump(\"@zag-js/popover\")"
+---
+initialState({ prop }): dynamic
+  ({ prop }) { const open = prop("open") || prop("defaultOpen"); return open ? "open" : "closed"; }
+props({ props }):
+  default closeOnInteractOutside: true
+  default closeOnEscape: true
+  default autoFocus: true
+  default modal: false
+  default restoreFocus: true
+  ...props
+  override positioning: { placement: "bottom", ...props.positioning }
+context({ bindable, prop, scope }):
+  layer:
+    defaultValue: null
+  currentPlacement:
+    defaultValue: void 0
+  renderedElements:
+    defaultValue: { title: true, description: true }
+  triggerValue:
+    defaultValue: prop("defaultTriggerValue") ?? null
+    value: prop("triggerValue")
+    onChange: (value) { const onTriggerValueChange = prop("onTriggerValueChange"); if (!onTriggerValueChange) return; const triggerElement = dom.getActiveTriggerEl(scope, value); onTriggerValueChange({ value, triggerElement }); }
+    controlled by prop "triggerValue"
+on:
+  TRIGGER_VALUE.SET:
+    - actions [setTriggerValue, reposition]
+states:
+  closed:
+    on:
+      CONTROLLED.OPEN:
+        - target open; actions [setInitialFocus]
+      TOGGLE:
+        - guard isOpenControlled; actions [invokeOnOpen, setTriggerValue]
+        - target open; actions [invokeOnOpen, setTriggerValue, setInitialFocus]
+      OPEN:
+        - guard isOpenControlled; actions [invokeOnOpen, setTriggerValue]
+        - target open; actions [invokeOnOpen, setTriggerValue, setInitialFocus]
+  open:
+    on:
+      CONTROLLED.CLOSE:
+        - target closed; actions [setFinalFocus]
+      CLOSE:
+        - guard isOpenControlled; actions [invokeOnClose]
+        - target closed; actions [invokeOnClose, setFinalFocus]
+      TOGGLE:
+        - guard isOpenControlled; actions [invokeOnClose]
+        - target closed; actions [invokeOnClose]
+      POSITIONING.SET:
+        - actions [reposition]
