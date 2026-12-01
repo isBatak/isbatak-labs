@@ -558,3 +558,27 @@
     now taken at rest. Popover/tooltip will rely on this too (presence animations).
 - Verified stable: 6 consecutive `--project browser` runs, all 16 browser tests green.
 - oxlint ignores packages/zag/compiler/tests/** ("No files found to lint"); oxfmt runs on them.
+
+## Iteration 18: React Compiler test (done)
+
+- New deps: `oxc-transform-react: ~0.156.0` in the catalog (pinned to 0.156 because @vitejs/plugin-react 6.3.0 peers on
+  `>=0.152.0 <0.157.0`), plus `@vitejs/plugin-react` and `oxc-transform-react` as dev deps of @isbatak/zag-compiler.
+  `react({ compiler: true })` dynamically imports `oxc-transform-react` (OXC's React Compiler port); it is not Babel.
+- oxc-transform-react API: `transformSync(filename, code, { reactCompiler: { panicThreshold: "none" |
+  "critical_errors" | "all_errors", reportDiagnostics, compilationMode, sources, ... } })` →
+  `{ fatal, code, map, errors }`. Under `all_errors` a bailout sets `fatal` and empties `code`; `reportDiagnostics`
+  adds the recoverable ones to `errors`. Its default `sources` filter SKIPS filenames containing `node_modules`, and
+  plugin-react's default `exclude` is `/\/node_modules\//` too: the Ark item must pass `sources`/`exclude` (or call
+  transformSync directly) to check Ark hooks compiled inside node_modules, or the check is vacuous there.
+- plugin-react's compiler plugin is also `enforce: "pre"`; put zagCompiler before react() in `plugins` so it runs first.
+  With `compiler: { logDiagnostics: true }` recoverable diagnostics go to `this.warn` (`log.plugin ===
+  "vite:react-compiler"`) and fatal ones to `this.error`.
+- Not every bad pattern is a bailout: mutating `props` in a hook compiled with no diagnostic; reading/writing
+  `ref.current` during render is fatal ("Cannot access refs during render"), so that is the negative control.
+- tests/react-compiler.test.ts (node project): every fixture in tests/browser/fixtures that imports `@zag-js/*` (so new
+  machine fixtures are covered automatically; the first test pins the list, update it when adding fixtures) is
+  compiled by zag ("all") and then by React Compiler (`all_errors` + reportDiagnostics): no errors, not fatal, and every
+  top-level component/hook function in the output has a `= _c(` memo cache (generated `useTabsMachine` + the
+  component). The same fixtures also go through a real Vite build with zagCompiler + `react({ compiler })`, failing on
+  any zag or vite:react-compiler log. The ref bailout must be fatal in both paths. Raw tabs output needed no compiler
+  change.

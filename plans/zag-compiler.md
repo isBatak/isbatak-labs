@@ -238,7 +238,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       step
 - [x] Differential tests for raw tabs: click, arrow, Home/End, manual vs automatic activation, controlled and
       uncontrolled value, `onValueChange`/`onFocusChange` order
-- [ ] React Compiler test: run our output through React Compiler with bailouts treated as errors (`@vitejs/plugin-react`
+- [x] React Compiler test: run our output through React Compiler with bailouts treated as errors (`@vitejs/plugin-react`
       `compiler: true`, or `babel-plugin-react-compiler` with `panicThreshold: "all_errors"`), and fail on any bailout
 
 #### Ark
