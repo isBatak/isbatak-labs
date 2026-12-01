@@ -219,7 +219,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] Hook codegen for tabs: a `useState` per bindable with controlled-prop handling, state as `useState`, a
       switch-based `send`, actions inlined with `context.set` rewritten to setters, and `prop()`/`scope` reads
       rewritten. Insta snapshot of the output
-- [ ] Inline `connect`: `state.matches`, `context.get`, `send` and `prop` inside `connect` point to the hook's locals.
+- [x] Inline `connect`: `state.matches`, `context.get`, `send` and `prop` inside `connect` point to the hook's locals.
       The hook returns the same `api` shape. Helpers are imported from `@zag-js/dom-query`/`@zag-js/utils`
 - [ ] Effects and `watch`/`track` codegen: `useEffect`/`useLayoutEffect` with the same ordering and cleanup as the
       runtime; ids from `useId` the same way `@zag-js/react` does it

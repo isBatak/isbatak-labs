@@ -43,6 +43,7 @@ fn generate_source(prelude: &str, config: &str) -> Result<String, Vec<String>> {
         Path::new("/pkg/dist/m.mjs"),
         &ir,
         "useTestMachine",
+        None,
     )
     .map(|hook| hook.code)
     .map_err(|errors| errors.iter().map(|error| error.message.clone()).collect())
@@ -175,9 +176,124 @@ fn generates_popover_and_tooltip_hooks() {
             .unwrap();
         let ir = build_machine_ir(&loaded).unwrap();
         let hook = generate_hook(&loaded, &ir).unwrap();
-        assert!(
-            hook.code
-                .contains(&format!("export function {}(", hook.name))
-        );
+        assert!(hook.code.contains(&format!(
+            "export function {}(userProps = {{}}, normalize)",
+            hook.name
+        )));
+        assert!(hook.code.contains("getTriggerProps(props = {})"));
+        assert!(!hook.code.contains("= service"));
     }
+}
+
+const CONNECT_MACHINE: &str = r#"{
+  props({ props }) {
+    return { orientation: "horizontal", ...props };
+  },
+  initialState() {
+    return "idle";
+  },
+  context({ prop, bindable }) {
+    return {
+      value: bindable(() => ({ defaultValue: null, value: prop("value"), onChange: (value) => prop("onValueChange")?.({ value }) })),
+    };
+  },
+  states: {
+    idle: { on: { FOCUS: { target: "focused" } } },
+    focused: { on: { BLUR: { target: "idle" }, SELECT: { actions: ["select"] } } },
+  },
+  implementations: {
+    actions: {
+      select({ context, event }) {
+        raf(() => context.set("value", getDelay(event.value)));
+      },
+    },
+  },
+}"#;
+
+fn generate_with_connect(connect: &str) -> Result<String, Vec<String>> {
+    let head = format!("{SETUP}\nvar machine = createMachine(");
+    let source = format!("{head}{CONNECT_MACHINE});");
+    let start = head.len() as u32;
+    let span = oxc_span::Span::new(start, start + CONNECT_MACHINE.len() as u32);
+    let ir = zag_compiler::build_machine_ir_from_source(&source, span).map_err(|errors| {
+        errors
+            .iter()
+            .map(|error| error.message.clone())
+            .collect::<Vec<_>>()
+    })?;
+    let function_start = connect.find("function connect").unwrap();
+    let function_end = connect.rfind("\n}").unwrap() + 2;
+    zag_compiler::generate_hook_from_source(
+        &source,
+        Path::new("/pkg/dist/m.mjs"),
+        &ir,
+        "useTestMachine",
+        Some(zag_compiler::ConnectInput {
+            source: connect,
+            path: Path::new("/pkg/dist/m.connect.mjs"),
+            span: oxc_span::Span::new(function_start as u32, function_end as u32),
+        }),
+    )
+    .map(|hook| hook.code.replace("/pkg/dist", "<pkg>/dist"))
+    .map_err(|errors| errors.iter().map(|error| error.message.clone()).collect())
+}
+
+#[test]
+fn inlines_connect_into_the_hook() {
+    let code = generate_with_connect(
+        r#"import { dataAttr } from "@zag-js/dom-query";
+import { raf } from "@zag-js/dom-query";
+import * as dom from "./m.dom.mjs";
+var label = (value) => `tab ${value}`;
+function connect(service, normalize) {
+  const { state, send, context, prop, scope, event: _event } = service;
+  const focused = state.matches("focused");
+  const vertical = prop("orientation") === "vertical";
+  return {
+    value: context.get("value"),
+    focused,
+    select(value) {
+      send({ type: "SELECT", value });
+    },
+    getItemProps(props) {
+      return normalize.button({
+        id: dom.getItemId(scope, props.value),
+        "aria-label": label(props.value),
+        "data-focus": dataAttr(focused),
+        "data-orientation": vertical ? "vertical" : prop("orientation"),
+        onClick() {
+          raf(() => send({ type: "SELECT", value: props.value }));
+        },
+      });
+    },
+  };
+}
+export { connect };"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn reports_unsupported_connects() {
+    let messages = generate_with_connect(
+        r#"import { raf } from "./other.mjs";
+var getDelay = 1;
+function connect(service, normalize) {
+  const { state, computed, refs, event } = service;
+  const getDelay = 2;
+  const current = service.state;
+  return {
+    open: computed("open"),
+    last: refs.get("last"),
+    type: event.type,
+    count: arguments.length,
+    self: this,
+    raf,
+  };
+}
+export { connect };"#,
+    )
+    .unwrap_err();
+    insta::assert_debug_snapshot!(messages);
 }

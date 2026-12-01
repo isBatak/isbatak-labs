@@ -1,0 +1,14 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: messages
+---
+[
+    "unsupported construct: use of the connect service other than `const { .. } = service`",
+    "unsupported construct: arguments in connect",
+    "unsupported construct: this in connect",
+    "unsupported construct: use of \"computed\" other than a supported call in generated code",
+    "unsupported construct: use of \"refs\" other than a supported call in generated code",
+    "unsupported construct: use of \"event\" other than a supported call in generated code",
+    "unsupported construct: \"raf\" declared differently in the machine and connect modules",
+    "unsupported construct: connect local \"getDelay\" that shadows a name the machine implementations use",
+]

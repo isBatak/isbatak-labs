@@ -28,6 +28,7 @@ pub enum Param {
     Scope,
     Flush,
     Computed,
+    Normalize,
     Other,
 }
 
@@ -76,6 +77,7 @@ pub struct Targets {
     pub event_ref: String,
     pub previous_event_ref: String,
     pub flush_sync: String,
+    pub normalize: String,
     pub computed: HashMap<String, ComputedName>,
 }
 
@@ -449,6 +451,7 @@ impl<'a> Visit<'a> for Rewriter<'_> {
         let rename = match param {
             Param::Scope => Some(self.targets.scope.clone()),
             Param::Send => Some(self.targets.send.clone()),
+            Param::Normalize => Some(self.targets.normalize.clone()),
             Param::Event => None,
             _ => {
                 self.unsupported(
@@ -477,6 +480,7 @@ fn param_name(param: Param) -> &'static str {
         Param::Scope => "scope",
         Param::Flush => "flush",
         Param::Computed => "computed",
+        Param::Normalize => "normalize",
         Param::Other => "parameter",
     }
 }

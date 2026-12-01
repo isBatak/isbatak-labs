@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Component, Path, PathBuf};
 
 use oxc_ast::ast::{IdentifierReference, ImportDeclarationSpecifier, Program, Statement};
@@ -11,9 +11,85 @@ use super::rewrite::js_string;
 use crate::diagnostics::Diagnostic;
 use crate::machine_loader::ZAG_CORE;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ImportKind {
+    Namespace,
+    Named(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ImportItem {
+    pub source: String,
+    pub kind: ImportKind,
+    pub local: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CopiedStatement {
+    pub text: String,
+    pub names: Vec<String>,
+}
+
+#[derive(Debug, Default)]
 pub struct ModuleParts {
-    pub imports: Vec<String>,
-    pub statements: Vec<String>,
+    pub imports: Vec<ImportItem>,
+    pub statements: Vec<CopiedStatement>,
+}
+
+impl ModuleParts {
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.imports
+            .iter()
+            .map(|import| import.local.as_str())
+            .chain(
+                self.statements
+                    .iter()
+                    .flat_map(|statement| statement.names.iter().map(String::as_str)),
+            )
+    }
+}
+
+pub fn render_imports(items: &[ImportItem]) -> Vec<String> {
+    enum Line {
+        Namespace(String, String),
+        Named(String, Vec<String>),
+    }
+    let mut lines: Vec<Line> = Vec::new();
+    for item in items {
+        match &item.kind {
+            ImportKind::Namespace => {
+                lines.push(Line::Namespace(item.local.clone(), item.source.clone()));
+            }
+            ImportKind::Named(imported) => {
+                let specifier = if *imported == item.local {
+                    item.local.clone()
+                } else {
+                    format!("{imported} as {}", item.local)
+                };
+                let existing = lines.iter_mut().find_map(|line| match line {
+                    Line::Named(source, specifiers) if *source == item.source => Some(specifiers),
+                    _ => None,
+                });
+                match existing {
+                    Some(specifiers) => specifiers.push(specifier),
+                    None => lines.push(Line::Named(item.source.clone(), vec![specifier])),
+                }
+            }
+        }
+    }
+    lines
+        .into_iter()
+        .map(|line| match line {
+            Line::Namespace(local, source) => {
+                format!("import * as {local} from {};", js_string(&source))
+            }
+            Line::Named(source, specifiers) => format!(
+                "import {{ {} }} from {};",
+                specifiers.join(", "),
+                js_string(&source)
+            ),
+        })
+        .collect()
 }
 
 pub fn module_parts(
@@ -21,7 +97,7 @@ pub fn module_parts(
     scoping: &Scoping,
     source: &str,
     module_path: &Path,
-    config: Span,
+    owner: (Span, &str),
     used: impl IntoIterator<Item = (Span, SymbolId)>,
     diagnostics: &mut Vec<Diagnostic>,
 ) -> ModuleParts {
@@ -46,12 +122,13 @@ pub fn module_parts(
             continue;
         };
         let statement = &program.body[index];
-        if overlaps(statement.span(), config) {
+        if overlaps(statement.span(), owner.0) {
             if reported.insert(symbol) {
                 diagnostics.push(Diagnostic::unsupported_construct(
                     &format!(
-                        "reference to \"{}\", which is declared with the machine config",
-                        scoping.symbol_name(symbol)
+                        "reference to \"{}\", which is declared with {}",
+                        scoping.symbol_name(symbol),
+                        owner.1
                     ),
                     use_span,
                 ));
@@ -77,8 +154,7 @@ pub fn module_parts(
             continue;
         };
         let source_value = declaration.source.value.as_str();
-        let mut named: BTreeMap<usize, String> = BTreeMap::new();
-        for (position, specifier) in specifiers.iter().enumerate() {
+        for specifier in specifiers {
             let local = specifier.local();
             if !needed.contains(&local.symbol_id()) {
                 continue;
@@ -93,49 +169,44 @@ pub fn module_parts(
                 ));
                 continue;
             }
-            let specifier_source = js_string(&import_source(module_path, source_value));
-            match specifier {
-                ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
-                    imports.push(format!(
-                        "import * as {} from {specifier_source};",
-                        namespace.local.name
-                    ))
-                }
-                ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
-                    named.insert(position, format!("default as {}", default.local.name));
+            let kind = match specifier {
+                ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => ImportKind::Namespace,
+                ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
+                    ImportKind::Named("default".to_string())
                 }
                 ImportDeclarationSpecifier::ImportSpecifier(specifier) => {
-                    let imported = specifier.imported.name();
-                    let local = specifier.local.name.as_str();
-                    named.insert(
-                        position,
-                        if imported == local {
-                            local.to_string()
-                        } else {
-                            format!("{imported} as {local}")
-                        },
-                    );
+                    ImportKind::Named(specifier.imported.name().to_string())
                 }
-            }
-        }
-        if !named.is_empty() {
-            imports.push(format!(
-                "import {{ {} }} from {};",
-                named.into_values().collect::<Vec<_>>().join(", "),
-                js_string(&import_source(module_path, source_value))
-            ));
+            };
+            imports.push(ImportItem {
+                source: import_source(module_path, source_value),
+                kind,
+                local: local.name.to_string(),
+            });
         }
     }
 
+    let root = scoping.root_scope_id();
     let statements = statements
         .into_iter()
-        .map(|index| match &program.body[index] {
-            Statement::ExportDeclaration(export) => {
-                slice(source, export.declaration.span()).to_string()
+        .map(|index| {
+            let statement = &program.body[index];
+            let span = match statement {
+                Statement::ExportDeclaration(export) => export.declaration.span(),
+                statement => statement.span(),
+            };
+            let names = scoping
+                .symbol_ids()
+                .filter(|symbol| scoping.symbol_scope_id(*symbol) == root)
+                .filter(|symbol| contains(span, scoping.symbol_span(*symbol)))
+                .map(|symbol| scoping.symbol_name(symbol).to_string())
+                .collect();
+            CopiedStatement {
+                text: slice(source, span).to_string(),
+                names,
             }
-            statement => slice(source, statement.span()).to_string(),
         })
-        .filter(|text| !text.is_empty())
+        .filter(|statement| !statement.text.is_empty())
         .collect();
 
     ModuleParts {

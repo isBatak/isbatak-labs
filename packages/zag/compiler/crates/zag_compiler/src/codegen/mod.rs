@@ -1,3 +1,4 @@
+mod connect;
 mod module;
 mod names;
 mod rewrite;
@@ -15,6 +16,9 @@ use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::{SourceType, Span};
 use oxc_syntax::symbol::SymbolId;
 
+pub use self::connect::ConnectInput;
+use self::connect::ConnectPlan;
+use self::module::{ModuleParts, render_imports};
 use self::names::{Names, pascal};
 use self::rewrite::{
     BindableNames, ComputedName, Param, Phase, Rewrite, Rewriter, Targets, js_string,
@@ -47,6 +51,11 @@ pub fn generate_hook(
         &machine.machine_module.path,
         ir,
         &hook_name(&machine.package),
+        Some(ConnectInput {
+            source: &machine.connect_module.source,
+            path: &machine.connect_module.path,
+            span: machine.connect,
+        }),
     )
 }
 
@@ -55,27 +64,44 @@ pub fn generate_hook_from_source(
     module_path: &Path,
     ir: &MachineIr,
     name: &str,
+    connect: Option<ConnectInput<'_>>,
 ) -> Result<GeneratedHook, Vec<Diagnostic>> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
-    if !parsed.diagnostics.is_empty() {
-        return Err(parsed
-            .diagnostics
-            .iter()
-            .map(|error| {
-                Diagnostic::new(
-                    DiagnosticCode::ParseError,
-                    error.to_string(),
-                    Span::default(),
-                )
-            })
-            .collect());
-    }
+    let parsed = parse_module(&allocator, source)?;
     let semantic = SemanticBuilder::new()
         .with_build_nodes(true)
         .build(&parsed.program)
         .semantic;
     let functions = FunctionIndex::new(semantic.nodes());
+
+    let connect_allocator = Allocator::default();
+    let connect_parsed = match connect {
+        Some(input) => Some((input, parse_module(&connect_allocator, input.source)?)),
+        None => None,
+    };
+    let connect_semantic = connect_parsed.as_ref().map(|(_, parsed)| {
+        SemanticBuilder::new()
+            .with_build_nodes(true)
+            .build(&parsed.program)
+            .semantic
+    });
+    let connect_plan =
+        connect_parsed
+            .as_ref()
+            .zip(connect_semantic.as_ref())
+            .map(|((input, _), semantic)| {
+                connect::plan(semantic.scoping(), semantic.nodes(), input.span)
+            });
+    let connect_side = match (&connect_parsed, &connect_semantic, &connect_plan) {
+        (Some((input, parsed)), Some(semantic), Some(plan)) => Some(ConnectSide {
+            input: *input,
+            program: &parsed.program,
+            scoping: semantic.scoping(),
+            plan,
+        }),
+        _ => None,
+    };
+
     let mut generator = Generator::new(
         source,
         &parsed.program,
@@ -84,6 +110,7 @@ pub fn generate_hook_from_source(
         module_path,
         ir,
         name,
+        connect_side,
     );
     let code = generator.generate();
     if !generator.diagnostics.is_empty() {
@@ -94,6 +121,35 @@ pub fn generate_hook_from_source(
         name: name.to_string(),
         code,
     })
+}
+
+fn parse_module<'a>(
+    allocator: &'a Allocator,
+    source: &'a str,
+) -> Result<oxc_parser::ParserReturn<'a>, Vec<Diagnostic>> {
+    let parsed = Parser::new(allocator, source, SourceType::mjs()).parse();
+    if parsed.diagnostics.is_empty() {
+        return Ok(parsed);
+    }
+    Err(parsed
+        .diagnostics
+        .iter()
+        .map(|error| {
+            Diagnostic::new(
+                DiagnosticCode::ParseError,
+                error.to_string(),
+                Span::default(),
+            )
+        })
+        .collect())
+}
+
+#[derive(Clone, Copy)]
+struct ConnectSide<'g, 'c> {
+    input: ConnectInput<'g>,
+    program: &'g Program<'c>,
+    scoping: &'g Scoping,
+    plan: &'g ConnectPlan,
 }
 
 fn format_module(code: &str) -> Result<String, Vec<Diagnostic>> {
@@ -190,6 +246,7 @@ struct HookNames {
     values: String,
     tag: String,
     token: String,
+    normalize: String,
     react: ReactNames,
 }
 
@@ -213,7 +270,9 @@ struct BindableLocal {
     prop: String,
 }
 
-struct Generator<'g, 'a> {
+struct Generator<'g, 'a, 'c> {
+    connect: Option<ConnectSide<'g, 'c>>,
+    connect_rewrite: Rewrite,
     source: &'g str,
     program: &'g Program<'a>,
     scoping: &'g Scoping,
@@ -234,7 +293,8 @@ struct Generator<'g, 'a> {
     needs_enter_state: bool,
 }
 
-impl<'g, 'a> Generator<'g, 'a> {
+impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         source: &'g str,
         program: &'g Program<'a>,
@@ -243,6 +303,7 @@ impl<'g, 'a> Generator<'g, 'a> {
         module_path: &'g Path,
         ir: &'g MachineIr,
         hook: &str,
+        connect: Option<ConnectSide<'g, 'c>>,
     ) -> Self {
         let mut diagnostics = Vec::new();
         let mut params = HashMap::new();
@@ -300,6 +361,21 @@ impl<'g, 'a> Generator<'g, 'a> {
                 .keys()
                 .map(ToString::to_string),
         );
+        if let Some(connect) = &connect {
+            let connect_scoping = connect.scoping;
+            taken.extend(
+                connect_scoping
+                    .symbol_ids()
+                    .filter(|symbol| !connect.plan.dropped.contains(symbol))
+                    .map(|symbol| connect_scoping.symbol_name(symbol).to_string()),
+            );
+            taken.extend(
+                connect_scoping
+                    .root_unresolved_references()
+                    .keys()
+                    .map(ToString::to_string),
+            );
+        }
         taken.extend(RESERVED.iter().map(ToString::to_string));
         let mut names = Names::new(taken);
         let n = HookNames {
@@ -346,6 +422,7 @@ impl<'g, 'a> Generator<'g, 'a> {
             values: names.fresh("values"),
             tag: names.fresh("tag"),
             token: names.fresh("token"),
+            normalize: names.fresh("normalize"),
         };
 
         let bindables: Vec<(String, BindableLocal)> = ir
@@ -423,6 +500,7 @@ impl<'g, 'a> Generator<'g, 'a> {
             event_ref: n.event_ref.clone(),
             previous_event_ref: n.previous_event_ref.clone(),
             flush_sync: n.react.flush_sync.clone(),
+            normalize: n.normalize.clone(),
             computed: computed.clone(),
         };
         let rewrite = |phase| {
@@ -432,8 +510,23 @@ impl<'g, 'a> Generator<'g, 'a> {
         };
         let render = rewrite(Phase::Render);
         let event = rewrite(Phase::Event);
+        let connect_rewrite = match &connect {
+            Some(connect) => {
+                let mut rewriter = Rewriter::new(
+                    connect.scoping,
+                    &connect.plan.params,
+                    &targets,
+                    Phase::Render,
+                );
+                oxc_ast_visit::Visit::visit_program(&mut rewriter, connect.program);
+                rewriter.finish()
+            }
+            None => Rewrite::default(),
+        };
 
         Self {
+            connect,
+            connect_rewrite,
             source,
             program,
             scoping,
@@ -1034,8 +1127,14 @@ impl<'g, 'a> Generator<'g, 'a> {
             "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{machine_entry}{enter_initial}}});\nreturn () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\nqueueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
         );
 
-        let service = self.service();
-        let _ = writeln!(hook, "return {service};");
+        let connect_parts = match self.connect {
+            Some(connect) => self.connect_body(connect, &mut hook),
+            None => {
+                let service = self.service();
+                let _ = writeln!(hook, "return {service};");
+                ModuleParts::default()
+            }
+        };
 
         let module_refs: Vec<(Span, SymbolId)> = self
             .render
@@ -1064,10 +1163,14 @@ impl<'g, 'a> Generator<'g, 'a> {
             self.scoping,
             self.source,
             self.module_path,
-            ir.config,
+            (ir.config, "the machine config"),
             module_refs,
             &mut self.diagnostics,
         );
+        let parts = match self.connect {
+            Some(connect) => self.merge_parts(connect, parts, connect_parts),
+            None => parts,
+        };
 
         let r = &self.n.react;
         let mut out = String::new();
@@ -1099,20 +1202,146 @@ impl<'g, 'a> Generator<'g, 'a> {
                 alias("compact", &r.compact)
             );
         }
-        for import in &parts.imports {
+        for import in render_imports(&parts.imports) {
             let _ = writeln!(out, "{import}");
         }
         for statement in &parts.statements {
-            let _ = writeln!(out, "{statement}");
+            let _ = writeln!(out, "{}", statement.text);
         }
         let _ = writeln!(out, "{}", self.create_scope());
         out.push_str(&module_functions);
+        let normalize_param = match self.connect {
+            Some(_) => format!(", {}", self.n.normalize),
+            None => String::new(),
+        };
         let _ = writeln!(
             out,
-            "export function {}({n_user_props} = {{}}) {{\n{hook}}}",
+            "export function {}({n_user_props} = {{}}{normalize_param}) {{\n{hook}}}",
             self.n.hook
         );
         out
+    }
+
+    fn connect_body(&mut self, connect: ConnectSide<'g, 'c>, hook: &mut String) -> ModuleParts {
+        let plan = connect.plan;
+        let in_body = |span: Span| {
+            plan.statements
+                .iter()
+                .any(|outer| outer.start <= span.start && span.end <= outer.end)
+        };
+        for statement in &plan.statements {
+            hook.push_str(&self.connect_rewrite.apply(connect.input.source, *statement));
+            hook.push('\n');
+        }
+        self.diagnostics.extend(plan.diagnostics.iter().cloned());
+        let mut seen = HashSet::new();
+        for diagnostic in &self.connect_rewrite.diagnostics {
+            if in_body(diagnostic.span)
+                && seen.insert((diagnostic.span, diagnostic.message.clone()))
+            {
+                self.diagnostics.push(diagnostic.clone());
+            }
+        }
+        let module_refs: Vec<(Span, SymbolId)> = self
+            .connect_rewrite
+            .module_refs
+            .iter()
+            .filter(|(span, _)| in_body(*span))
+            .copied()
+            .collect();
+        module::module_parts(
+            connect.program,
+            connect.scoping,
+            connect.input.source,
+            connect.input.path,
+            (connect.input.span, "connect"),
+            module_refs,
+            &mut self.diagnostics,
+        )
+    }
+
+    fn merge_parts(
+        &mut self,
+        connect: ConnectSide<'g, 'c>,
+        machine: ModuleParts,
+        from_connect: ModuleParts,
+    ) -> ModuleParts {
+        let machine_names: HashSet<String> = machine.names().map(ToString::to_string).collect();
+        let machine_globals: HashSet<String> = self
+            .scoping
+            .root_unresolved_references()
+            .keys()
+            .map(ToString::to_string)
+            .collect();
+        let connect_globals: HashSet<String> = connect
+            .scoping
+            .root_unresolved_references()
+            .keys()
+            .map(ToString::to_string)
+            .collect();
+        let mut collisions: Vec<String> = Vec::new();
+        let mut merged = machine;
+        for import in from_connect.imports {
+            match merged
+                .imports
+                .iter()
+                .find(|existing| existing.local == import.local)
+            {
+                Some(existing) if *existing == import => {}
+                Some(_) => collisions.push(import.local),
+                None if machine_names.contains(&import.local) => collisions.push(import.local),
+                None => merged.imports.push(import),
+            }
+        }
+        for statement in from_connect.statements {
+            let clashing: Vec<String> = statement
+                .names
+                .iter()
+                .filter(|name| machine_names.contains(*name))
+                .cloned()
+                .collect();
+            if clashing.is_empty() {
+                merged.statements.push(statement);
+            } else {
+                collisions.extend(clashing);
+            }
+        }
+        let connect_names: Vec<String> = merged
+            .names()
+            .filter(|name| !machine_names.contains(*name))
+            .map(ToString::to_string)
+            .collect();
+        collisions.extend(
+            machine_names
+                .iter()
+                .filter(|name| connect_globals.contains(*name))
+                .cloned(),
+        );
+        collisions.extend(
+            connect_names
+                .iter()
+                .filter(|name| machine_globals.contains(*name))
+                .cloned(),
+        );
+        collisions.sort();
+        collisions.dedup();
+        for name in collisions {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                &format!("\"{name}\" declared differently in the machine and connect modules"),
+                Span::default(),
+            ));
+        }
+        for name in &connect.plan.body_names {
+            if machine_names.contains(name) || machine_globals.contains(name) {
+                self.diagnostics.push(Diagnostic::unsupported_construct(
+                    &format!(
+                        "connect local \"{name}\" that shadows a name the machine implementations use"
+                    ),
+                    Span::default(),
+                ));
+            }
+        }
+        merged
     }
 
     fn inline_function(&self, span: Span) -> FunctionIr {

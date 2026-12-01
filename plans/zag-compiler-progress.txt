@@ -314,3 +314,43 @@
   becomes `value2` inside setters; that's expected.
 - Phase caveat for the connect item: computed functions are emitted in Event phase (read refs). Computed called from
   connect during render needs a Render-phase variant (read `contextK`/`props`), as the runtime's ref is the render value.
+
+## Iteration 11: inline connect (done)
+
+- crates/zag_compiler/src/codegen/connect.rs: `ConnectInput { source, path, span }` (pub, re-exported from lib) and
+  `connect::plan(scoping, nodes, span)` → `ConnectPlan { params, statements, dropped, body_names, diagnostics }`.
+  `generate_hook_from_source(source, path, ir, name, connect: Option<ConnectInput>)` gained the last argument;
+  `generate_hook` passes the loaded connect module. With `None` the hook still returns the service-shaped object (used
+  by the hand-written machine tests); with a connect it returns connect's own return value, so the api shape is the
+  same. The hook signature becomes `useXMachine(userProps = {}, normalize)`; the call-site item passes the user's
+  `normalizeProps` argument through.
+- How it works: the connect module is parsed with its own allocator + semantic. Its body statements are spliced, in
+  order, after the lifecycle layout effects (connect runs last in the hook, so its `return` is the hook's return).
+  Every `const { .. } = service` statement in the body is dropped and its bindings map to Params by key (state, send,
+  context, prop, scope; anything else is Param::Other, so an unused `event: _event` is fine and a used one is a
+  diagnostic). The 2nd param maps to the new `Param::Normalize`, renamed to the hook's `normalize`. A Rewriter runs
+  over the connect program in **Render phase only**: `prop("x")` → `props.x`, `context.get("k")` → `contextK`,
+  `state.matches` → `machineState === ..`, send/scope renamed. Render values everywhere is deliberate: the runtime's
+  `prop`/`context.get`/`state.matches` read refs that @zag-js/react writes *during render* (bindable `valueRef.current
+  = ...`, `useLiveRef`), and React re-renders between events (send → microtask → flushSync), so closures over render
+  values match the runtime in every case the differential tests can observe, and nothing reads a ref during render
+  (React Compiler friendly).
+- Not supported in connect yet (diagnostics): `computed` and `refs` (M2: select/combobox/menu/checkbox/accordion use
+  `computed("x")` and select uses `refs.get/set` in connect; this needs a Render-phase computed variant, see the
+  iteration 10 note), `service.x` member access (menu uses `service.refs.get("parent")`), `this`/`arguments`/`super`,
+  async/generator connect, more than 2 params, defaults or patterns as params, concise-arrow connect.
+- module.rs now returns structured parts: `ImportItem { source, kind: Namespace | Named(imported), local }` and
+  `CopiedStatement { text, names }`; `render_imports` prints them grouped by source in first-appearance order
+  (namespace imports on their own line). `module_parts` takes `owner: (Span, &str)` for the "declared with ..."
+  message ("the machine config" / "connect").
+- Merging machine and connect module parts (`Generator::merge_parts`): identical imports (same resolved source,
+  imported name and local) are deduped, which is the common case (`* as dom` from the same `*.dom.mjs`, the tooltip
+  `store`). Same name with a different binding, a connect-module name that is a global the machine code uses (or the
+  reverse), and a connect body local that shadows a name machine implementations use are UnsupportedConstruct
+  diagnostics, not renames. None of tabs/popover/tooltip hit them. If an M2 machine does, implement renaming
+  (careful with shorthand properties `{ x }`).
+- Generated names now also avoid every connect-module symbol except the dropped ones (service, normalize, destructured
+  params) and connect's unresolved globals, so tabs gets `props2`/`event2`/`key2` (connect has `props`, `event`, `key`
+  locals). That's expected.
+- Popover and tooltip connects inline cleanly (test asserts the `normalize` param and `getTriggerProps`). The tabs
+  snapshot now ends with the inlined connect; tabs' two `watch` tracks are still missing until the effects item.

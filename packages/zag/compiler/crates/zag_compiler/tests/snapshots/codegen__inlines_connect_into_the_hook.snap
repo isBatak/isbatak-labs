@@ -1,0 +1,154 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: code
+---
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact } from "@zag-js/utils";
+import { raf, dataAttr } from "@zag-js/dom-query";
+import * as dom from "<pkg>/dist/m.dom.mjs";
+var DELAY = 100;
+var getDelay = (value) => value ?? DELAY;
+var label = (value) => `tab ${value}`;
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function machineProps({ props }) {
+	return {
+		orientation: "horizontal",
+		...props
+	};
+}
+export function useTestMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const contextValueProp = props2.value;
+	const [contextValueState, setContextValueState] = useState(() => contextValueProp ?? null);
+	const contextValue = contextValueProp !== undefined ? contextValueProp : contextValueState;
+	const contextValueRef = useRef(contextValue);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const send = useCallback((event) => {
+		const key = event.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event);
+		});
+	}, [replaces]);
+	const setContextValue = (next) => {
+		const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
+		if (propsRef.current.value === undefined) setContextValueState(value2);
+		if (!Object.is(value2, contextValueRef.current)) ((value) => propsRef.current.onValueChange?.({ value }))(value2, contextValueRef.current);
+	};
+	const select = (event) => {
+		raf(() => setContextValue(getDelay(event.value)));
+	};
+	const transition = (event) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event;
+		switch (machineStateRef.current) {
+			case "idle": {
+				switch (event.type) {
+					case "FOCUS": {
+						flushSync(() => {
+							setMachineState("focused");
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "focused": {
+				switch (event.type) {
+					case "BLUR": {
+						flushSync(() => {
+							setMachineState("idle");
+						});
+						return;
+					}
+					case "SELECT": {
+						select(eventRef.current);
+						return;
+					}
+				}
+				break;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		contextValueRef.current = contextValue;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+		});
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const focused = machineState === "focused";
+	const vertical = props2.orientation === "vertical";
+	return {
+		value: contextValue,
+		focused,
+		select(value) {
+			send({
+				type: "SELECT",
+				value
+			});
+		},
+		getItemProps(props) {
+			return normalize.button({
+				id: dom.getItemId(scope, props.value),
+				"aria-label": label(props.value),
+				"data-focus": dataAttr(focused),
+				"data-orientation": vertical ? "vertical" : props2.orientation,
+				onClick() {
+					raf(() => send({
+						type: "SELECT",
+						value: props.value
+					}));
+				}
+			});
+		}
+	};
+}
