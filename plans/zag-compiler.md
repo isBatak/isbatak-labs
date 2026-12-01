@@ -216,7 +216,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Codegen (tabs)
 
-- [ ] Hook codegen for tabs: a `useState` per bindable with controlled-prop handling, state as `useState`, a
+- [x] Hook codegen for tabs: a `useState` per bindable with controlled-prop handling, state as `useState`, a
       switch-based `send`, actions inlined with `context.set` rewritten to setters, and `prop()`/`scope` reads
       rewritten. Insta snapshot of the output
 - [ ] Inline `connect`: `state.matches`, `context.get`, `send` and `prop` inside `connect` point to the hook's locals.

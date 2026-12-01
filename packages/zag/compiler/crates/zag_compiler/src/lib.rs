@@ -1,8 +1,10 @@
+pub mod codegen;
 pub mod diagnostics;
 pub mod directives;
 pub mod ir;
 pub mod machine_loader;
 
+pub use codegen::{GeneratedHook, generate_hook, generate_hook_from_source, hook_name};
 pub use diagnostics::{
     Diagnostic, DiagnosticCode, InvalidPanicThreshold, PanicThreshold, Severity,
 };

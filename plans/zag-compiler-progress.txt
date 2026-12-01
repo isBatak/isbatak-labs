@@ -247,3 +247,70 @@
   CallFinder over-report; harmless until codegen relies on it.
 - M2 machines were not rebuilt against the new parameter check (they are not devDependencies yet); expect the M2
   items to surface any param the check is too strict about. Widen the constants only if the runtime passes it.
+
+## Iteration 10: hook codegen for tabs (done)
+
+- crates/zag_compiler/src/codegen/{mod,rewrite,module,names}.rs. `generate_hook(&LoadedMachine, &MachineIr)` or
+  `generate_hook_from_source(source, module_path, ir, name)` → `Result<GeneratedHook { name, code }, Vec<Diagnostic>>`.
+  `hook_name("@zag-js/tabs")` = "useTabsMachine". The whole output is re-parsed and printed with oxc_codegen (tabs
+  indentation); a parse failure is an `Invariant` diagnostic, so broken output never escapes. Snapshots:
+  codegen__generates_tabs_hook, codegen__generates_lifecycle_guards_and_root_targets (hand-written machine: choose,
+  and/or/not, inline guard, root target + reenter, state entry/exit, dynamic initialState, computed, tags, flush,
+  refs.set as an expression, event.current()/previous()), codegen__reports_unsupported_uses_of_machine_params.
+  Popover and tooltip already generate (minus effects/watch); a test asserts it.
+- New workspace deps: oxc_semantic 0.152.0 and oxc_codegen 0.152.0 (both rust-version 1.96). `SemanticBuilder::new()`
+  does NOT build AstNodes by default; call `.with_build_nodes(true)` or `nodes().iter()` is empty. Method shorthand
+  `name(..) {}` is `AstKind::Function` whose parent is `AstKind::ObjectProperty { method: true }`; its span starts at
+  `(`, so spliced method text needs a `function` prefix (and parens in statement position).
+- How rewriting works: the machine module is parsed once with semantic. Each IR function the hook splices (context
+  fn, dynamic initialState, refs fn, computed, guards, inline guards, actions) is found by span in a FunctionIndex, and
+  its destructured param *symbols* are mapped to `Param` kinds. A Rewriter visits the whole program twice (Render and
+  Event phase) and records span edits for references to those symbols only, so shadowing is handled by oxc_semantic.
+  `Rewrite::apply(source, span)` splices any sub-span with its edits.
+  - Render phase (props/context defaults/value, refs initial values, initialState): `prop("x")` → `props.x`,
+    `context.get("k")` → the render value `contextK`.
+  - Event phase (actions, guards, computed, bindable onChange/isEqual, the controlled check in setters):
+    `prop("x")` → `propsRef.current.x`, `context.get("k")` → `contextKRef.current`, `state.matches/hasTag/get` →
+    `machineStateRef.current === ...` (flat states only; tags resolved statically).
+  - Both: `context.set("k", v)` → `setContextK(v)`, `refs.get/set` → `refs.current.k` (assignment, or
+    `void (..)` outside statement position), `flush(fn)` → `queueMicrotask(() => flushSync(fn))`,
+    `computed("k")` → `computedK(eventRef.current?)`, `event.current()/previous()` → `eventRef/previousEventRef
+    .current`, `scope`/`send` renamed to the hook's locals, `event` kept as the function's positional param.
+  - Anything else on prop/context/refs/state (passing `context` as a value, dynamic keys for context/refs,
+    unknown bindable, `context.initial/hash`, `guard`/`action`/`choose`/`track` params in implementations) is an
+    UnsupportedConstruct "... in generated code". context.initial and context.hash are NOT implemented yet; the
+    effects/watch item needs `context.hash` (popover/tooltip watch deps) and must add it.
+- Liveness model: every implementation reads refs (propsRef, contextXRef, machineStateRef, refs), synced in one
+  `useLayoutEffect` without deps (plus `transitionRef.current = transition`). Runtime writes those refs during render;
+  ours write them at commit. flushSync commits synchronously, so refs are fresh after a flushSync'd set, and a
+  non-sync `context.set` followed by `context.get` in the same action still reads the old value, as in the runtime.
+  This keeps ref writes out of render for React Compiler.
+- Hook shape (see the tabs snapshot): `createScope` is a module-level copy of core's (helpers imported from
+  @zag-js/dom-query), `machineProps` is the props fn spliced verbatim at module level and called with
+  `{ props: compact(userProps), scope }`; per bindable `contextKProp` (value expr), `[contextKState, ..] =
+  useState(() => prop ?? default)`, `contextK`, `contextKRef`, and a setter that mirrors useBindable's setFn
+  (function updater against the ref, controlled check re-evaluated in Event phase, onChange only when !isEqual,
+  `flushSync` wrapper when `sync`). State is `useState` + `machineStateRef`; status 0/1/2 = NotStarted/Started/
+  Stopped. `send` is a `useCallback` with an inline replace tracker (Map of Symbols) and `queueMicrotask` →
+  `transitionRef.current?.(event)`. `transition` is a switch on state then on event.type; a state that has the
+  event returns even if no guard passes (findTransition never falls back to root then); otherwise the root switch.
+  Target change: `flushSync(() => { setMachineState(t); exit(from); actions; entry(t) })`; reenter without flushSync;
+  root targets use `exitState(previous)`/`enterState(..)` switch helpers. Start: layout effect → microtask → status 1,
+  machine.entry, `enterState(hydrated ?? initial)`; cleanup stores hydrated state, status 2, microtask machine.exit.
+  The runtime's "rehydrating" branch (status already Started) can't happen with [] deps, so it isn't emitted.
+- The hook currently returns a service-shaped object `{ state: { get, matches, hasTag }, send, context: { get, set },
+  prop, scope }` with render values, so the stock `connect` can consume it. The next item (inline connect) replaces it
+  with the `api`.
+- NOT emitted yet, by design (the "Effects and watch/track codegen" item): `watch`/`track`, machine and state
+  `effects`, effect cleanups on exit/unmount. Tabs' two tracks are missing from the output until then, so do not wire
+  the hook into call sites before that item lands. `hydratedStateRef` is already there for the entering-effects path.
+- Imports: the machine module's import specifiers actually referenced by spliced code are re-emitted (only the used
+  ones); relative specifiers become absolute file paths (snapshots replace the dist dir with `<@zag-js/x>/dist`);
+  bare ones stay bare (`@zag-js/dom-query`), so the call-site/Vite item must make sure they resolve from the user's
+  module (pnpm strictness) or resolve them to paths too. Referenced top-level statements (consts, helpers) are copied
+  with their transitive deps; anything from @zag-js/core or declared together with the machine config is a diagnostic.
+- Names: every generated local comes from `Names::fresh`, which avoids all symbol names in the machine module except
+  the rewritten param symbols and the props fn's own locals, plus unresolved globals and reserved words. So `value`
+  becomes `value2` inside setters; that's expected.
+- Phase caveat for the connect item: computed functions are emitted in Event phase (read refs). Computed called from
+  connect during render needs a Render-phase variant (read `contextK`/`props`), as the runtime's ref is the render value.

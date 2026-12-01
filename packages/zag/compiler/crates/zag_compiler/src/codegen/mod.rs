@@ -1,0 +1,1386 @@
+mod module;
+mod names;
+mod rewrite;
+
+use std::collections::{HashMap, HashSet};
+use std::fmt::Write as _;
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::AstKind;
+use oxc_ast::ast::{BindingPattern, FormalParameters, Program};
+use oxc_codegen::Codegen;
+use oxc_parser::Parser;
+use oxc_semantic::{Scoping, SemanticBuilder};
+use oxc_span::{SourceType, Span};
+use oxc_syntax::symbol::SymbolId;
+
+use self::names::{Names, pascal};
+use self::rewrite::{
+    BindableNames, ComputedName, Param, Phase, Rewrite, Rewriter, Targets, js_string,
+};
+use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::ir::{ActionsIr, FunctionIr, GuardIr, InitialState, MachineIr, TransitionIr};
+use crate::machine_loader::LoadedMachine;
+
+const NOT_STARTED: u8 = 0;
+const STARTED: u8 = 1;
+const STOPPED: u8 = 2;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GeneratedHook {
+    pub name: String,
+    pub code: String,
+}
+
+pub fn hook_name(package: &str) -> String {
+    let last = package.rsplit('/').next().unwrap_or(package);
+    format!("use{}Machine", pascal(last))
+}
+
+pub fn generate_hook(
+    machine: &LoadedMachine,
+    ir: &MachineIr,
+) -> Result<GeneratedHook, Vec<Diagnostic>> {
+    generate_hook_from_source(
+        &machine.machine_module.source,
+        &machine.machine_module.path,
+        ir,
+        &hook_name(&machine.package),
+    )
+}
+
+pub fn generate_hook_from_source(
+    source: &str,
+    module_path: &Path,
+    ir: &MachineIr,
+    name: &str,
+) -> Result<GeneratedHook, Vec<Diagnostic>> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
+    if !parsed.diagnostics.is_empty() {
+        return Err(parsed
+            .diagnostics
+            .iter()
+            .map(|error| {
+                Diagnostic::new(
+                    DiagnosticCode::ParseError,
+                    error.to_string(),
+                    Span::default(),
+                )
+            })
+            .collect());
+    }
+    let semantic = SemanticBuilder::new()
+        .with_build_nodes(true)
+        .build(&parsed.program)
+        .semantic;
+    let functions = FunctionIndex::new(semantic.nodes());
+    let mut generator = Generator::new(
+        source,
+        &parsed.program,
+        semantic.scoping(),
+        &functions,
+        module_path,
+        ir,
+        name,
+    );
+    let code = generator.generate();
+    if !generator.diagnostics.is_empty() {
+        return Err(generator.diagnostics);
+    }
+    let code = format_module(&code)?;
+    Ok(GeneratedHook {
+        name: name.to_string(),
+        code,
+    })
+}
+
+fn format_module(code: &str) -> Result<String, Vec<Diagnostic>> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, code, SourceType::mjs()).parse();
+    if !parsed.diagnostics.is_empty() {
+        return Err(parsed
+            .diagnostics
+            .iter()
+            .map(|error| {
+                Diagnostic::new(
+                    DiagnosticCode::Invariant,
+                    format!("generated hook does not parse: {error}"),
+                    Span::default(),
+                )
+            })
+            .collect());
+    }
+    Ok(Codegen::new().build(&parsed.program).code)
+}
+
+struct FunctionNode<'a> {
+    params: &'a FormalParameters<'a>,
+    method: bool,
+}
+
+struct FunctionIndex<'a> {
+    by_span: HashMap<Span, FunctionNode<'a>>,
+}
+
+impl<'a> FunctionIndex<'a> {
+    fn new(nodes: &oxc_semantic::AstNodes<'a>) -> Self {
+        let mut by_span = HashMap::new();
+        for node in nodes.iter() {
+            match node.kind() {
+                AstKind::Function(function) => {
+                    let method = matches!(
+                        nodes.parent_kind(node.id()),
+                        AstKind::ObjectProperty(property) if property.method
+                    );
+                    by_span.insert(
+                        function.span,
+                        FunctionNode {
+                            params: &function.params,
+                            method,
+                        },
+                    );
+                }
+                AstKind::ArrowFunctionExpression(arrow) => {
+                    by_span.insert(
+                        arrow.span,
+                        FunctionNode {
+                            params: &arrow.params,
+                            method: false,
+                        },
+                    );
+                }
+                _ => {}
+            }
+        }
+        Self { by_span }
+    }
+}
+
+struct HookNames {
+    hook: String,
+    user_props: String,
+    create_scope: String,
+    machine_props: String,
+    scope: String,
+    props: String,
+    props_ref: String,
+    state: String,
+    set_state: String,
+    state_ref: String,
+    state_initial: String,
+    status_ref: String,
+    hydrated_ref: String,
+    event_ref: String,
+    previous_event_ref: String,
+    refs: String,
+    replaces: String,
+    transition: String,
+    transition_ref: String,
+    send: String,
+    exit_state: String,
+    enter_state: String,
+    event: String,
+    previous: String,
+    initial: String,
+    key: String,
+    value: String,
+    next: String,
+    values: String,
+    tag: String,
+    token: String,
+    react: ReactNames,
+}
+
+struct ReactNames {
+    use_callback: String,
+    use_layout_effect: String,
+    use_memo: String,
+    use_ref: String,
+    use_state: String,
+    flush_sync: String,
+    compact: String,
+    get_active_element: String,
+    get_document: String,
+    is_active_element: String,
+}
+
+struct BindableLocal {
+    names: BindableNames,
+    state: String,
+    set_state: String,
+    prop: String,
+}
+
+struct Generator<'g, 'a> {
+    source: &'g str,
+    program: &'g Program<'a>,
+    scoping: &'g Scoping,
+    functions: &'g FunctionIndex<'a>,
+    module_path: &'g Path,
+    ir: &'g MachineIr,
+    n: HookNames,
+    bindables: Vec<(String, BindableLocal)>,
+    functions_by_name: HashMap<String, String>,
+    inline_guards: HashMap<Span, String>,
+    computed: HashMap<String, ComputedName>,
+    takes_event: HashSet<Span>,
+    render: Rewrite,
+    event: Rewrite,
+    spliced: Vec<Span>,
+    diagnostics: Vec<Diagnostic>,
+    needs_exit_state: bool,
+    needs_enter_state: bool,
+}
+
+impl<'g, 'a> Generator<'g, 'a> {
+    fn new(
+        source: &'g str,
+        program: &'g Program<'a>,
+        scoping: &'g Scoping,
+        functions: &'g FunctionIndex<'a>,
+        module_path: &'g Path,
+        ir: &'g MachineIr,
+        hook: &str,
+    ) -> Self {
+        let mut diagnostics = Vec::new();
+        let mut params = HashMap::new();
+        let mut takes_event = HashSet::new();
+        for function in spliced_functions(ir) {
+            let Some(node) = functions.by_span.get(&function.span) else {
+                diagnostics.push(Diagnostic::new(
+                    DiagnosticCode::Invariant,
+                    "machine IR function not found in the machine module",
+                    function.span,
+                ));
+                continue;
+            };
+            for (key, symbol) in destructured(node.params) {
+                let param = Param::from_name(&key);
+                if param == Param::Event {
+                    takes_event.insert(function.span);
+                }
+                params.insert(symbol, param);
+            }
+        }
+        for span in inline_guard_spans(ir) {
+            match functions.by_span.get(&span) {
+                Some(node) => {
+                    for (key, symbol) in destructured(node.params) {
+                        let param = Param::from_name(&key);
+                        if param == Param::Event {
+                            takes_event.insert(span);
+                        }
+                        params.insert(symbol, param);
+                    }
+                }
+                None => diagnostics.push(Diagnostic::new(
+                    DiagnosticCode::Invariant,
+                    "inline guard is not a function in the machine module",
+                    span,
+                )),
+            }
+        }
+
+        let module_level = ir.props.as_ref().map(|props| props.function.span);
+        let mut taken: HashSet<String> = scoping
+            .symbol_ids()
+            .filter(|symbol| !params.contains_key(symbol))
+            .filter(|symbol| {
+                let declared = scoping.symbol_span(*symbol);
+                !module_level
+                    .is_some_and(|outer| outer.start <= declared.start && declared.end <= outer.end)
+            })
+            .map(|symbol| scoping.symbol_name(symbol).to_string())
+            .collect();
+        taken.extend(
+            scoping
+                .root_unresolved_references()
+                .keys()
+                .map(ToString::to_string),
+        );
+        taken.extend(RESERVED.iter().map(ToString::to_string));
+        let mut names = Names::new(taken);
+        let n = HookNames {
+            hook: names.fresh(hook),
+            react: ReactNames {
+                use_callback: names.fresh("useCallback"),
+                use_layout_effect: names.fresh("useLayoutEffect"),
+                use_memo: names.fresh("useMemo"),
+                use_ref: names.fresh("useRef"),
+                use_state: names.fresh("useState"),
+                flush_sync: names.fresh("flushSync"),
+                compact: names.fresh("compact"),
+                get_active_element: names.fresh("getActiveElement"),
+                get_document: names.fresh("getDocument"),
+                is_active_element: names.fresh("isActiveElement"),
+            },
+            user_props: names.fresh("userProps"),
+            create_scope: names.fresh("createScope"),
+            machine_props: names.fresh("machineProps"),
+            scope: names.fresh("scope"),
+            props: names.fresh("props"),
+            props_ref: names.fresh("propsRef"),
+            state: names.fresh("machineState"),
+            set_state: names.fresh("setMachineState"),
+            state_ref: names.fresh("machineStateRef"),
+            state_initial: names.fresh("initialMachineState"),
+            status_ref: names.fresh("statusRef"),
+            hydrated_ref: names.fresh("hydratedStateRef"),
+            event_ref: names.fresh("eventRef"),
+            previous_event_ref: names.fresh("previousEventRef"),
+            refs: names.fresh("refs"),
+            replaces: names.fresh("replaces"),
+            transition: names.fresh("transition"),
+            transition_ref: names.fresh("transitionRef"),
+            send: names.fresh("send"),
+            exit_state: names.fresh("exitState"),
+            enter_state: names.fresh("enterState"),
+            event: names.fresh("event"),
+            previous: names.fresh("previous"),
+            initial: names.fresh("initial"),
+            key: names.fresh("key"),
+            value: names.fresh("value"),
+            next: names.fresh("next"),
+            values: names.fresh("values"),
+            tag: names.fresh("tag"),
+            token: names.fresh("token"),
+        };
+
+        let bindables: Vec<(String, BindableLocal)> = ir
+            .context
+            .iter()
+            .flat_map(|context| context.bindables.iter())
+            .map(|bindable| {
+                let base = pascal(&bindable.key);
+                (
+                    bindable.key.clone(),
+                    BindableLocal {
+                        names: BindableNames {
+                            value: names.fresh(&format!("context{base}")),
+                            reference: names.fresh(&format!("context{base}Ref")),
+                            setter: names.fresh(&format!("setContext{base}")),
+                        },
+                        state: names.fresh(&format!("context{base}State")),
+                        set_state: names.fresh(&format!("setContext{base}State")),
+                        prop: names.fresh(&format!("context{base}Prop")),
+                    },
+                )
+            })
+            .collect();
+
+        let mut functions_by_name = HashMap::new();
+        for guard in &ir.implementations.guards {
+            functions_by_name.insert(
+                format!("guard:{}", guard.name),
+                names.fresh(&format!("{}Guard", guard.name)),
+            );
+        }
+        for action in &ir.implementations.actions {
+            functions_by_name.insert(format!("action:{}", action.name), names.fresh(&action.name));
+        }
+        let inline_guards = inline_guard_spans(ir)
+            .into_iter()
+            .map(|span| (span, names.fresh("inlineGuard")))
+            .collect();
+        let computed = ir
+            .computed
+            .iter()
+            .map(|computed| {
+                (
+                    computed.name.clone(),
+                    ComputedName {
+                        name: names.fresh(&format!("computed{}", pascal(&computed.name))),
+                        takes_event: takes_event.contains(&computed.function.span),
+                    },
+                )
+            })
+            .collect::<HashMap<_, _>>();
+
+        let mut tags: HashMap<String, Vec<String>> = HashMap::new();
+        for state in &ir.states {
+            for tag in &state.tags {
+                tags.entry(tag.clone())
+                    .or_default()
+                    .push(state.name.clone());
+            }
+        }
+        let targets = Targets {
+            props: n.props.clone(),
+            props_ref: n.props_ref.clone(),
+            bindables: bindables
+                .iter()
+                .map(|(key, local)| (key.clone(), local.names.clone()))
+                .collect(),
+            refs: n.refs.clone(),
+            state: n.state.clone(),
+            state_ref: n.state_ref.clone(),
+            states: ir.states.iter().map(|state| state.name.clone()).collect(),
+            tags,
+            send: n.send.clone(),
+            scope: n.scope.clone(),
+            event_ref: n.event_ref.clone(),
+            previous_event_ref: n.previous_event_ref.clone(),
+            flush_sync: n.react.flush_sync.clone(),
+            computed: computed.clone(),
+        };
+        let rewrite = |phase| {
+            let mut rewriter = Rewriter::new(scoping, &params, &targets, phase);
+            oxc_ast_visit::Visit::visit_program(&mut rewriter, program);
+            rewriter.finish()
+        };
+        let render = rewrite(Phase::Render);
+        let event = rewrite(Phase::Event);
+
+        Self {
+            source,
+            program,
+            scoping,
+            functions,
+            module_path,
+            ir,
+            n,
+            bindables,
+            functions_by_name,
+            inline_guards,
+            computed,
+            takes_event,
+            render,
+            event,
+            spliced: Vec::new(),
+            diagnostics,
+            needs_exit_state: false,
+            needs_enter_state: false,
+        }
+    }
+
+    fn splice(&mut self, span: Span, phase: Phase) -> String {
+        self.spliced.push(span);
+        match phase {
+            Phase::Render => self.render.apply(self.source, span),
+            Phase::Event => self.event.apply(self.source, span),
+        }
+    }
+
+    fn expression(&mut self, span: Span, phase: Phase) -> String {
+        let text = self.splice(span, phase);
+        match self.functions.by_span.get(&span) {
+            Some(node) if node.method => format!("(function {text})"),
+            _ => format!("({text})"),
+        }
+    }
+
+    fn arrow(&mut self, function: &FunctionIr, phase: Phase) -> String {
+        let body = self.splice(function.body, phase);
+        let param = if self.takes_event.contains(&function.span) {
+            "event"
+        } else {
+            ""
+        };
+        if function.concise {
+            format!("({param}) => ({body})")
+        } else {
+            format!("({param}) => {body}")
+        }
+    }
+
+    fn event_arg(&self, span: Span) -> String {
+        if self.takes_event.contains(&span) {
+            format!("{}.current", self.n.event_ref)
+        } else {
+            String::new()
+        }
+    }
+
+    fn call_action(&mut self, name: &str) -> String {
+        let Some(action) = self.ir.implementations.action(name) else {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                &format!("action \"{name}\" without an implementation"),
+                Span::default(),
+            ));
+            return String::new();
+        };
+        let local = &self.functions_by_name[&format!("action:{name}")];
+        format!("{local}({});\n", self.event_arg(action.function.span))
+    }
+
+    fn actions(&mut self, actions: &ActionsIr) -> String {
+        match actions {
+            ActionsIr::List(names) => names.iter().map(|name| self.call_action(name)).collect(),
+            ActionsIr::Choose(choose) => {
+                let mut out = String::new();
+                for (index, branch) in choose.branches.iter().enumerate() {
+                    let body: String = branch
+                        .actions
+                        .iter()
+                        .map(|name| self.call_action(name))
+                        .collect();
+                    let keyword = if index == 0 { "if" } else { "else if" };
+                    match &branch.guard {
+                        Some(guard) => {
+                            let condition = self.guard(guard);
+                            let _ = write!(out, "{keyword} ({condition}) {{\n{body}}}");
+                        }
+                        None if index == 0 => {
+                            out.push_str(&body);
+                            return out;
+                        }
+                        None => {
+                            let _ = write!(out, " else {{\n{body}}}");
+                            out.push('\n');
+                            return out;
+                        }
+                    }
+                    if index + 1 < choose.branches.len() {
+                        out.push(' ');
+                    }
+                }
+                out.push('\n');
+                out
+            }
+        }
+    }
+
+    fn guard(&mut self, guard: &GuardIr) -> String {
+        match guard {
+            GuardIr::Named(name) => match self.ir.implementations.guard(name) {
+                Some(implementation) => format!(
+                    "{}({})",
+                    self.functions_by_name[&format!("guard:{name}")],
+                    self.event_arg(implementation.function.span)
+                ),
+                None => {
+                    self.diagnostics.push(Diagnostic::unsupported_construct(
+                        &format!("guard \"{name}\" without an implementation"),
+                        Span::default(),
+                    ));
+                    "false".to_string()
+                }
+            },
+            GuardIr::Inline(span) => {
+                format!("{}({})", self.inline_guards[span], self.event_arg(*span))
+            }
+            GuardIr::And(guards) if guards.is_empty() => "true".to_string(),
+            GuardIr::Or(guards) if guards.is_empty() => "false".to_string(),
+            GuardIr::And(guards) => self.combine(guards, " && "),
+            GuardIr::Or(guards) => self.combine(guards, " || "),
+            GuardIr::Not(guard) => format!("!{}", self.guard(guard)),
+        }
+    }
+
+    fn combine(&mut self, guards: &[GuardIr], operator: &str) -> String {
+        let parts: Vec<String> = guards.iter().map(|guard| self.guard(guard)).collect();
+        format!("({})", parts.join(operator))
+    }
+
+    fn state_actions(&mut self, state: &str, exit: bool) -> String {
+        let Some(state) = self.ir.state(state) else {
+            return String::new();
+        };
+        let actions = if exit { &state.exit } else { &state.entry };
+        self.actions(actions)
+    }
+
+    fn dynamic_state_actions(&mut self, state: &str, exit: bool) -> String {
+        let any = self.ir.states.iter().any(|candidate| {
+            if exit {
+                !candidate.exit.is_empty()
+            } else {
+                !candidate.entry.is_empty()
+            }
+        });
+        if !any {
+            return String::new();
+        }
+        if exit {
+            self.needs_exit_state = true;
+            format!("{}({state});\n", self.n.exit_state)
+        } else {
+            self.needs_enter_state = true;
+            format!("{}({state});\n", self.n.enter_state)
+        }
+    }
+
+    fn transition_body(&mut self, from: Option<&str>, transition: &TransitionIr) -> String {
+        let actions = self.actions(&transition.actions);
+        let n_state_ref = self.n.state_ref.clone();
+        match (from, transition.target.as_deref()) {
+            (Some(from), Some(target)) if target != from => {
+                let exit = self.state_actions(from, true);
+                let entry = self.state_actions(target, false);
+                format!(
+                    "{}(() => {{\n{}({});\n{exit}{actions}{entry}}});\n",
+                    self.n.react.flush_sync,
+                    self.n.set_state,
+                    js_string(target)
+                )
+            }
+            (Some(from), _) if transition.reenter => {
+                let exit = self.state_actions(from, true);
+                let entry = self.state_actions(from, false);
+                format!("{exit}{actions}{entry}")
+            }
+            (Some(_), _) => actions,
+            (None, Some(target)) => {
+                let previous = self.n.previous.clone();
+                let exit = self.dynamic_state_actions(&previous, true);
+                let entry = self.state_actions(target, false);
+                let mut out = format!(
+                    "if ({n_state_ref}.current !== {target_literal}) {{\nconst {previous} = {n_state_ref}.current;\n{flush}(() => {{\n{set}({target_literal});\n{exit}{actions}{entry}}});\n}}",
+                    target_literal = js_string(target),
+                    flush = self.n.react.flush_sync,
+                    set = self.n.set_state,
+                );
+                if transition.reenter {
+                    let exit = self.state_actions(target, true);
+                    let _ = write!(out, " else {{\n{exit}{actions}{entry}}}");
+                } else {
+                    let _ = write!(out, " else {{\n{actions}}}");
+                }
+                out.push('\n');
+                out
+            }
+            (None, None) if transition.reenter => {
+                let current = format!("{n_state_ref}.current");
+                let exit = self.dynamic_state_actions(&current, true);
+                let entry = self.dynamic_state_actions(&current, false);
+                format!("{exit}{actions}{entry}")
+            }
+            (None, None) => actions,
+        }
+    }
+
+    fn transitions(&mut self, from: Option<&str>, transitions: &[TransitionIr]) -> String {
+        let mut out = String::new();
+        for transition in transitions {
+            let body = self.transition_body(from, transition);
+            match &transition.guard {
+                Some(guard) => {
+                    let condition = self.guard(guard);
+                    let _ = writeln!(out, "if ({condition}) {{\n{body}return;\n}}");
+                }
+                None => {
+                    let _ = writeln!(out, "{body}return;");
+                    return out;
+                }
+            }
+        }
+        out.push_str("return;\n");
+        out
+    }
+
+    fn generate(&mut self) -> String {
+        let ir = self.ir;
+        let mut hook = String::new();
+        let r = &self.n.react;
+        let (use_callback, use_layout_effect, use_memo, use_ref, use_state, flush_sync, compact) = (
+            r.use_callback.clone(),
+            r.use_layout_effect.clone(),
+            r.use_memo.clone(),
+            r.use_ref.clone(),
+            r.use_state.clone(),
+            r.flush_sync.clone(),
+            r.compact.clone(),
+        );
+        let n_scope = self.n.scope.clone();
+        let n_props = self.n.props.clone();
+        let n_props_ref = self.n.props_ref.clone();
+        let n_user_props = self.n.user_props.clone();
+        let n_event_ref = self.n.event_ref.clone();
+        let n_state = self.n.state.clone();
+        let n_state_ref = self.n.state_ref.clone();
+        let n_status_ref = self.n.status_ref.clone();
+        let n_refs = self.n.refs.clone();
+        let n_value = self.n.value.clone();
+        let n_next = self.n.next.clone();
+        let n_key = self.n.key.clone();
+
+        let _ = writeln!(
+            hook,
+            "const {n_scope} = {use_memo}(() => {}({{ id: {n_user_props}.id, ids: {n_user_props}.ids, getRootNode: {n_user_props}.getRootNode }}), [{n_user_props}]);",
+            self.n.create_scope
+        );
+        let mut module_functions = String::new();
+        match &ir.props {
+            Some(props) => {
+                let function = &props.function;
+                let params_text = match self.functions.by_span.get(&function.span) {
+                    Some(node) => self.source
+                        [node.params.span.start as usize..node.params.span.end as usize]
+                        .to_string(),
+                    None => "()".to_string(),
+                };
+                let params_text = if params_text.starts_with('(') {
+                    params_text
+                } else {
+                    format!("({params_text})")
+                };
+                let body = self.splice(function.body, Phase::Render);
+                let body = if function.concise {
+                    format!("{{ return ({body}); }}")
+                } else {
+                    body
+                };
+                let _ = writeln!(
+                    module_functions,
+                    "function {}{params_text} {body}",
+                    self.n.machine_props
+                );
+                let _ = writeln!(
+                    hook,
+                    "const {n_props} = {}({{ props: {compact}({n_user_props}), scope: {n_scope} }});",
+                    self.n.machine_props
+                );
+            }
+            None => {
+                let _ = writeln!(hook, "const {n_props} = {n_user_props};");
+            }
+        }
+        let _ = writeln!(hook, "const {n_props_ref} = {use_ref}({n_props});");
+
+        let bindables: Vec<_> = ir
+            .context
+            .iter()
+            .flat_map(|context| context.bindables.iter())
+            .collect();
+        let mut setters = String::new();
+        let mut sync_refs = String::new();
+        for bindable in &bindables {
+            let local = &self
+                .bindables
+                .iter()
+                .find(|(key, _)| *key == bindable.key)
+                .map(|(_, local)| BindableLocal {
+                    names: local.names.clone(),
+                    state: local.state.clone(),
+                    set_state: local.set_state.clone(),
+                    prop: local.prop.clone(),
+                })
+                .expect("bindable names allocated");
+            let default = bindable
+                .default_value
+                .map(|span| self.expression(span, Phase::Render));
+            match bindable.value {
+                Some(value) => {
+                    let value_text = self.expression(value, Phase::Render);
+                    let initial = match &default {
+                        Some(default) => format!("{} ?? {default}", local.prop),
+                        None => local.prop.clone(),
+                    };
+                    let _ = writeln!(hook, "const {} = {value_text};", local.prop);
+                    let _ = writeln!(
+                        hook,
+                        "const [{}, {}] = {use_state}(() => {initial});",
+                        local.state, local.set_state
+                    );
+                    let _ = writeln!(
+                        hook,
+                        "const {} = {} !== undefined ? {} : {};",
+                        local.names.value, local.prop, local.prop, local.state
+                    );
+                }
+                None => {
+                    let initial = default.unwrap_or_else(|| "undefined".to_string());
+                    let _ = writeln!(
+                        hook,
+                        "const [{}, {}] = {use_state}(() => {initial});",
+                        local.names.value, local.set_state
+                    );
+                }
+            }
+            let _ = writeln!(
+                hook,
+                "const {} = {use_ref}({});",
+                local.names.reference, local.names.value
+            );
+            let _ = writeln!(
+                sync_refs,
+                "{}.current = {};",
+                local.names.reference, local.names.value
+            );
+
+            let mut body = format!(
+                "const {n_value} = typeof {n_next} === \"function\" ? {n_next}({}.current) : {n_next};\n",
+                local.names.reference
+            );
+            let set_state = format!("{}({n_value});\n", local.set_state);
+            match bindable.value {
+                Some(value) => {
+                    let controlled = self.expression(value, Phase::Event);
+                    let _ = write!(body, "if ({controlled} === undefined) {set_state}");
+                }
+                None => body.push_str(&set_state),
+            }
+            if let Some(on_change) = bindable.on_change {
+                let on_change = self.expression(on_change, Phase::Event);
+                let equal = match bindable.is_equal {
+                    Some(is_equal) => {
+                        let is_equal = self.expression(is_equal, Phase::Event);
+                        format!("{is_equal}({n_value}, {}.current)", local.names.reference)
+                    }
+                    None => format!("Object.is({n_value}, {}.current)", local.names.reference),
+                };
+                let _ = writeln!(
+                    body,
+                    "if (!{equal}) {on_change}({n_value}, {}.current);",
+                    local.names.reference
+                );
+            }
+            let body = if bindable.sync {
+                format!("{flush_sync}(() => {{\n{body}}});\n")
+            } else {
+                body
+            };
+            let _ = writeln!(
+                setters,
+                "const {} = ({n_next}) => {{\n{body}}};",
+                local.names.setter
+            );
+        }
+
+        let static_initial = match &ir.initial_state {
+            InitialState::Static { state, .. } => {
+                let literal = js_string(state);
+                let _ = writeln!(
+                    hook,
+                    "const [{n_state}, {}] = {use_state}({literal});",
+                    self.n.set_state
+                );
+                literal
+            }
+            InitialState::Dynamic { function } => {
+                let arrow = self.arrow(function, Phase::Render);
+                let _ = writeln!(
+                    hook,
+                    "const [{}] = {use_state}({arrow});",
+                    self.n.state_initial
+                );
+                let _ = writeln!(
+                    hook,
+                    "const [{n_state}, {}] = {use_state}({});",
+                    self.n.set_state, self.n.state_initial
+                );
+                self.n.state_initial.clone()
+            }
+        };
+        let _ = writeln!(hook, "const {n_state_ref} = {use_ref}({n_state});");
+        let _ = writeln!(sync_refs, "{n_state_ref}.current = {n_state};");
+        let _ = writeln!(hook, "const {n_status_ref} = {use_ref}({NOT_STARTED});");
+        let _ = writeln!(
+            hook,
+            "const {} = {use_ref}(undefined);",
+            self.n.hydrated_ref
+        );
+        let _ = writeln!(hook, "const {n_event_ref} = {use_ref}({{ type: \"\" }});");
+        let _ = writeln!(
+            hook,
+            "const {} = {use_ref}(null);",
+            self.n.previous_event_ref
+        );
+        let refs_object = match &ir.refs {
+            Some(refs) => {
+                let entries: Vec<String> = refs
+                    .entries
+                    .iter()
+                    .map(|entry| {
+                        let value = self.splice(entry.value, Phase::Render);
+                        format!("{}: {value}", js_string(&entry.key))
+                    })
+                    .collect();
+                format!("{{ {} }}", entries.join(", "))
+            }
+            None => "{}".to_string(),
+        };
+        let _ = writeln!(hook, "const {n_refs} = {use_ref}({refs_object});");
+        let _ = writeln!(
+            hook,
+            "const [{}] = {use_state}(() => new Map());",
+            self.n.replaces
+        );
+        let _ = writeln!(hook, "const {} = {use_ref}(null);", self.n.transition_ref);
+        let (n_event, n_token, n_replaces, n_transition_ref) = (
+            self.n.event.clone(),
+            self.n.token.clone(),
+            self.n.replaces.clone(),
+            self.n.transition_ref.clone(),
+        );
+        let _ = writeln!(
+            hook,
+            "const {send} = {use_callback}(({n_event}) => {{\nconst {n_key} = {n_event}.replaces;\nconst {n_token} = {n_key} ? Symbol({n_key}) : undefined;\nif ({n_key}) {n_replaces}.set({n_key}, {n_token});\nqueueMicrotask(() => {{\nif ({n_key} && {n_token} && {n_replaces}.get({n_key}) !== {n_token}) return;\n{n_transition_ref}.current?.({n_event});\n}});\n}}, [{n_replaces}]);",
+            send = self.n.send
+        );
+        hook.push_str(&setters);
+
+        let mut implementations = String::new();
+        for computed in &ir.computed {
+            let arrow = self.arrow(&computed.function, Phase::Event);
+            let _ = writeln!(
+                implementations,
+                "const {} = {arrow};",
+                self.computed[&computed.name].name
+            );
+        }
+        for guard in &ir.implementations.guards {
+            let arrow = self.arrow(&guard.function, Phase::Event);
+            let _ = writeln!(
+                implementations,
+                "const {} = {arrow};",
+                self.functions_by_name[&format!("guard:{}", guard.name)]
+            );
+        }
+        for span in inline_guard_spans(ir) {
+            let function = self.inline_function(span);
+            let arrow = self.arrow(&function, Phase::Event);
+            let _ = writeln!(
+                implementations,
+                "const {} = {arrow};",
+                self.inline_guards[&span]
+            );
+        }
+        for action in &ir.implementations.actions {
+            let arrow = self.arrow(&action.function, Phase::Event);
+            let _ = writeln!(
+                implementations,
+                "const {} = {arrow};",
+                self.functions_by_name[&format!("action:{}", action.name)]
+            );
+        }
+        hook.push_str(&implementations);
+
+        let mut transition = String::new();
+        let _ = writeln!(
+            transition,
+            "const {} = ({n_event}) => {{\nif ({n_status_ref}.current !== {STARTED}) return;\n{}.current = {n_event_ref}.current;\n{n_event_ref}.current = {n_event};",
+            self.n.transition, self.n.previous_event_ref
+        );
+        let states_with_on: Vec<_> = ir
+            .states
+            .iter()
+            .filter(|state| !state.on.is_empty())
+            .collect();
+        if !states_with_on.is_empty() {
+            let _ = writeln!(transition, "switch ({n_state_ref}.current) {{");
+            for state in states_with_on {
+                let _ = writeln!(
+                    transition,
+                    "case {}: {{\nswitch ({n_event}.type) {{",
+                    js_string(&state.name)
+                );
+                for event in &state.on {
+                    let body = self.transitions(Some(&state.name), &event.transitions);
+                    let _ = writeln!(transition, "case {}: {{\n{body}}}", js_string(&event.event));
+                }
+                transition.push_str("}\nbreak;\n}\n");
+            }
+            transition.push_str("}\n");
+        }
+        if !ir.on.is_empty() {
+            let _ = writeln!(transition, "switch ({n_event}.type) {{");
+            for event in &ir.on {
+                let body = self.transitions(None, &event.transitions);
+                let _ = writeln!(transition, "case {}: {{\n{body}}}", js_string(&event.event));
+            }
+            transition.push_str("}\n");
+        }
+        transition.push_str("};\n");
+
+        let machine_entry = self.actions(&ir.entry);
+        let machine_exit = self.actions(&ir.exit);
+        let n_initial = self.n.initial.clone();
+        let enter_initial = self.dynamic_state_actions(&n_initial, false);
+
+        let mut helpers = String::new();
+        if self.needs_exit_state || self.needs_enter_state {
+            let state_param = self.n.state.clone() + "Name";
+            for (exit, needed, name) in [
+                (true, self.needs_exit_state, self.n.exit_state.clone()),
+                (false, self.needs_enter_state, self.n.enter_state.clone()),
+            ] {
+                if !needed {
+                    continue;
+                }
+                let mut cases = String::new();
+                let states: Vec<String> =
+                    ir.states.iter().map(|state| state.name.clone()).collect();
+                for state in states {
+                    let body = self.state_actions(&state, exit);
+                    if !body.is_empty() {
+                        let _ = writeln!(cases, "case {}: {{\n{body}break;\n}}", js_string(&state));
+                    }
+                }
+                let _ = writeln!(
+                    helpers,
+                    "const {name} = ({state_param}) => {{\nswitch ({state_param}) {{\n{cases}}}\n}};"
+                );
+            }
+        }
+        hook.push_str(&helpers);
+        hook.push_str(&transition);
+
+        let _ = writeln!(
+            hook,
+            "{use_layout_effect}(() => {{\n{n_props_ref}.current = {n_props};\n{sync_refs}{n_transition_ref}.current = {};\n}});",
+            self.n.transition
+        );
+        let hydrated = self.n.hydrated_ref.clone();
+        let initial_line = if enter_initial.is_empty() {
+            String::new()
+        } else {
+            format!("const {n_initial} = {hydrated}.current ?? {static_initial};\n")
+        };
+        let _ = writeln!(
+            hook,
+            "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{machine_entry}{enter_initial}}});\nreturn () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\nqueueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
+        );
+
+        let service = self.service();
+        let _ = writeln!(hook, "return {service};");
+
+        let module_refs: Vec<(Span, SymbolId)> = self
+            .render
+            .module_refs
+            .iter()
+            .chain(self.event.module_refs.iter())
+            .filter(|(span, _)| self.in_spliced(*span))
+            .copied()
+            .collect();
+        let rewrite_diagnostics: Vec<Diagnostic> = self
+            .render
+            .diagnostics
+            .iter()
+            .chain(self.event.diagnostics.iter())
+            .filter(|diagnostic| self.in_spliced(diagnostic.span))
+            .cloned()
+            .collect();
+        let mut seen = HashSet::new();
+        for diagnostic in rewrite_diagnostics {
+            if seen.insert((diagnostic.span, diagnostic.message.clone())) {
+                self.diagnostics.push(diagnostic);
+            }
+        }
+        let parts = module::module_parts(
+            self.program,
+            self.scoping,
+            self.source,
+            self.module_path,
+            ir.config,
+            module_refs,
+            &mut self.diagnostics,
+        );
+
+        let r = &self.n.react;
+        let mut out = String::new();
+        let _ = writeln!(
+            out,
+            "import {{ {}, {}, {}, {}, {} }} from \"react\";",
+            alias("useCallback", &r.use_callback),
+            alias("useLayoutEffect", &r.use_layout_effect),
+            alias("useMemo", &r.use_memo),
+            alias("useRef", &r.use_ref),
+            alias("useState", &r.use_state)
+        );
+        let _ = writeln!(
+            out,
+            "import {{ {} }} from \"react-dom\";",
+            alias("flushSync", &r.flush_sync)
+        );
+        let _ = writeln!(
+            out,
+            "import {{ {}, {}, {} }} from \"@zag-js/dom-query\";",
+            alias("getActiveElement", &r.get_active_element),
+            alias("getDocument", &r.get_document),
+            alias("isActiveElement", &r.is_active_element)
+        );
+        if ir.props.is_some() {
+            let _ = writeln!(
+                out,
+                "import {{ {} }} from \"@zag-js/utils\";",
+                alias("compact", &r.compact)
+            );
+        }
+        for import in &parts.imports {
+            let _ = writeln!(out, "{import}");
+        }
+        for statement in &parts.statements {
+            let _ = writeln!(out, "{statement}");
+        }
+        let _ = writeln!(out, "{}", self.create_scope());
+        out.push_str(&module_functions);
+        let _ = writeln!(
+            out,
+            "export function {}({n_user_props} = {{}}) {{\n{hook}}}",
+            self.n.hook
+        );
+        out
+    }
+
+    fn inline_function(&self, span: Span) -> FunctionIr {
+        let body = inline_body(self.program, span).unwrap_or((span, true));
+        FunctionIr {
+            span,
+            params: Vec::new(),
+            body: body.0,
+            concise: body.1,
+            sends: Vec::new(),
+            timers: Vec::new(),
+        }
+    }
+
+    fn in_spliced(&self, span: Span) -> bool {
+        self.spliced
+            .iter()
+            .any(|outer| outer.start <= span.start && span.end <= outer.end)
+    }
+
+    fn create_scope(&self) -> String {
+        let r = &self.n.react;
+        format!(
+            "function {name}(props) {{\nconst getRootNode = () => props.getRootNode?.() ?? document;\nconst getDoc = () => {get_document}(getRootNode());\nreturn {{\n...props,\ngetRootNode,\ngetDoc,\ngetWin: () => getDoc().defaultView ?? window,\ngetActiveElement: () => {get_active_element}(getRootNode()),\nisActiveElement: {is_active_element},\ngetById: (id) => getRootNode().getElementById(id),\nquery: (selector) => getRootNode().querySelector(selector) ?? null,\nqueryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),\nselector: (part) => `[${{part.attr}}=\"${{props.id}}\"]`\n}};\n}}",
+            name = self.n.create_scope,
+            get_document = r.get_document,
+            get_active_element = r.get_active_element,
+            is_active_element = r.is_active_element,
+        )
+    }
+
+    fn service(&self) -> String {
+        let n = &self.n;
+        let mut context_get = String::new();
+        let mut context_set = String::new();
+        for (key, local) in &self.bindables {
+            let _ = writeln!(
+                context_get,
+                "case {}: return {};",
+                js_string(key),
+                local.names.value
+            );
+            let _ = writeln!(
+                context_set,
+                "case {}: {}({}); return;",
+                js_string(key),
+                local.names.setter,
+                n.value
+            );
+        }
+        let has_tag = if self.ir.states.iter().all(|state| state.tags.is_empty()) {
+            "() => false".to_string()
+        } else {
+            let mut by_tag: Vec<(String, Vec<String>)> = Vec::new();
+            for state in &self.ir.states {
+                for tag in &state.tags {
+                    match by_tag.iter_mut().find(|(name, _)| name == tag) {
+                        Some((_, states)) => states.push(state.name.clone()),
+                        None => by_tag.push((tag.clone(), vec![state.name.clone()])),
+                    }
+                }
+            }
+            let cases: String = by_tag
+                .iter()
+                .map(|(tag, states)| {
+                    let checks: Vec<String> = states
+                        .iter()
+                        .map(|state| format!("{} === {}", n.state, js_string(state)))
+                        .collect();
+                    format!("case {}: return {};\n", js_string(tag), checks.join(" || "))
+                })
+                .collect();
+            format!(
+                "({}) => {{\nswitch ({}) {{\n{cases}default: return false;\n}}\n}}",
+                n.tag, n.tag
+            )
+        };
+        format!(
+            "{{\nstate: {{\nget: () => {state},\nmatches: (...{values}) => {values}.includes({state}),\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nprop: ({key}) => {props}[{key}],\nscope: {scope}\n}}",
+            state = n.state,
+            values = n.values,
+            send = n.send,
+            key = n.key,
+            value = n.value,
+            props = n.props,
+            scope = n.scope,
+        )
+    }
+}
+
+fn alias(imported: &str, local: &str) -> String {
+    if imported == local {
+        local.to_string()
+    } else {
+        format!("{imported} as {local}")
+    }
+}
+
+fn destructured(params: &FormalParameters<'_>) -> Vec<(String, SymbolId)> {
+    let Some(param) = params.items.first() else {
+        return Vec::new();
+    };
+    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
+        return Vec::new();
+    };
+    pattern
+        .properties
+        .iter()
+        .filter_map(|property| {
+            let key = property.key.static_name()?;
+            let BindingPattern::BindingIdentifier(id) = &property.value else {
+                return None;
+            };
+            Some((key.to_string(), id.symbol_id()))
+        })
+        .collect()
+}
+
+fn spliced_functions(ir: &MachineIr) -> Vec<&FunctionIr> {
+    let mut functions: Vec<&FunctionIr> = Vec::new();
+    if let Some(context) = &ir.context {
+        functions.push(&context.function);
+    }
+    if let InitialState::Dynamic { function } = &ir.initial_state {
+        functions.push(function);
+    }
+    if let Some(refs) = &ir.refs {
+        functions.push(&refs.function);
+    }
+    functions.extend(ir.computed.iter().map(|computed| &computed.function));
+    functions.extend(
+        ir.implementations
+            .guards
+            .iter()
+            .map(|guard| &guard.function),
+    );
+    functions.extend(
+        ir.implementations
+            .actions
+            .iter()
+            .map(|action| &action.function),
+    );
+    functions
+}
+
+fn inline_guard_spans(ir: &MachineIr) -> Vec<Span> {
+    fn collect(guard: &GuardIr, out: &mut Vec<Span>) {
+        match guard {
+            GuardIr::Inline(span) => {
+                if !out.contains(span) {
+                    out.push(*span);
+                }
+            }
+            GuardIr::Named(_) => {}
+            GuardIr::And(guards) | GuardIr::Or(guards) => {
+                guards.iter().for_each(|guard| collect(guard, out));
+            }
+            GuardIr::Not(guard) => collect(guard, out),
+        }
+    }
+    let mut out = Vec::new();
+    let transitions = ir
+        .on
+        .iter()
+        .chain(ir.states.iter().flat_map(|state| state.on.iter()))
+        .flat_map(|event| event.transitions.iter());
+    for transition in transitions {
+        if let Some(guard) = &transition.guard {
+            collect(guard, &mut out);
+        }
+        for guard in transition.actions.guards() {
+            collect(guard, &mut out);
+        }
+    }
+    let lifecycle = [&ir.entry, &ir.exit].into_iter().chain(
+        ir.states
+            .iter()
+            .flat_map(|state| [&state.entry, &state.exit]),
+    );
+    for actions in lifecycle {
+        for guard in actions.guards() {
+            collect(guard, &mut out);
+        }
+    }
+    out
+}
+
+fn inline_body(program: &Program<'_>, span: Span) -> Option<(Span, bool)> {
+    use oxc_ast::ast::{ArrowFunctionExpression, Function};
+    use oxc_ast_visit::Visit;
+    use oxc_syntax::scope::ScopeFlags;
+
+    struct Finder {
+        span: Span,
+        found: Option<(Span, bool)>,
+    }
+    impl<'a> Visit<'a> for Finder {
+        fn visit_arrow_function_expression(&mut self, arrow: &ArrowFunctionExpression<'a>) {
+            if arrow.span == self.span {
+                self.found = Some(match arrow.get_expression() {
+                    Some(expression) => (oxc_span::GetSpan::span(expression), true),
+                    None => (oxc_span::GetSpan::span(&arrow.body), false),
+                });
+                return;
+            }
+            oxc_ast_visit::walk::walk_arrow_function_expression(self, arrow);
+        }
+        fn visit_function(&mut self, function: &Function<'a>, flags: ScopeFlags) {
+            if function.span == self.span {
+                self.found = function.body.as_ref().map(|body| (body.span, false));
+                return;
+            }
+            oxc_ast_visit::walk::walk_function(self, function, flags);
+        }
+    }
+    let mut finder = Finder { span, found: None };
+    finder.visit_program(program);
+    finder.found
+}
+
+const RESERVED: &[&str] = &[
+    "arguments",
+    "await",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "enum",
+    "eval",
+    "export",
+    "extends",
+    "false",
+    "finally",
+    "for",
+    "function",
+    "if",
+    "implements",
+    "import",
+    "in",
+    "instanceof",
+    "interface",
+    "let",
+    "new",
+    "null",
+    "package",
+    "private",
+    "protected",
+    "public",
+    "return",
+    "static",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "true",
+    "try",
+    "typeof",
+    "undefined",
+    "var",
+    "void",
+    "while",
+    "with",
+    "yield",
+];

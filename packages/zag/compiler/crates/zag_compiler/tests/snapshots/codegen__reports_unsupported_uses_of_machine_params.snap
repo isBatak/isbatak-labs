@@ -1,0 +1,14 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 158
+expression: messages
+---
+[
+    "unsupported construct: use of \"context\" other than a supported call in generated code",
+    "unsupported construct: context key \"missing\" that is not a bindable in generated code",
+    "unsupported construct: prop() without exactly one key in generated code",
+    "unsupported construct: refs.get() with a key that is not a string literal in generated code",
+    "unsupported construct: state.matches(\"nowhere\") of an unknown state in generated code",
+    "unsupported construct: use of \"guard\" other than a supported call in generated code",
+    "unsupported construct: import of \"setup\" from @zag-js/core used by an implementation",
+]

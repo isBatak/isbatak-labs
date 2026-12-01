@@ -1,0 +1,225 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 121
+expression: code
+---
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { raf } from "@zag-js/dom-query";
+import * as dom from "<pkg>/dist/m.dom.mjs";
+var DELAY = 100;
+var getDelay = (value) => value ?? DELAY;
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const [contextCount, setContextCountState] = useState(() => 0);
+	const contextCountRef = useRef(contextCount);
+	const [initialMachineState] = useState(() => {
+		return props.open ? "open" : "closed";
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const send = useCallback((event) => {
+		const key = event.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event);
+		});
+	}, [replaces]);
+	const setContextCount = (next) => {
+		const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
+		setContextCountState(value2);
+	};
+	const computedDouble = () => contextCountRef.current * 2;
+	const computedLabel = (event) => `${computedDouble()}:${event.type}`;
+	const isEnabledGuard = () => !propsRef.current.disabled;
+	const isOpenGuard = () => machineStateRef.current === "open";
+	const inlineGuard = () => propsRef.current.force;
+	const increment = () => {
+		queueMicrotask(() => flushSync(() => setContextCount((count) => count + 1)));
+		const last = void (refs.current.last = contextCountRef.current);
+		raf(() => send({
+			type: "REFRESH",
+			delay: getDelay(last)
+		}));
+	};
+	const reset = (event) => {
+		setContextCount(0);
+		dom.getRootEl(scope)?.focus({
+			previous: previousEventRef.current?.type,
+			tagged: eventRef.current.type
+		});
+	};
+	const log = () => {
+		console.log(computedLabel(eventRef.current), machineStateRef.current === "open", machineStateRef.current);
+	};
+	const exitState = (machineStateName) => {
+		switch (machineStateName) {
+			case "closed": {
+				log();
+				break;
+			}
+		}
+	};
+	const enterState = (machineStateName) => {
+		switch (machineStateName) {
+			case "open": {
+				log();
+				break;
+			}
+		}
+	};
+	const transition = (event) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event;
+		switch (machineStateRef.current) {
+			case "closed": {
+				switch (event.type) {
+					case "OPEN": {
+						if (isEnabledGuard() && !isOpenGuard()) {
+							flushSync(() => {
+								setMachineState("open");
+								log();
+								increment();
+								log();
+							});
+							return;
+						}
+						if (inlineGuard() || isOpenGuard()) {
+							log();
+							return;
+						}
+						return;
+					}
+				}
+				break;
+			}
+			case "open": {
+				switch (event.type) {
+					case "CLOSE": {
+						flushSync(() => {
+							setMachineState("closed");
+							reset(eventRef.current);
+						});
+						return;
+					}
+					case "TOGGLE": {
+						increment();
+						log();
+						return;
+					}
+				}
+				break;
+			}
+		}
+		switch (event.type) {
+			case "RESET": {
+				if (machineStateRef.current !== "closed") {
+					const previous = machineStateRef.current;
+					flushSync(() => {
+						setMachineState("closed");
+						exitState(previous);
+						reset(eventRef.current);
+					});
+				} else {
+					reset(eventRef.current);
+				}
+				return;
+			}
+			case "REFRESH": {
+				exitState(machineStateRef.current);
+				log();
+				enterState(machineStateRef.current);
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		contextCountRef.current = contextCount;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+			const initial = hydratedStateRef.current ?? initialMachineState;
+			if (isOpenGuard()) {
+				log();
+			} else {
+				reset(eventRef.current);
+			}
+			enterState(initial);
+		});
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			queueMicrotask(() => {
+				log();
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	return {
+		state: {
+			get: () => machineState,
+			matches: (...values) => values.includes(machineState),
+			hasTag: (tag) => {
+				switch (tag) {
+					case "idle": return machineState === "closed" || machineState === "open";
+					case "visible": return machineState === "open";
+					default: return false;
+				}
+			}
+		},
+		send,
+		context: {
+			get: (key) => {
+				switch (key) {
+					case "count": return contextCount;
+				}
+			},
+			set: (key, value2) => {
+				switch (key) {
+					case "count":
+						setContextCount(value2);
+						return;
+				}
+			}
+		},
+		prop: (key) => props[key],
+		scope
+	};
+}
