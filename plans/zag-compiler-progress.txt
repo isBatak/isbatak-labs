@@ -784,3 +784,39 @@
   ark-popover file is use-popover.js + use-presence.js (each test file runs in its own iframe, so the set is per file).
 - react-compiler.test.ts pinned fixture list now includes popover-controlled.tsx and popover.tsx; both compile with no
   React Compiler bailouts and get `_c(` caches (the watchEffect reconcile fix from iteration 23 covered them).
+
+## Iteration 25: tooltip IR and codegen gaps (done)
+
+- No Rust change was needed. In @zag-js/tooltip 2.0.0-next.3 the open and close delays are NOT `after` timers: they are
+  the `waitForOpenDelay`/`waitForCloseDelay` state effects (`setTimeout(() => send({ type: "OPEN_DELAY",
+  previousEvent: event }), prop("openDelay"))` returning `clearTimeout`). They compile as ordinary effects:
+  `startEffect("opening", waitForOpenDelayEffect(eventRef.current))`, cleared by `stopEffects("opening")` on exit, the
+  way the runtime runs state effects. The generic `after` codegen is still exercised only by hand-written machines.
+- The shared global store is `tooltip.store.mjs` (`createStore` from @zag-js/utils, module state in the machine
+  package). The generated hook imports `store` from that file by absolute path and reads it in guards
+  (noVisibleTooltip, isVisible), actions (setGlobalId/clearGlobalId), the trackStore effect (subscribe in a
+  queueMicrotask, sends CLOSE with src "id.change") and connect (getContentState's `instant`, trigger onBlur and
+  onPointerDown). Production builds have one store (vite.test.ts asserts exactly one `= createStore(` in raw and Ark
+  bundles).
+- Dev-server gap fixed: with @zag-js/tooltip pre-bundled, runtime tooltips and compiled ones had two stores, so "one
+  open tooltip at a time" broke between them. `sharedPackages` in src/unplugin.ts now also has `@zag-js/tooltip` and
+  `@zag-js/focus-visible` (module state: currentModality, listenerMap, read by connect's `isFocusVisible()`). The
+  dev-server test follows compiled App → `/@fs/.../tooltip/dist/index.mjs` → tooltip.machine.mjs and asserts the store
+  and focus-visible URLs equal the compiled hook's. Dropping @zag-js/tooltip from the list fails it. Dropping
+  focus-visible does NOT: Vite serves bare imports from an un-bundled node_modules file raw, so the focus-visible
+  exclusion only matters for M2 machines (checkbox, radio, ...) that pre-bundle it into their own chunks. Pin it then.
+- New: codegen snapshot `codegen__generates_tooltip_hook`; vite.test.ts raw tooltip and Ark Tooltip builds under "all"
+  with no warnings (Ark compiles useTooltip + usePresence); react-compiler.test.ts Ark use-tooltip.js has no bailouts
+  and both useTooltipMachine and useTooltip get `_c(`.
+- For the tooltip differential tests:
+  - The browser project's compiled-variant plugin bypasses the real config hook. Add @zag-js/tooltip to its
+    optimizeDeps deliberately (include, like popover). Variants never mount together, so a split store can't show there.
+  - Reset the store between tests (or use unique ids) since it is module state shared by every mount in the iframe:
+    `store.update({ id: null, prevId: null, instant: false })` via `@zag-js/tooltip`'s internal file, or let each test
+    end with all tooltips closed.
+  - Focus opening needs `isFocusVisible()` true, so focus with the keyboard (userEvent.tab), not `element.focus()` after a
+    pointer event. Fake timers: openDelay 400, closeDelay 150; trackStore subscribes in a microtask, so flush microtasks
+    after mount before the "one open tooltip" step.
+  - Ark marker set for the ark-tooltip file: use-tooltip.js + use-presence.js.
+  - Watch zag + RC: connect reads the store during render (`data-instant`). It only changes alongside a state change, so
+    re-renders follow, but check `data-instant` when moving between two tooltips.

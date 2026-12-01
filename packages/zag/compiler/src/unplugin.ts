@@ -36,6 +36,8 @@ export const sharedPackages = [
   "@zag-js/focus-trap",
   "@zag-js/remove-scroll",
   "@zag-js/aria-hidden",
+  "@zag-js/focus-visible",
+  "@zag-js/tooltip",
 ]
 
 export const handledPackages = (root: string): string[] => [

@@ -186,6 +186,55 @@ test("compiles Ark's usePopover and usePresence in a Vite build under panicThres
   expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
 })
 
+const tooltipApp = `import * as tooltip from "@zag-js/tooltip";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function Tooltip() {
+  const service = useMachine(tooltip.machine, { id: "t" });
+  const api = tooltip.connect(service, normalizeProps);
+  return (
+    <>
+      <button {...api.getTriggerProps()}>Hover</button>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>Tip</div>
+      </div>
+    </>
+  );
+}
+`
+
+test("compiles a raw tooltip call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(tooltipApp, { panicThreshold: "all" }, ["@zag-js/tooltip"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTooltipMachine(")
+  expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
+  expect(code.match(/= createStore\(/g)).toHaveLength(1)
+})
+
+const arkTooltipApp = `import { Tooltip } from "@ark-ui/react/tooltip";
+
+export function App() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger>Hover</Tooltip.Trigger>
+      <Tooltip.Positioner>
+        <Tooltip.Content>Tip</Tooltip.Content>
+      </Tooltip.Positioner>
+    </Tooltip.Root>
+  );
+}
+`
+
+test("compiles Ark's useTooltip and usePresence in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkTooltipApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTooltipMachine(")
+  expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
+  expect(code.match(/= createStore\(/g)).toHaveLength(1)
+})
+
 test("transforms handled packages in node_modules and skips the rest", () => {
   const transform = zagCompiler().transform
   if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")
@@ -239,7 +288,9 @@ test("removes handled and shared packages from optimizeDeps", async () => {
       "@zag-js/aria-hidden",
       "@zag-js/dismissable",
       "@zag-js/focus-trap",
+      "@zag-js/focus-visible",
       "@zag-js/remove-scroll",
+      "@zag-js/tooltip",
       "lodash",
     ])
   } finally {
@@ -287,6 +338,36 @@ test("shares one @zag-js/dismissable instance between compiled and pre-bundled r
     expect(runtime?.code).not.toContain("layerStack")
     expect(dismissable(runtime?.code)).toMatch(/^\/@fs\//)
     expect(dismissable(runtime?.code)).toBe(dismissable(compiled?.code))
+  } finally {
+    await server.close()
+  }
+})
+
+test("shares one tooltip store and focus-visible state between compiled and runtime code on the dev server", async () => {
+  const server = await createServer({
+    configFile: false,
+    root: packageRoot,
+    logLevel: "silent",
+    oxc: { jsx: { runtime: "automatic" } },
+    plugins: [entry(tooltipApp), zagCompiler({ panicThreshold: "all" })],
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true, include: ["@zag-js/tooltip", "@zag-js/focus-visible"] },
+  })
+  try {
+    const url = (code: string | undefined, path: RegExp) =>
+      [...(code ?? "").matchAll(/"([^"]+)"/g)].map((match) => match[1]).find((specifier) => path.test(specifier))
+    const compiled = await server.transformRequest(id)
+    expect(compiled?.code).toContain("function useTooltipMachine(")
+    const runtimeIndex = url(compiled?.code, /\/@zag-js\/tooltip\/dist\/index\.mjs/)
+    expect(runtimeIndex).toMatch(/^\/@fs\//)
+    const index = await server.transformRequest(runtimeIndex!)
+    const machine = await server.transformRequest(url(index?.code, /\/tooltip\.machine\.mjs/)!)
+    const store = /\/@zag-js\/tooltip\/dist\/tooltip\.store\.mjs/
+    const focusVisible = /\/@zag-js\/focus-visible\/dist\/index\.mjs/
+    expect(url(compiled?.code, store)).toMatch(/^\/@fs\//)
+    expect(url(machine?.code, store)).toBe(url(compiled?.code, store))
+    expect(url(compiled?.code, focusVisible)).toMatch(/^\/@fs\//)
+    expect(url(machine?.code, focusVisible)).toBe(url(compiled?.code, focusVisible))
   } finally {
     await server.close()
   }

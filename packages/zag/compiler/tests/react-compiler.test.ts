@@ -166,6 +166,24 @@ test("Ark's usePopover compiles with no React Compiler bailouts and memoises bot
   expect(usePopover.slice(0, usePopover.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
+const arkUseTooltip = realpathSync(
+  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/tooltip/use-tooltip.js", import.meta.url)),
+)
+
+test("Ark's useTooltip compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const zag = transform(readFileSync(arkUseTooltip, "utf8"), arkUseTooltip, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useTooltipMachine(")
+
+  const result = reactCompile(arkUseTooltip, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useTooltipMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useTooltip = result.code.slice(result.code.indexOf("var useTooltip = "))
+  expect(useTooltip.slice(0, useTooltip.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
 const arkUsePresence = realpathSync(
   fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/presence/use-presence.js", import.meta.url)),
 )
