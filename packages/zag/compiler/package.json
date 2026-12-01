@@ -38,10 +38,17 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/popover": "catalog:",
+    "@zag-js/react": "catalog:",
     "@zag-js/tabs": "catalog:",
     "@zag-js/tooltip": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   },

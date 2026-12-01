@@ -233,7 +233,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Verification harness
 
-- [ ] Differential test harness: Vitest browser mode on Playwright Chromium (new for this repo). It builds one fixture
+- [x] Differential test harness: Vitest browser mode on Playwright Chromium (new for this repo). It builds one fixture
       as runtime and as compiled, runs an interaction script, and compares DOM snapshots and callback logs after every
       step
 - [ ] Differential tests for raw tabs: click, arrow, Home/End, manual vs automatic activation, controlled and

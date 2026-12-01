@@ -10,3 +10,4 @@ panda-studio-static
 .svelte-kit
 .claude/worktrees
 .turbo
+.vitest

@@ -502,3 +502,37 @@
 - tests/vite.test.ts: plugin shape, a real Vite build compiling raw tabs under "all" with no warnings, a bailout as a
   warning with loc (line 5, col 18) and the call site kept, "all" failing the build, "critical" only warning, and the
   opt-out warning not failing under "all". The generated hook's absolute node_modules imports (dom-query) bundle fine.
+
+## Iteration 16: differential test harness (done)
+
+- New deps: `@vitest/browser-playwright` 5.1.2 and `playwright` ^1.65.0 in the catalog (Chromium 1254 is already in
+  ~/Library/Caches/ms-playwright); the package also gets react, react-dom, @types/react(-dom) and @zag-js/react as dev
+  deps. `.vitest` (failure screenshots) is in the root .gitignore.
+- vitest.config.mts now has two projects: "node" (`tests/*.test.ts`, the old suite) and "browser"
+  (`tests/browser/**/*.test.tsx`, headless Chromium via `playwright()`). Run one with `--project browser`. The
+  package `test` script runs both.
+- Variants: a fixture is ONE source file imported twice. `import Tabs from "./fixtures/tabs.tsx"` is the runtime;
+  `import CompiledTabs from "./fixtures/tabs.tsx?zag=compiled"` is the same file compiled. The config plugin
+  `zag-compiler:compiled-variant` (enforce pre) calls the real unplugin transform handler with `panicThreshold: "all"`
+  only for ids with `?zag=compiled`, and fails the build if the module came back unchanged, so a comparison can never
+  be runtime vs runtime. Vite's oxc JSX transform handles the query id fine; the napi binding strips the query.
+  tests/browser/env.d.ts types `*?zag=compiled` as `unknown`; cast it to `typeof <runtime import>`.
+- tests/browser/harness.tsx: `runVariant(Component, props, steps)` mounts in `<StrictMode>` with `createRoot` in a
+  fresh container, settles (2 x (rAF + setTimeout 0)) after mount and after each step, and records
+  `{ step, dom, focus, calls }`. dom = every body child serialised with sorted attributes (+ `.value`/`.checked` for
+  inputs), so portals are covered; focus = a path to `document.activeElement`; calls = the `log(name, details)` calls
+  since the previous step, JSON with elements as `<tag#id>`, events and functions as placeholders. Variants run one
+  after the other (never mounted together: zag looks elements up by id in the document). `compareVariants` returns
+  both lists; `expectParity` asserts `toEqual` and returns the runtime snapshots. Fixtures take `log` as a prop
+  (`FixtureProps`) and wire every callback to it; steps use `userEvent`/`page` from `vitest/browser` (real CDP input).
+- Tests: the harness records per-step snapshots and cleans up; two different components DO produce a diff (so the
+  comparison is not vacuous); raw tabs (tests/browser/fixtures/tabs.tsx, a disabled C trigger and an indicator)
+  match on mount, click B and ArrowRight (focus skips C, automatic activation selects D, onFocusChange before
+  onValueChange). The next item extends this fixture/steps for the full raw tabs matrix.
+- Gotcha: without `optimizeDeps.include` Vite discovers react-dom/jsx-dev-runtime on the first cold run and reloads
+  the page mid-test ("Vite unexpectedly reloaded a test"); in that run compiled tabs diverged (ArrowRight focused D but
+  did not select it), most likely because the reloaded test re-mounted while another instance with the same ids
+  existed. With the include list (react, react-dom, react-dom/client, react/jsx-dev-runtime, @zag-js/react,
+  @zag-js/tabs) 4 cold and 10 warm runs all pass. Add every new runtime package (@zag-js/popover, tooltip,
+  @ark-ui/react) to that list when fixtures use them. If that divergence shows up again without a reload, treat it as a
+  compiler bug in the selectFocusedTab raf → context.get("focusedValue") path.
