@@ -260,7 +260,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       attributes
 - [x] Tooltip: fill IR and codegen gaps (`after` timers for open and close delays, the shared global store across
       instances). Insta snapshot
-- [ ] Differential tests for raw and Ark Tooltip with fake timers: delays, pointer and focus triggers, one open tooltip
+- [x] Differential tests for raw and Ark Tooltip with fake timers: delays, pointer and focus triggers, one open tooltip
       at a time
 
 #### Benchmark

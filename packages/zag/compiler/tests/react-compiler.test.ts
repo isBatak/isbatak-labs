@@ -48,6 +48,8 @@ test("finds the differential fixtures that use Zag", () => {
     "popover.tsx",
     "tabs-controlled.tsx",
     "tabs.tsx",
+    "tooltip-controlled.tsx",
+    "tooltip.tsx",
   ])
 })
 

@@ -82,7 +82,7 @@ export default defineConfig({
             "@zag-js/tabs",
             "@zag-js/popover",
           ],
-          exclude: ["@ark-ui/react"],
+          exclude: ["@ark-ui/react", "@zag-js/tooltip"],
         },
         test: {
           name: "browser",

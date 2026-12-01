@@ -820,3 +820,31 @@
   - Ark marker set for the ark-tooltip file: use-tooltip.js + use-presence.js.
   - Watch zag + RC: connect reads the store during render (`data-instant`). It only changes alongside a state change, so
     re-renders follow, but check `data-instant` when moving between two tooltips.
+
+## Iteration 26: differential tests for raw and Ark Tooltip (done)
+
+- No compiler change was needed. Raw tooltip and Ark Tooltip (compiled useTooltip + usePresence) match the runtime on
+  every step: open/close delays, hover handoff between two tooltips, keyboard focus and blur, Escape, trigger press,
+  disabled, interactive, placements, rtl, Ark lazyMount + unmountOnExit, and controlled open followed or ignored.
+- Do NOT use `vi.useFakeTimers` with Vitest browser interactions. Every locator action (hover, click, ...) in
+  @vitest/browser runs `setInterval(() => vi.advanceTimersByTime(50), 50)` on the real clock while the Playwright command
+  is pending (`p()` in locators-*.js), so fake time drifts by ~50ms per interaction and a 400ms delay fires after a
+  398ms `wait`. tests/browser/tooltip-steps.tsx has its own fake clock instead: `useFakeTimeouts()` swaps
+  `globalThis.setTimeout/clearTimeout` for a timer map in beforeEach and restores them in afterEach; the `wait(ms)` step
+  runs due timers in order. Vitest's RPC uses its own saved timers, and the harness now captures real
+  `setTimeout`/`requestAnimationFrame` at import so `settle()` keeps working. Reuse tooltip-steps for any timer test
+  (menu pointer intent, combobox).
+- One shared store: `@zag-js/tooltip` is in the browser project's `optimizeDeps.exclude` (like the real plugin's
+  sharedPackages), so the runtime and compiled hooks both import the raw tooltip.store.mjs. `withFreshStore(Component)`
+  resets it (`useState(resetStore)` in a wrapper, before any child effect) at every mount; the test imports the store
+  from `../../node_modules/@zag-js/tooltip/dist/tooltip.store.mjs` (the package exports don't expose it).
+- The pointer stays where the previous variant left it, so `script(...)` wraps every test in `hover("Outside")` at
+  both ends. Triggers sit in a flex row: an open positioner (no pointer-events: none, only the content has it) below a
+  trigger would otherwise cover the next trigger and Playwright's hover times out on "intercepts pointer events".
+- Zag behaviour now pinned by tests: leaving during `opening` fires `onOpenChange {open:false}` although it never
+  opened; focus handoff logs First close before Second open, pointer handoff logs Second open before First close (the
+  store subscription closes First); a controlled tooltip opened by hover logs open:true and then open:false in the same
+  step (upstream quirk, both variants match, not asserted beyond the first call).
+- react-compiler.test.ts pinned fixture list now includes tooltip-controlled.tsx and tooltip.tsx; both compile with no
+  bailouts. Ark marker set for ark-tooltip.test.tsx: use-presence.js + use-tooltip.js.
+- Next item: `apps/zag-bench`.

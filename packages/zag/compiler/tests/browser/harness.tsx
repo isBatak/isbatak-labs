@@ -20,9 +20,12 @@ export interface Snapshot {
   calls: string[]
 }
 
+const realSetTimeout = globalThis.setTimeout
+const realRequestAnimationFrame = globalThis.requestAnimationFrame
+
 const nextFrame = async () => {
-  await new Promise((resolve) => requestAnimationFrame(resolve))
-  await new Promise((resolve) => setTimeout(resolve))
+  await new Promise((resolve) => realRequestAnimationFrame(resolve))
+  await new Promise((resolve) => realSetTimeout(resolve))
 }
 
 const settle = async () => {
