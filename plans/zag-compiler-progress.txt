@@ -761,3 +761,26 @@
 - For the popover differential tests: the browser project's `zag-compiler:compiled-variant` plugin bypasses the real
   plugin's config hook, so add @zag-js/popover (and @zag-js/dismissable if mixing matters) to its optimizeDeps
   include/exclude deliberately; variants never mount together, so a split layer stack can't show up there.
+
+## Iteration 24: differential tests for raw and Ark Popover (done)
+
+- No compiler change was needed: raw popover and Ark Popover (compiled usePopover + usePresence) matched the runtime on
+  every step, first run, including positioner styles (floating-ui `--x`/`--y`, arrow offsets), dismissable layer
+  attrs/styles, focus trap, scroll lock and aria-hidden under `modal`.
+- Fixtures: tests/browser/fixtures/popover.tsx (trigger + indicator, positioner, arrow + tip, content with title,
+  description, an input and a close trigger, an "Outside" button, optional `Portal` from @zag-js/react via `portalled`),
+  popover-controlled.tsx, ark-popover.tsx (same shape in `LocaleProvider`, `Popover.Context` exposing api.open, Ark's
+  `Portal`) and ark-popover-controlled.tsx. Wrapper padding is 240px so top placements fit without flipping.
+- tests/browser/popover.test.tsx (17) and ark-popover.test.tsx (16): open/close via trigger, Escape (+ closeOnEscape
+  false), outside click (+ closeOnInteractOutside false), close trigger, tabbing out, autoFocus false,
+  initialFocusEl/finalFocusEl, modal, placements top/top-end/bottom, gutter + sameWidth, portal, defaultOpen, rtl
+  (dir prop raw, LocaleProvider in Ark), Ark lazyMount + unmountOnExit, controlled open followed and ignored.
+  Callback order pinned: Escape logs `onEscapeKeyDown` before `onOpenChange`.
+- Gotchas for the next tests: zag 2.0.0-next parts render `data-<scope>-<part>="<id>"` attributes, NOT
+  `data-scope`/`data-part`; the trigger has no `id`, so assert focus by element path (`body > ... > button:1`). The close
+  trigger's accessible name is its `aria-label` ("close", lowercase), and vitest's getByRole name match is exact. The
+  browser iframe is narrow (~414px wide), so `right*`/`*-start` placements flip or shift; pick placements that fit.
+- vitest.config.mts browser project: `@zag-js/popover` added to optimizeDeps.include. The Ark marker set for the
+  ark-popover file is use-popover.js + use-presence.js (each test file runs in its own iframe, so the set is per file).
+- react-compiler.test.ts pinned fixture list now includes popover-controlled.tsx and popover.tsx; both compile with no
+  React Compiler bailouts and get `_c(` caches (the watchEffect reconcile fix from iteration 23 covered them).

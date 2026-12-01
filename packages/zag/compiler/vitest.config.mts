@@ -80,6 +80,7 @@ export default defineConfig({
             "react/jsx-runtime",
             "@zag-js/react",
             "@zag-js/tabs",
+            "@zag-js/popover",
           ],
           exclude: ["@ark-ui/react"],
         },

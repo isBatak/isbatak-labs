@@ -43,7 +43,12 @@ const topLevelFunctions = (code: string) => {
 const isComponentOrHook = (name: string) => /^(?:use[A-Z]|[A-Z])/.test(name)
 
 test("finds the differential fixtures that use Zag", () => {
-  expect(fixtures.map((fixture) => fixture.name)).toEqual(["tabs-controlled.tsx", "tabs.tsx"])
+  expect(fixtures.map((fixture) => fixture.name)).toEqual([
+    "popover-controlled.tsx",
+    "popover.tsx",
+    "tabs-controlled.tsx",
+    "tabs.tsx",
+  ])
 })
 
 test("reports a React Compiler bailout as fatal", () => {
