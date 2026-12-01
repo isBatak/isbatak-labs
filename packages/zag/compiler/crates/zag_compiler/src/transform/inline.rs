@@ -14,7 +14,7 @@ use crate::codegen::GeneratedHook;
 use crate::codegen::module::{ImportItem, ImportKind, render_imports};
 use crate::codegen::names::Names;
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
-use crate::machine_loader::MachineLoader;
+use crate::machine_loader::{MachineLoader, ZAG_CORE};
 
 pub struct Inliner<'l> {
     loader: &'l MachineLoader,
@@ -208,11 +208,15 @@ impl<'l> Inliner<'l> {
     }
 
     fn import_source(&self, source: &str, machine_dir: &Path) -> Result<String, Diagnostic> {
-        if Path::new(source).is_absolute() || is_react(source) {
+        if Path::new(source).is_file() || is_react(source) {
             return Ok(source.to_string());
         }
         self.loader
             .resolve(machine_dir, source)
+            .or_else(|| {
+                let core = self.loader.resolve(machine_dir, ZAG_CORE)?;
+                self.loader.resolve(core.parent()?, source)
+            })
             .map(|path| path.to_string_lossy().into_owned())
             .ok_or_else(|| {
                 Diagnostic::new(

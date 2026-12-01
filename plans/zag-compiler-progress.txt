@@ -680,3 +680,46 @@
 - tests/browser/ark-tabs.test.tsx (15 tests): the raw-tabs matrix, rtl via `LocaleProvider locale="ar-SA"` (asserts
   `dir="rtl"` in the DOM), lazyMount, lazyMount + unmountOnExit (presence unmounting), and both controlled cases.
 - Ark fixtures import `@ark-ui/react`, not `@zag-js/*`, so react-compiler.test.ts's fixture list is unchanged.
+
+## Iteration 22: @isbatak/ark-kit definePrimitive specialisation (done)
+
+- Seam in ark-kit: `MachinePrimitive.useCompiledMachine?: (props, normalize) => api`. `machineHook` returns
+  `useCompiledMachineApi(own)` when it is set: same `useId()` + `{ id, ...own }` as `useMachineApi`, then
+  `useCompiledMachine(props, normalizeProps)`. ark-kit keeps owning ids; the compiler only supplies the generated
+  `use<X>Machine(userProps, normalize)` hook, which already has that signature. Unit test in ark-kit's create-parts test.
+- Transform (transform/mod.rs): `definePrimitive` imported from `@isbatak/ark-kit/react` is a new site kind
+  (`SiteKind::Primitive`, next to the old pair, now `SiteKind::Pair(PairSite)`).
+  - `definePrimitive({ ..., machine: ns.machine, connect: ns.connect })` → inserts
+    `, useCompiledMachine: useXMachine` after the last property. `definePrimitive(ns)` → `{ ...ns, useCompiledMachine }`.
+  - No `machine` key (controller/static primitives) or an existing `useCompiledMachine` key: silently left alone.
+  - Diagnostics (call site stays on the runtime): machine not `x.machine` of a machine namespace, connect missing or
+    from another module, a spread of a machine namespace. `"use no zag"` applies as before.
+  - Machine namespaces now also include `@isbatak/zag-*` (also for raw useMachine pairs). The early `contains` check and
+    the unplugin `code` filter match `@zag-js/` OR `@isbatak/zag-` (the filter was `"@zag-js/"`: the browser
+    compiled-variant plugin calls the handler directly and bypasses filters, so only the Vite build test caught it).
+- TypeScript machine sources: `@isbatak/zag-caliper` resolves to `src/index.ts` in the workspace. The loader resolver
+  now tries `.mts/.ts/.tsx` too, and `read_module` strips TS with `oxc_transformer` 0.152 (new dep; default
+  TransformOptions do no ES lowering, `only_remove_type_imports: true`) and re-prints with oxc_codegen, so every span
+  points into plain JS. `parse()` parses such modules as mjs.
+- Connect with `service?.context.get(..)` / `service?.send(..)` (caliper's standalone connect accepts an undefined
+  service): new `Param::Service`. The rewriter treats `service.<context|state|prop|refs|computed|scope|send>` as that
+  param (optional or not); `service.send`/`service.scope` as values become the hook's send/scope; other uses
+  (`service.state` as a value, passing `service`) stay diagnostics. The old blanket "use of the connect service other
+  than `const { .. } = service`" check is gone.
+- Inliner: bare imports the machine package can't resolve (zag-caliper has no @zag-js/dom-query dep, yet the generated
+  createScope imports it) fall back to resolving from `@zag-js/core`'s dir, since those helpers stand in for core.
+  Generated absolute imports without an extension (from TS sources, `./caliper.anatomy`) are resolved to real files.
+- Tests: codegen snapshot `generates_caliper_hook_from_typescript_source`; transform tests on the real
+  packages/ark/caliper/src/react/caliper.tsx (snapshot of the rewritten definePrimitive), namespace form, ignored
+  primitives, bailouts, use no zag. Browser: tests/browser/ark-caliper.test.tsx (5 tests, raw parity of DOM +
+  onOverlayChange: toggling, defaultOverlay false, following/ignoring controlled parent) with fixtures
+  ark-caliper.tsx (every part plus a standalone Legend outside Root) and ark-caliper-controlled.tsx. vitest.config
+  propagates `?zag=compiled` into ark-caliper's real path too (`handledModule`), marker
+  `@isbatak/ark-caliper/src/react/caliper.tsx`. Cold run: no optimizeDeps reload. vite.test.ts: an Ark Caliper app
+  builds under "all" with no warnings. react-compiler.test.ts: compiled caliper.tsx has no bailouts and
+  useZagCaliperMachine gets `_c(`; ark-kit's use-primitive.ts has no bailouts (React Compiler's infer mode does not
+  compile hooks nested in factories like `machineHook`, so neither useMachineApi nor useCompiledMachineApi get a memo
+  cache; not a regression).
+- `@isbatak/ark-caliper` is a dev dependency of the compiler package now.
+- Not done (not needed for caliper): `createParts(zagNamespace, ...)` with no definePrimitive (README's checkbox
+  example) is not specialised; the module is known statically there too. Add it if a fixture needs it.

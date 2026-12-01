@@ -11,6 +11,7 @@ export interface MachinePrimitive<S extends MachineSchema = any> extends Named {
   connect: (service: Service<S>, normalize: any) => unknown
   props?: readonly PropertyKey[] | undefined
   standalone?: boolean | undefined
+  useCompiledMachine?: ((props: any, normalize: any) => unknown) | undefined
 }
 
 export interface StaticPrimitive extends Named {

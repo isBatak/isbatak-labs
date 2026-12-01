@@ -6,6 +6,13 @@ import type { AnyRecord } from "./types"
 type UseApi = (own: AnyRecord) => AnyRecord
 
 function machineHook(primitive: MachinePrimitive): UseApi {
+  const { useCompiledMachine } = primitive
+  if (useCompiledMachine) {
+    return function useCompiledMachineApi(own) {
+      const id = useId()
+      return useCompiledMachine({ id, ...own }, normalizeProps) as AnyRecord
+    }
+  }
   return function useMachineApi(own) {
     const id = useId()
     const service = useMachine(primitive.machine, { id, ...own })

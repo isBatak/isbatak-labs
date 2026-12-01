@@ -56,7 +56,7 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     transform: {
       filter: {
         id: { include: /\.[cm]?[jt]sx?(?:$|\?)/, exclude: nodeModulesOutsideHandledPackages },
-        code: "@zag-js/",
+        code: /@zag-js\/|@isbatak\/zag-/,
       },
       handler(code, id) {
         const result = transform(code, id)

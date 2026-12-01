@@ -196,3 +196,29 @@ test("compiles Ark's useTabs on the Vite dev server", async () => {
     await server.close()
   }
 })
+
+const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
+
+export function App() {
+  return (
+    <Caliper.Root>
+      <Caliper.OverlayTrigger />
+      <Caliper.Frame>
+        <Caliper.Subject>Subject</Caliper.Subject>
+      </Caliper.Frame>
+    </Caliper.Root>
+  );
+}
+`
+
+test("specialises ark-kit's definePrimitive for ark-caliper in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkCaliperApp, { panicThreshold: "all" }, [
+    "@isbatak/ark-caliper",
+    "@isbatak/ark-kit",
+    "@isbatak/zag-caliper",
+  ])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useZagCaliperMachine(")
+  expect(code).toMatch(/useCompiledMachine: useZagCaliperMachine/)
+  expect(code).toContain("function useCompiledMachineApi(")
+})

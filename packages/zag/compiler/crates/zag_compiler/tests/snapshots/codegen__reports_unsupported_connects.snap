@@ -1,11 +1,12 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 310
 expression: messages
 ---
 [
-    "unsupported construct: use of the connect service other than `const { .. } = service`",
     "unsupported construct: arguments in connect",
     "unsupported construct: this in connect",
+    "unsupported construct: use of \"service.state\" other than a supported call in generated code",
     "unsupported construct: use of \"computed\" other than a supported call in generated code",
     "unsupported construct: use of \"refs\" other than a supported call in generated code",
     "unsupported construct: use of \"event\" other than a supported call in generated code",

@@ -1,0 +1,347 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 459
+expression: "hook.code.replace(&src, \"<@isbatak/zag-caliper>/src\")"
+---
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact } from "@zag-js/utils";
+import { parts } from "<@isbatak/zag-caliper>/src/caliper.anatomy";
+import { axisOf, calloutPath, frameMotion, iconGridPath, markMotion, spanStyle, unit } from "<@isbatak/zag-caliper>/src/caliper.utils";
+const boxStyle = ({ spanX, spanY } = {}) => ({
+	...spanStyle(spanX, "x"),
+	...spanStyle(spanY, "y")
+});
+const frameState = (props = {}) => ({ magnify: props.magnify ?? 1 });
+const dimensionState = (props = {}) => {
+	const placement = props.placement ?? "bottom";
+	return {
+		placement,
+		axis: axisOf(placement)
+	};
+};
+const calloutState = ({ anchors, to, align = "start" }) => {
+	if (anchors.length > 0 && anchors.every((point) => point.y === to.y)) {
+		return {
+			side: anchors.every((point) => to.x <= point.x) ? "left" : "right",
+			align: "start"
+		};
+	}
+	return {
+		side: anchors.every((point) => point.y <= to.y) ? "bottom" : "top",
+		align
+	};
+};
+const legendSwatchState = (props = {}) => ({ kind: props.kind ?? "solid" });
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function machineProps({ props }) {
+	return {
+		defaultOverlay: true,
+		...props
+	};
+}
+export function useZagCaliperMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const contextOverlayProp = props2.overlay;
+	const [contextOverlayState, setContextOverlayState] = useState(() => contextOverlayProp ?? props2.defaultOverlay);
+	const contextOverlay = contextOverlayProp !== undefined ? contextOverlayProp : contextOverlayState;
+	const contextOverlayRef = useRef(contextOverlay);
+	const [contextToggled, setContextToggledState] = useState(() => false);
+	const contextToggledRef = useRef(contextToggled);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const send = useCallback((event) => {
+		const key = event.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event);
+		});
+	}, [replaces]);
+	const setContextOverlay = (next2) => {
+		const value = typeof next2 === "function" ? next2(contextOverlayRef.current) : next2;
+		if (propsRef.current.overlay === undefined) setContextOverlayState(value);
+		if (!Object.is(value, contextOverlayRef.current)) (function(overlay) {
+			propsRef.current.onOverlayChange?.({ overlay });
+		})(value, contextOverlayRef.current);
+	};
+	const setContextToggled = (next2) => {
+		const value = typeof next2 === "function" ? next2(contextToggledRef.current) : next2;
+		setContextToggledState(value);
+	};
+	const setOverlay = (event) => {
+		setContextToggled(true);
+		setContextOverlay(event.overlay);
+	};
+	const transition = (event) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event;
+		switch (event.type) {
+			case "OVERLAY.SET": {
+				setOverlay(eventRef.current);
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		contextOverlayRef.current = contextOverlay;
+		contextToggledRef.current = contextToggled;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+		});
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		{
+			setContextToggled(true);
+		}
+	}, [contextOverlay]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
+		};
+	}, []);
+	const overlay = contextOverlay ?? true;
+	const toggled = contextToggled ?? false;
+	const withFrameMotion = (props) => ({
+		...props,
+		animate: props.animate ?? (toggled ? overlay ? "in" : "out" : undefined)
+	});
+	const withMarkMotion = (props) => toggled ? {
+		...props,
+		enter: props.enter ?? "draw",
+		exit: props.exit ?? "retract"
+	} : props;
+	return {
+		overlay,
+		toggled,
+		setOverlay(next) {
+			send({
+				type: "OVERLAY.SET",
+				overlay: next
+			});
+		},
+		getRootState() {
+			return { overlay };
+		},
+		getRootProps() {
+			return normalize.element({
+				...parts.root.attrs(""),
+				"data-overlay": overlay ? "visible" : "hidden"
+			});
+		},
+		getCanvasProps() {
+			return normalize.element({ ...parts.canvas.attrs("") });
+		},
+		getCaptionProps() {
+			return normalize.element({ ...parts.caption.attrs("") });
+		},
+		getFrameState: frameState,
+		getFrameProps(frameProps = {}) {
+			const props = withFrameMotion(frameProps);
+			const { magnify } = frameState(props);
+			const motion = frameMotion(props);
+			const style = {
+				...magnify === "fit" ? {} : { "--caliper-scale": magnify },
+				...motion.style
+			};
+			return normalize.element({
+				...parts.frame.attrs(""),
+				"data-magnify": magnify === "fit" ? "fit" : undefined,
+				"data-annotated": props.annotated ? "" : undefined,
+				...motion.attrs,
+				style: Object.keys(style).length ? style : undefined
+			});
+		},
+		getSubjectProps() {
+			return normalize.element({ ...parts.subject.attrs("") });
+		},
+		getOutlineProps(props) {
+			return normalize.element({
+				...parts.outline.attrs(""),
+				"aria-hidden": true,
+				style: boxStyle(props)
+			});
+		},
+		getHatchProps(props) {
+			return normalize.element({
+				...parts.hatch.attrs(""),
+				"aria-hidden": true,
+				style: boxStyle(props)
+			});
+		},
+		getDimensionState: dimensionState,
+		getDimensionProps(dimensionProps = {}) {
+			const props = withMarkMotion(dimensionProps);
+			const { placement, axis } = dimensionState(props);
+			const { span, reach = 0, extension = "dashed", line = "solid", ticks = true, distance = "md" } = props;
+			const motion = markMotion(props);
+			return normalize.element({
+				...parts.dimension.attrs(""),
+				"aria-hidden": true,
+				"data-placement": placement,
+				"data-extension": extension,
+				"data-line": line,
+				"data-distance": distance,
+				"data-ticks": ticks ? "" : undefined,
+				...motion.attrs,
+				style: {
+					...spanStyle(span, axis),
+					"--caliper-reach": unit(reach),
+					...motion.style
+				}
+			});
+		},
+		getDimensionLabelProps() {
+			return normalize.element({ ...parts.dimensionLabel.attrs("") });
+		},
+		getLegendProps() {
+			return normalize.element({ ...parts.legend.attrs("") });
+		},
+		getLegendItemProps() {
+			return normalize.element({ ...parts.legendItem.attrs("") });
+		},
+		getLegendSwatchState: legendSwatchState,
+		getLegendSwatchProps(props) {
+			const { kind } = legendSwatchState(props);
+			return normalize.element({
+				...parts.legendSwatch.attrs(""),
+				"aria-hidden": true,
+				"data-kind": kind
+			});
+		},
+		getCalloutState: calloutState,
+		getCalloutProps(calloutProps) {
+			const props = withMarkMotion(calloutProps);
+			const { side, align } = calloutState(props);
+			const motion = markMotion(props);
+			return normalize.element({
+				...parts.callout.attrs(""),
+				"data-side": side,
+				"data-align": align,
+				...motion.attrs,
+				style: {
+					"--caliper-callout-x": unit(props.to.x),
+					"--caliper-callout-y": unit(props.to.y),
+					...motion.style
+				}
+			});
+		},
+		getCalloutLeaderProps() {
+			return normalize.svg({
+				...parts.calloutLeader.attrs(""),
+				"aria-hidden": true,
+				viewBox: "0 0 1 1"
+			});
+		},
+		getCalloutPathProps(props) {
+			return normalize.path({
+				d: calloutPath(props),
+				pathLength: 1
+			});
+		},
+		getCalloutAnchorProps({ point }) {
+			return normalize.circle({
+				...parts.calloutAnchor.attrs(""),
+				cx: point.x,
+				cy: point.y
+			});
+		},
+		getCalloutLabelProps() {
+			return normalize.element({ ...parts.calloutLabel.attrs("") });
+		},
+		getCalloutTitleProps() {
+			return normalize.element({ ...parts.calloutTitle.attrs("") });
+		},
+		getCalloutDescriptionProps() {
+			return normalize.element({ ...parts.calloutDescription.attrs("") });
+		},
+		getIconGridProps({ units = 24, trim = 2, ...props } = {}) {
+			return normalize.element({
+				...parts.iconGrid.attrs(""),
+				"aria-hidden": true,
+				style: {
+					...boxStyle(props),
+					"--caliper-trim": `${trim / units * 100}%`
+				}
+			});
+		},
+		getIconGridCanvasProps({ units = 24 } = {}) {
+			return normalize.svg({
+				viewBox: `0 0 ${units} ${units}`,
+				preserveAspectRatio: "none"
+			});
+		},
+		getIconGridLayerProps({ layer, ...props }) {
+			return normalize.path({
+				...parts.iconGridLayer.attrs(""),
+				"data-layer": layer,
+				d: iconGridPath(layer, props)
+			});
+		},
+		getOverlayTriggerProps() {
+			return normalize.button({
+				...parts.overlayTrigger.attrs(""),
+				type: "button",
+				"aria-label": "Measurements",
+				"aria-pressed": overlay,
+				"data-state": overlay ? "on" : "off",
+				"data-pressed": overlay ? "" : undefined,
+				onClick() {
+					send({
+						type: "OVERLAY.SET",
+						overlay: !overlay
+					});
+				}
+			});
+		}
+	};
+}

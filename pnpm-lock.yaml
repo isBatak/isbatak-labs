@@ -1768,6 +1768,9 @@ importers:
       '@ark-ui/react':
         specifier: 'catalog:'
         version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@isbatak/ark-caliper':
+        specifier: workspace:*
+        version: link:../../ark/caliper
       '@types/node':
         specifier: 'catalog:'
         version: 25.9.5

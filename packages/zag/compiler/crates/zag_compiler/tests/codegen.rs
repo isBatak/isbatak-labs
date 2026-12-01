@@ -440,3 +440,21 @@ fn reports_action_calls_inside_free_form_track_callbacks() {
         ]
     );
 }
+
+#[test]
+fn generates_caliper_hook_from_typescript_source() {
+    let ark_caliper = package_root().join("../../ark/caliper");
+    let loaded = MachineLoader::new()
+        .load(&ark_caliper, "@isbatak/zag-caliper")
+        .unwrap();
+    let ir = build_machine_ir(&loaded).unwrap();
+    let hook = generate_hook(&loaded, &ir).unwrap();
+    let src = loaded
+        .machine_module
+        .path
+        .parent()
+        .unwrap()
+        .to_string_lossy()
+        .replace('\\', "/");
+    insta::assert_snapshot!(hook.code.replace(&src, "<@isbatak/zag-caliper>/src"));
+}

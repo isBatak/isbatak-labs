@@ -250,7 +250,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       longer bails out. Needs free-form `track` callbacks that call `send` and the `context.get("initial")` reads in its
       effects. Ark Tabs must build under `panicThreshold: "all"`
 - [x] Differential tests for Ark Tabs
-- [ ] `@isbatak/ark-kit` `definePrimitive` specialisation per call site, with a test using `@isbatak/zag-caliper`
+- [x] `@isbatak/ark-kit` `definePrimitive` specialisation per call site, with a test using `@isbatak/zag-caliper`
 
 #### Popover and tooltip
 

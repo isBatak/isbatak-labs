@@ -1,0 +1,12 @@
+---
+source: crates/zag_compiler/tests/transform.rs
+assertion_line: 353
+expression: "&output.code[start..end]"
+---
+const primitive = definePrimitive({
+  anatomy: caliper.anatomy,
+  machine: caliper.machine,
+  connect: caliper.connect,
+  props: caliper.props,
+  standalone: true, useCompiledMachine: useZagCaliperMachine,
+})

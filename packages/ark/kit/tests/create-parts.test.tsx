@@ -200,4 +200,21 @@ describe("createParts", () => {
     // @ts-expect-error checkbox has no `nope` part
     createParts(checkbox, { nope: "div" })
   })
+
+  test("Root runs useCompiledMachine instead of the machine runtime when a primitive has one", () => {
+    const calls: unknown[] = []
+    const Compiled = createParts(
+      definePrimitive({
+        ...caliperPrimitive,
+        useCompiledMachine: (props: Record<string, unknown>, normalize: unknown) => {
+          calls.push({ id: typeof props.id, overlay: props.overlay, normalize: typeof normalize })
+          return caliper.connect(undefined, normalize as NormalizeProps<PropTypes>)
+        },
+      }),
+      { root: "figure" },
+    )
+    const html = renderToStaticMarkup(<Compiled.Root overlay={false} />)
+    expect(html).toBe('<figure data-caliper-root="" data-overlay="visible"></figure>')
+    expect(calls).toEqual([{ id: "string", overlay: false, normalize: "object" }])
+  })
 })

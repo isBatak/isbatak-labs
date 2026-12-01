@@ -29,6 +29,7 @@ pub enum Param {
     Flush,
     Computed,
     Normalize,
+    Service,
     Other,
 }
 
@@ -151,11 +152,25 @@ impl<'s> Rewriter<'s> {
     }
 
     fn param(&self, expression: &Expression<'_>) -> Option<(Param, &'static str)> {
-        let Expression::Identifier(id) = expression else {
+        let param = match expression {
+            Expression::Identifier(id) => *self.params.get(&self.symbol(id)?)?,
+            Expression::StaticMemberExpression(member) => self.service_member(member)?,
+            _ => return None,
+        };
+        Some((param, param_name(param)))
+    }
+
+    fn service_member(&self, member: &StaticMemberExpression<'_>) -> Option<Param> {
+        let Expression::Identifier(id) = &member.object else {
             return None;
         };
-        let param = *self.params.get(&self.symbol(id)?)?;
-        Some((param, param_name(param)))
+        if self.params.get(&self.symbol(id)?) != Some(&Param::Service) {
+            return None;
+        }
+        match Param::from_name(member.property.name.as_str()) {
+            Param::Event | Param::Flush | Param::Other => None,
+            param => Some(param),
+        }
     }
 
     fn edit(&mut self, start: u32, end: u32, text: impl Into<String>) {
@@ -446,6 +461,28 @@ impl<'s> Rewriter<'s> {
 }
 
 impl<'a> Visit<'a> for Rewriter<'_> {
+    fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
+        let Some(param) = self.service_member(member) else {
+            walk::walk_static_member_expression(self, member);
+            return;
+        };
+        let target = match param {
+            Param::Send => self.targets.send.clone(),
+            Param::Scope => self.targets.scope.clone(),
+            _ => {
+                self.unsupported(
+                    format!(
+                        "use of \"service.{}\" other than a supported call",
+                        param_name(param)
+                    ),
+                    member.span,
+                );
+                return;
+            }
+        };
+        self.edit(member.span.start, member.span.end, target);
+    }
+
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
         if let Expression::CallExpression(call) = statement.expression.without_parentheses() {
             self.statement_call = Some(call.span);
@@ -503,6 +540,7 @@ fn param_name(param: Param) -> &'static str {
         Param::Flush => "flush",
         Param::Computed => "computed",
         Param::Normalize => "normalize",
+        Param::Service => "service",
         Param::Other => "parameter",
     }
 }

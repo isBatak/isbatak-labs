@@ -1,3 +1,7 @@
+import { realpathSync } from "node:fs"
+import { createRequire } from "node:module"
+import { dirname } from "node:path"
+
 import { playwright } from "@vitest/browser-playwright"
 import type { Plugin } from "vite"
 import { defineConfig } from "vitest/config"
@@ -7,6 +11,16 @@ import { zagCompiler } from "./src/unplugin.ts"
 const compiledQuery = /[?&]zag=compiled(?:&|$)/
 
 const arkModule = /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?@ark-ui\/react\/(.+?)(?:\?|$)/
+
+const arkCaliperRoot = `${realpathSync(dirname(createRequire(import.meta.url).resolve("@isbatak/ark-caliper/package.json")))}/`
+
+const handledModule = (id: string) => {
+  const ark = arkModule.exec(id)
+  if (ark) return ark[1]
+  const [path] = id.split("?")
+  if (path?.startsWith(arkCaliperRoot)) return `@isbatak/ark-caliper/${path.slice(arkCaliperRoot.length)}`
+  return undefined
+}
 
 const withCompiledQuery = (id: string) => `${id}${id.includes("?") ? "&" : "?"}zag=compiled`
 
@@ -23,7 +37,7 @@ const compiledVariant = (): Plugin => {
     async resolveId(source, importer, options) {
       if (!importer || !compiledQuery.test(importer)) return null
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
-      if (!resolved || resolved.external || !arkModule.test(resolved.id) || compiledQuery.test(resolved.id)) {
+      if (!resolved || resolved.external || !handledModule(resolved.id) || compiledQuery.test(resolved.id)) {
         return resolved
       }
       return { ...resolved, id: withCompiledQuery(resolved.id) }
@@ -31,13 +45,13 @@ const compiledVariant = (): Plugin => {
     async transform(code, id, options) {
       if (!compiledQuery.test(id)) return null
       const result = await transform.handler.call(this, code, id, options)
-      const ark = arkModule.exec(id)
-      if (ark) {
+      const handled = handledModule(id)
+      if (handled) {
         if (!result || typeof result !== "object" || typeof result.code !== "string") return null
-        return { ...result, code: result.code + compiledMarker(ark[1]) }
+        return { ...result, code: result.code + compiledMarker(handled) }
       }
-      if (!result && !code.includes('from "@ark-ui/react')) {
-        this.error(`${id} has no call site the zag compiler rewrites and imports nothing from @ark-ui/react`)
+      if (!result && !/from "@(?:ark-ui\/react|isbatak\/ark-)/.test(code)) {
+        this.error(`${id} has no call site the zag compiler rewrites and imports no Ark components`)
       }
       return result
     },

@@ -65,7 +65,7 @@ pub fn plan(scoping: &Scoping, nodes: &AstNodes<'_>, span: Span) -> ConnectPlan 
     let service = plan.params(params);
     plan.body(scoping, body, service);
     if let Some(service) = service {
-        plan.service_uses(scoping, nodes, service);
+        plan.params.insert(service, Param::Service);
     }
     plan.receivers(body);
     plan.body_names(scoping, scope);
@@ -183,29 +183,6 @@ impl ConnectPlan {
             }
         }
         true
-    }
-
-    fn service_uses(&mut self, scoping: &Scoping, nodes: &AstNodes<'_>, service: SymbolId) {
-        let extra: Vec<Span> = scoping
-            .get_resolved_reference_ids(service)
-            .iter()
-            .map(|reference| {
-                nodes
-                    .get_node(scoping.get_reference(*reference).node_id())
-                    .span()
-            })
-            .filter(|span| {
-                self.statements
-                    .iter()
-                    .any(|kept| kept.start <= span.start && span.end <= kept.end)
-            })
-            .collect();
-        for span in extra {
-            self.unsupported(
-                "use of the connect service other than `const { .. } = service`",
-                span,
-            );
-        }
     }
 
     fn receivers(&mut self, body: &FunctionBody<'_>) {

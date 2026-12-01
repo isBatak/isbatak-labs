@@ -325,3 +325,120 @@ fn leaves_ark_modules_without_a_call_site_unchanged() {
     assert!(!output.changed());
     assert_eq!(output.code, source);
 }
+
+fn ark_caliper_path() -> PathBuf {
+    package_root()
+        .join("../../ark/caliper/src/react/caliper.tsx")
+        .canonicalize()
+        .unwrap()
+}
+
+#[test]
+fn specialises_ark_kit_define_primitive_for_caliper() {
+    let path = ark_caliper_path();
+    let source = std::fs::read_to_string(&path).unwrap();
+    let output = transform(&source, &path);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(output.changed());
+    assert_valid_module(&output.code);
+    assert_eq!(
+        output
+            .code
+            .matches("function useZagCaliperMachine(")
+            .count(),
+        1
+    );
+    let start = output
+        .code
+        .find("const primitive = definePrimitive(")
+        .unwrap();
+    let end = start + output.code[start..].find("})").unwrap() + 2;
+    insta::assert_snapshot!(&output.code[start..end]);
+    let caliper_src = path
+        .join("../../../../../zag/caliper/src")
+        .canonicalize()
+        .unwrap();
+    let anatomy = caliper_src.join("caliper.anatomy.ts");
+    assert!(
+        output
+            .code
+            .contains(&format!("from \"{}\"", anatomy.to_string_lossy())),
+        "relative imports of the TypeScript machine resolve to files"
+    );
+}
+
+const PRIMITIVE_HEAD: &str = "import { definePrimitive } from \"@isbatak/ark-kit/react\";\nimport * as caliper from \"@isbatak/zag-caliper\";\nimport * as tabs from \"@zag-js/tabs\";\n";
+
+fn run_primitive(body: &str) -> TransformOutput {
+    transform(
+        &format!("{PRIMITIVE_HEAD}{body}"),
+        &ark_caliper_path().with_file_name("Fixture.tsx"),
+    )
+}
+
+#[test]
+fn specialises_a_define_primitive_given_the_machine_module() {
+    let output = run_primitive("export const primitive = definePrimitive(caliper);\n");
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_valid_module(&output.code);
+    assert!(output.code.contains(
+        "export const primitive = definePrimitive({ ...caliper, useCompiledMachine: useZagCaliperMachine });"
+    ));
+}
+
+#[test]
+fn leaves_primitives_without_a_machine_alone() {
+    let cases = [
+        "export const p = definePrimitive({ connect: (normalize) => ({}) });\n",
+        "export const p = definePrimitive({ create: () => ({ connect: () => ({}) }) });\n",
+        "export const p = definePrimitive({ machine: caliper.machine, connect: caliper.connect, useCompiledMachine: f });\n",
+    ];
+    for body in cases {
+        let output = run_primitive(body);
+        assert_eq!(messages(&output), Vec::<String>::new(), "{body}");
+        assert!(!output.changed(), "{body}");
+    }
+}
+
+#[test]
+fn keeps_unsupported_primitives_on_the_runtime() {
+    let cases = [
+        (
+            "const m = caliper.machine;\nexport const p = definePrimitive({ machine: m, connect: caliper.connect });\n",
+            "machine that is not `x.machine` of a Zag machine package",
+        ),
+        (
+            "export const p = definePrimitive({ machine: caliper.machine, connect: tabs.connect });\n",
+            "connect that is not the connect of @isbatak/zag-caliper",
+        ),
+        (
+            "export const p = definePrimitive({ machine: caliper.machine });\n",
+            "connect that is not the connect of @isbatak/zag-caliper",
+        ),
+        (
+            "export const p = definePrimitive({ ...caliper, name: \"c\" });\n",
+            "spread of a machine module",
+        ),
+    ];
+    for (body, expected) in cases {
+        let output = run_primitive(body);
+        assert!(!output.changed(), "{expected}");
+        let found = messages(&output);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains(expected), "{found:?} vs {expected}");
+        let span = output.diagnostics[0].span;
+        assert!(
+            output.code[span.start as usize..span.end as usize].starts_with("definePrimitive(")
+        );
+    }
+}
+
+#[test]
+fn respects_use_no_zag_for_primitives() {
+    let output = transform(
+        &format!("\"use no zag\";\n{PRIMITIVE_HEAD}export const p = definePrimitive(caliper);\n"),
+        &ark_caliper_path().with_file_name("Fixture.tsx"),
+    );
+    assert!(!output.changed());
+    assert_eq!(output.diagnostics[0].code, DiagnosticCode::OptedOut);
+}

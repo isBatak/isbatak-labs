@@ -8,7 +8,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, BindingPattern, CallExpression, Expression, ImportDeclarationSpecifier,
-    ImportOrExportKind, Program, Statement, VariableDeclarationKind,
+    ImportOrExportKind, ObjectPropertyKind, Program, PropertyKind, Statement,
+    VariableDeclarationKind,
 };
 use oxc_parser::Parser;
 use oxc_semantic::{AstNodes, Scoping, SemanticBuilder};
@@ -26,7 +27,14 @@ use crate::ir::build_machine_ir;
 use crate::machine_loader::MachineLoader;
 
 pub const ZAG_REACT: &str = "@zag-js/react";
+pub const ARK_KIT: &str = "@isbatak/ark-kit/react";
+pub const COMPILED_MACHINE_KEY: &str = "useCompiledMachine";
 const ZAG_SCOPE: &str = "@zag-js/";
+const ISBATAK_ZAG_PREFIX: &str = "@isbatak/zag-";
+
+fn is_machine_package(source: &str) -> bool {
+    (source.starts_with(ZAG_SCOPE) && source != ZAG_REACT) || source.starts_with(ISBATAK_ZAG_PREFIX)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransformOutput {
@@ -54,7 +62,7 @@ pub fn transform(source: &str, path: &Path) -> TransformOutput {
 }
 
 pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
-    if !source.contains(ZAG_SCOPE) {
+    if !source.contains(ZAG_SCOPE) && !source.contains(ISBATAK_ZAG_PREFIX) {
         return TransformOutput::unchanged(source, Vec::new());
     }
     let allocator = Allocator::default();
@@ -80,7 +88,9 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         .build(program)
         .semantic;
     let bindings = Bindings::collect(program);
-    if bindings.use_machine.is_empty() || bindings.namespaces.is_empty() {
+    if (bindings.use_machine.is_empty() && bindings.define_primitive.is_empty())
+        || bindings.namespaces.is_empty()
+    {
         return TransformOutput::unchanged(source, Vec::new());
     }
     let scoping = semantic.scoping();
@@ -189,6 +199,7 @@ fn insertion_point(program: &Program<'_>) -> u32 {
 struct Bindings {
     namespaces: HashMap<SymbolId, String>,
     use_machine: HashSet<SymbolId>,
+    define_primitive: HashSet<SymbolId>,
     imports: Vec<ImportItem>,
 }
 
@@ -213,7 +224,7 @@ impl Bindings {
                 let kind = import_kind(specifier);
                 match specifier {
                     ImportDeclarationSpecifier::ImportNamespaceSpecifier(_)
-                        if source.starts_with(ZAG_SCOPE) && source != ZAG_REACT =>
+                        if is_machine_package(source) =>
                     {
                         bindings
                             .namespaces
@@ -223,6 +234,11 @@ impl Bindings {
                         if source == ZAG_REACT && named.imported.name() == "useMachine" =>
                     {
                         bindings.use_machine.insert(local.symbol_id());
+                    }
+                    ImportDeclarationSpecifier::ImportSpecifier(named)
+                        if source == ARK_KIT && named.imported.name() == "definePrimitive" =>
+                    {
+                        bindings.define_primitive.insert(local.symbol_id());
                     }
                     _ => {}
                 }
@@ -240,16 +256,49 @@ impl Bindings {
 struct Site {
     package: String,
     span: Span,
+    opted_out: bool,
+    kind: SiteKind,
+}
+
+enum SiteKind {
+    Pair(PairSite),
+    Primitive(PrimitiveSite),
+}
+
+struct PairSite {
     head: Span,
     tail: Option<Span>,
     connect: Span,
     service: String,
     normalize: String,
-    opted_out: bool,
+}
+
+enum PrimitiveSite {
+    Object { last_property: u32 },
+    Namespace { argument: Span, namespace: String },
 }
 
 impl Site {
     fn edits(&self, hook: &str) -> Vec<Edit> {
+        match &self.kind {
+            SiteKind::Pair(pair) => pair.edits(self.span, hook),
+            SiteKind::Primitive(PrimitiveSite::Object { last_property }) => vec![Edit {
+                span: Span::empty(*last_property),
+                text: format!(", {COMPILED_MACHINE_KEY}: {hook}"),
+            }],
+            SiteKind::Primitive(PrimitiveSite::Namespace {
+                argument,
+                namespace,
+            }) => vec![Edit {
+                span: *argument,
+                text: format!("{{ ...{namespace}, {COMPILED_MACHINE_KEY}: {hook} }}"),
+            }],
+        }
+    }
+}
+
+impl PairSite {
+    fn edits(&self, span: Span, hook: &str) -> Vec<Edit> {
         let call = match self.tail {
             Some(tail) => vec![
                 Edit {
@@ -262,7 +311,7 @@ impl Site {
                 },
             ],
             None => vec![Edit {
-                span: self.span,
+                span,
                 text: format!("{hook}(undefined, {})", self.normalize),
             }],
         };
@@ -291,11 +340,17 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
     fn find(&self) -> Vec<Result<Site, Diagnostic>> {
         let mut machines = Vec::new();
         let mut connects = Vec::new();
+        let mut primitives = Vec::new();
         for node in self.nodes.iter() {
             let AstKind::CallExpression(call) = node.kind() else {
                 continue;
             };
             if self
+                .symbol(&call.callee)
+                .is_some_and(|symbol| self.bindings.define_primitive.contains(&symbol))
+            {
+                primitives.extend(self.primitive_site(node.id(), call));
+            } else if self
                 .symbol(&call.callee)
                 .is_some_and(|symbol| self.bindings.use_machine.contains(&symbol))
             {
@@ -318,6 +373,7 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
         machines
             .into_iter()
             .map(|(node, call, package)| self.site(node, call, package, &connects))
+            .chain(primitives)
             .collect()
     }
 
@@ -428,13 +484,104 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
         Ok(Site {
             package: package.to_string(),
             span: call.span,
-            head,
-            tail,
-            connect: connect.call.span,
-            service: service.name.to_string(),
-            normalize: normalize.name.to_string(),
             opted_out: self.opted_out(node),
+            kind: SiteKind::Pair(PairSite {
+                head,
+                tail,
+                connect: connect.call.span,
+                service: service.name.to_string(),
+                normalize: normalize.name.to_string(),
+            }),
         })
+    }
+
+    fn primitive_site(
+        &self,
+        node: NodeId,
+        call: &CallExpression<'a>,
+    ) -> Option<Result<Site, Diagnostic>> {
+        let unsupported = |what: &str| {
+            Some(Err(Diagnostic::unsupported_construct(
+                &format!("definePrimitive: {what}"),
+                call.span,
+            )))
+        };
+        let site = |package: &str, kind: PrimitiveSite| {
+            Some(Ok(Site {
+                package: package.to_string(),
+                span: call.span,
+                opted_out: self.opted_out(node),
+                kind: SiteKind::Primitive(kind),
+            }))
+        };
+        let argument = match call.arguments.as_slice() {
+            [argument] => argument.as_expression()?,
+            _ => return None,
+        };
+        let object = match argument.without_parentheses() {
+            Expression::ObjectExpression(object) => object,
+            Expression::Identifier(id) => {
+                let package = self.namespace(id)?;
+                return site(
+                    package,
+                    PrimitiveSite::Namespace {
+                        argument: argument.span(),
+                        namespace: id.name.to_string(),
+                    },
+                );
+            }
+            _ => return None,
+        };
+        let mut machine = None;
+        let mut connect = None;
+        for property in &object.properties {
+            match property {
+                ObjectPropertyKind::SpreadProperty(spread) => {
+                    if let Expression::Identifier(id) = spread.argument.without_parentheses()
+                        && self.namespace(id).is_some()
+                    {
+                        return unsupported("spread of a machine module");
+                    }
+                }
+                ObjectPropertyKind::ObjectProperty(property) => {
+                    match property.key.static_name().as_deref() {
+                        Some("machine") if !property.computed => machine = Some(property),
+                        Some("connect") if !property.computed => connect = Some(property),
+                        Some(COMPILED_MACHINE_KEY) => return None,
+                        _ => {}
+                    }
+                }
+            }
+        }
+        let machine = machine?;
+        if machine.kind != PropertyKind::Init || machine.method {
+            return unsupported("machine that is not a plain property");
+        }
+        let Some(package) = self.namespace_member(&machine.value, "machine") else {
+            return unsupported("machine that is not `x.machine` of a Zag machine package");
+        };
+        let connect_package = connect.and_then(|connect| {
+            (connect.kind == PropertyKind::Init && !connect.method)
+                .then(|| self.namespace_member(&connect.value, "connect"))
+                .flatten()
+        });
+        if connect_package != Some(package) {
+            return unsupported(&format!("connect that is not the connect of {package}"));
+        }
+        site(
+            package,
+            PrimitiveSite::Object {
+                last_property: object.properties.last()?.span().end,
+            },
+        )
+    }
+
+    fn namespace(&self, id: &oxc_ast::ast::IdentifierReference<'_>) -> Option<&'s str> {
+        self.scoping
+            .get_reference(id.reference_id())
+            .symbol_id()
+            .and_then(|symbol| self.bindings.namespaces.get(&symbol))
+            .map(String::as_str)
     }
 
     fn symbol(&self, expression: &Expression<'_>) -> Option<SymbolId> {

@@ -1,4 +1,6 @@
 import { readdirSync, readFileSync, realpathSync } from "node:fs"
+import { createRequire } from "node:module"
+import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import react from "@vitejs/plugin-react"
@@ -176,4 +178,30 @@ test("Ark's usePresence compiles with no zag diagnostics, and React Compiler onl
 
   const hookMachine = result.code.slice(result.code.indexOf("function usePresenceMachine("))
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+})
+
+const resolvePackageFile = (specifier: string, file: string) =>
+  realpathSync(fileURLToPath(new URL(file, import.meta.resolve(specifier))))
+
+const arkCaliper = resolvePackageFile("@isbatak/ark-caliper/package.json", "./src/react/caliper.tsx")
+
+test("ark-caliper's specialised definePrimitive compiles with no React Compiler bailouts", () => {
+  const zag = transform(readFileSync(arkCaliper, "utf8"), arkCaliper, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("useCompiledMachine: useZagCaliperMachine")
+
+  const result = reactCompile(arkCaliper, zag.code)
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hook = topLevelFunctions(result.code).find((fn) => fn.name === "useZagCaliperMachine")
+  expect(hook?.body).toContain(" = _c(")
+})
+
+test("ark-kit's hook around a compiled machine compiles with no React Compiler bailouts", () => {
+  const arkKit = createRequire(arkCaliper).resolve("@isbatak/ark-kit/react")
+  const usePrimitive = realpathSync(join(dirname(arkKit), "use-primitive.ts"))
+  const result = reactCompile(usePrimitive, readFileSync(usePrimitive, "utf8"))
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  expect(result.code).toContain("function useCompiledMachineApi(")
 })

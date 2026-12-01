@@ -5,12 +5,15 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{
     Argument, BindingPattern, Declaration, Expression, Program, Statement, VariableDeclaration,
 };
+use oxc_codegen::Codegen;
 use oxc_parser::Parser;
 use oxc_resolver::{ResolveOptions, Resolver};
+use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use oxc_syntax::module_record::{
     ExportExportName, ExportImportName, ExportLocalName, ImportImportName, ModuleRecord,
 };
+use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
 
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 
@@ -78,7 +81,14 @@ impl MachineLoader {
             resolver: Resolver::new(ResolveOptions {
                 condition_names: vec!["import".into(), "module".into(), "default".into()],
                 main_fields: vec!["module".into(), "main".into()],
-                extensions: vec![".mjs".into(), ".js".into(), ".json".into()],
+                extensions: vec![
+                    ".mjs".into(),
+                    ".js".into(),
+                    ".mts".into(),
+                    ".ts".into(),
+                    ".tsx".into(),
+                    ".json".into(),
+                ],
                 ..ResolveOptions::default()
             }),
         }
@@ -293,10 +303,48 @@ fn unresolved(message: String) -> Diagnostic {
 fn read_module(path: &Path) -> Result<SourceModule, Diagnostic> {
     let source = fs::read_to_string(path)
         .map_err(|error| unresolved(format!("cannot read {}: {error}", path.display())))?;
+    let source_type = SourceType::from_path(path).unwrap_or_default();
+    let source = if source_type.is_typescript() {
+        strip_types(path, &source, source_type)?
+    } else {
+        source
+    };
     Ok(SourceModule {
         path: path.to_path_buf(),
         source,
     })
+}
+
+fn strip_types(path: &Path, source: &str, source_type: SourceType) -> Result<String, Diagnostic> {
+    let allocator = Allocator::default();
+    let parse_error = |error: String| {
+        Diagnostic::new(
+            DiagnosticCode::ParseError,
+            format!("{}: {error}", path.display()),
+            Span::default(),
+        )
+    };
+    let mut parsed = Parser::new(&allocator, source, source_type.with_module(true)).parse();
+    if let Some(error) = parsed.diagnostics.first() {
+        return Err(parse_error(error.to_string()));
+    }
+    let scoping = SemanticBuilder::new()
+        .build(&parsed.program)
+        .semantic
+        .into_scoping();
+    let options = TransformOptions {
+        typescript: TypeScriptOptions {
+            only_remove_type_imports: true,
+            ..TypeScriptOptions::default()
+        },
+        ..TransformOptions::default()
+    };
+    let transformed = Transformer::new(&allocator, path, &options)
+        .build_with_scoping(scoping, &mut parsed.program);
+    if let Some(error) = transformed.diagnostics.first() {
+        return Err(parse_error(error.to_string()));
+    }
+    Ok(Codegen::new().build(&parsed.program).code)
 }
 
 fn parse<'a>(
@@ -304,7 +352,9 @@ fn parse<'a>(
     module: &'a SourceModule,
 ) -> Result<oxc_parser::ParserReturn<'a>, Diagnostic> {
     let source_type = SourceType::from_path(&module.path)
-        .unwrap_or_default()
+        .ok()
+        .filter(|source_type| !source_type.is_typescript())
+        .unwrap_or_else(SourceType::mjs)
         .with_module(true);
     let parsed = Parser::new(allocator, &module.source, source_type).parse();
     if let Some(error) = parsed.diagnostics.first() {
