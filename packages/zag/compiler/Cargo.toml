@@ -18,6 +18,7 @@ oxc_codegen = "0.152.0"
 oxc_parser = "0.152.0"
 oxc_semantic = "0.152.0"
 oxc_resolver = "11.24.3"
+oxc_sourcemap = "9.0.0"
 oxc_span = "0.152.0"
 oxc_syntax = "0.152.0"
 napi = { version = "3", default-features = false, features = ["napi4"] }

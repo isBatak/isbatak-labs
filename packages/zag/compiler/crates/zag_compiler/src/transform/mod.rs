@@ -1,0 +1,482 @@
+mod inline;
+mod sourcemap;
+
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
+
+use oxc_allocator::Allocator;
+use oxc_ast::AstKind;
+use oxc_ast::ast::{
+    Argument, BindingPattern, CallExpression, Expression, ImportDeclarationSpecifier,
+    ImportOrExportKind, Program, Statement, VariableDeclarationKind,
+};
+use oxc_parser::Parser;
+use oxc_semantic::{AstNodes, Scoping, SemanticBuilder};
+use oxc_span::{GetSpan, SourceType, Span};
+use oxc_syntax::node::NodeId;
+use oxc_syntax::symbol::SymbolId;
+
+use self::inline::{Inliner, import_kind};
+use self::sourcemap::Edit;
+use crate::codegen::generate_hook;
+use crate::codegen::module::ImportItem;
+use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
+use crate::ir::build_machine_ir;
+use crate::machine_loader::MachineLoader;
+
+pub const ZAG_REACT: &str = "@zag-js/react";
+const ZAG_SCOPE: &str = "@zag-js/";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransformOutput {
+    pub code: String,
+    pub map: Option<String>,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+impl TransformOutput {
+    fn unchanged(source: &str, diagnostics: Vec<Diagnostic>) -> Self {
+        Self {
+            code: source.to_string(),
+            map: None,
+            diagnostics,
+        }
+    }
+
+    pub fn changed(&self) -> bool {
+        self.map.is_some()
+    }
+}
+
+pub fn transform(source: &str, path: &Path) -> TransformOutput {
+    transform_with(&MachineLoader::new(), source, path)
+}
+
+pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
+    if !source.contains(ZAG_SCOPE) {
+        return TransformOutput::unchanged(source, Vec::new());
+    }
+    let allocator = Allocator::default();
+    let source_type = SourceType::from_path(path).unwrap_or_default();
+    let parsed = Parser::new(&allocator, source, source_type).parse();
+    if !parsed.diagnostics.is_empty() {
+        let diagnostics = parsed
+            .diagnostics
+            .iter()
+            .map(|error| {
+                Diagnostic::new(
+                    DiagnosticCode::ParseError,
+                    error.to_string(),
+                    Span::default(),
+                )
+            })
+            .collect();
+        return TransformOutput::unchanged(source, diagnostics);
+    }
+    let program = &parsed.program;
+    let semantic = SemanticBuilder::new()
+        .with_build_nodes(true)
+        .build(program)
+        .semantic;
+    let bindings = Bindings::collect(program);
+    if bindings.use_machine.is_empty() || bindings.namespaces.is_empty() {
+        return TransformOutput::unchanged(source, Vec::new());
+    }
+    let scoping = semantic.scoping();
+    let nodes = semantic.nodes();
+
+    let mut diagnostics = Vec::new();
+    let finder = SiteFinder {
+        scoping,
+        nodes,
+        bindings: &bindings,
+    };
+    let opted_out = module_opts_out(program);
+    let mut sites = Vec::new();
+    for found in finder.find() {
+        match found {
+            Ok(site) if opted_out || site.opted_out => diagnostics.push(Diagnostic::new(
+                DiagnosticCode::OptedOut,
+                format!(
+                    "{} call site skipped: \"use no zag\" opts it out",
+                    site.package
+                ),
+                site.span,
+            )),
+            Ok(site) => sites.push(site),
+            Err(diagnostic) => diagnostics.push(diagnostic),
+        }
+    }
+    if sites.is_empty() {
+        return TransformOutput::unchanged(source, diagnostics);
+    }
+
+    let from_dir = path.parent().unwrap_or(Path::new("."));
+    let mut inliner = Inliner::new(loader, scoping, bindings.imports.clone());
+    let mut hooks: HashMap<String, Option<String>> = HashMap::new();
+    let mut edits = Vec::new();
+    for site in &sites {
+        let hook = hooks.entry(site.package.clone()).or_insert_with(|| {
+            match compile_hook(loader, &mut inliner, from_dir, &site.package) {
+                Ok(name) => Some(name),
+                Err(errors) => {
+                    diagnostics.extend(errors.into_iter().map(|mut diagnostic| {
+                        diagnostic.message = format!("{}: {}", site.package, diagnostic.message);
+                        diagnostic.span = site.span;
+                        diagnostic
+                    }));
+                    None
+                }
+            }
+        });
+        if let Some(name) = hook {
+            edits.extend(site.edits(name));
+        }
+    }
+    if edits.is_empty() {
+        return TransformOutput::unchanged(source, diagnostics);
+    }
+    edits.push(Edit {
+        span: Span::empty(insertion_point(program)),
+        text: format!("\n{}\n", inliner.finish()),
+    });
+    edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
+    let (code, map) = sourcemap::apply(source, path, &edits);
+    TransformOutput {
+        code,
+        map: Some(map),
+        diagnostics,
+    }
+}
+
+fn compile_hook(
+    loader: &MachineLoader,
+    inliner: &mut Inliner<'_>,
+    from_dir: &Path,
+    package: &str,
+) -> Result<String, Vec<Diagnostic>> {
+    let loaded = loader
+        .load(from_dir, package)
+        .map_err(|error| vec![error])?;
+    let ir = build_machine_ir(&loaded)?;
+    let hook = generate_hook(&loaded, &ir)?;
+    let machine_dir = loaded
+        .machine_module
+        .path
+        .parent()
+        .unwrap_or(Path::new("."));
+    inliner.add(&hook, machine_dir).map_err(|error| vec![error])
+}
+
+fn insertion_point(program: &Program<'_>) -> u32 {
+    let mut point = program
+        .directives
+        .last()
+        .map(|directive| directive.span.end)
+        .or_else(|| program.hashbang.as_ref().map(|hashbang| hashbang.span.end))
+        .unwrap_or(0);
+    for statement in &program.body {
+        match statement {
+            Statement::ImportDeclaration(declaration) => point = declaration.span.end,
+            _ => break,
+        }
+    }
+    point
+}
+
+#[derive(Default)]
+struct Bindings {
+    namespaces: HashMap<SymbolId, String>,
+    use_machine: HashSet<SymbolId>,
+    imports: Vec<ImportItem>,
+}
+
+impl Bindings {
+    fn collect(program: &Program<'_>) -> Self {
+        let mut bindings = Self::default();
+        for statement in &program.body {
+            let Statement::ImportDeclaration(declaration) = statement else {
+                continue;
+            };
+            if declaration.import_kind != ImportOrExportKind::Value || declaration.phase.is_some() {
+                continue;
+            }
+            let source = declaration.source.value.as_str();
+            for specifier in declaration.specifiers.iter().flatten() {
+                if let ImportDeclarationSpecifier::ImportSpecifier(named) = specifier
+                    && named.import_kind != ImportOrExportKind::Value
+                {
+                    continue;
+                }
+                let local = specifier.local();
+                let kind = import_kind(specifier);
+                match specifier {
+                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(_)
+                        if source.starts_with(ZAG_SCOPE) && source != ZAG_REACT =>
+                    {
+                        bindings
+                            .namespaces
+                            .insert(local.symbol_id(), source.to_string());
+                    }
+                    ImportDeclarationSpecifier::ImportSpecifier(named)
+                        if source == ZAG_REACT && named.imported.name() == "useMachine" =>
+                    {
+                        bindings.use_machine.insert(local.symbol_id());
+                    }
+                    _ => {}
+                }
+                bindings.imports.push(ImportItem {
+                    source: source.to_string(),
+                    kind,
+                    local: local.name.to_string(),
+                });
+            }
+        }
+        bindings
+    }
+}
+
+struct Site {
+    package: String,
+    span: Span,
+    head: Span,
+    tail: Option<Span>,
+    connect: Span,
+    service: String,
+    normalize: String,
+    opted_out: bool,
+}
+
+impl Site {
+    fn edits(&self, hook: &str) -> Vec<Edit> {
+        let call = match self.tail {
+            Some(tail) => vec![
+                Edit {
+                    span: self.head,
+                    text: format!("{hook}("),
+                },
+                Edit {
+                    span: tail,
+                    text: format!(", {})", self.normalize),
+                },
+            ],
+            None => vec![Edit {
+                span: self.span,
+                text: format!("{hook}(undefined, {})", self.normalize),
+            }],
+        };
+        call.into_iter()
+            .chain(std::iter::once(Edit {
+                span: self.connect,
+                text: self.service.clone(),
+            }))
+            .collect()
+    }
+}
+
+struct ConnectCall<'a> {
+    node: NodeId,
+    call: &'a CallExpression<'a>,
+    package: &'a str,
+}
+
+struct SiteFinder<'s, 'a> {
+    scoping: &'s Scoping,
+    nodes: &'s AstNodes<'a>,
+    bindings: &'s Bindings,
+}
+
+impl<'s, 'a> SiteFinder<'s, 'a> {
+    fn find(&self) -> Vec<Result<Site, Diagnostic>> {
+        let mut machines = Vec::new();
+        let mut connects = Vec::new();
+        for node in self.nodes.iter() {
+            let AstKind::CallExpression(call) = node.kind() else {
+                continue;
+            };
+            if self
+                .symbol(&call.callee)
+                .is_some_and(|symbol| self.bindings.use_machine.contains(&symbol))
+            {
+                let package = call
+                    .arguments
+                    .first()
+                    .and_then(Argument::as_expression)
+                    .and_then(|machine| self.namespace_member(machine, "machine"));
+                if let Some(package) = package {
+                    machines.push((node.id(), call, package));
+                }
+            } else if let Some(package) = self.namespace_member(&call.callee, "connect") {
+                connects.push(ConnectCall {
+                    node: node.id(),
+                    call,
+                    package,
+                });
+            }
+        }
+        machines
+            .into_iter()
+            .map(|(node, call, package)| self.site(node, call, package, &connects))
+            .collect()
+    }
+
+    fn site(
+        &self,
+        node: NodeId,
+        call: &CallExpression<'a>,
+        package: &str,
+        connects: &[ConnectCall<'a>],
+    ) -> Result<Site, Diagnostic> {
+        let unsupported = |what: &str| {
+            Diagnostic::unsupported_construct(&format!("{package}: {what}"), call.span)
+        };
+        if call.arguments.len() > 2 || call.arguments.iter().any(Argument::is_spread) {
+            return Err(unsupported(
+                "useMachine call with spread or extra arguments",
+            ));
+        }
+        let service = match self.nodes.parent_kind(node) {
+            AstKind::VariableDeclarator(declarator)
+                if declarator.init.as_ref().map(GetSpan::span) == Some(call.span)
+                    && matches!(
+                        self.nodes.parent_kind(declarator.node_id()),
+                        AstKind::VariableDeclaration(declaration)
+                            if declaration.kind == VariableDeclarationKind::Const
+                    ) =>
+            {
+                match &declarator.id {
+                    BindingPattern::BindingIdentifier(id) => id,
+                    _ => return Err(unsupported("useMachine result that is destructured")),
+                }
+            }
+            _ => {
+                return Err(unsupported(
+                    "useMachine result that is not assigned to a const",
+                ));
+            }
+        };
+        let service_symbol = service.symbol_id();
+        let references = self.scoping.get_resolved_reference_ids(service_symbol);
+        let connect = connects.iter().find(|connect| {
+            connect
+                .call
+                .arguments
+                .first()
+                .and_then(Argument::as_expression)
+                .and_then(|argument| self.symbol(argument))
+                == Some(service_symbol)
+        });
+        let Some(connect) = connect else {
+            return Err(unsupported(&format!(
+                "useMachine without a matching connect({}, normalizeProps)",
+                service.name
+            )));
+        };
+        if references.len() != 1 {
+            return Err(unsupported(&format!(
+                "service \"{}\" used outside connect({0}, normalizeProps)",
+                service.name
+            )));
+        }
+        if connect.package != package {
+            return Err(unsupported(&format!(
+                "service \"{}\" passed to the connect of {}",
+                service.name, connect.package
+            )));
+        }
+        if connect.call.arguments.len() != 2 || connect.call.optional {
+            return Err(unsupported("connect call without exactly two arguments"));
+        }
+        let function = self.enclosing_function(node);
+        if function.is_none() {
+            return Err(unsupported("useMachine outside a component or hook"));
+        }
+        if self.enclosing_function(connect.node) != function {
+            return Err(unsupported(
+                "connect called in a different function than useMachine",
+            ));
+        }
+        let normalize = connect.call.arguments[1]
+            .as_expression()
+            .and_then(|argument| match argument {
+                Expression::Identifier(id) => Some(id),
+                _ => None,
+            })
+            .filter(|id| {
+                self.scoping
+                    .get_reference(id.reference_id())
+                    .symbol_id()
+                    .is_some_and(|symbol| {
+                        self.scoping.symbol_scope_id(symbol) == self.scoping.root_scope_id()
+                    })
+            })
+            .ok_or_else(|| {
+                unsupported("connect normalize argument that is not a module-level binding")
+            })?;
+
+        let (head, tail) = match call.arguments.get(1) {
+            Some(props) => {
+                let props = props.span();
+                (
+                    Span::new(call.span.start, props.start),
+                    Some(Span::new(props.end, call.span.end)),
+                )
+            }
+            None => (call.span, None),
+        };
+        Ok(Site {
+            package: package.to_string(),
+            span: call.span,
+            head,
+            tail,
+            connect: connect.call.span,
+            service: service.name.to_string(),
+            normalize: normalize.name.to_string(),
+            opted_out: self.opted_out(node),
+        })
+    }
+
+    fn symbol(&self, expression: &Expression<'_>) -> Option<SymbolId> {
+        match expression {
+            Expression::Identifier(id) => self.scoping.get_reference(id.reference_id()).symbol_id(),
+            _ => None,
+        }
+    }
+
+    fn namespace_member(&self, expression: &Expression<'_>, property: &str) -> Option<&'s str> {
+        let Expression::StaticMemberExpression(member) = expression else {
+            return None;
+        };
+        if member.optional || member.property.name != property {
+            return None;
+        }
+        self.symbol(&member.object)
+            .and_then(|symbol| self.bindings.namespaces.get(&symbol))
+            .map(String::as_str)
+    }
+
+    fn enclosing_function(&self, node: NodeId) -> Option<NodeId> {
+        self.nodes
+            .ancestors(node)
+            .find(|ancestor| {
+                matches!(
+                    ancestor.kind(),
+                    AstKind::Function(_) | AstKind::ArrowFunctionExpression(_)
+                )
+            })
+            .map(|ancestor| ancestor.id())
+    }
+
+    fn opted_out(&self, node: NodeId) -> bool {
+        self.nodes
+            .ancestors(node)
+            .any(|ancestor| match ancestor.kind() {
+                AstKind::Function(function) => {
+                    function.body.as_deref().is_some_and(function_opts_out)
+                }
+                AstKind::ArrowFunctionExpression(arrow) => arrow_opts_out(arrow),
+                _ => false,
+            })
+    }
+}

@@ -398,3 +398,54 @@
   target with dynamic previous, reenter, context.hash in track deps and actions); tabs snapshot now has its two tracks;
   popover/tooltip assertions on startWatchEffect/startEffect paths. Generated hooks are now complete enough to wire
   into call sites (next item).
+
+## Iteration 13: call-site detection and rewrite (done)
+
+- crates/zag_compiler/src/transform/{mod,inline,sourcemap}.rs. `transform(source, path)` or
+  `transform_with(&MachineLoader, source, path)` → `TransformOutput { code, map: Option<String>, diagnostics }`
+  (re-exported from lib, with `ZAG_REACT`). `map` is a JSON source map and is `Some` only when the module changed
+  (`output.changed()`); unchanged modules return the source verbatim. The napi item should wrap exactly this and keep
+  one `MachineLoader` alive across calls (it owns the resolver cache).
+- Detection: fast path returns unchanged unless the text contains "@zag-js/". The user module is parsed with
+  `SourceType::from_path` (tsx/jsx/ts ok) plus semantic. Bindings: namespace imports from `@zag-js/*` (not
+  `@zag-js/react`) and named `useMachine` from `@zag-js/react` (renames ok, type-only imports and specifiers skipped).
+  A site is a `useMachine(ns.machine, props?)` call; calls whose first arg is not `ns.machine` (user machines) are
+  ignored silently. Bailouts (UnsupportedConstruct at the useMachine call span, call site left on the runtime): result
+  not a `const x =` (or destructured), spread/extra args, no matching `ns.connect(service, ..)`, `service` referenced
+  anywhere besides that one connect arg, connect of another package, connect args != 2, connect in another function
+  (nearest Function/ArrowFunctionExpression ancestor), useMachine at module level, normalize arg that is not an
+  identifier bound in the module scope (it is moved to the useMachine position).
+- `"use no zag"` in the module prologue or in any enclosing function → an OptedOut *warning* per site, no rewrite.
+- Rewrite: `useMachine(ns.machine, P)` → `useTabsMachine(P, normalizeProps)` (only the head `useMachine(ns.machine, `
+  and the tail `)` are replaced, so P keeps its original text and mapping; one-arg form → `(undefined, normalize)`),
+  and `ns.connect(service, normalizeProps)` → `service` (service now holds the api). The `@zag-js/tabs` and
+  `useMachine` imports stay; bundlers drop them as unused.
+- Inlining (`Inliner`): the generated hook module is re-parsed with semantic; its imports are removed and re-emitted
+  grouped by source, exports stripped, and every top-level binding whose name is used anywhere in the user module (any
+  scope, plus unresolved globals) or by an earlier inlined hook is renamed with `Names::fresh` (shorthand `{ x }` and
+  `({ x } = ..)` handled). Identical imports (same source + imported name) are reused: the user's own
+  `import { useState as useReactState } from "react"` is reused and the hook's references renamed to it; two hooks
+  share one dom-query import. A user top-level binding named like a global the hook uses (`document`, `Map`, ...) is
+  a bailout. One hook per package per module, shared by all its call sites; if hook generation fails the diagnostics
+  are reported once, at the first site, with the span replaced by the call span and the message prefixed with the
+  package.
+- Bare imports in generated code other than react/react-dom (and their subpaths) are resolved to absolute file paths
+  from the machine module's directory (`MachineLoader::resolve`, realpath into node_modules/.pnpm), so pnpm
+  strictness can't break them. The Vite item should check how that interacts with optimizeDeps in dev (the hook's
+  dom-query is loaded unbundled from its real path, separate from the pre-bundled copy the runtime uses; harmless for
+  stateless helpers, but the tooltip store module must be a single instance if runtime and compiled tooltips mix).
+- Placement: the inlined block (imports, then each hook) goes right after the leading import declarations (after the
+  directives/hashbang when there are none), so `"use client"` stays first and the hook is declared before any
+  top-level user code runs.
+- Source map (oxc_sourcemap 9.0.0, new workspace dep, rust-version 1.95): built by hand from the edit list, not by
+  re-printing. Original text gets a token per word/punctuation boundary (magic-string "boundary" style, UTF-16
+  columns); replacements get one token at their start mapped to the replaced span's start; the inserted block gets a
+  source-less token. sources = [path], sourcesContent = [source]. Test checks lookups for user identifiers and the
+  rewritten hook call.
+- OXC 0.152: `BindingIdentifier::symbol_id()` and `IdentifierReference::reference_id()` panic before
+  SemanticBuilder has run; build semantic first. `SemanticBuilderReturn` has `diagnostics` (not `errors`);
+  `.with_check_syntax_error(true)` reports redeclarations. `nodes.parent_kind(id)` is the direct parent.
+- Tests: tests/transform.rs (raw tabs snapshot transform__transforms_a_raw_tabs_call_site with node_modules paths
+  normalised, source map lookups, unchanged modules, use no zag at module and function level, six bailouts, an
+  unresolved package, and tabs x2 + popover + tooltip in one module with name clashes and import reuse, validated by
+  re-parsing with syntax checks).

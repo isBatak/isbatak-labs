@@ -124,6 +124,13 @@ impl MachineLoader {
         })
     }
 
+    pub fn resolve(&self, from_dir: &Path, specifier: &str) -> Option<PathBuf> {
+        self.resolver
+            .resolve(from_dir, specifier)
+            .ok()
+            .map(|resolution| resolution.full_path())
+    }
+
     fn core_version(&self, machine_path: &Path) -> Result<String, Diagnostic> {
         let dir = machine_path.parent().unwrap_or(machine_path);
         let core = self

@@ -11,7 +11,7 @@ use super::rewrite::js_string;
 use crate::diagnostics::Diagnostic;
 use crate::machine_loader::ZAG_CORE;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ImportKind {
     Namespace,
     Named(String),

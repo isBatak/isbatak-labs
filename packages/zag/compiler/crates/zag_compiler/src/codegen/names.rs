@@ -12,6 +12,14 @@ impl Names {
         }
     }
 
+    pub fn contains(&self, name: &str) -> bool {
+        self.taken.contains(name)
+    }
+
+    pub fn reserve(&mut self, name: &str) {
+        self.taken.insert(name.to_string());
+    }
+
     pub fn fresh(&mut self, base: &str) -> String {
         let base = sanitize(base);
         if self.taken.insert(base.clone()) {

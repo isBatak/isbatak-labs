@@ -1,0 +1,280 @@
+use std::path::{Path, PathBuf};
+
+use oxc_allocator::Allocator;
+use oxc_parser::Parser;
+use oxc_semantic::SemanticBuilder;
+use oxc_sourcemap::SourceMap;
+use oxc_span::SourceType;
+use zag_compiler::{DiagnosticCode, Severity, TransformOutput, transform};
+
+fn package_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap()
+}
+
+fn app_path() -> PathBuf {
+    package_root().join("App.tsx")
+}
+
+fn run(source: &str) -> TransformOutput {
+    transform(source, &app_path())
+}
+
+fn normalize_paths(code: &str) -> String {
+    let root = package_root()
+        .join("../../..")
+        .canonicalize()
+        .unwrap()
+        .to_string_lossy()
+        .replace('\\', "/");
+    let store = format!("{root}/node_modules/.pnpm/");
+    let mut out = String::new();
+    let mut rest = code;
+    while let Some(index) = rest.find(&store) {
+        out.push_str(&rest[..index]);
+        let after = &rest[index + store.len()..];
+        let skip = after
+            .find("/node_modules/")
+            .map_or(0, |end| end + "/node_modules/".len());
+        out.push_str("<node_modules>/");
+        rest = &after[skip..];
+    }
+    out.push_str(rest);
+    out.replace(&root, "<root>")
+}
+
+fn assert_valid_module(code: &str) {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    let semantic = SemanticBuilder::new()
+        .with_check_syntax_error(true)
+        .build(&parsed.program);
+    assert!(
+        semantic.diagnostics.is_empty(),
+        "{:?}",
+        semantic.diagnostics
+    );
+}
+
+fn messages(output: &TransformOutput) -> Vec<String> {
+    output.diagnostics.iter().map(ToString::to_string).collect()
+}
+
+const TABS_APP: &str = r#"import * as tabs from "@zag-js/tabs";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { useId } from "react";
+
+export function Tabs({ onValueChange }: { onValueChange?: (value: string) => void }) {
+  const service = useMachine(tabs.machine, { id: useId(), defaultValue: "a", onValueChange });
+  const api = tabs.connect(service, normalizeProps);
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getListProps()}>
+        <button {...api.getTriggerProps({ value: "a" })}>A</button>
+      </div>
+    </div>
+  );
+}
+"#;
+
+#[test]
+fn transforms_a_raw_tabs_call_site() {
+    let output = run(TABS_APP);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert!(output.changed());
+    assert_valid_module(&output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
+}
+
+#[test]
+fn maps_user_code_back_to_the_original_positions() {
+    let output = run(TABS_APP);
+    let map = SourceMap::from_json_string(output.map.as_deref().unwrap()).unwrap();
+    let lookup = map.generate_lookup_table();
+    for needle in [
+        "api.getListProps",
+        "useId()",
+        "onValueChange }",
+        "export function Tabs",
+    ] {
+        let generated = position(&output.code, needle);
+        let original = position(TABS_APP, needle);
+        let token = map
+            .lookup_token(&lookup, generated.0, generated.1)
+            .unwrap_or_else(|| panic!("no token for {needle}"));
+        assert_eq!(
+            (token.get_src_line(), token.get_src_col()),
+            original,
+            "{needle}"
+        );
+    }
+    let hook_call = position(&output.code, "useTabsMachine({");
+    let token = map.lookup_token(&lookup, hook_call.0, hook_call.1).unwrap();
+    assert_eq!(
+        (token.get_src_line(), token.get_src_col()),
+        position(TABS_APP, "useMachine(tabs.machine")
+    );
+    assert_eq!(
+        map.get_source(0),
+        Some(app_path().to_string_lossy().as_ref())
+    );
+    assert_eq!(map.get_source_content(0), Some(TABS_APP));
+}
+
+fn position(code: &str, needle: &str) -> (u32, u32) {
+    let offset = code
+        .find(needle)
+        .unwrap_or_else(|| panic!("{needle} not found"));
+    let before = &code[..offset];
+    let line = before.matches('\n').count() as u32;
+    let column = before.rsplit('\n').next().unwrap().encode_utf16().count() as u32;
+    (line, column)
+}
+
+#[test]
+fn leaves_modules_without_call_sites_unchanged() {
+    for source in [
+        "export const a = 1;\n",
+        "import * as tabs from \"@zag-js/tabs\";\nexport const parts = tabs.anatomy;\n",
+        "import { useMachine } from \"@zag-js/react\";\nimport { machine } from \"./machine\";\nexport function A() { const s = useMachine(machine, {}); return s; }\n",
+    ] {
+        let output = run(source);
+        assert_eq!(output.code, source);
+        assert!(!output.changed());
+        assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    }
+}
+
+#[test]
+fn respects_use_no_zag() {
+    let module = format!("\"use no zag\";\n{TABS_APP}");
+    let function = TABS_APP.replace("=> void }) {\n", "=> void }) {\n  \"use no zag\";\n");
+    assert_ne!(function, TABS_APP);
+    for source in [module, function] {
+        let output = run(&source);
+        assert_eq!(output.code, source);
+        assert!(!output.changed());
+        assert_eq!(output.diagnostics.len(), 1);
+        assert_eq!(output.diagnostics[0].code, DiagnosticCode::OptedOut);
+        assert_eq!(output.diagnostics[0].severity, Severity::Warning);
+    }
+}
+
+#[test]
+fn keeps_unsupported_call_sites_on_the_runtime() {
+    let cases = [
+        (
+            "const service = useMachine(tabs.machine, { id: \"t\" });\n  service.send({ type: \"X\" });\n  const api = tabs.connect(service, normalizeProps);",
+            "service \"service\" used outside connect",
+        ),
+        (
+            "const service = useMachine(tabs.machine, { id: \"t\" });\n  const api = useMemo(() => tabs.connect(service, normalizeProps), []);",
+            "connect called in a different function than useMachine",
+        ),
+        (
+            "let service = useMachine(tabs.machine, { id: \"t\" });\n  const api = tabs.connect(service, normalizeProps);",
+            "useMachine result that is not assigned to a const",
+        ),
+        (
+            "const service = useMachine(tabs.machine, { id: \"t\" });\n  const normalize = normalizeProps;\n  const api = tabs.connect(service, normalize);",
+            "connect normalize argument that is not a module-level binding",
+        ),
+        (
+            "const service = useMachine(tabs.machine, { id: \"t\" });\n  const api = popover.connect(service, normalizeProps);",
+            "passed to the connect of @zag-js/popover",
+        ),
+        (
+            "const service = useMachine(tabs.machine, { id: \"t\" });\n  return service;",
+            "useMachine without a matching connect",
+        ),
+    ];
+    for (body, expected) in cases {
+        let source = format!(
+            "import * as tabs from \"@zag-js/tabs\";\nimport * as popover from \"@zag-js/popover\";\nimport {{ normalizeProps, useMachine }} from \"@zag-js/react\";\nimport {{ useMemo }} from \"react\";\n\nexport function Tabs() {{\n  {body}\n  return api;\n}}\n"
+        );
+        let output = run(&source);
+        assert_eq!(output.code, source, "{expected}");
+        let found = messages(&output);
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].contains(expected), "{found:?} vs {expected}");
+        assert_eq!(
+            output.diagnostics[0].code,
+            DiagnosticCode::UnsupportedConstruct
+        );
+        let span = output.diagnostics[0].span;
+        assert!(
+            source[span.start as usize..span.end as usize].starts_with("useMachine(tabs.machine"),
+            "{expected}"
+        );
+    }
+}
+
+#[test]
+fn reports_unresolved_machines_at_the_call_site() {
+    let source = "import * as missing from \"@zag-js/does-not-exist\";\nimport { normalizeProps, useMachine } from \"@zag-js/react\";\nexport function A() {\n  const service = useMachine(missing.machine);\n  return missing.connect(service, normalizeProps);\n}\n";
+    let output = run(source);
+    assert_eq!(output.code, source);
+    assert_eq!(output.diagnostics.len(), 1);
+    let diagnostic = &output.diagnostics[0];
+    assert_eq!(diagnostic.code, DiagnosticCode::UnresolvedMachine);
+    assert!(diagnostic.message.starts_with("@zag-js/does-not-exist: "));
+    assert_eq!(
+        &source[diagnostic.span.start as usize..diagnostic.span.end as usize],
+        "useMachine(missing.machine)"
+    );
+}
+
+#[test]
+fn inlines_several_machines_without_name_clashes() {
+    let source = r#""use client";
+import * as tabs from "@zag-js/tabs";
+import * as popover from "@zag-js/popover";
+import * as tooltip from "@zag-js/tooltip";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { useState as useReactState, useId } from "react";
+
+const createScope = () => "user";
+function useTabsMachine() {
+  return createScope();
+}
+
+export function First() {
+  const [count] = useReactState(0);
+  const service = useMachine(tabs.machine, { id: useId() });
+  const api = tabs.connect(service, normalizeProps);
+  return <div {...api.getRootProps()}>{count}{useTabsMachine()}</div>;
+}
+
+export const Second = () => {
+  const service = useMachine(tabs.machine);
+  const api = tabs.connect(service, normalizeProps);
+  const popoverService = useMachine(popover.machine, { id: "p" });
+  const popoverApi = popover.connect(popoverService, normalizeProps);
+  const tooltipService = useMachine(tooltip.machine, { id: "t" });
+  const tooltipApi = tooltip.connect(tooltipService, normalizeProps);
+  return <div {...api.getRootProps()} {...popoverApi.getTriggerProps()} {...tooltipApi.getTriggerProps()} />;
+};
+"#;
+    let output = run(source);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_valid_module(&output.code);
+    let code = &output.code;
+    assert!(code.starts_with("\"use client\";\n"));
+    assert_eq!(code.matches("function useTabsMachine2(").count(), 1);
+    assert!(code.contains("const service = useTabsMachine2({ id: useId() }, normalizeProps);"));
+    assert!(code.contains("const service = useTabsMachine2(undefined, normalizeProps);"));
+    assert!(code.contains("const api = service;"));
+    assert!(
+        code.contains("const popoverService = usePopoverMachine({ id: \"p\" }, normalizeProps);")
+    );
+    assert!(code.contains("const tooltipApi = tooltipService;"));
+    assert!(code.contains("const createScope = () => \"user\";"));
+    assert!(code.contains("function createScope2("));
+    assert!(code.contains("useReactState(() =>"));
+    assert_eq!(code.matches("useState").count(), 1);
+    assert!(!code.contains("\"@zag-js/dom-query\""));
+    assert!(!code.contains("\"@zag-js/utils\""));
+}

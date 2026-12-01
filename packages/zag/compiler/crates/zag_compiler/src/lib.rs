@@ -3,6 +3,7 @@ pub mod diagnostics;
 pub mod directives;
 pub mod ir;
 pub mod machine_loader;
+pub mod transform;
 
 pub use codegen::{
     ConnectInput, GeneratedHook, generate_hook, generate_hook_from_source, hook_name,
@@ -22,6 +23,8 @@ pub use ir::{
 pub use machine_loader::{
     LoadedMachine, MachineLoader, SUPPORTED_CORE_VERSION, SourceModule, ZAG_CORE,
 };
+
+pub use transform::{TransformOutput, ZAG_REACT, transform, transform_with};
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;

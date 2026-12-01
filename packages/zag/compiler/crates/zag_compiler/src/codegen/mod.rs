@@ -1,6 +1,6 @@
 mod connect;
-mod module;
-mod names;
+pub(crate) mod module;
+pub(crate) mod names;
 mod rewrite;
 
 use std::collections::{HashMap, HashSet};

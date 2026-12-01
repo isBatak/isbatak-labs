@@ -223,7 +223,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       The hook returns the same `api` shape. Helpers are imported from `@zag-js/dom-query`/`@zag-js/utils`
 - [x] Effects and `watch`/`track` codegen: `useEffect`/`useLayoutEffect` with the same ordering and cleanup as the
       runtime; ids from `useId` the same way `@zag-js/react` does it
-- [ ] Call-site detection in user modules: a `useMachine(x.machine, props)` + `x.connect(service, normalizeProps)` pair
+- [x] Call-site detection in user modules: a `useMachine(x.machine, props)` + `x.connect(service, normalizeProps)` pair
       in one component or hook, where `x` comes from `@zag-js/*`. Rewrite it to the generated hook, with a source map.
       Respect `"use no zag"`
 - [ ] napi binding: `transform(code, id, options) → { code, map, diagnostics }`; built from `pnpm build:native` and
