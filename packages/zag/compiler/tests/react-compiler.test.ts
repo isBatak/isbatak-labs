@@ -140,3 +140,40 @@ test("Ark's useTabs compiles with no React Compiler bailouts and memoises both h
   const useTabs = result.code.slice(result.code.indexOf("var useTabs = "))
   expect(useTabs.slice(0, useTabs.indexOf("\n};\n"))).toContain(" = _c(")
 })
+
+const arkUsePresence = realpathSync(
+  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/presence/use-presence.js", import.meta.url)),
+)
+
+const reactCompileLenient = (id: string, code: string) => {
+  const result = transformSync(id, code, {
+    reactCompiler: { panicThreshold: "none", reportDiagnostics: true, sources: ["node_modules"] },
+  })
+  return {
+    code: result.code,
+    errors: result.errors.map((error) => ({
+      message: error.message,
+      starts: error.labels.map((label) => label.start),
+    })),
+  }
+}
+
+test("Ark's usePresence compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads", () => {
+  const source = readFileSync(arkUsePresence, "utf8")
+  const zag = transform(source, arkUsePresence, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function usePresenceMachine(")
+
+  const original = reactCompileLenient(arkUsePresence, source)
+  expect(original.errors.length).toBeGreaterThan(0)
+  expect(new Set(original.errors.map((error) => error.message))).toEqual(new Set(["Cannot access refs during render"]))
+
+  const result = reactCompileLenient(arkUsePresence, zag.code)
+  expect(result.errors.map((error) => error.message)).toEqual(original.errors.map((error) => error.message))
+  const arkStart = zag.code.indexOf("var usePresence = ")
+  expect(arkStart).toBeGreaterThan(zag.code.indexOf("function usePresenceMachine("))
+  for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
+
+  const hookMachine = result.code.slice(result.code.indexOf("function usePresenceMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+})

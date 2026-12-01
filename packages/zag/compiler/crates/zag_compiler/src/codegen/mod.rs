@@ -1452,19 +1452,22 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         };
         let mut out = String::new();
         for track in &watch.tracks {
-            let Some(actions) = &track.actions else {
-                self.diagnostics.push(Diagnostic::unsupported_construct(
-                    "track callback other than a single action([...]) call",
-                    track.callback.span,
-                ));
-                continue;
-            };
             let deps: Vec<String> = track
                 .deps
                 .iter()
                 .map(|dep| self.splice(*dep, Phase::Render))
                 .collect();
-            let body: String = actions.iter().map(|name| self.call_action(name)).collect();
+            let body = match &track.actions {
+                Some(actions) => actions.iter().map(|name| self.call_action(name)).collect(),
+                None => {
+                    let callback = self.splice(track.callback.body, Phase::Event);
+                    if track.callback.concise {
+                        format!("return ({callback});\n")
+                    } else {
+                        format!("{callback}\n")
+                    }
+                }
+            };
             let _ = writeln!(
                 out,
                 "{}(() => {{\nif (!{}.current) return;\n{body}}}, [{}]);",

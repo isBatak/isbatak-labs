@@ -1,0 +1,383 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: "generate(\"@zag-js/presence\")"
+---
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact } from "@zag-js/utils";
+import { getComputedStyle, getEventTarget, getWindow, nextTick, raf, setStyle } from "@zag-js/dom-query";
+function getAnimationName(styles) {
+	return styles?.animationName || "none";
+}
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function machineProps({ props }) {
+	return {
+		...props,
+		present: !!props.present
+	};
+}
+export function usePresenceMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props);
+	const [contextUnmountAnimationName, setContextUnmountAnimationNameState] = useState(() => null);
+	const contextUnmountAnimationNameRef = useRef(contextUnmountAnimationName);
+	const [contextPrevAnimationName, setContextPrevAnimationNameState] = useState(() => null);
+	const contextPrevAnimationNameRef = useRef(contextPrevAnimationName);
+	const [contextPresent, setContextPresentState] = useState(() => false);
+	const contextPresentRef = useRef(contextPresent);
+	const [contextInitial, setContextInitialState] = useState(() => false);
+	const contextInitialRef = useRef(contextInitial);
+	const [initialMachineState] = useState(() => {
+		return props.present ? "mounted" : "unmounted";
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({
+		"node": null,
+		"styles": null
+	});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const effectsRef = useRef(new Set());
+	const send = useCallback((event2) => {
+		const key = event2.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event2);
+		});
+	}, [replaces]);
+	const setContextUnmountAnimationName = (next) => {
+		const value = typeof next === "function" ? next(contextUnmountAnimationNameRef.current) : next;
+		setContextUnmountAnimationNameState(value);
+	};
+	const setContextPrevAnimationName = (next) => {
+		const value = typeof next === "function" ? next(contextPrevAnimationNameRef.current) : next;
+		setContextPrevAnimationNameState(value);
+	};
+	const setContextPresent = (next) => {
+		const value = typeof next === "function" ? next(contextPresentRef.current) : next;
+		setContextPresentState(value);
+	};
+	const setContextInitial = (next) => {
+		flushSync(() => {
+			const value = typeof next === "function" ? next(contextInitialRef.current) : next;
+			setContextInitialState(value);
+		});
+	};
+	const startEffect = (path, cleanup) => {
+		effectsRef.current.add({
+			path,
+			cleanup: typeof cleanup === "function" ? cleanup : undefined
+		});
+	};
+	const stopEffects = (path) => {
+		for (const record of effectsRef.current) {
+			if (record.path !== path) continue;
+			record.cleanup?.("exit");
+			effectsRef.current.delete(record);
+		}
+	};
+	const setInitial = () => {
+		if (contextInitialRef.current) return;
+		queueMicrotask(() => {
+			setContextInitial(true);
+		});
+	};
+	const invokeOnExitComplete = () => {
+		propsRef.current.onExitComplete?.();
+		const node = refs.current.node;
+		if (!node) return;
+		const win = getWindow(node);
+		const event = new win.CustomEvent("exitcomplete", { bubbles: false });
+		node.dispatchEvent(event);
+	};
+	const setupNode = (event) => {
+		if (refs.current.node === event.node) return;
+		refs.current.node = event.node;
+		refs.current.styles = getComputedStyle(event.node);
+	};
+	const cleanupNode = () => {
+		refs.current.node = null;
+		refs.current.styles = null;
+	};
+	const syncPresence = () => {
+		const presentProp = propsRef.current.present;
+		if (presentProp) {
+			return send({
+				type: "MOUNT",
+				src: "presence.changed"
+			});
+		}
+		const node = refs.current.node;
+		if (!presentProp && node?.ownerDocument.visibilityState === "hidden") {
+			return send({
+				type: "UNMOUNT",
+				src: "visibilitychange"
+			});
+		}
+		raf(() => {
+			if (propsRef.current.present) return;
+			const animationName = getAnimationName(refs.current.styles);
+			setContextUnmountAnimationName(animationName);
+			if (animationName === "none" || animationName === contextPrevAnimationNameRef.current || refs.current.styles?.display === "none" || refs.current.styles?.animationDuration === "0s") {
+				send({
+					type: "UNMOUNT",
+					src: "presence.changed"
+				});
+			} else {
+				send({ type: "UNMOUNT.SUSPEND" });
+			}
+		});
+	};
+	const setPrevAnimationName = () => {
+		raf(() => {
+			setContextPrevAnimationName(getAnimationName(refs.current.styles));
+		});
+	};
+	const clearPrevAnimationName = () => {
+		setContextPrevAnimationName(null);
+	};
+	const trackEnterAnimationEffect = () => {
+		if (!propsRef.current.onEnterComplete || !contextInitialRef.current) return;
+		let cancel;
+		const track = () => {
+			cancel = raf(() => {
+				const node = refs.current.node;
+				if (!node || !node.isConnected) {
+					track();
+					return;
+				}
+				const styles = getComputedStyle(node);
+				const animationName = getAnimationName(styles);
+				if (animationName === "none" || styles.display === "none" || styles.animationDuration === "0s") {
+					propsRef.current.onEnterComplete?.();
+					return;
+				}
+				const onEnd = (event) => {
+					const target = getEventTarget(event);
+					if (target !== node || !propsRef.current.present) return;
+					node.removeEventListener("animationend", onEnd);
+					propsRef.current.onEnterComplete?.();
+				};
+				node.addEventListener("animationend", onEnd);
+				return () => {
+					node.removeEventListener("animationend", onEnd);
+				};
+			});
+		};
+		track();
+		return () => cancel?.();
+	};
+	const trackExitAnimationEffect = () => {
+		const node = refs.current.node;
+		if (!node) return;
+		const onStart = (event) => {
+			const target = event.composedPath?.()?.[0] ?? event.target;
+			if (target === node) {
+				setContextPrevAnimationName(getAnimationName(refs.current.styles));
+			}
+		};
+		const onEnd = (event) => {
+			const animationName = getAnimationName(refs.current.styles);
+			const target = getEventTarget(event);
+			if (target === node && animationName === contextUnmountAnimationNameRef.current && !propsRef.current.present) {
+				send({
+					type: "UNMOUNT",
+					src: "animationend"
+				});
+			}
+		};
+		const onCancel = (event) => {
+			const target = getEventTarget(event);
+			if (target === node && !propsRef.current.present) {
+				send({
+					type: "UNMOUNT",
+					src: "animationcancel"
+				});
+			}
+		};
+		node.addEventListener("animationstart", onStart);
+		node.addEventListener("animationcancel", onCancel);
+		node.addEventListener("animationend", onEnd);
+		const cleanupStyles = setStyle(node, { animationFillMode: "forwards" });
+		return () => {
+			node.removeEventListener("animationstart", onStart);
+			node.removeEventListener("animationcancel", onCancel);
+			node.removeEventListener("animationend", onEnd);
+			nextTick(() => cleanupStyles());
+		};
+	};
+	const startStateEffects = (machineStateName) => {
+		switch (machineStateName) {
+			case "mounted": {
+				startEffect("mounted", trackEnterAnimationEffect());
+				break;
+			}
+			case "unmountSuspended": {
+				startEffect("unmountSuspended", trackExitAnimationEffect());
+				break;
+			}
+		}
+	};
+	const transition = (event2) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event2;
+		switch (machineStateRef.current) {
+			case "mounted": {
+				switch (event2.type) {
+					case "UNMOUNT": {
+						flushSync(() => {
+							setMachineState("unmounted");
+							stopEffects("mounted");
+							clearPrevAnimationName();
+							invokeOnExitComplete();
+						});
+						return;
+					}
+					case "UNMOUNT.SUSPEND": {
+						flushSync(() => {
+							setMachineState("unmountSuspended");
+							stopEffects("mounted");
+							startEffect("unmountSuspended", trackExitAnimationEffect());
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "unmountSuspended": {
+				switch (event2.type) {
+					case "MOUNT": {
+						flushSync(() => {
+							setMachineState("mounted");
+							stopEffects("unmountSuspended");
+							setPrevAnimationName();
+							startEffect("mounted", trackEnterAnimationEffect());
+						});
+						return;
+					}
+					case "UNMOUNT": {
+						flushSync(() => {
+							setMachineState("unmounted");
+							stopEffects("unmountSuspended");
+							clearPrevAnimationName();
+							invokeOnExitComplete();
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "unmounted": {
+				switch (event2.type) {
+					case "MOUNT": {
+						flushSync(() => {
+							setMachineState("mounted");
+							setPrevAnimationName();
+							startEffect("mounted", trackEnterAnimationEffect());
+						});
+						return;
+					}
+				}
+				break;
+			}
+		}
+		switch (event2.type) {
+			case "NODE.SET": {
+				setupNode(eventRef.current);
+				return;
+			}
+			case "PRESENCE.CHANGED": {
+				setInitial();
+				syncPresence();
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		contextUnmountAnimationNameRef.current = contextUnmountAnimationName;
+		contextPrevAnimationNameRef.current = contextPrevAnimationName;
+		contextPresentRef.current = contextPresent;
+		contextInitialRef.current = contextInitial;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+			const initial = hydratedStateRef.current ?? initialMachineState;
+			startStateEffects(initial);
+		});
+		const effects = effectsRef.current;
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			effects.forEach((record) => record.cleanup?.("exit"));
+			effectsRef.current = new Set();
+			queueMicrotask(() => {
+				cleanupNode();
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		{
+			send({ type: "PRESENCE.CHANGED" });
+		}
+	}, [props.present]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
+		};
+	}, []);
+	const present = machineState === "mounted" || machineState === "unmountSuspended";
+	return {
+		skip: !contextInitial,
+		present,
+		setNode(node) {
+			if (!node) return;
+			send({
+				type: "NODE.SET",
+				node
+			});
+		},
+		unmount() {
+			send({ type: "UNMOUNT" });
+		}
+	};
+}

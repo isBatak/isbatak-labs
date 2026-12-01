@@ -45,6 +45,7 @@
     "@vitest/browser-playwright": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/popover": "catalog:",
+    "@zag-js/presence": "catalog:",
     "@zag-js/react": "catalog:",
     "@zag-js/tabs": "catalog:",
     "@zag-js/tooltip": "catalog:",

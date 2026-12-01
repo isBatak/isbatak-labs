@@ -115,14 +115,16 @@ export function App() {
 }
 `
 
-test("compiles Ark's useTabs inside node_modules in a Vite build", async () => {
+test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build under panicThreshold all", async () => {
   expect(arkUseTabs).toContain("/node_modules/.pnpm/")
-  const { code, warnings } = await run(arkTabsApp, undefined, ["@ark-ui/", "@zag-js/"])
+  const { code, warnings } = await run(arkTabsApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
   expect(code).toContain("function useTabsMachine(")
   expect(code.match(/useTabsMachine\(/g)).toHaveLength(2)
   expect(code).not.toMatch(/useMachine\(tabs\S*\.machine/)
-  expect(warnings).toHaveLength(1)
-  expect(warnings[0]).toMatch(/\/use-presence\.js:\d+:\d+ error\[unsupported-construct\] @zag-js\/presence: /)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code.match(/usePresenceMachine\(/g)).toHaveLength(2)
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
 })
 
 test("transforms handled packages in node_modules and skips the rest", () => {

@@ -387,8 +387,8 @@ fn generates_effects_and_tracks() {
 }
 
 #[test]
-fn reports_free_form_track_callbacks() {
-    let messages = generate_source(
+fn generates_free_form_track_callbacks() {
+    let code = generate_source(
         SETUP,
         r#"{
   initialState() {
@@ -399,13 +399,44 @@ fn reports_free_form_track_callbacks() {
       if (prop("open")) return;
       send({ type: "GO" });
     });
+    track([() => prop("value")], () => send({ type: "GO", value: prop("value") }));
   },
   states: { idle: { on: { GO: { target: "idle" } } } },
+}"#,
+    )
+    .unwrap()
+    .replace("/pkg/dist", "<pkg>/dist");
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn generates_presence_hook() {
+    insta::assert_snapshot!(generate("@zag-js/presence"));
+}
+
+#[test]
+fn reports_action_calls_inside_free_form_track_callbacks() {
+    let messages = generate_source(
+        SETUP,
+        r#"{
+  initialState() {
+    return "idle";
+  },
+  watch({ track, prop, action }) {
+    track([() => prop("open")], () => {
+      if (prop("open")) return;
+      action(["log"]);
+    });
+  },
+  states: { idle: {} },
+  implementations: { actions: { log() {} } },
 }"#,
     )
     .unwrap_err();
     assert_eq!(
         messages,
-        vec!["unsupported construct: track callback other than a single action([...]) call"]
+        vec![
+            "unsupported construct: use of \"action\" other than a supported call in generated code"
+        ]
     );
 }

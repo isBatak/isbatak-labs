@@ -626,3 +626,32 @@
   to get a compiled variant (e.g. a second Vite project/alias or a query propagated to Ark's module ids), and Ark Tabs
   under "all" needs the presence item first. Add `@ark-ui/react` to optimizeDeps handling of the browser project
   (excluded, with its CJS-free @zag-js deps served raw).
+
+## Iteration 20: presence (done)
+
+- The only presence blocker was the free-form `track` callback. `tracks()` in codegen/mod.rs now splices
+  `track.callback.body` in Event phase when `TrackIr.actions` is None: a block body goes in as a nested block after the
+  `if (!trackedRef.current) return;` guard, a concise body as `return (expr);`. That matches @zag-js/react useTrack,
+  which does `if (run) return effect();`, so a callback's return value is the effect cleanup in both. Event phase is
+  right: tracks run in passive effects, after the sync-refs layout effect has written propsRef/contextRefs.
+- `send` inside a free callback resolves through the watch function's params (watch.function is in
+  spliced_functions) and is renamed to the hook's send. `action(...)` inside a free callback (menu in M2) is still a
+  diagnostic: "use of \"action\" other than a supported call in generated code". Param::Action does not exist yet;
+  menu needs `action([..])` rewritten to the action-local calls. A test pins that.
+- `context.get("initial")` needed nothing: `initial` is an ordinary bindable (sync: true → flushSync setter), not
+  `context.initial(key)`, and connect reads it in Render phase as `contextInitial`. `props({ props })` with a spread
+  plus override, `refs`, machine `exit`, and `send` called from inside an action (syncPresence) all already worked.
+- `@zag-js/presence` is now in the catalog and a dev dependency of @isbatak/zag-compiler. New snapshots:
+  codegen__generates_presence_hook, codegen__generates_free_form_track_callbacks (block body with early return, and a
+  concise one). The old `reports_free_form_track_callbacks` test became the positive snapshot test.
+- vite.test.ts: the Ark Tabs app now builds under `panicThreshold: "all"` with no warnings and compiles both
+  useTabsMachine and usePresenceMachine.
+- React Compiler: Ark's own `usePresence` reads and writes `wasEverPresent.current` during render, so React Compiler
+  rejects that function with "Cannot access refs during render", with or without zag (6 errors, all inside
+  `var usePresence`). Our generated usePresenceMachine compiles cleanly and gets a `_c(` cache. The test compiles with
+  panicThreshold "none", asserts the error messages equal those of Ark's untouched source, and that every error label
+  starts after `var usePresence = `. Under `all_errors`, an app compiling node_modules with React Compiler would fail on
+  Ark's code no matter what we do; the bench (which runs zag + RC) must keep React Compiler's default `sources` (skip
+  node_modules) or use a lenient threshold for node_modules.
+- Next item (Ark Tabs differential tests): the iteration 19 note still applies. The `?zag=compiled` variant only
+  transforms the fixture module, not Ark's files, and Tabs.Content now goes through the compiled presence hook too.
