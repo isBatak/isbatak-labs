@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["scripts", "tests"],
+  "include": ["scripts", "src", "tests"],
   "compilerOptions": {
     "allowImportingTsExtensions": true,
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo"

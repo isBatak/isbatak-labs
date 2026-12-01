@@ -226,7 +226,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] Call-site detection in user modules: a `useMachine(x.machine, props)` + `x.connect(service, normalizeProps)` pair
       in one component or hook, where `x` comes from `@zag-js/*`. Rewrite it to the generated hook, with a source map.
       Respect `"use no zag"`
-- [ ] napi binding: `transform(code, id, options) → { code, map, diagnostics }`; built from `pnpm build:native` and
+- [x] napi binding: `transform(code, id, options) → { code, map, diagnostics }`; built from `pnpm build:native` and
       loaded from Node
 - [ ] unplugin facade with the Vite plugin (`enforce: "pre"`), the `panicThreshold` option, and diagnostics printed as
       Vite warnings or errors

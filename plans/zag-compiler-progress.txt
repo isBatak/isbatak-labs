@@ -449,3 +449,30 @@
   normalised, source map lookups, unchanged modules, use no zag at module and function level, six bailouts, an
   unresolved package, and tabs x2 + popover + tooltip in one module with name clashes and import reuse, validated by
   re-parsing with syntax checks).
+
+## Iteration 14: napi binding (done)
+
+- crates/zag_compiler_napi/src/lib.rs exports `version()` and `transform(code, id, options?)` →
+  `{ code, map?, diagnostics }`. One `static LOADER: LazyLock<MachineLoader>` is shared by every call (MachineLoader is
+  Sync), so the resolver cache lives as long as the process. The query/hash part of a Vite id (`?v=1`, `#x`) is
+  stripped before it becomes the path. The call is synchronous; no AsyncTask/thread pool yet.
+- `options.panicThreshold` ("none" | "critical" | "all", default none) is parsed with core's FromStr; an invalid value
+  throws with `code: "InvalidArg"`. When a diagnostic hits the threshold, the binding THROWS (no result) a JS Error with
+  `code: "zag-compiler/<diagnostic code>"` and message `<id>:<line>:<column+1> <severity>[<code>] <message>`. Diagnostics
+  below the threshold are returned. The unplugin item can catch that error and pass it to `this.error`, or call with
+  "none" and apply the threshold itself from the returned diagnostics (they carry severity) to build a Rollup `loc`.
+- napi 3: a `#[napi]` fn can return `napi::Result<T, String>`; `Error::new(String, msg)` sets the JS error's `code`
+  property to that string. `Option<String>` fields of `#[napi(object)]` structs come out as *absent* (undefined) when
+  None, not null; `map` is undefined for unchanged modules. `#[napi(ts_type = "...")]` on fields sets the TS type for
+  the napi CLI's d.ts, but we don't run the napi CLI, so src/index.ts declares the types by hand. Keep them in sync.
+- JS diagnostics: `{ code, severity, message, start, end, line, column }`. start/end are UTF-16 offsets (JS string
+  indices), line is 1-based, column 0-based UTF-16 (Rollup `loc` convention). Converted with the new core helper
+  `zag_compiler::Location::of(source, byte_offset)` (clamps past-the-end offsets and non-char-boundary offsets).
+  Loader diagnostics have `Span::default()`, so they report 1:0 unless the call-site code replaced the span.
+- JS entry: packages/zag/compiler/src/index.ts (package `exports["."]` points at it, like other private workspace
+  packages) loads `../zag-compiler.<platform>-<arch>.node` with createRequire and re-exports typed `transform` and
+  `version`. Plain node strips its types. tsconfig now includes `src`.
+- The package `test` script is now `cargo test` → `build:native --debug` → `vitest run`, so the vitest suite always
+  loads a fresh binary. tests/transform.test.ts covers the raw tabs rewrite + map sources, query ids, unchanged
+  modules, bailout diagnostic positions with a non-ASCII char, every threshold, opt-out warnings never throwing, and
+  an invalid threshold. `pnpm exec vitest run` alone uses whatever binary was built last.

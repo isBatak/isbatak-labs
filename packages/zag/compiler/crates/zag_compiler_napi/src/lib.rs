@@ -1,6 +1,97 @@
+use std::path::Path;
+use std::sync::LazyLock;
+
+use napi::{Error, Result, Status};
 use napi_derive::napi;
+use zag_compiler::{Location, MachineLoader, PanicThreshold};
+
+static LOADER: LazyLock<MachineLoader> = LazyLock::new(MachineLoader::new);
 
 #[napi]
 pub fn version() -> &'static str {
     zag_compiler::VERSION
+}
+
+#[napi(object)]
+#[derive(Default)]
+pub struct TransformOptions {
+    #[napi(ts_type = "\"none\" | \"critical\" | \"all\"")]
+    pub panic_threshold: Option<String>,
+}
+
+#[napi(object)]
+pub struct TransformResult {
+    pub code: String,
+    pub map: Option<String>,
+    pub diagnostics: Vec<JsDiagnostic>,
+}
+
+#[napi(object, js_name = "Diagnostic")]
+pub struct JsDiagnostic {
+    pub code: String,
+    #[napi(ts_type = "\"warning\" | \"error\" | \"critical\"")]
+    pub severity: String,
+    pub message: String,
+    pub start: u32,
+    pub end: u32,
+    pub line: u32,
+    pub column: u32,
+}
+
+#[napi]
+pub fn transform(
+    code: String,
+    id: String,
+    options: Option<TransformOptions>,
+) -> Result<TransformResult, String> {
+    let options = options.unwrap_or_default();
+    let threshold = match options.panic_threshold.as_deref() {
+        None => PanicThreshold::default(),
+        Some(value) => value.parse::<PanicThreshold>().map_err(|error| {
+            Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
+        })?,
+    };
+    let path = Path::new(id.split(['?', '#']).next().unwrap_or(&id));
+    let output = zag_compiler::transform_with(&LOADER, &code, path);
+    let diagnostics: Vec<JsDiagnostic> = output
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            let start = Location::of(&code, diagnostic.span.start);
+            let end = Location::of(&code, diagnostic.span.end);
+            JsDiagnostic {
+                code: diagnostic.code.as_str().to_string(),
+                severity: diagnostic.severity.as_str().to_string(),
+                message: diagnostic.message.clone(),
+                start: start.offset,
+                end: end.offset,
+                line: start.line,
+                column: start.column,
+            }
+        })
+        .collect();
+    if let Some(index) = output
+        .diagnostics
+        .iter()
+        .position(|diagnostic| threshold.panics_on(diagnostic))
+    {
+        let diagnostic = &diagnostics[index];
+        return Err(Error::new(
+            format!("zag-compiler/{}", diagnostic.code),
+            format!(
+                "{}:{}:{} {}[{}] {}",
+                id,
+                diagnostic.line,
+                diagnostic.column + 1,
+                diagnostic.severity,
+                diagnostic.code,
+                diagnostic.message
+            ),
+        ));
+    }
+    Ok(TransformResult {
+        code: output.code,
+        map: output.map,
+        diagnostics,
+    })
 }

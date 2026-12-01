@@ -9,7 +9,7 @@ pub use codegen::{
     ConnectInput, GeneratedHook, generate_hook, generate_hook_from_source, hook_name,
 };
 pub use diagnostics::{
-    Diagnostic, DiagnosticCode, InvalidPanicThreshold, PanicThreshold, Severity,
+    Diagnostic, DiagnosticCode, InvalidPanicThreshold, Location, PanicThreshold, Severity,
 };
 pub use directives::{
     USE_NO_ZAG, arrow_opts_out, function_opts_out, has_use_no_zag, module_opts_out,

@@ -3,8 +3,8 @@ use oxc_ast::ast::{Declaration, Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use zag_compiler::{
-    Diagnostic, DiagnosticCode, PanicThreshold, Severity, arrow_opts_out, function_opts_out,
-    module_opts_out,
+    Diagnostic, DiagnosticCode, Location, PanicThreshold, Severity, arrow_opts_out,
+    function_opts_out, module_opts_out,
 };
 
 fn diagnostics() -> Vec<Diagnostic> {
@@ -178,4 +178,50 @@ fn detects_use_no_zag_at_module_level() {
     assert!(names.is_empty());
     let (module, _) = opted_out_functions("import x from \"y\";\n\"use no zag\";\n");
     assert!(!module);
+}
+
+#[test]
+fn locates_byte_offsets_as_utf16_lines_and_columns() {
+    let source = "const a = 1;\nconst é = \"😀\"; x\n";
+    let at = |needle: &str| Location::of(source, source.find(needle).unwrap() as u32);
+    assert_eq!(
+        Location::of(source, 0),
+        Location {
+            offset: 0,
+            line: 1,
+            column: 0
+        }
+    );
+    assert_eq!(
+        at("const é"),
+        Location {
+            offset: 13,
+            line: 2,
+            column: 0
+        }
+    );
+    assert_eq!(
+        at("x"),
+        Location {
+            offset: 29,
+            line: 2,
+            column: 16
+        }
+    );
+    assert_eq!(
+        Location::of(source, source.find('é').unwrap() as u32 + 1),
+        Location {
+            offset: 19,
+            line: 2,
+            column: 6
+        }
+    );
+    assert_eq!(
+        Location::of(source, 1000),
+        Location {
+            offset: 31,
+            line: 3,
+            column: 0
+        }
+    );
 }
