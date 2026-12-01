@@ -20,10 +20,18 @@ export interface Snapshot {
   calls: string[]
 }
 
+const nextFrame = async () => {
+  await new Promise((resolve) => requestAnimationFrame(resolve))
+  await new Promise((resolve) => setTimeout(resolve))
+}
+
 const settle = async () => {
-  for (let pass = 0; pass < 2; pass++) {
-    await new Promise((resolve) => requestAnimationFrame(resolve))
-    await new Promise((resolve) => setTimeout(resolve))
+  for (let pass = 0; pass < 2; pass++) await nextFrame()
+  const deadline = performance.now() + 2000
+  while (document.getAnimations().length > 0) {
+    if (performance.now() > deadline) throw new Error("animations did not finish within 2s")
+    await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
+    for (let pass = 0; pass < 2; pass++) await nextFrame()
   }
 }
 
@@ -63,6 +71,16 @@ const serializeBody = () =>
     .map((element) => serializeElement(element, 0))
     .join("\n")
 
+const resetFocus = () => {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  const tabIndex = document.body.getAttribute("tabindex")
+  document.body.tabIndex = -1
+  document.body.focus()
+  document.body.blur()
+  if (tabIndex === null) document.body.removeAttribute("tabindex")
+  else document.body.setAttribute("tabindex", tabIndex)
+}
+
 const elementPath = (element: Element): string => {
   const parent = element.parentElement
   if (!parent || element === document.body) return describeNode(element)
@@ -85,6 +103,7 @@ export const runVariant = async <P extends FixtureProps>(
   const log: Log = (name, details) => {
     calls.push(`${name} ${serializeValue(details)}`)
   }
+  resetFocus()
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)
@@ -108,7 +127,7 @@ export const runVariant = async <P extends FixtureProps>(
   } finally {
     root.unmount()
     container.remove()
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    resetFocus()
     await settle()
   }
   return snapshots

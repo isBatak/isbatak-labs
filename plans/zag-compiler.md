@@ -236,7 +236,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] Differential test harness: Vitest browser mode on Playwright Chromium (new for this repo). It builds one fixture
       as runtime and as compiled, runs an interaction script, and compares DOM snapshots and callback logs after every
       step
-- [ ] Differential tests for raw tabs: click, arrow, Home/End, manual vs automatic activation, controlled and
+- [x] Differential tests for raw tabs: click, arrow, Home/End, manual vs automatic activation, controlled and
       uncontrolled value, `onValueChange`/`onFocusChange` order
 - [ ] React Compiler test: run our output through React Compiler with bailouts treated as errors (`@vitejs/plugin-react`
       `compiler: true`, or `babel-plugin-react-compiler` with `panicThreshold: "all_errors"`), and fail on any bailout

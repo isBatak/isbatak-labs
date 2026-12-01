@@ -536,3 +536,25 @@
   @zag-js/tabs) 4 cold and 10 warm runs all pass. Add every new runtime package (@zag-js/popover, tooltip,
   @ark-ui/react) to that list when fixtures use them. If that divergence shows up again without a reload, treat it as a
   compiler bug in the selectFocusedTab raf → context.get("focusedValue") path.
+
+## Iteration 17: differential tests for raw tabs (done)
+
+- tests/browser/tabs.test.tsx (12 parity tests, all pass with no compiler change): click incl. re-click and the disabled
+  C trigger (exact onFocusChange → onValueChange order asserted), arrows skipping disabled + looping, Home/End,
+  `loopFocus: false`, manual activation (only Enter/Space select; asserted values d then a), vertical orientation,
+  `dir: "rtl"`, keyboard Tab entry on the selected trigger then out to the panel, `deselectable`, `defaultValue: null`.
+- tests/browser/fixtures/tabs-controlled.tsx: parent `useState` drives `value`; `follow` decides whether
+  onValueChange writes it back. "Set C"/"Clear" buttons change the value from outside; `parent-value` and `api-value`
+  spans expose both. Covered: following parent (external set fires `onFocusChange {focusedValue:null}` in both
+  variants, external clear fires nothing) and an ignoring parent (api.value stays "a" after clicks/arrows while
+  onValueChange still fires, then follows "Set C").
+- Harness fixes (no comparison weakened):
+  - `resetFocus()` before mount and in cleanup: blur, then focus/blur `<body>` with a temporary tabindex. `blur()` alone
+    leaves Chrome's sequential focus navigation starting point where the previous test was, so the first `Tab` of a
+    test depended on the order tests ran (runtime vs compiled differed purely from history).
+  - `settle()` now also waits until `document.getAnimations()` is empty (2s cap, throws), then two more frames. The
+    tabs indicator runs a 150ms CSS transition and `INDICATOR_TRANSITION_END` flips its styles (will-change,
+    transition-property), so snapshots taken mid-transition were timing-dependent (~1 in 4 runs failed). Snapshots are
+    now taken at rest. Popover/tooltip will rely on this too (presence animations).
+- Verified stable: 6 consecutive `--project browser` runs, all 16 browser tests green.
+- oxlint ignores packages/zag/compiler/tests/** ("No files found to lint"); oxfmt runs on them.
