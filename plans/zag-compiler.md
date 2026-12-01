@@ -221,7 +221,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       rewritten. Insta snapshot of the output
 - [x] Inline `connect`: `state.matches`, `context.get`, `send` and `prop` inside `connect` point to the hook's locals.
       The hook returns the same `api` shape. Helpers are imported from `@zag-js/dom-query`/`@zag-js/utils`
-- [ ] Effects and `watch`/`track` codegen: `useEffect`/`useLayoutEffect` with the same ordering and cleanup as the
+- [x] Effects and `watch`/`track` codegen: `useEffect`/`useLayoutEffect` with the same ordering and cleanup as the
       runtime; ids from `useId` the same way `@zag-js/react` does it
 - [ ] Call-site detection in user modules: a `useMachine(x.machine, props)` + `x.connect(service, normalizeProps)` pair
       in one component or hook, where `x` comes from `@zag-js/*`. Rewrite it to the generated hook, with a source map.

@@ -54,6 +54,7 @@ pub struct BindableNames {
     pub value: String,
     pub reference: String,
     pub setter: String,
+    pub hash: String,
 }
 
 #[derive(Debug, Clone)]
@@ -92,6 +93,7 @@ pub struct Rewrite {
     pub edits: Vec<Edit>,
     pub diagnostics: Vec<Diagnostic>,
     pub module_refs: Vec<(Span, SymbolId)>,
+    pub hashes: Vec<(Span, String)>,
 }
 
 impl Rewrite {
@@ -344,6 +346,26 @@ impl<'s> Rewriter<'s> {
                         self.visit_argument(value);
                     }
                     _ => self.unsupported("context.set() without a key and a value", call.span),
+                }
+                true
+            }
+            (Param::Context, "hash") => {
+                if call.arguments.len() == 1
+                    && let Some(key) = self.single_key(call, "context.hash()")
+                    && let Some(names) = self.bindable(&key, call.span)
+                {
+                    let value = match self.phase {
+                        Phase::Render => names.value,
+                        Phase::Event => format!("{}.current", names.reference),
+                    };
+                    self.edit(
+                        call.span.start,
+                        call.span.end,
+                        format!("{}({value})", names.hash),
+                    );
+                    self.out.hashes.push((call.span, key));
+                } else if call.arguments.len() != 1 {
+                    self.unsupported("context.hash() without exactly one key", call.span);
                 }
                 true
             }

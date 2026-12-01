@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/tabs\")"
 ---
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -385,6 +385,24 @@ export function useTabsMachine(userProps = {}, normalize) {
 				cleanupObserver();
 				statusRef.current = 2;
 			});
+		};
+	}, []);
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		syncIndicatorAnimation();
+		syncIndicatorRect();
+		syncTabIndex();
+		navigateIfNeeded();
+	}, [contextValue]);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		syncIndicatorRect();
+	}, [props2.dir, props2.orientation]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
 		};
 	}, []);
 	const translations = props2.translations;

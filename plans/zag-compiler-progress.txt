@@ -354,3 +354,47 @@
   locals). That's expected.
 - Popover and tooltip connects inline cleanly (test asserts the `normalize` param and `getTriggerProps`). The tabs
   snapshot now ends with the inlined connect; tabs' two `watch` tracks are still missing until the effects item.
+
+## Iteration 12: effects and watch/track codegen (done)
+
+- Effects: one `effectsRef = useRef(new Set())` of records `{ path, cleanup, deps?, setup?, values?, pending? }`
+  (emitted only when the machine or a state has effects). Hook-local helpers `startEffect(path, result)` (keeps the
+  result only when it is a function, as the runtime's `isFunction` check), `startWatchEffect(path, { deps, setup })`
+  (runs setup, then evaluates deps, same order as the runtime) and `stopEffects(path)` (cleanup("exit") in insertion
+  order). Path is the state name, or "__init__" (core INIT_STATE) for machine-level `effects`, which only stop on
+  unmount. A Set replaces the runtime's id-keyed Map; record identity does the job of the id.
+- Each effect implementation becomes `const <name>Effect = (event?) => body` (Event phase). WatchEffect effects are
+  NOT spliced whole: they become `() => ({ deps: [() => (dep), ..], setup: () => {..} })` built from WatchEffectIr deps
+  and setup spans, so the `watchEffect` param never appears in output and nothing imports @zag-js/core.
+  The effect function spans and `watch.function` are now in `spliced_functions`, so their destructured params map to
+  Param kinds (setup closures resolve to the outer effect's params by symbol).
+- Ordering mirrors react machine.mjs `state.onChange`: target change → inside flushSync `setState; stopEffects(from);
+  exit(from); transition actions; start target effects; entry(target)`. Same-state reenter and root-target paths do the
+  same; dynamic paths use `stopEffects(previous)` (generic) and a `startStateEffects(name)` switch helper, emitted with
+  exitState/enterState only when needed. Start microtask: `startStateEffects(initial)` → machine.entry → machine
+  effects ("__init__") → `enterState(initial)` (state effects start BEFORE machine.entry in the runtime). Unmount: the
+  start layout effect snapshots `effectsRef.current` at mount (`const effects = ...`), its cleanup calls every
+  cleanup("exit") and swaps in a new Set before the machine.exit microtask, exactly like the runtime's `fns`.
+- Reconcile for watchEffect deps: a deps-less `useEffect` after the tracks (runtime `useEffectSync(reconcileEffects)`),
+  emitted only when an implemented effect uses watchEffect; compares with `isEqual` imported from @zag-js/utils
+  (fresh-named), restarts in a microtask with cleanup("restart"). Deps read propsRef/contextRefs (Event phase): layout
+  effects sync those before passive effects run, so reconcile sees the latest render, as the runtime's render-time refs.
+- Tracks: each `track` with an `action([..])` callback becomes `useEffect(() => { if (!trackedRef.current) return;
+  actions }, [deps])` with deps rewritten in Render phase, then one `useEffect(() => { trackedRef.current = true;
+  return () => { trackedRef.current = false } }, [])`. The runtime's per-track `render`/`called` refs collapse into
+  one shared ref: on mount every track effect runs before the shared mount effect, so the first run is skipped and the
+  StrictMode remount behaves the same. Free-form track callbacks (actions None: menu, combobox in M2) are an
+  UnsupportedConstruct "track callback other than a single action([...]) call"; M2 needs `action([...])`,
+  `send` etc. inside callbacks rewritten (Param::Action is still Other).
+- `context.hash("k")` is implemented: Render → `contextKHash(contextK)`, Event → `contextKHash(contextKRef.current)`.
+  `contextKHash = (value) => (hashFn)(value) ?? String(value)` (or `String(value)` without a `hash`) is emitted after
+  the setters only for keys some rewrite hashed (`Rewrite.hashes`). `context.initial` is still unsupported.
+- `useEffect` is imported only when the hook body uses it. Hook order: sync-refs layout effect, start layout effect,
+  tracks + tracked effect, reconcile effect (same relative order as the runtime's hooks).
+- ids: @zag-js/react 2.0.0-next.3 never calls `useId`; raw users pass `id` themselves and Ark calls `useId` in its
+  hooks. The generated hook keeps reading `userProps.id` through createScope and machineProps, so there is nothing to
+  generate; the Ark item must keep Ark's `useId` call as-is.
+- Tests: snapshot codegen__generates_effects_and_tracks (hand-written machine: plain/watch/machine effects, root
+  target with dynamic previous, reenter, context.hash in track deps and actions); tabs snapshot now has its two tracks;
+  popover/tooltip assertions on startWatchEffect/startEffect paths. Generated hooks are now complete enough to wire
+  into call sites (next item).

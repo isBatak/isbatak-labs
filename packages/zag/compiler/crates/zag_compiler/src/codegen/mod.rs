@@ -24,12 +24,15 @@ use self::rewrite::{
     BindableNames, ComputedName, Param, Phase, Rewrite, Rewriter, Targets, js_string,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
-use crate::ir::{ActionsIr, FunctionIr, GuardIr, InitialState, MachineIr, TransitionIr};
+use crate::ir::{
+    ActionsIr, CleanupIr, EffectIr, FunctionIr, GuardIr, InitialState, MachineIr, TransitionIr,
+};
 use crate::machine_loader::LoadedMachine;
 
 const NOT_STARTED: u8 = 0;
 const STARTED: u8 = 1;
 const STOPPED: u8 = 2;
+const INIT_STATE: &str = "__init__";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GeneratedHook {
@@ -237,6 +240,13 @@ struct HookNames {
     send: String,
     exit_state: String,
     enter_state: String,
+    effects_ref: String,
+    effects_snapshot: String,
+    start_effect: String,
+    start_watch_effect: String,
+    stop_effects: String,
+    start_state_effects: String,
+    tracked_ref: String,
     event: String,
     previous: String,
     initial: String,
@@ -252,12 +262,14 @@ struct HookNames {
 
 struct ReactNames {
     use_callback: String,
+    use_effect: String,
     use_layout_effect: String,
     use_memo: String,
     use_ref: String,
     use_state: String,
     flush_sync: String,
     compact: String,
+    is_equal: String,
     get_active_element: String,
     get_document: String,
     is_active_element: String,
@@ -291,6 +303,7 @@ struct Generator<'g, 'a, 'c> {
     diagnostics: Vec<Diagnostic>,
     needs_exit_state: bool,
     needs_enter_state: bool,
+    needs_start_state_effects: bool,
 }
 
 impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
@@ -382,12 +395,14 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             hook: names.fresh(hook),
             react: ReactNames {
                 use_callback: names.fresh("useCallback"),
+                use_effect: names.fresh("useEffect"),
                 use_layout_effect: names.fresh("useLayoutEffect"),
                 use_memo: names.fresh("useMemo"),
                 use_ref: names.fresh("useRef"),
                 use_state: names.fresh("useState"),
                 flush_sync: names.fresh("flushSync"),
                 compact: names.fresh("compact"),
+                is_equal: names.fresh("isEqual"),
                 get_active_element: names.fresh("getActiveElement"),
                 get_document: names.fresh("getDocument"),
                 is_active_element: names.fresh("isActiveElement"),
@@ -413,6 +428,13 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             send: names.fresh("send"),
             exit_state: names.fresh("exitState"),
             enter_state: names.fresh("enterState"),
+            effects_ref: names.fresh("effectsRef"),
+            effects_snapshot: names.fresh("effects"),
+            start_effect: names.fresh("startEffect"),
+            start_watch_effect: names.fresh("startWatchEffect"),
+            stop_effects: names.fresh("stopEffects"),
+            start_state_effects: names.fresh("startStateEffects"),
+            tracked_ref: names.fresh("trackedRef"),
             event: names.fresh("event"),
             previous: names.fresh("previous"),
             initial: names.fresh("initial"),
@@ -438,6 +460,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                             value: names.fresh(&format!("context{base}")),
                             reference: names.fresh(&format!("context{base}Ref")),
                             setter: names.fresh(&format!("setContext{base}")),
+                            hash: names.fresh(&format!("context{base}Hash")),
                         },
                         state: names.fresh(&format!("context{base}State")),
                         set_state: names.fresh(&format!("setContext{base}State")),
@@ -456,6 +479,12 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         }
         for action in &ir.implementations.actions {
             functions_by_name.insert(format!("action:{}", action.name), names.fresh(&action.name));
+        }
+        for effect in &ir.implementations.effects {
+            functions_by_name.insert(
+                format!("effect:{}", effect.name),
+                names.fresh(&format!("{}Effect", effect.name)),
+            );
         }
         let inline_guards = inline_guard_spans(ir)
             .into_iter()
@@ -545,6 +574,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             diagnostics,
             needs_exit_state: false,
             needs_enter_state: false,
+            needs_start_state_effects: false,
         }
     }
 
@@ -695,39 +725,98 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         }
     }
 
+    fn has_state_effects(&self) -> bool {
+        self.ir.states.iter().any(|state| !state.effects.is_empty())
+    }
+
+    fn start_effects(&mut self, path: &str, names: &[String]) -> String {
+        let mut out = String::new();
+        for name in names {
+            let Some(effect) = self.ir.implementations.effect(name) else {
+                self.diagnostics.push(Diagnostic::unsupported_construct(
+                    &format!("effect \"{name}\" without an implementation"),
+                    Span::default(),
+                ));
+                continue;
+            };
+            let helper = match effect.cleanup {
+                CleanupIr::WatchEffect(_) => &self.n.start_watch_effect,
+                CleanupIr::None | CleanupIr::Returned => &self.n.start_effect,
+            };
+            let _ = writeln!(
+                out,
+                "{helper}({path}, {}({}));",
+                self.functions_by_name[&format!("effect:{name}")],
+                self.event_arg(effect.function.span)
+            );
+        }
+        out
+    }
+
+    fn state_effects(&mut self, state: &str, start: bool) -> String {
+        let Some(effects) = self.ir.state(state).map(|state| state.effects.clone()) else {
+            return String::new();
+        };
+        if effects.is_empty() {
+            String::new()
+        } else if start {
+            self.start_effects(&js_string(state), &effects)
+        } else {
+            format!("{}({});\n", self.n.stop_effects, js_string(state))
+        }
+    }
+
+    fn dynamic_state_effects(&mut self, state: &str, start: bool) -> String {
+        if !self.has_state_effects() {
+            String::new()
+        } else if start {
+            self.needs_start_state_effects = true;
+            format!("{}({state});\n", self.n.start_state_effects)
+        } else {
+            format!("{}({state});\n", self.n.stop_effects)
+        }
+    }
+
     fn transition_body(&mut self, from: Option<&str>, transition: &TransitionIr) -> String {
         let actions = self.actions(&transition.actions);
         let n_state_ref = self.n.state_ref.clone();
         match (from, transition.target.as_deref()) {
             (Some(from), Some(target)) if target != from => {
+                let stop = self.state_effects(from, false);
                 let exit = self.state_actions(from, true);
+                let start = self.state_effects(target, true);
                 let entry = self.state_actions(target, false);
                 format!(
-                    "{}(() => {{\n{}({});\n{exit}{actions}{entry}}});\n",
+                    "{}(() => {{\n{}({});\n{stop}{exit}{actions}{start}{entry}}});\n",
                     self.n.react.flush_sync,
                     self.n.set_state,
                     js_string(target)
                 )
             }
             (Some(from), _) if transition.reenter => {
+                let stop = self.state_effects(from, false);
                 let exit = self.state_actions(from, true);
+                let start = self.state_effects(from, true);
                 let entry = self.state_actions(from, false);
-                format!("{exit}{actions}{entry}")
+                format!("{stop}{exit}{actions}{start}{entry}")
             }
             (Some(_), _) => actions,
             (None, Some(target)) => {
                 let previous = self.n.previous.clone();
+                let stop = self.dynamic_state_effects(&previous, false);
                 let exit = self.dynamic_state_actions(&previous, true);
+                let start = self.state_effects(target, true);
                 let entry = self.state_actions(target, false);
                 let mut out = format!(
-                    "if ({n_state_ref}.current !== {target_literal}) {{\nconst {previous} = {n_state_ref}.current;\n{flush}(() => {{\n{set}({target_literal});\n{exit}{actions}{entry}}});\n}}",
+                    "if ({n_state_ref}.current !== {target_literal}) {{\nconst {previous} = {n_state_ref}.current;\n{flush}(() => {{\n{set}({target_literal});\n{stop}{exit}{actions}{start}{entry}}});\n}}",
                     target_literal = js_string(target),
                     flush = self.n.react.flush_sync,
                     set = self.n.set_state,
                 );
                 if transition.reenter {
+                    let stop = self.state_effects(target, false);
                     let exit = self.state_actions(target, true);
-                    let _ = write!(out, " else {{\n{exit}{actions}{entry}}}");
+                    let _ = write!(out, " else {{\n{stop}{exit}{actions}{start}{entry}}}");
                 } else {
                     let _ = write!(out, " else {{\n{actions}}}");
                 }
@@ -736,9 +825,11 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             }
             (None, None) if transition.reenter => {
                 let current = format!("{n_state_ref}.current");
+                let stop = self.dynamic_state_effects(&current, false);
                 let exit = self.dynamic_state_actions(&current, true);
+                let start = self.dynamic_state_effects(&current, true);
                 let entry = self.dynamic_state_actions(&current, false);
-                format!("{exit}{actions}{entry}")
+                format!("{stop}{exit}{actions}{start}{entry}")
             }
             (None, None) => actions,
         }
@@ -767,6 +858,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         let ir = self.ir;
         let mut hook = String::new();
         let r = &self.n.react;
+        let use_effect = r.use_effect.clone();
+        let is_equal = r.is_equal.clone();
         let (use_callback, use_layout_effect, use_memo, use_ref, use_state, flush_sync, compact) = (
             r.use_callback.clone(),
             r.use_layout_effect.clone(),
@@ -992,6 +1085,16 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             self.n.replaces
         );
         let _ = writeln!(hook, "const {} = {use_ref}(null);", self.n.transition_ref);
+        let uses_effects = !ir.effects.is_empty() || self.has_state_effects();
+        let uses_watch_effects = ir
+            .implementations
+            .effects
+            .iter()
+            .any(|effect| matches!(effect.cleanup, CleanupIr::WatchEffect(_)));
+        let n_effects_ref = self.n.effects_ref.clone();
+        if uses_effects {
+            let _ = writeln!(hook, "const {n_effects_ref} = {use_ref}(new Set());");
+        }
         let (n_event, n_token, n_replaces, n_transition_ref) = (
             self.n.event.clone(),
             self.n.token.clone(),
@@ -1004,6 +1107,54 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             send = self.n.send
         );
         hook.push_str(&setters);
+        let mut hashed: Vec<String> = self
+            .render
+            .hashes
+            .iter()
+            .chain(self.event.hashes.iter())
+            .chain(self.connect_rewrite.hashes.iter())
+            .map(|(_, key)| key.clone())
+            .collect();
+        hashed.sort();
+        hashed.dedup();
+        for bindable in &bindables {
+            if !hashed.contains(&bindable.key) {
+                continue;
+            }
+            let hash_name = self
+                .bindables
+                .iter()
+                .find(|(key, _)| *key == bindable.key)
+                .map(|(_, local)| local.names.hash.clone())
+                .unwrap_or_default();
+            let body = match bindable.hash {
+                Some(hash) => {
+                    let hash = self.expression(hash, Phase::Event);
+                    format!("{hash}({n_value}) ?? String({n_value})")
+                }
+                None => format!("String({n_value})"),
+            };
+            let _ = writeln!(hook, "const {hash_name} = ({n_value}) => {body};");
+        }
+        if uses_effects {
+            let _ = writeln!(
+                hook,
+                "const {} = (path, cleanup) => {{\n{n_effects_ref}.current.add({{ path, cleanup: typeof cleanup === \"function\" ? cleanup : undefined }});\n}};",
+                self.n.start_effect
+            );
+            if uses_watch_effects {
+                let _ = writeln!(
+                    hook,
+                    "const {} = (path, effect) => {{\nconst cleanup = effect.setup();\n{n_effects_ref}.current.add({{ path, cleanup: typeof cleanup === \"function\" ? cleanup : undefined, deps: effect.deps, setup: effect.setup, values: effect.deps.map((dep) => dep()), pending: false }});\n}};",
+                    self.n.start_watch_effect
+                );
+            }
+            let _ = writeln!(
+                hook,
+                "const {} = (path) => {{\nfor (const record of {n_effects_ref}.current) {{\nif (record.path !== path) continue;\nrecord.cleanup?.(\"exit\");\n{n_effects_ref}.current.delete(record);\n}}\n}};",
+                self.n.stop_effects
+            );
+        }
 
         let mut implementations = String::new();
         for computed in &ir.computed {
@@ -1038,6 +1189,12 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 "const {} = {arrow};",
                 self.functions_by_name[&format!("action:{}", action.name)]
             );
+        }
+        let effects: Vec<EffectIr> = ir.implementations.effects.clone();
+        for effect in &effects {
+            let local = self.functions_by_name[&format!("effect:{}", effect.name)].clone();
+            let arrow = self.effect_function(effect);
+            let _ = writeln!(implementations, "const {local} = {arrow};");
         }
         hook.push_str(&implementations);
 
@@ -1079,16 +1236,23 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         transition.push_str("};\n");
 
         let machine_entry = self.actions(&ir.entry);
+        let machine_effects = self.start_effects(&js_string(INIT_STATE), &ir.effects);
         let machine_exit = self.actions(&ir.exit);
         let n_initial = self.n.initial.clone();
+        let start_initial = self.dynamic_state_effects(&n_initial, true);
         let enter_initial = self.dynamic_state_actions(&n_initial, false);
 
         let mut helpers = String::new();
-        if self.needs_exit_state || self.needs_enter_state {
+        if self.needs_exit_state || self.needs_enter_state || self.needs_start_state_effects {
             let state_param = self.n.state.clone() + "Name";
-            for (exit, needed, name) in [
-                (true, self.needs_exit_state, self.n.exit_state.clone()),
-                (false, self.needs_enter_state, self.n.enter_state.clone()),
+            for (kind, needed, name) in [
+                (0, self.needs_exit_state, self.n.exit_state.clone()),
+                (1, self.needs_enter_state, self.n.enter_state.clone()),
+                (
+                    2,
+                    self.needs_start_state_effects,
+                    self.n.start_state_effects.clone(),
+                ),
             ] {
                 if !needed {
                     continue;
@@ -1097,7 +1261,11 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 let states: Vec<String> =
                     ir.states.iter().map(|state| state.name.clone()).collect();
                 for state in states {
-                    let body = self.state_actions(&state, exit);
+                    let body = match kind {
+                        0 => self.state_actions(&state, true),
+                        1 => self.state_actions(&state, false),
+                        _ => self.state_effects(&state, true),
+                    };
                     if !body.is_empty() {
                         let _ = writeln!(cases, "case {}: {{\n{body}break;\n}}", js_string(&state));
                     }
@@ -1117,15 +1285,41 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             self.n.transition
         );
         let hydrated = self.n.hydrated_ref.clone();
-        let initial_line = if enter_initial.is_empty() {
+        let initial_line = if enter_initial.is_empty() && start_initial.is_empty() {
             String::new()
         } else {
             format!("const {n_initial} = {hydrated}.current ?? {static_initial};\n")
         };
+        let (snapshot, stop_all) = if uses_effects {
+            let effects = &self.n.effects_snapshot;
+            (
+                format!("const {effects} = {n_effects_ref}.current;\n"),
+                format!(
+                    "{effects}.forEach((record) => record.cleanup?.(\"exit\"));\n{n_effects_ref}.current = new Set();\n"
+                ),
+            )
+        } else {
+            (String::new(), String::new())
+        };
         let _ = writeln!(
             hook,
-            "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{machine_entry}{enter_initial}}});\nreturn () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\nqueueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
+            "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{start_initial}{machine_entry}{machine_effects}{enter_initial}}});\n{snapshot}return () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\n{stop_all}queueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
         );
+        let tracks = self.tracks();
+        if !tracks.is_empty() {
+            let tracked = self.n.tracked_ref.clone();
+            hook.push_str(&tracks);
+            let _ = writeln!(
+                hook,
+                "{use_effect}(() => {{\n{tracked}.current = true;\nreturn () => {{\n{tracked}.current = false;\n}};\n}}, []);"
+            );
+        }
+        if uses_effects && uses_watch_effects {
+            let _ = writeln!(
+                hook,
+                "{use_effect}(() => {{\nif ({n_status_ref}.current !== {STARTED}) return;\nlet stale;\nfor (const record of {n_effects_ref}.current) {{\nif (!record.deps) continue;\nconst next = record.deps.map((dep) => dep());\nif (!next.some((value, index) => !{is_equal}(record.values[index], value))) continue;\nrecord.values = next;\nif (record.pending) continue;\nrecord.pending = true;\n(stale ??= []).push(record);\n}}\nif (!stale) return;\nqueueMicrotask(() => {{\nfor (const record of stale) {{\nrecord.pending = false;\nif (!{n_effects_ref}.current.has(record)) continue;\nrecord.cleanup?.(\"restart\");\nconst cleanup = record.setup();\nrecord.cleanup = typeof cleanup === \"function\" ? cleanup : undefined;\n}}\n}});\n}});"
+            );
+        }
 
         let connect_parts = match self.connect {
             Some(connect) => self.connect_body(connect, &mut hook),
@@ -1174,15 +1368,17 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
 
         let r = &self.n.react;
         let mut out = String::new();
-        let _ = writeln!(
-            out,
-            "import {{ {}, {}, {}, {}, {} }} from \"react\";",
-            alias("useCallback", &r.use_callback),
+        let mut react = vec![alias("useCallback", &r.use_callback)];
+        if hook.contains(&format!("{}(", r.use_effect)) {
+            react.push(alias("useEffect", &r.use_effect));
+        }
+        react.extend([
             alias("useLayoutEffect", &r.use_layout_effect),
             alias("useMemo", &r.use_memo),
             alias("useRef", &r.use_ref),
-            alias("useState", &r.use_state)
-        );
+            alias("useState", &r.use_state),
+        ]);
+        let _ = writeln!(out, "import {{ {} }} from \"react\";", react.join(", "));
         let _ = writeln!(
             out,
             "import {{ {} }} from \"react-dom\";",
@@ -1195,11 +1391,18 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             alias("getDocument", &r.get_document),
             alias("isActiveElement", &r.is_active_element)
         );
+        let mut utils = Vec::new();
         if ir.props.is_some() {
+            utils.push(alias("compact", &r.compact));
+        }
+        if uses_effects && uses_watch_effects {
+            utils.push(alias("isEqual", &r.is_equal));
+        }
+        if !utils.is_empty() {
             let _ = writeln!(
                 out,
                 "import {{ {} }} from \"@zag-js/utils\";",
-                alias("compact", &r.compact)
+                utils.join(", ")
             );
         }
         for import in render_imports(&parts.imports) {
@@ -1219,6 +1422,63 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             "export function {}({n_user_props} = {{}}{normalize_param}) {{\n{hook}}}",
             self.n.hook
         );
+        out
+    }
+
+    fn effect_function(&mut self, effect: &EffectIr) -> String {
+        let CleanupIr::WatchEffect(watch) = &effect.cleanup else {
+            return self.arrow(&effect.function, Phase::Event);
+        };
+        let deps: Vec<String> = watch
+            .deps
+            .iter()
+            .map(|dep| format!("() => ({})", self.splice(*dep, Phase::Event)))
+            .collect();
+        let setup = self.arrow(&watch.setup, Phase::Event);
+        let param = if self.takes_event.contains(&effect.function.span) {
+            "event"
+        } else {
+            ""
+        };
+        format!(
+            "({param}) => ({{ deps: [{}], setup: {setup} }})",
+            deps.join(", ")
+        )
+    }
+
+    fn tracks(&mut self) -> String {
+        let Some(watch) = self.ir.watch.as_ref() else {
+            return String::new();
+        };
+        let mut out = String::new();
+        for track in &watch.tracks {
+            let Some(actions) = &track.actions else {
+                self.diagnostics.push(Diagnostic::unsupported_construct(
+                    "track callback other than a single action([...]) call",
+                    track.callback.span,
+                ));
+                continue;
+            };
+            let deps: Vec<String> = track
+                .deps
+                .iter()
+                .map(|dep| self.splice(*dep, Phase::Render))
+                .collect();
+            let body: String = actions.iter().map(|name| self.call_action(name)).collect();
+            let _ = writeln!(
+                out,
+                "{}(() => {{\nif (!{}.current) return;\n{body}}}, [{}]);",
+                self.n.react.use_effect,
+                self.n.tracked_ref,
+                deps.join(", ")
+            );
+        }
+        if !out.is_empty() {
+            out = format!(
+                "const {} = {}(false);\n{out}",
+                self.n.tracked_ref, self.n.react.use_ref
+            );
+        }
         out
     }
 
@@ -1484,6 +1744,15 @@ fn spliced_functions(ir: &MachineIr) -> Vec<&FunctionIr> {
             .iter()
             .map(|action| &action.function),
     );
+    functions.extend(
+        ir.implementations
+            .effects
+            .iter()
+            .map(|effect| &effect.function),
+    );
+    if let Some(watch) = &ir.watch {
+        functions.push(&watch.function);
+    }
     functions
 }
 

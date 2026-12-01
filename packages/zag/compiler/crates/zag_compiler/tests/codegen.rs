@@ -182,7 +182,19 @@ fn generates_popover_and_tooltip_hooks() {
         )));
         assert!(hook.code.contains("getTriggerProps(props = {})"));
         assert!(!hook.code.contains("= service"));
+        assert!(hook.code.contains("stopEffects(\"open\");"));
+        assert!(hook.code.contains("trackedRef.current"));
+        assert!(!hook.code.contains("watchEffect("));
     }
+    let popover = generate("@zag-js/popover");
+    assert!(popover.contains("startWatchEffect(\"open\", trapFocusEffect());"));
+    assert!(popover.contains("isEqual(record.values[index], value)"));
+    let tooltip = generate("@zag-js/tooltip");
+    assert!(tooltip.contains("startEffect(\"__init__\", trackFocusVisibleEffect());"));
+    assert!(
+        tooltip.contains("startEffect(\"opening\", waitForOpenDelayEffect(eventRef.current));")
+    );
+    assert!(!tooltip.contains("startWatchEffect"));
 }
 
 const CONNECT_MACHINE: &str = r#"{
@@ -296,4 +308,104 @@ export { connect };"#,
     )
     .unwrap_err();
     insta::assert_debug_snapshot!(messages);
+}
+
+#[test]
+fn generates_effects_and_tracks() {
+    let code = generate_source(
+        SETUP,
+        r#"{
+  initialState() {
+    return "closed";
+  },
+  context({ prop, bindable }) {
+    return {
+      items: bindable(() => ({ defaultValue: [], hash: (items) => items.join(",") })),
+      count: bindable(() => ({ defaultValue: 0 })),
+    };
+  },
+  watch({ track, action, context, prop }) {
+    track([() => context.hash("items"), () => prop("open")], () => {
+      action(["log", "sync"]);
+    });
+    track([() => context.hash("count")], () => {
+      action(["sync"]);
+    });
+  },
+  on: {
+    RESET: { target: "closed" },
+    REFRESH: { reenter: true },
+  },
+  effects: ["trackDocument"],
+  states: {
+    closed: {
+      on: { OPEN: { target: "open" } },
+    },
+    open: {
+      effects: ["trackDismiss", "waitForDelay"],
+      entry: ["log"],
+      exit: ["sync"],
+      on: {
+        CLOSE: { target: "closed" },
+        RESTART: { target: "open", reenter: true },
+      },
+    },
+  },
+  implementations: {
+    actions: {
+      log({ context }) {
+        console.log(context.hash("items"));
+      },
+      sync({ context }) {
+        context.set("count", (count) => count + 1);
+      },
+    },
+    effects: {
+      trackDocument({ scope, send }) {
+        const doc = scope.getDoc();
+        const onClick = () => send({ type: "CLOSE" });
+        doc.addEventListener("click", onClick);
+        return () => doc.removeEventListener("click", onClick);
+      },
+      trackDismiss({ prop, scope, send, watchEffect }) {
+        return watchEffect([() => prop("modal"), () => prop("dir")], () => {
+          if (!prop("modal")) return;
+          return dom.trap(scope, () => send({ type: "CLOSE" }));
+        });
+      },
+      waitForDelay({ send, event }) {
+        const id = setTimeout(() => send({ type: "CLOSE", src: event.type }), getDelay());
+        return () => clearTimeout(id);
+      },
+    },
+  },
+}"#,
+    )
+    .unwrap()
+    .replace("/pkg/dist", "<pkg>/dist");
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn reports_free_form_track_callbacks() {
+    let messages = generate_source(
+        SETUP,
+        r#"{
+  initialState() {
+    return "idle";
+  },
+  watch({ track, prop, send }) {
+    track([() => prop("open")], () => {
+      if (prop("open")) return;
+      send({ type: "GO" });
+    });
+  },
+  states: { idle: { on: { GO: { target: "idle" } } } },
+}"#,
+    )
+    .unwrap_err();
+    assert_eq!(
+        messages,
+        vec!["unsupported construct: track callback other than a single action([...]) call"]
+    );
 }

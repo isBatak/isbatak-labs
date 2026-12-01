@@ -1,0 +1,299 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: code
+---
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { isEqual } from "@zag-js/utils";
+import * as dom from "<pkg>/dist/m.dom.mjs";
+var DELAY = 100;
+var getDelay = (value) => value ?? DELAY;
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const [contextItems, setContextItemsState] = useState(() => []);
+	const contextItemsRef = useRef(contextItems);
+	const [contextCount, setContextCountState] = useState(() => 0);
+	const contextCountRef = useRef(contextCount);
+	const [machineState, setMachineState] = useState("closed");
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const effectsRef = useRef(new Set());
+	const send = useCallback((event) => {
+		const key = event.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event);
+		});
+	}, [replaces]);
+	const setContextItems = (next) => {
+		const value2 = typeof next === "function" ? next(contextItemsRef.current) : next;
+		setContextItemsState(value2);
+	};
+	const setContextCount = (next) => {
+		const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
+		setContextCountState(value2);
+	};
+	const contextItemsHash = (value2) => ((items) => items.join(","))(value2) ?? String(value2);
+	const contextCountHash = (value2) => String(value2);
+	const startEffect = (path, cleanup) => {
+		effectsRef.current.add({
+			path,
+			cleanup: typeof cleanup === "function" ? cleanup : undefined
+		});
+	};
+	const startWatchEffect = (path, effect) => {
+		const cleanup = effect.setup();
+		effectsRef.current.add({
+			path,
+			cleanup: typeof cleanup === "function" ? cleanup : undefined,
+			deps: effect.deps,
+			setup: effect.setup,
+			values: effect.deps.map((dep) => dep()),
+			pending: false
+		});
+	};
+	const stopEffects = (path) => {
+		for (const record of effectsRef.current) {
+			if (record.path !== path) continue;
+			record.cleanup?.("exit");
+			effectsRef.current.delete(record);
+		}
+	};
+	const log = () => {
+		console.log(contextItemsHash(contextItemsRef.current));
+	};
+	const sync = () => {
+		setContextCount((count) => count + 1);
+	};
+	const trackDocumentEffect = () => {
+		const doc = scope.getDoc();
+		const onClick = () => send({ type: "CLOSE" });
+		doc.addEventListener("click", onClick);
+		return () => doc.removeEventListener("click", onClick);
+	};
+	const trackDismissEffect = () => ({
+		deps: [() => propsRef.current.modal, () => propsRef.current.dir],
+		setup: () => {
+			if (!propsRef.current.modal) return;
+			return dom.trap(scope, () => send({ type: "CLOSE" }));
+		}
+	});
+	const waitForDelayEffect = (event) => {
+		const id = setTimeout(() => send({
+			type: "CLOSE",
+			src: event.type
+		}), getDelay());
+		return () => clearTimeout(id);
+	};
+	const exitState = (machineStateName) => {
+		switch (machineStateName) {
+			case "open": {
+				sync();
+				break;
+			}
+		}
+	};
+	const enterState = (machineStateName) => {
+		switch (machineStateName) {
+			case "open": {
+				log();
+				break;
+			}
+		}
+	};
+	const startStateEffects = (machineStateName) => {
+		switch (machineStateName) {
+			case "open": {
+				startWatchEffect("open", trackDismissEffect());
+				startEffect("open", waitForDelayEffect(eventRef.current));
+				break;
+			}
+		}
+	};
+	const transition = (event) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event;
+		switch (machineStateRef.current) {
+			case "closed": {
+				switch (event.type) {
+					case "OPEN": {
+						flushSync(() => {
+							setMachineState("open");
+							startWatchEffect("open", trackDismissEffect());
+							startEffect("open", waitForDelayEffect(eventRef.current));
+							log();
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "open": {
+				switch (event.type) {
+					case "CLOSE": {
+						flushSync(() => {
+							setMachineState("closed");
+							stopEffects("open");
+							sync();
+						});
+						return;
+					}
+					case "RESTART": {
+						stopEffects("open");
+						sync();
+						startWatchEffect("open", trackDismissEffect());
+						startEffect("open", waitForDelayEffect(eventRef.current));
+						log();
+						return;
+					}
+				}
+				break;
+			}
+		}
+		switch (event.type) {
+			case "RESET": {
+				if (machineStateRef.current !== "closed") {
+					const previous = machineStateRef.current;
+					flushSync(() => {
+						setMachineState("closed");
+						stopEffects(previous);
+						exitState(previous);
+					});
+				} else {}
+				return;
+			}
+			case "REFRESH": {
+				stopEffects(machineStateRef.current);
+				exitState(machineStateRef.current);
+				startStateEffects(machineStateRef.current);
+				enterState(machineStateRef.current);
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		contextItemsRef.current = contextItems;
+		contextCountRef.current = contextCount;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+			const initial = hydratedStateRef.current ?? "closed";
+			startStateEffects(initial);
+			startEffect("__init__", trackDocumentEffect());
+			enterState(initial);
+		});
+		const effects = effectsRef.current;
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			effects.forEach((record) => record.cleanup?.("exit"));
+			effectsRef.current = new Set();
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		log();
+		sync();
+	}, [contextItemsHash(contextItems), props.open]);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		sync();
+	}, [contextCountHash(contextCount)]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
+		};
+	}, []);
+	useEffect(() => {
+		if (statusRef.current !== 1) return;
+		let stale;
+		for (const record of effectsRef.current) {
+			if (!record.deps) continue;
+			const next = record.deps.map((dep) => dep());
+			if (!next.some((value, index) => !isEqual(record.values[index], value))) continue;
+			record.values = next;
+			if (record.pending) continue;
+			record.pending = true;
+			(stale ??= []).push(record);
+		}
+		if (!stale) return;
+		queueMicrotask(() => {
+			for (const record of stale) {
+				record.pending = false;
+				if (!effectsRef.current.has(record)) continue;
+				record.cleanup?.("restart");
+				const cleanup = record.setup();
+				record.cleanup = typeof cleanup === "function" ? cleanup : undefined;
+			}
+		});
+	});
+	return {
+		state: {
+			get: () => machineState,
+			matches: (...values) => values.includes(machineState),
+			hasTag: () => false
+		},
+		send,
+		context: {
+			get: (key) => {
+				switch (key) {
+					case "items": return contextItems;
+					case "count": return contextCount;
+				}
+			},
+			set: (key, value2) => {
+				switch (key) {
+					case "items":
+						setContextItems(value2);
+						return;
+					case "count":
+						setContextCount(value2);
+						return;
+				}
+			}
+		},
+		prop: (key) => props[key],
+		scope
+	};
+}
