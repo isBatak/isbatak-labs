@@ -476,3 +476,29 @@
   loads a fresh binary. tests/transform.test.ts covers the raw tabs rewrite + map sources, query ids, unchanged
   modules, bailout diagnostic positions with a non-ASCII char, every threshold, opt-out warnings never throwing, and
   an invalid threshold. `pnpm exec vitest run` alone uses whatever binary was built last.
+
+## Iteration 15: unplugin facade and Vite plugin (done)
+
+- `unplugin: ^3.7.0` added to the catalog (3.x needs node ^20.19 || >=22.12) and as a dependency of
+  @isbatak/zag-compiler; `vite` is an optional peer and a dev dependency. New exports: `./unplugin` (src/unplugin.ts,
+  `zagCompiler` = `createUnplugin<ZagCompilerOptions | undefined, false>`; the explicit `false` Nested param makes
+  `.vite()` return a single Plugin type instead of `Plugin | Plugin[]`) and `./vite` (src/vite.ts, default export
+  `zagCompiler.vite`, re-exports `ZagCompilerOptions`).
+- Plugin: name "zag-compiler", `enforce: "pre"`, transform object hook with a filter: id include
+  `/\.[cm]?[jt]sx?(?:$|\?)/`, exclude `/\/node_modules\//`, code `"@zag-js/"`. The Ark item must narrow the
+  node_modules exclude to let handled packages (`@ark-ui/react`, `@isbatak/ark-*`) through and add the optimizeDeps
+  config hook.
+- Diagnostics: the binding is called WITHOUT a threshold; the plugin applies `panicThreshold` (option, default "none")
+  in JS from each diagnostic's severity (all → error|critical, critical → critical, warnings never panic), so every
+  diagnostic can carry a Rollup `loc { file, line, column }`. Every non-panicking diagnostic goes to `this.warn`, then
+  the first panicking one to `this.error` (throws, fails the build). Message format: `<severity>[<code>] <message>`,
+  plus `id` and `code`. Unchanged modules return null (no map).
+- Vite 8 notes for tests: `build()` with `configFile: false` and no @vitejs/plugin-react leaves JSX untransformed
+  ("JSX syntax is disabled") unless `oxc: { jsx: { runtime: "automatic" } }` is set. Without lib mode the entry's
+  exports are tree-shaken away; use `rolldownOptions.preserveEntrySignatures: "strict"`. Set `mode: "production"` to
+  get `react/jsx-runtime`. Plugin warnings arrive at `rolldownOptions.onLog(level, log)` with `log.plugin`,
+  `log.loc`, `log.message`. A virtual entry plugin (resolveId → a fake absolute `.tsx` path in the package, load →
+  source) is enough for the machine loader, which resolves @zag-js/* from the id's directory.
+- tests/vite.test.ts: plugin shape, a real Vite build compiling raw tabs under "all" with no warnings, a bailout as a
+  warning with loc (line 5, col 18) and the call site kept, "all" failing the build, "critical" only warning, and the
+  opt-out warning not failing under "all". The generated hook's absolute node_modules imports (dom-query) bundle fine.

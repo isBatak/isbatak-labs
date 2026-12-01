@@ -228,7 +228,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
       Respect `"use no zag"`
 - [x] napi binding: `transform(code, id, options) → { code, map, diagnostics }`; built from `pnpm build:native` and
       loaded from Node
-- [ ] unplugin facade with the Vite plugin (`enforce: "pre"`), the `panicThreshold` option, and diagnostics printed as
+- [x] unplugin facade with the Vite plugin (`enforce: "pre"`), the `panicThreshold` option, and diagnostics printed as
       Vite warnings or errors
 
 #### Verification harness
