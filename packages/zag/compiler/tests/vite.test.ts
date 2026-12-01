@@ -127,6 +127,65 @@ test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build
   expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
 })
 
+const popoverApp = `import * as popover from "@zag-js/popover";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { Portal } from "@zag-js/react";
+
+export function Popover() {
+  const service = useMachine(popover.machine, { id: "p" });
+  const api = popover.connect(service, normalizeProps);
+  return (
+    <>
+      <button {...api.getTriggerProps()}>Open</button>
+      <Portal>
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <div {...api.getTitleProps()}>Title</div>
+            <button {...api.getCloseTriggerProps()}>Close</button>
+          </div>
+        </div>
+      </Portal>
+    </>
+  );
+}
+`
+
+test("compiles a raw popover call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(popoverApp, { panicThreshold: "all" }, ["@zag-js/popover"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function usePopoverMachine(")
+  expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
+})
+
+const arkPopoverApp = `import { Popover } from "@ark-ui/react/popover";
+import { Portal } from "@ark-ui/react/portal";
+
+export function App() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger>Open</Popover.Trigger>
+      <Portal>
+        <Popover.Positioner>
+          <Popover.Content>
+            <Popover.Title>Title</Popover.Title>
+            <Popover.CloseTrigger>Close</Popover.CloseTrigger>
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
+    </Popover.Root>
+  );
+}
+`
+
+test("compiles Ark's usePopover and usePresence in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkPopoverApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function usePopoverMachine(")
+  expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
+})
+
 test("transforms handled packages in node_modules and skips the rest", () => {
   const transform = zagCompiler().transform
   if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")
@@ -143,7 +202,7 @@ test("transforms handled packages in node_modules and skips the rest", () => {
   expect(exclude.test("/app/node_modules/some-lib/node_modules/@ark-ui/react/dist/index.js")).toBe(true)
 })
 
-test("removes handled packages from optimizeDeps", async () => {
+test("removes handled and shared packages from optimizeDeps", async () => {
   const root = mkdtempSync(join(tmpdir(), "zag-compiler-"))
   try {
     writeFileSync(
@@ -160,7 +219,13 @@ test("removes handled packages from optimizeDeps", async () => {
         logLevel: "silent",
         plugins: [zagCompiler()],
         optimizeDeps: {
-          include: ["react", "@ark-ui/react/tabs", "@isbatak/ark-caliper", "@ark-ui/react > @zag-js/tabs"],
+          include: [
+            "react",
+            "@ark-ui/react/tabs",
+            "@isbatak/ark-caliper",
+            "@ark-ui/react > @zag-js/tabs",
+            "@zag-js/popover > @zag-js/dismissable",
+          ],
           exclude: ["@ark-ui/react", "lodash"],
         },
       },
@@ -171,6 +236,10 @@ test("removes handled packages from optimizeDeps", async () => {
       "@ark-ui/react",
       "@isbatak/ark-caliper",
       "@isbatak/ark-kit",
+      "@zag-js/aria-hidden",
+      "@zag-js/dismissable",
+      "@zag-js/focus-trap",
+      "@zag-js/remove-scroll",
       "lodash",
     ])
   } finally {
@@ -192,6 +261,32 @@ test("compiles Ark's useTabs on the Vite dev server", async () => {
     const result = await server.transformRequest(`/@fs${arkUseTabs}`)
     expect(result?.code).toContain("function useTabsMachine(")
     expect(result?.code).toContain("useTabsMachine(machineProps, normalizeProps)")
+  } finally {
+    await server.close()
+  }
+})
+
+test("shares one @zag-js/dismissable instance between compiled and pre-bundled runtime code on the dev server", async () => {
+  const server = await createServer({
+    configFile: false,
+    root: packageRoot,
+    logLevel: "silent",
+    oxc: { jsx: { runtime: "automatic" } },
+    plugins: [entry(popoverApp), zagCompiler({ panicThreshold: "all" })],
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true, include: ["@zag-js/popover"] },
+  })
+  try {
+    const dismissable = (code: string | undefined) =>
+      code?.match(/"([^"]*\/@zag-js\/dismissable\/dist\/index\.mjs[^"]*)"/)?.[1]
+    const compiled = await server.transformRequest(id)
+    expect(compiled?.code).toContain("function usePopoverMachine(")
+    const runtimeUrl = compiled?.code.match(/"(\/node_modules\/\.vite\/deps\/@zag-js_popover\.js[^"]*)"/)?.[1]
+    expect(runtimeUrl).toBeDefined()
+    const runtime = await server.transformRequest(runtimeUrl!)
+    expect(runtime?.code).not.toContain("layerStack")
+    expect(dismissable(runtime?.code)).toMatch(/^\/@fs\//)
+    expect(dismissable(runtime?.code)).toBe(dismissable(compiled?.code))
   } finally {
     await server.close()
   }

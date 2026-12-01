@@ -723,3 +723,41 @@
 - `@isbatak/ark-caliper` is a dev dependency of the compiler package now.
 - Not done (not needed for caliper): `createParts(zagNamespace, ...)` with no definePrimitive (README's checkbox
   example) is not specialised; the module is known statically there too. Add it if a fixture needs it.
+
+## Iteration 23: popover IR and codegen gaps (done)
+
+- The IR and codegen already covered everything popover's machine and connect use: positioning is the
+  `trackPositioning` effect and `reposition` action calling `getPlacement` from @zag-js/popper; dismissable layers,
+  focus trap, scroll lock and aria-hidden are watchEffect effects calling their leaf packages; focus on open/close is
+  the `setInitialFocus`/`setFinalFocus` actions (raf + getInitialFocus); `toggleVisibility` is a track that sends with
+  `previousEvent: event`. Portal is user/Ark JSX (`Portal` from @zag-js/react or Ark), nothing to compile. New snapshot
+  codegen__generates_popover_hook. Raw popover and Ark Popover (usePopover + usePresence) build under "all" with no
+  warnings (vite.test.ts).
+- Gap 1, React Compiler: the watchEffect reconcile `useEffect` (first hit by popover; tabs has no watchEffect) bailed
+  with "Logical assignment operators (||=, &&=, ??=) are not yet supported" (`(stale ??= [])`) and "This value cannot
+  be modified" (`record.values = next` on a record iterated from `effectsRef.current`: React Compiler treats any
+  mutation of a value reached through a ref other than `ref.current = x` as mutating the frozen ref). Fix: the loop is
+  now a module-level `reconcileEffects(getEffects)` (fresh name, emitted after createScope only when watch effects
+  exist); the hook calls `reconcileEffects(() => effectsRef.current)`. A getter, not the Set, so the microtask's `has`
+  check sees the Set swapped in on unmount, like the runtime's `effects.current.has(id)`. Calling a module function with
+  a ref-derived value is fine for React Compiler. Rule for future codegen: never emit logical assignment, and put any
+  mutation of objects held in refs (records, stacks) into module-level helpers.
+  react-compiler.test.ts: Ark's compiled use-popover.js has no bailouts and both usePopoverMachine and usePopover get
+  `_c(`. The raw popover fixture for that test arrives with the differential-test item (the fixture list is pinned).
+- Gap 2, single instances on the Vite dev server: the generated hook imports leaf packages by absolute realpath, while
+  runtime code imports them bare, and Vite pre-bundles the bare ones into `.vite/deps` chunks. Verified on a dev server:
+  `.vite/deps/@zag-js_popover.js` contained its own copy of @zag-js/dismissable (`layerStack`), so a compiled popover and
+  any runtime dismissable component (a bailed-out dialog, a `"use no zag"` menu) had two layer stacks. Production builds
+  are fine (rolldown dedupes by realpath). Fix: `sharedPackages` in src/unplugin.ts (@zag-js/dismissable, focus-trap,
+  remove-scroll, aria-hidden: the leaf packages with module-level state) are added to `optimizeDeps.exclude` and
+  removed from `include`, next to the handled Ark packages. Vite's optimizer then externalises them from every
+  pre-bundled chunk, and both sides import the same `/@fs/<realpath>?v=` URL (test asserts the URLs are equal and the
+  chunk has no `layerStack`; removing dismissable from the list fails it). Stateless leaves (dom-query, utils, popper)
+  are left pre-bundled; duplicates there only cost bytes.
+- For the tooltip item: `tooltip.store.mjs` is module state inside the machine package itself. The compiled hook
+  imports it by absolute path, the runtime by `@zag-js/tooltip` (pre-bundled), so mixed runtime/compiled tooltips get
+  two stores in dev unless `@zag-js/tooltip` is also excluded (or added to sharedPackages). Check the same for
+  @zag-js/focus-visible (tooltip's trackFocusVisible) and anything else with module state the tooltip hook imports.
+- For the popover differential tests: the browser project's `zag-compiler:compiled-variant` plugin bypasses the real
+  plugin's config hook, so add @zag-js/popover (and @zag-js/dismissable if mixing matters) to its optimizeDeps
+  include/exclude deliberately; variants never mount together, so a split layer stack can't show up there.

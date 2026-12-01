@@ -143,6 +143,24 @@ test("Ark's useTabs compiles with no React Compiler bailouts and memoises both h
   expect(useTabs.slice(0, useTabs.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
+const arkUsePopover = realpathSync(
+  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/popover/use-popover.js", import.meta.url)),
+)
+
+test("Ark's usePopover compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const zag = transform(readFileSync(arkUsePopover, "utf8"), arkUsePopover, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function usePopoverMachine(")
+
+  const result = reactCompile(arkUsePopover, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function usePopoverMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const usePopover = result.code.slice(result.code.indexOf("var usePopover = "))
+  expect(usePopover.slice(0, usePopover.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
 const arkUsePresence = realpathSync(
   fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/presence/use-presence.js", import.meta.url)),
 )

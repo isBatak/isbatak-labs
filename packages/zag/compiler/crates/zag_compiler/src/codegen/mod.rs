@@ -221,6 +221,7 @@ struct HookNames {
     hook: String,
     user_props: String,
     create_scope: String,
+    reconcile_effects: String,
     machine_props: String,
     scope: String,
     props: String,
@@ -409,6 +410,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             },
             user_props: names.fresh("userProps"),
             create_scope: names.fresh("createScope"),
+            reconcile_effects: names.fresh("reconcileEffects"),
             machine_props: names.fresh("machineProps"),
             scope: names.fresh("scope"),
             props: names.fresh("props"),
@@ -859,7 +861,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         let mut hook = String::new();
         let r = &self.n.react;
         let use_effect = r.use_effect.clone();
-        let is_equal = r.is_equal.clone();
         let (use_callback, use_layout_effect, use_memo, use_ref, use_state, flush_sync, compact) = (
             r.use_callback.clone(),
             r.use_layout_effect.clone(),
@@ -1317,7 +1318,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         if uses_effects && uses_watch_effects {
             let _ = writeln!(
                 hook,
-                "{use_effect}(() => {{\nif ({n_status_ref}.current !== {STARTED}) return;\nlet stale;\nfor (const record of {n_effects_ref}.current) {{\nif (!record.deps) continue;\nconst next = record.deps.map((dep) => dep());\nif (!next.some((value, index) => !{is_equal}(record.values[index], value))) continue;\nrecord.values = next;\nif (record.pending) continue;\nrecord.pending = true;\n(stale ??= []).push(record);\n}}\nif (!stale) return;\nqueueMicrotask(() => {{\nfor (const record of stale) {{\nrecord.pending = false;\nif (!{n_effects_ref}.current.has(record)) continue;\nrecord.cleanup?.(\"restart\");\nconst cleanup = record.setup();\nrecord.cleanup = typeof cleanup === \"function\" ? cleanup : undefined;\n}}\n}});\n}});"
+                "{use_effect}(() => {{\nif ({n_status_ref}.current !== {STARTED}) return;\n{reconcile_effects}(() => {n_effects_ref}.current);\n}});",
+                reconcile_effects = self.n.reconcile_effects
             );
         }
 
@@ -1412,6 +1414,9 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             let _ = writeln!(out, "{}", statement.text);
         }
         let _ = writeln!(out, "{}", self.create_scope());
+        if uses_effects && uses_watch_effects {
+            let _ = writeln!(out, "{}", self.reconcile_effects());
+        }
         out.push_str(&module_functions);
         let normalize_param = match self.connect {
             Some(_) => format!(", {}", self.n.normalize),
@@ -1633,6 +1638,14 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             get_document = r.get_document,
             get_active_element = r.get_active_element,
             is_active_element = r.is_active_element,
+        )
+    }
+
+    fn reconcile_effects(&self) -> String {
+        format!(
+            "function {name}(getEffects) {{\nconst stale = [];\nfor (const record of getEffects()) {{\nif (!record.deps) continue;\nconst next = record.deps.map((dep) => dep());\nif (!next.some((value, index) => !{is_equal}(record.values[index], value))) continue;\nrecord.values = next;\nif (record.pending) continue;\nrecord.pending = true;\nstale.push(record);\n}}\nif (stale.length === 0) return;\nqueueMicrotask(() => {{\nfor (const record of stale) {{\nrecord.pending = false;\nif (!getEffects().has(record)) continue;\nrecord.cleanup?.(\"restart\");\nconst cleanup = record.setup();\nrecord.cleanup = typeof cleanup === \"function\" ? cleanup : undefined;\n}}\n}});\n}}",
+            name = self.n.reconcile_effects,
+            is_equal = self.n.react.is_equal,
         )
     }
 

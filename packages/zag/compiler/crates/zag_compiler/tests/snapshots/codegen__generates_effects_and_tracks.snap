@@ -25,6 +25,28 @@ function createScope(props) {
 		selector: (part) => `[${part.attr}="${props.id}"]`
 	};
 }
+function reconcileEffects(getEffects) {
+	const stale = [];
+	for (const record of getEffects()) {
+		if (!record.deps) continue;
+		const next = record.deps.map((dep) => dep());
+		if (!next.some((value, index) => !isEqual(record.values[index], value))) continue;
+		record.values = next;
+		if (record.pending) continue;
+		record.pending = true;
+		stale.push(record);
+	}
+	if (stale.length === 0) return;
+	queueMicrotask(() => {
+		for (const record of stale) {
+			record.pending = false;
+			if (!getEffects().has(record)) continue;
+			record.cleanup?.("restart");
+			const cleanup = record.setup();
+			record.cleanup = typeof cleanup === "function" ? cleanup : undefined;
+		}
+	});
+}
 export function useTestMachine(userProps = {}) {
 	const scope = useMemo(() => createScope({
 		id: userProps.id,
@@ -247,26 +269,7 @@ export function useTestMachine(userProps = {}) {
 	}, []);
 	useEffect(() => {
 		if (statusRef.current !== 1) return;
-		let stale;
-		for (const record of effectsRef.current) {
-			if (!record.deps) continue;
-			const next = record.deps.map((dep) => dep());
-			if (!next.some((value, index) => !isEqual(record.values[index], value))) continue;
-			record.values = next;
-			if (record.pending) continue;
-			record.pending = true;
-			(stale ??= []).push(record);
-		}
-		if (!stale) return;
-		queueMicrotask(() => {
-			for (const record of stale) {
-				record.pending = false;
-				if (!effectsRef.current.has(record)) continue;
-				record.cleanup?.("restart");
-				const cleanup = record.setup();
-				record.cleanup = typeof cleanup === "function" ? cleanup : undefined;
-			}
-		});
+		reconcileEffects(() => effectsRef.current);
 	});
 	return {
 		state: {

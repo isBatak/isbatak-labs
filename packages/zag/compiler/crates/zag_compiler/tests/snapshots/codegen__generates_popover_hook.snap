@@ -1,0 +1,712 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: "generate(\"@zag-js/popover\")"
+---
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact, isEqual } from "@zag-js/utils";
+import { ariaHidden } from "@zag-js/aria-hidden";
+import { trackDismissableElement, getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable";
+import { contains, getInitialFocus, proxyTabFocus, raf, ariaAttr, dataAttr, isLeftClick, isSafari } from "@zag-js/dom-query";
+import { trapFocus } from "@zag-js/focus-trap";
+import { getPlacement, getPlacementSide, getPlacementStyles } from "@zag-js/popper";
+import { preventBodyScroll } from "@zag-js/remove-scroll";
+import * as dom from "<@zag-js/popover>/dist/popover.dom.mjs";
+import { mergeWithDefault } from "@zag-js/utils";
+import { parts } from "<@zag-js/popover>/dist/popover.anatomy.mjs";
+var defaultTranslations = { closeTriggerLabel: "close" };
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function reconcileEffects(getEffects) {
+	const stale = [];
+	for (const record of getEffects()) {
+		if (!record.deps) continue;
+		const next = record.deps.map((dep) => dep());
+		if (!next.some((value, index) => !isEqual(record.values[index], value))) continue;
+		record.values = next;
+		if (record.pending) continue;
+		record.pending = true;
+		stale.push(record);
+	}
+	if (stale.length === 0) return;
+	queueMicrotask(() => {
+		for (const record of stale) {
+			record.pending = false;
+			if (!getEffects().has(record)) continue;
+			record.cleanup?.("restart");
+			const cleanup = record.setup();
+			record.cleanup = typeof cleanup === "function" ? cleanup : undefined;
+		}
+	});
+}
+function machineProps({ props }) {
+	return {
+		closeOnInteractOutside: true,
+		closeOnEscape: true,
+		autoFocus: true,
+		modal: false,
+		restoreFocus: true,
+		...props,
+		positioning: {
+			placement: "bottom",
+			...props.positioning
+		}
+	};
+}
+export function usePopoverMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const [contextLayer, setContextLayerState] = useState(() => null);
+	const contextLayerRef = useRef(contextLayer);
+	const [contextCurrentPlacement, setContextCurrentPlacementState] = useState(() => void 0);
+	const contextCurrentPlacementRef = useRef(contextCurrentPlacement);
+	const [contextRenderedElements, setContextRenderedElementsState] = useState(() => ({
+		title: true,
+		description: true
+	}));
+	const contextRenderedElementsRef = useRef(contextRenderedElements);
+	const contextTriggerValueProp = props2.triggerValue;
+	const [contextTriggerValueState, setContextTriggerValueState] = useState(() => contextTriggerValueProp ?? props2.defaultTriggerValue ?? null);
+	const contextTriggerValue = contextTriggerValueProp !== undefined ? contextTriggerValueProp : contextTriggerValueState;
+	const contextTriggerValueRef = useRef(contextTriggerValue);
+	const [initialMachineState] = useState(() => {
+		const open = props2.open || props2.defaultOpen;
+		return open ? "open" : "closed";
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const effectsRef = useRef(new Set());
+	const send = useCallback((event2) => {
+		const key = event2.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event2);
+		});
+	}, [replaces]);
+	const setContextLayer = (next) => {
+		const value2 = typeof next === "function" ? next(contextLayerRef.current) : next;
+		setContextLayerState(value2);
+	};
+	const setContextCurrentPlacement = (next) => {
+		const value2 = typeof next === "function" ? next(contextCurrentPlacementRef.current) : next;
+		setContextCurrentPlacementState(value2);
+	};
+	const setContextRenderedElements = (next) => {
+		const value2 = typeof next === "function" ? next(contextRenderedElementsRef.current) : next;
+		setContextRenderedElementsState(value2);
+	};
+	const setContextTriggerValue = (next) => {
+		const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
+		if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
+		if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
+			const onTriggerValueChange = propsRef.current.onTriggerValueChange;
+			if (!onTriggerValueChange) return;
+			const triggerElement = dom.getActiveTriggerEl(scope, value);
+			onTriggerValueChange({
+				value,
+				triggerElement
+			});
+		})(value2, contextTriggerValueRef.current);
+	};
+	const startEffect = (path, cleanup) => {
+		effectsRef.current.add({
+			path,
+			cleanup: typeof cleanup === "function" ? cleanup : undefined
+		});
+	};
+	const startWatchEffect = (path, effect) => {
+		const cleanup = effect.setup();
+		effectsRef.current.add({
+			path,
+			cleanup: typeof cleanup === "function" ? cleanup : undefined,
+			deps: effect.deps,
+			setup: effect.setup,
+			values: effect.deps.map((dep) => dep()),
+			pending: false
+		});
+	};
+	const stopEffects = (path) => {
+		for (const record of effectsRef.current) {
+			if (record.path !== path) continue;
+			record.cleanup?.("exit");
+			effectsRef.current.delete(record);
+		}
+	};
+	const isOpenControlledGuard = () => propsRef.current.open != void 0;
+	const reposition = (event) => {
+		const anchorEl = dom.getAnchorEl(scope);
+		const getPositionerEl2 = () => dom.getPositionerEl(scope);
+		const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
+		getPlacement(getTriggerEl, getPositionerEl2, {
+			getArrowElement: () => dom.getArrowEl(scope),
+			...propsRef.current.positioning,
+			...event.options,
+			defer: true,
+			listeners: false,
+			onComplete(data) {
+				setContextCurrentPlacement(data.placement);
+			}
+		});
+	};
+	const setTriggerValue = (event) => {
+		if (event.value === void 0) return;
+		setContextTriggerValue(event.value);
+	};
+	const checkRenderedElements = () => {
+		raf(() => {
+			Object.assign(contextRenderedElementsRef.current, {
+				title: !!dom.getTitleEl(scope),
+				description: !!dom.getDescriptionEl(scope)
+			});
+		});
+	};
+	const setInitialFocus = () => {
+		if (propsRef.current.modal) return;
+		raf(() => {
+			const element = getInitialFocus({
+				root: dom.getContentEl(scope),
+				getInitialEl: propsRef.current.initialFocusEl,
+				enabled: propsRef.current.autoFocus
+			});
+			element?.focus({ preventScroll: true });
+		});
+	};
+	const setFinalFocus = (event) => {
+		const eventRestoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus;
+		if (eventRestoreFocus != null && !eventRestoreFocus) return;
+		if (!propsRef.current.restoreFocus) return;
+		raf(() => {
+			const finalFocusEl = propsRef.current.finalFocusEl?.();
+			if (finalFocusEl) {
+				finalFocusEl.focus({ preventScroll: true });
+				return;
+			}
+			const element = dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
+			element?.focus({ preventScroll: true });
+		});
+	};
+	const invokeOnOpen = () => {
+		queueMicrotask(() => flushSync(() => {
+			propsRef.current.onOpenChange?.({ open: true });
+		}));
+	};
+	const invokeOnClose = () => {
+		queueMicrotask(() => flushSync(() => {
+			propsRef.current.onOpenChange?.({ open: false });
+		}));
+	};
+	const toggleVisibility = (event) => {
+		send({
+			type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+			previousEvent: event
+		});
+	};
+	const trackPositioningEffect = () => {
+		setContextCurrentPlacement(propsRef.current.positioning.placement);
+		const anchorEl = dom.getAnchorEl(scope);
+		const getPositionerEl2 = () => dom.getPositionerEl(scope);
+		const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
+		return getPlacement(getTriggerEl, getPositionerEl2, {
+			getArrowElement: () => dom.getArrowEl(scope),
+			...propsRef.current.positioning,
+			defer: true,
+			onComplete(data) {
+				setContextCurrentPlacement(data.placement);
+			}
+		});
+	};
+	const trackDismissableElementEffect = () => ({
+		deps: [() => propsRef.current.modal],
+		setup: () => {
+			const getContentEl2 = () => dom.getContentEl(scope);
+			let restoreFocus = true;
+			return trackDismissableElement(getContentEl2, {
+				type: "popover",
+				pointerBlocking: propsRef.current.modal,
+				onLayerChange(layer) {
+					setContextLayer(layer);
+				},
+				exclude: dom.getTriggerEls(scope),
+				defer: true,
+				onEscapeKeyDown(event) {
+					propsRef.current.onEscapeKeyDown?.(event);
+					if (propsRef.current.closeOnEscape) return;
+					event.preventDefault();
+				},
+				onInteractOutside(event) {
+					propsRef.current.onInteractOutside?.(event);
+					if (event.defaultPrevented) return;
+					restoreFocus = !(event.detail.focusable || event.detail.contextmenu);
+					if (!propsRef.current.closeOnInteractOutside) {
+						event.preventDefault();
+					}
+				},
+				onPointerDownOutside: propsRef.current.onPointerDownOutside,
+				onFocusOutside: propsRef.current.onFocusOutside,
+				persistentElements: propsRef.current.persistentElements,
+				onRequestDismiss: propsRef.current.onRequestDismiss,
+				onDismiss() {
+					send({
+						type: "CLOSE",
+						src: "interact-outside",
+						restoreFocus
+					});
+				}
+			});
+		}
+	});
+	const proxyTabFocusEffect = () => ({
+		deps: [() => propsRef.current.modal],
+		setup: () => {
+			if (propsRef.current.modal) return;
+			const getContentEl2 = () => dom.getContentEl(scope);
+			let cleanup;
+			const rafCleanup = raf(() => {
+				const triggerEl = dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
+				const contentEl = getContentEl2();
+				if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return;
+				cleanup = proxyTabFocus(getContentEl2, {
+					triggerElement: triggerEl,
+					getShadowRoot: true,
+					onFocus(el) {
+						el.focus({ preventScroll: true });
+					}
+				});
+			});
+			return () => {
+				rafCleanup();
+				cleanup?.();
+			};
+		}
+	});
+	const hideContentBelowEffect = () => ({
+		deps: [() => propsRef.current.modal],
+		setup: () => {
+			if (!propsRef.current.modal) return;
+			const getElements = () => [dom.getContentEl(scope), dom.getActiveTriggerEl(scope, contextTriggerValueRef.current)];
+			return ariaHidden(getElements, { defer: true });
+		}
+	});
+	const preventScrollEffect = () => ({
+		deps: [() => propsRef.current.modal],
+		setup: () => {
+			if (!propsRef.current.modal) return;
+			return preventBodyScroll(scope.getDoc());
+		}
+	});
+	const trapFocusEffect = () => ({
+		deps: [() => propsRef.current.modal],
+		setup: () => {
+			if (!propsRef.current.modal) return;
+			const contentEl = () => dom.getContentEl(scope);
+			const destroy = trapFocus(contentEl, {
+				preventScroll: true,
+				returnFocusOnDeactivate: !!propsRef.current.restoreFocus,
+				initialFocus: () => getInitialFocus({
+					root: dom.getContentEl(scope),
+					getInitialEl: propsRef.current.initialFocusEl,
+					enabled: propsRef.current.autoFocus
+				}),
+				setReturnFocus: (el) => {
+					const finalFocusEl = propsRef.current.finalFocusEl?.();
+					if (finalFocusEl) return finalFocusEl;
+					const triggerValue = contextTriggerValueRef.current;
+					if (triggerValue) {
+						const activeTriggerEl = dom.getActiveTriggerEl(scope, triggerValue);
+						if (activeTriggerEl) return activeTriggerEl;
+					}
+					const fallbackTrigger = dom.getTriggerEls(scope)[0];
+					if (fallbackTrigger) return fallbackTrigger;
+					return el;
+				},
+				getShadowRoot: true
+			});
+			return () => destroy({ returnFocus: !!propsRef.current.restoreFocus && !!propsRef.current.modal });
+		}
+	});
+	const startStateEffects = (machineStateName) => {
+		switch (machineStateName) {
+			case "open": {
+				startWatchEffect("open", trapFocusEffect());
+				startWatchEffect("open", preventScrollEffect());
+				startWatchEffect("open", hideContentBelowEffect());
+				startWatchEffect("open", trackDismissableElementEffect());
+				startEffect("open", trackPositioningEffect());
+				startWatchEffect("open", proxyTabFocusEffect());
+				break;
+			}
+		}
+	};
+	const transition = (event2) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event2;
+		switch (machineStateRef.current) {
+			case "closed": {
+				switch (event2.type) {
+					case "CONTROLLED.OPEN": {
+						flushSync(() => {
+							setMachineState("open");
+							setInitialFocus();
+							startWatchEffect("open", trapFocusEffect());
+							startWatchEffect("open", preventScrollEffect());
+							startWatchEffect("open", hideContentBelowEffect());
+							startWatchEffect("open", trackDismissableElementEffect());
+							startEffect("open", trackPositioningEffect());
+							startWatchEffect("open", proxyTabFocusEffect());
+						});
+						return;
+					}
+					case "TOGGLE": {
+						if (isOpenControlledGuard()) {
+							invokeOnOpen();
+							setTriggerValue(eventRef.current);
+							return;
+						}
+						flushSync(() => {
+							setMachineState("open");
+							invokeOnOpen();
+							setTriggerValue(eventRef.current);
+							setInitialFocus();
+							startWatchEffect("open", trapFocusEffect());
+							startWatchEffect("open", preventScrollEffect());
+							startWatchEffect("open", hideContentBelowEffect());
+							startWatchEffect("open", trackDismissableElementEffect());
+							startEffect("open", trackPositioningEffect());
+							startWatchEffect("open", proxyTabFocusEffect());
+						});
+						return;
+					}
+					case "OPEN": {
+						if (isOpenControlledGuard()) {
+							invokeOnOpen();
+							setTriggerValue(eventRef.current);
+							return;
+						}
+						flushSync(() => {
+							setMachineState("open");
+							invokeOnOpen();
+							setTriggerValue(eventRef.current);
+							setInitialFocus();
+							startWatchEffect("open", trapFocusEffect());
+							startWatchEffect("open", preventScrollEffect());
+							startWatchEffect("open", hideContentBelowEffect());
+							startWatchEffect("open", trackDismissableElementEffect());
+							startEffect("open", trackPositioningEffect());
+							startWatchEffect("open", proxyTabFocusEffect());
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "open": {
+				switch (event2.type) {
+					case "CONTROLLED.CLOSE": {
+						flushSync(() => {
+							setMachineState("closed");
+							stopEffects("open");
+							setFinalFocus(eventRef.current);
+						});
+						return;
+					}
+					case "CLOSE": {
+						if (isOpenControlledGuard()) {
+							invokeOnClose();
+							return;
+						}
+						flushSync(() => {
+							setMachineState("closed");
+							stopEffects("open");
+							invokeOnClose();
+							setFinalFocus(eventRef.current);
+						});
+						return;
+					}
+					case "TOGGLE": {
+						if (isOpenControlledGuard()) {
+							invokeOnClose();
+							return;
+						}
+						flushSync(() => {
+							setMachineState("closed");
+							stopEffects("open");
+							invokeOnClose();
+						});
+						return;
+					}
+					case "POSITIONING.SET": {
+						reposition(eventRef.current);
+						return;
+					}
+				}
+				break;
+			}
+		}
+		switch (event2.type) {
+			case "TRIGGER_VALUE.SET": {
+				setTriggerValue(eventRef.current);
+				reposition(eventRef.current);
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		contextLayerRef.current = contextLayer;
+		contextCurrentPlacementRef.current = contextCurrentPlacement;
+		contextRenderedElementsRef.current = contextRenderedElements;
+		contextTriggerValueRef.current = contextTriggerValue;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+			const initial = hydratedStateRef.current ?? initialMachineState;
+			startStateEffects(initial);
+			checkRenderedElements();
+		});
+		const effects = effectsRef.current;
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			effects.forEach((record) => record.cleanup?.("exit"));
+			effectsRef.current = new Set();
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		toggleVisibility(eventRef.current);
+	}, [props2.open]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
+		};
+	}, []);
+	useEffect(() => {
+		if (statusRef.current !== 1) return;
+		reconcileEffects(() => effectsRef.current);
+	});
+	const layer = contextLayer;
+	const translations = mergeWithDefault(defaultTranslations, props2.translations);
+	const open = machineState === "open";
+	const currentPlacement = contextCurrentPlacement;
+	const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : void 0;
+	const rendered = contextRenderedElements;
+	const triggerValue = contextTriggerValue;
+	const popperStyles = getPlacementStyles({
+		...props2.positioning,
+		placement: currentPlacement
+	});
+	function getTriggerState(props = {}) {
+		const { value } = props;
+		const current = value == null ? false : triggerValue === value;
+		return {
+			value,
+			current,
+			open: value == null ? open : open && current
+		};
+	}
+	function getPositionerState() {
+		return {
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested
+		};
+	}
+	function getContentState() {
+		return {
+			open,
+			modal: !!props2.modal,
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested,
+			placement: currentPlacement,
+			side: currentPlacementSide
+		};
+	}
+	return {
+		open,
+		setOpen(nextOpen) {
+			send({
+				type: nextOpen ? "OPEN" : "CLOSE",
+				replaces: "open"
+			});
+		},
+		triggerValue,
+		setTriggerValue(value) {
+			send({
+				type: "TRIGGER_VALUE.SET",
+				value
+			});
+		},
+		reposition(options = {}) {
+			send({
+				type: "POSITIONING.SET",
+				options
+			});
+		},
+		getArrowProps() {
+			return normalize.element({
+				...parts.arrow.attrs(scope.id),
+				dir: props2.dir,
+				style: popperStyles.arrow
+			});
+		},
+		getArrowTipProps() {
+			return normalize.element({
+				...parts.arrowTip.attrs(scope.id),
+				dir: props2.dir,
+				style: popperStyles.arrowTip
+			});
+		},
+		getAnchorProps() {
+			return normalize.element({
+				...parts.anchor.attrs(scope.id),
+				dir: props2.dir
+			});
+		},
+		getTriggerState,
+		getTriggerProps(props = {}) {
+			const { value } = props;
+			const triggerState = getTriggerState(props);
+			const { current } = triggerState;
+			return normalize.button({
+				...parts.trigger.attrs(scope.id),
+				dir: props2.dir,
+				type: "button",
+				"data-placement": currentPlacement,
+				"data-side": currentPlacementSide,
+				"data-value": value,
+				"data-current": dataAttr(current),
+				"aria-haspopup": "dialog",
+				"aria-expanded": triggerState.open,
+				"data-state": open ? "open" : "closed",
+				"aria-controls": dom.getContentId(scope),
+				onPointerDown(event) {
+					if (!isLeftClick(event)) return;
+					if (isSafari()) {
+						event.currentTarget.focus();
+					}
+				},
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					const shouldSwitch = open && value != null && !current;
+					send({
+						type: shouldSwitch ? "TRIGGER_VALUE.SET" : "TOGGLE",
+						value
+					});
+				},
+				onBlur(event) {
+					send({
+						type: "TRIGGER_BLUR",
+						target: event.relatedTarget
+					});
+				}
+			});
+		},
+		getIndicatorProps() {
+			return normalize.element({
+				...parts.indicator.attrs(scope.id),
+				dir: props2.dir,
+				"data-state": open ? "open" : "closed"
+			});
+		},
+		getPositionerState,
+		getPositionerProps() {
+			return normalize.element({
+				...parts.positioner.attrs(scope.id),
+				dir: props2.dir,
+				...getDismissableLayerAttrs(layer),
+				style: {
+					...popperStyles.floating,
+					...getDismissableLayerStyle(layer, { zIndex: true })
+				}
+			});
+		},
+		getContentState,
+		getContentProps() {
+			const contentState = getContentState();
+			return normalize.element({
+				...parts.content.attrs(scope.id),
+				dir: props2.dir,
+				id: dom.getContentId(scope),
+				tabIndex: -1,
+				role: "dialog",
+				"aria-modal": ariaAttr(contentState.modal),
+				hidden: !contentState.open,
+				"data-state": contentState.open ? "open" : "closed",
+				"data-expanded": dataAttr(contentState.open),
+				"aria-labelledby": rendered.title ? dom.getTitleId(scope) : void 0,
+				"aria-describedby": rendered.description ? dom.getDescriptionId(scope) : void 0,
+				"data-placement": contentState.placement,
+				"data-side": contentState.side,
+				...getDismissableLayerAttrs(layer),
+				style: getDismissableLayerStyle(layer, { pointerEvents: true })
+			});
+		},
+		getTitleProps() {
+			return normalize.element({
+				...parts.title.attrs(scope.id),
+				id: dom.getTitleId(scope),
+				dir: props2.dir
+			});
+		},
+		getDescriptionProps() {
+			return normalize.element({
+				...parts.description.attrs(scope.id),
+				id: dom.getDescriptionId(scope),
+				dir: props2.dir
+			});
+		},
+		getCloseTriggerProps() {
+			return normalize.button({
+				...parts.closeTrigger.attrs(scope.id),
+				dir: props2.dir,
+				type: "button",
+				"aria-label": translations.closeTriggerLabel,
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					event.stopPropagation();
+					send({ type: "CLOSE" });
+				}
+			});
+		}
+	};
+}

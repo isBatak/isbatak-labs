@@ -458,3 +458,8 @@ fn generates_caliper_hook_from_typescript_source() {
         .replace('\\', "/");
     insta::assert_snapshot!(hook.code.replace(&src, "<@isbatak/zag-caliper>/src"));
 }
+
+#[test]
+fn generates_popover_hook() {
+    insta::assert_snapshot!(generate("@zag-js/popover"));
+}

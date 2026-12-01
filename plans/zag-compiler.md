@@ -254,7 +254,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Popover and tooltip
 
-- [ ] Popover: fill IR and codegen gaps (positioning through `@zag-js/popper`, dismissable layers through
+- [x] Popover: fill IR and codegen gaps (positioning through `@zag-js/popper`, dismissable layers through
       `@zag-js/dismissable`, focus on open and close, portal). Insta snapshot
 - [ ] Differential tests for raw and Ark Popover: open and close, outside click, Escape, focus return, placement
       attributes

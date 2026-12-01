@@ -31,6 +31,13 @@ const dependencyNames = (root: string): string[] => {
   return fields.flatMap((field) => Object.keys((manifest[field] as Record<string, string> | undefined) ?? {}))
 }
 
+export const sharedPackages = [
+  "@zag-js/dismissable",
+  "@zag-js/focus-trap",
+  "@zag-js/remove-scroll",
+  "@zag-js/aria-hidden",
+]
+
 export const handledPackages = (root: string): string[] => [
   ...new Set(["@ark-ui/react", ...dependencyNames(root).filter((name) => handledPackage.test(name))]),
 ]
@@ -71,16 +78,16 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     },
     vite: {
       config(config) {
-        const handled = handledPackages(resolve(config.root ?? process.cwd()))
+        const unbundled = [...handledPackages(resolve(config.root ?? process.cwd())), ...sharedPackages]
         const optimizeDeps = config.optimizeDeps
         if (optimizeDeps?.include) {
           optimizeDeps.include = optimizeDeps.include.filter((entry) => {
             const target = entry.split(">").at(-1)?.trim() ?? entry
-            return !handled.includes(packageName(target))
+            return !unbundled.includes(packageName(target))
           })
         }
         return {
-          optimizeDeps: { exclude: handled.filter((name) => !optimizeDeps?.exclude?.includes(name)) },
+          optimizeDeps: { exclude: unbundled.filter((name) => !optimizeDeps?.exclude?.includes(name)) },
         }
       },
     },
