@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs"
+import { readdirSync, readFileSync, realpathSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import react from "@vitejs/plugin-react"
@@ -23,9 +23,9 @@ export function useRenderCount() {
 }
 `
 
-const reactCompile = (id: string, code: string) => {
+const reactCompile = (id: string, code: string, sources?: string[]) => {
   const result = transformSync(id, code, {
-    reactCompiler: { panicThreshold: "all_errors", reportDiagnostics: true },
+    reactCompiler: { panicThreshold: "all_errors", reportDiagnostics: true, ...(sources ? { sources } : {}) },
   })
   return { fatal: result.fatal, errors: result.errors.map((error) => error.message), code: result.code }
 }
@@ -115,4 +115,28 @@ test("fails a Vite build on a React Compiler bailout", async () => {
   await expect(buildWithReactCompiler(`${fixturesDir}bailout.ts`, refBailout)).rejects.toThrow(
     "Cannot access refs during render",
   )
+})
+
+const arkUseTabs = realpathSync(
+  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/tabs/use-tabs.js", import.meta.url)),
+)
+
+test("React Compiler skips node_modules unless sources says otherwise", () => {
+  const source = readFileSync(arkUseTabs, "utf8")
+  expect(reactCompile(arkUseTabs, source).code).not.toContain("react/compiler-runtime")
+  expect(reactCompile(arkUseTabs, source, ["node_modules"]).code).toContain("react/compiler-runtime")
+})
+
+test("Ark's useTabs compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const zag = transform(readFileSync(arkUseTabs, "utf8"), arkUseTabs, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useTabsMachine(")
+
+  const result = reactCompile(arkUseTabs, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useTabsMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useTabs = result.code.slice(result.code.indexOf("var useTabs = "))
+  expect(useTabs.slice(0, useTabs.indexOf("\n};\n"))).toContain(" = _c(")
 })

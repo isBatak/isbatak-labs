@@ -582,3 +582,47 @@
   component). The same fixtures also go through a real Vite build with zagCompiler + `react({ compiler })`, failing on
   any zag or vite:react-compiler log. The ref bailout must be fatal in both paths. Raw tabs output needed no compiler
   change.
+
+## Iteration 19: Ark hooks in node_modules, starting with useTabs (done, split)
+
+- No Rust change was needed. Ark 6.0.0-next.0 `dist/components/tabs/use-tabs.js` is a plain pair: namespace
+  `import * as tabs from "@zag-js/tabs"`, named `normalizeProps, useMachine` from `@zag-js/react`, `useId` from react,
+  `useEnvironmentContext().getRootNode` and `useLocaleContext().dir` spread into `machineProps` together with the user's
+  `props`, then `return tabs.connect(service, normalizeProps)`. The transform rewrites only the pair
+  (`useTabsMachine(machineProps, normalizeProps)`, `return service`), so `useId`, `getRootNode`, `dir` and the
+  `"use client"` prologue stay exactly as Ark wrote them; the generated createScope/machineProps read id/getRootNode/dir
+  from those props like @zag-js/react does. @zag-js/tabs resolves from Ark's pnpm dir (Ark pins every @zag-js/* to
+  2.0.0-next.3, so the version check passes). Ark's `.cjs` files contain "@zag-js/" but have no import declarations, so
+  they come back unchanged.
+- Vite plugin (src/unplugin.ts):
+  - transform filter exclude is now `nodeModulesOutsideHandledPackages`: a `/node_modules/` segment is skipped unless it
+    is followed (optionally through `.pnpm/<dir>/node_modules/`) by `@ark-ui/react/` or `@isbatak/ark-<name>/`.
+    `@ark-ui/solid`, `@ark-ui/react-extra` and a handled package nested under another package's node_modules stay
+    excluded (the first node_modules segment decides).
+  - `vite.config` hook: `handledPackages(root)` = `@ark-ui/react` plus every `@isbatak/ark-*` in the root package.json
+    deps/devDeps/peer/optional. They are added to `optimizeDeps.exclude` and removed from `optimizeDeps.include`
+    (entries are matched by package name; for `a > b` the last segment decides, so `@ark-ui/react > @zag-js/tabs`
+    stays). Vite's mergeConfig CONCATENATES arrays, so the include filter mutates `config.optimizeDeps.include` in place;
+    returning a filtered array would not remove anything. Vite checks `exclude.includes(pkgId)`, so excluding the
+    package name also covers subpath imports like `@ark-ui/react/tabs`.
+- Found: `@ark-ui/react/tabs` imports `tab-content.js` → `components/presence/use-presence.js`, which is a
+  `useMachine(presence.machine)` + `presence.connect` pair. @zag-js/presence bails out ("track callback other than a
+  single action([...]) call": its `watch` is `track([() => prop("present")], () => send({ type: "PRESENCE.CHANGED" }))`).
+  So any Ark Tabs app fails under `panicThreshold: "all"` today. New todo item right below: presence. Its machine also
+  uses `context.get("initial")` (a bindable named `initial`, not `context.initial`, check) and `refs.get("node")` in raf
+  loops inside effects. Ark's usePresence reads/writes `wasEverPresent.current` during render; that is Ark's own code,
+  check whether React Compiler bails on it before blaming our output.
+- Tests: tests/transform.rs `transforms_ark_use_tabs_in_node_modules` (snapshot of the import head + Ark's region,
+  generated hook elided; it repeats the raw tabs hook) and `leaves_ark_modules_without_a_call_site_unchanged`.
+  tests/vite.test.ts: Ark Tabs bundled (`run(source, options, bundled)` keeps listed prefixes un-external) compiles
+  useTabs, with exactly one warning, the presence bailout; filter regex cases; the optimizeDeps config hook via
+  `resolveConfig` on a temp root; and a dev server (`createServer` middlewareMode, `transformRequest("/@fs<realpath>")`)
+  compiling Ark's use-tabs.js. tests/react-compiler.test.ts: Ark's compiled use-tabs.js through `transformSync` with
+  `sources: ["node_modules"]` (the default skips node_modules, asserted) has no bailouts and both `useTabsMachine` and
+  `var useTabs = (props) =>` get `_c(` memo caches. `@ark-ui/react` is now a dev dependency of the package.
+- Rolldown inlines `machineProps` into the call in a bundle; match generated call sites loosely in bundle assertions.
+- For the Ark differential tests: the `?zag=compiled` variant plugin only transforms the fixture module, NOT Ark's
+  files in node_modules, so an Ark fixture imported twice would be runtime both times. The Ark item needs another way
+  to get a compiled variant (e.g. a second Vite project/alias or a query propagated to Ark's module ids), and Ark Tabs
+  under "all" needs the presence item first. Add `@ark-ui/react` to optimizeDeps handling of the browser project
+  (excluded, with its CJS-free @zag-js deps served raw).

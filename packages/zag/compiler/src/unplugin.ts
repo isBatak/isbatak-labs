@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs"
+import { join, resolve } from "node:path"
+
 import { createUnplugin } from "unplugin"
 
 import { transform, type Diagnostic, type PanicThreshold, type Severity } from "./index.ts"
@@ -5,6 +8,32 @@ import { transform, type Diagnostic, type PanicThreshold, type Severity } from "
 export interface ZagCompilerOptions {
   panicThreshold?: PanicThreshold
 }
+
+const handledPackage = /^(?:@ark-ui\/react|@isbatak\/ark-[^/]+)$/
+
+const nodeModulesOutsideHandledPackages =
+  /\/node_modules\/(?!(?:\.pnpm\/[^/]+\/node_modules\/)?(?:@ark-ui\/react|@isbatak\/ark-[^/]+)\/)/
+
+const packageName = (specifier: string) =>
+  specifier
+    .split("/")
+    .slice(0, specifier.startsWith("@") ? 2 : 1)
+    .join("/")
+
+const dependencyNames = (root: string): string[] => {
+  let manifest: Record<string, unknown>
+  try {
+    manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"))
+  } catch {
+    return []
+  }
+  const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]
+  return fields.flatMap((field) => Object.keys((manifest[field] as Record<string, string> | undefined) ?? {}))
+}
+
+export const handledPackages = (root: string): string[] => [
+  ...new Set(["@ark-ui/react", ...dependencyNames(root).filter((name) => handledPackage.test(name))]),
+]
 
 const panics = (severity: Severity, threshold: PanicThreshold): boolean => {
   if (threshold === "all") return severity !== "warning"
@@ -26,7 +55,7 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     enforce: "pre",
     transform: {
       filter: {
-        id: { include: /\.[cm]?[jt]sx?(?:$|\?)/, exclude: /\/node_modules\// },
+        id: { include: /\.[cm]?[jt]sx?(?:$|\?)/, exclude: nodeModulesOutsideHandledPackages },
         code: "@zag-js/",
       },
       handler(code, id) {
@@ -38,6 +67,21 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
         if (panic) this.error(message(id, panic))
         if (result.map === undefined) return null
         return { code: result.code, map: result.map }
+      },
+    },
+    vite: {
+      config(config) {
+        const handled = handledPackages(resolve(config.root ?? process.cwd()))
+        const optimizeDeps = config.optimizeDeps
+        if (optimizeDeps?.include) {
+          optimizeDeps.include = optimizeDeps.include.filter((entry) => {
+            const target = entry.split(">").at(-1)?.trim() ?? entry
+            return !handled.includes(packageName(target))
+          })
+        }
+        return {
+          optimizeDeps: { exclude: handled.filter((name) => !optimizeDeps?.exclude?.includes(name)) },
+        }
       },
     },
   }

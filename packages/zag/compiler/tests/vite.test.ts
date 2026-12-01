@@ -1,6 +1,9 @@
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { build, type Plugin, type Rollup } from "vite"
+import { build, createServer, resolveConfig, type Plugin, type Rollup } from "vite"
 
 import zagCompiler, { type ZagCompilerOptions } from "../src/vite.ts"
 
@@ -31,7 +34,7 @@ const entry = (source: string): Plugin => ({
   load: (loaded) => (loaded === id ? source : null),
 })
 
-const run = async (source: string, options?: ZagCompilerOptions) => {
+const run = async (source: string, options?: ZagCompilerOptions, bundled: string[] = []) => {
   const warnings: string[] = []
   const output = (await build({
     configFile: false,
@@ -45,7 +48,8 @@ const run = async (source: string, options?: ZagCompilerOptions) => {
       rolldownOptions: {
         input: "entry",
         preserveEntrySignatures: "strict",
-        external: (source) => !source.startsWith("/") && !source.startsWith("."),
+        external: (source) =>
+          !source.startsWith("/") && !source.startsWith(".") && !bundled.some((name) => source.startsWith(name)),
         onLog: (_level, log) => {
           if (log.plugin === "zag-compiler")
             warnings.push(`${log.loc?.file}:${log.loc?.line}:${log.loc?.column} ${log.message}`)
@@ -91,4 +95,102 @@ test("warns about opted-out components without failing the build", async () => {
   expect(code).not.toContain("useTabsMachine")
   expect(warnings).toHaveLength(1)
   expect(warnings[0]).toContain("warning[opted-out]")
+})
+
+const packageRoot = fileURLToPath(new URL("..", import.meta.url))
+
+const arkUseTabs = realpathSync(join(packageRoot, "node_modules/@ark-ui/react/dist/components/tabs/use-tabs.js"))
+
+const arkTabsApp = `import { Tabs } from "@ark-ui/react/tabs";
+
+export function App() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Trigger value="a">A</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="a">Panel</Tabs.Content>
+    </Tabs.Root>
+  );
+}
+`
+
+test("compiles Ark's useTabs inside node_modules in a Vite build", async () => {
+  expect(arkUseTabs).toContain("/node_modules/.pnpm/")
+  const { code, warnings } = await run(arkTabsApp, undefined, ["@ark-ui/", "@zag-js/"])
+  expect(code).toContain("function useTabsMachine(")
+  expect(code.match(/useTabsMachine\(/g)).toHaveLength(2)
+  expect(code).not.toMatch(/useMachine\(tabs\S*\.machine/)
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toMatch(/\/use-presence\.js:\d+:\d+ error\[unsupported-construct\] @zag-js\/presence: /)
+})
+
+test("transforms handled packages in node_modules and skips the rest", () => {
+  const transform = zagCompiler().transform
+  if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")
+  const { exclude } = transform.filter.id as { exclude: RegExp }
+  const store = "/repo/node_modules/.pnpm"
+  expect(exclude.test(arkUseTabs)).toBe(false)
+  expect(exclude.test(`${store}/@ark-ui+react@6.0.0_x/node_modules/@ark-ui/react/dist/index.js`)).toBe(false)
+  expect(exclude.test("/app/node_modules/@ark-ui/react/dist/components/tabs/use-tabs.js")).toBe(false)
+  expect(exclude.test("/app/node_modules/@isbatak/ark-caliper/dist/index.js")).toBe(false)
+  expect(exclude.test("/app/src/App.tsx")).toBe(false)
+  expect(exclude.test(`${store}/@zag-js+tabs@2.0.0/node_modules/@zag-js/tabs/dist/index.mjs`)).toBe(true)
+  expect(exclude.test("/app/node_modules/@ark-ui/solid/dist/index.js")).toBe(true)
+  expect(exclude.test("/app/node_modules/@ark-ui/react-extra/dist/index.js")).toBe(true)
+  expect(exclude.test("/app/node_modules/some-lib/node_modules/@ark-ui/react/dist/index.js")).toBe(true)
+})
+
+test("removes handled packages from optimizeDeps", async () => {
+  const root = mkdtempSync(join(tmpdir(), "zag-compiler-"))
+  try {
+    writeFileSync(
+      join(root, "package.json"),
+      JSON.stringify({
+        dependencies: { "@ark-ui/react": "*", "@isbatak/ark-caliper": "*", "@isbatak/ui": "*", react: "*" },
+        devDependencies: { "@isbatak/ark-kit": "*" },
+      }),
+    )
+    const config = await resolveConfig(
+      {
+        configFile: false,
+        root,
+        logLevel: "silent",
+        plugins: [zagCompiler()],
+        optimizeDeps: {
+          include: ["react", "@ark-ui/react/tabs", "@isbatak/ark-caliper", "@ark-ui/react > @zag-js/tabs"],
+          exclude: ["@ark-ui/react", "lodash"],
+        },
+      },
+      "serve",
+    )
+    expect(config.optimizeDeps.include).toEqual(["react", "@ark-ui/react > @zag-js/tabs"])
+    expect([...(config.optimizeDeps.exclude ?? [])].sort()).toEqual([
+      "@ark-ui/react",
+      "@isbatak/ark-caliper",
+      "@isbatak/ark-kit",
+      "lodash",
+    ])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test("compiles Ark's useTabs on the Vite dev server", async () => {
+  const server = await createServer({
+    configFile: false,
+    root: packageRoot,
+    logLevel: "silent",
+    plugins: [zagCompiler({ panicThreshold: "all" })],
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true, include: [] },
+  })
+  try {
+    expect(server.config.optimizeDeps.exclude).toContain("@ark-ui/react")
+    const result = await server.transformRequest(`/@fs${arkUseTabs}`)
+    expect(result?.code).toContain("function useTabsMachine(")
+    expect(result?.code).toContain("useTabsMachine(machineProps, normalizeProps)")
+  } finally {
+    await server.close()
+  }
 })

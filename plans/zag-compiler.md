@@ -243,9 +243,12 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 
 #### Ark
 
-- [ ] Transform `@ark-ui/react` hooks in `node_modules`, starting with `useTabs`; the Vite plugin removes handled
+- [x] Transform `@ark-ui/react` hooks in `node_modules`, starting with `useTabs`; the Vite plugin removes handled
       packages from `optimizeDeps`. Keep Ark's parity rules: `getRootNode` from the environment context, `dir` from the
       locale context, `useId` ids
+- [ ] Presence: compile `@zag-js/presence` so Ark's `usePresence` (used by `Tabs.Content`, Popover, Tooltip, Dialog) no
+      longer bails out. Needs free-form `track` callbacks that call `send` and the `context.get("initial")` reads in its
+      effects. Ark Tabs must build under `panicThreshold: "all"`
 - [ ] Differential tests for Ark Tabs
 - [ ] `@isbatak/ark-kit` `definePrimitive` specialisation per call site, with a test using `@isbatak/zag-caliper`
 

@@ -278,3 +278,50 @@ export const Second = () => {
     assert!(!code.contains("\"@zag-js/dom-query\""));
     assert!(!code.contains("\"@zag-js/utils\""));
 }
+
+fn ark_module(relative: &str) -> (PathBuf, String) {
+    let path = package_root()
+        .join("node_modules/@ark-ui/react/dist/components")
+        .join(relative)
+        .canonicalize()
+        .unwrap();
+    let source = std::fs::read_to_string(&path).unwrap();
+    (path, source)
+}
+
+fn module_head_and_region(code: &str, region: &str) -> String {
+    let head = code
+        .lines()
+        .take_while(|line| {
+            line.is_empty() || line.starts_with("\"use client\"") || line.starts_with("import ")
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let start = code.find(region).unwrap();
+    format!("{head}\n// ...generated hook...\n{}", &code[start..])
+}
+
+#[test]
+fn transforms_ark_use_tabs_in_node_modules() {
+    let (path, source) = ark_module("tabs/use-tabs.js");
+    assert!(path.to_string_lossy().contains("/node_modules/.pnpm/"));
+    let output = transform(&source, &path);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(output.changed());
+    assert_valid_module(&output.code);
+    assert!(output.code.starts_with("\"use client\";\n"));
+    assert!(output.code.contains("function useTabsMachine("));
+    insta::assert_snapshot!(normalize_paths(&module_head_and_region(
+        &output.code,
+        "//#region src/components/tabs/use-tabs.ts"
+    )));
+}
+
+#[test]
+fn leaves_ark_modules_without_a_call_site_unchanged() {
+    let (path, source) = ark_module("tabs/tab-trigger.js");
+    let output = transform(&source, &path);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(!output.changed());
+    assert_eq!(output.code, source);
+}
