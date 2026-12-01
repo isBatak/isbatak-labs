@@ -6,6 +6,13 @@ import { zagCompiler } from "./src/unplugin.ts"
 
 const compiledQuery = /[?&]zag=compiled(?:&|$)/
 
+const arkModule = /\/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?@ark-ui\/react\/(.+?)(?:\?|$)/
+
+const withCompiledQuery = (id: string) => `${id}${id.includes("?") ? "&" : "?"}zag=compiled`
+
+const compiledMarker = (module: string) =>
+  `\n;(globalThis.__zagCompiledModules ??= new Set()).add(${JSON.stringify(module)});\n`
+
 const compiledVariant = (): Plugin => {
   const plugin = zagCompiler.vite({ panicThreshold: "all" })
   const transform = plugin.transform
@@ -13,10 +20,25 @@ const compiledVariant = (): Plugin => {
   return {
     name: "zag-compiler:compiled-variant",
     enforce: "pre",
+    async resolveId(source, importer, options) {
+      if (!importer || !compiledQuery.test(importer)) return null
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+      if (!resolved || resolved.external || !arkModule.test(resolved.id) || compiledQuery.test(resolved.id)) {
+        return resolved
+      }
+      return { ...resolved, id: withCompiledQuery(resolved.id) }
+    },
     async transform(code, id, options) {
       if (!compiledQuery.test(id)) return null
       const result = await transform.handler.call(this, code, id, options)
-      if (!result) this.error(`${id} has no call site the zag compiler rewrites`)
+      const ark = arkModule.exec(id)
+      if (ark) {
+        if (!result || typeof result !== "object" || typeof result.code !== "string") return null
+        return { ...result, code: result.code + compiledMarker(ark[1]) }
+      }
+      if (!result && !code.includes('from "@ark-ui/react')) {
+        this.error(`${id} has no call site the zag compiler rewrites and imports nothing from @ark-ui/react`)
+      }
       return result
     },
   }
@@ -36,7 +58,16 @@ export default defineConfig({
         plugins: [compiledVariant()],
         oxc: { jsx: { runtime: "automatic" } },
         optimizeDeps: {
-          include: ["react", "react-dom", "react-dom/client", "react/jsx-dev-runtime", "@zag-js/react", "@zag-js/tabs"],
+          include: [
+            "react",
+            "react-dom",
+            "react-dom/client",
+            "react/jsx-dev-runtime",
+            "react/jsx-runtime",
+            "@zag-js/react",
+            "@zag-js/tabs",
+          ],
+          exclude: ["@ark-ui/react"],
         },
         test: {
           name: "browser",

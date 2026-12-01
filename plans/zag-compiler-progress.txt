@@ -655,3 +655,28 @@
   node_modules) or use a lenient threshold for node_modules.
 - Next item (Ark Tabs differential tests): the iteration 19 note still applies. The `?zag=compiled` variant only
   transforms the fixture module, not Ark's files, and Tabs.Content now goes through the compiled presence hook too.
+
+## Iteration 21: differential tests for Ark Tabs (done)
+
+- No compiler change was needed: Ark Tabs (compiled useTabs + usePresence) matched the runtime on every step, first run.
+- Compiled variant for Ark: the `zag-compiler:compiled-variant` plugin in vitest.config.mts now also has a `resolveId`
+  hook. When the importer carries `?zag=compiled` and the import resolves (via `this.resolve(.., { skipSelf: true })`)
+  into `@ark-ui/react/` in node_modules, it appends `?zag=compiled` to the resolved id. So the query spreads through
+  Ark's whole module graph (tabs.js → tabs-root.js → use-tabs.js, tab-content.js → use-presence.js, ...), and the
+  compiled tree gets its own copy of every Ark module, its React contexts included. The runtime tree uses the plain ids.
+  `@zag-js/*` and react modules are NOT duplicated (they never get the query). Vite passes the importer id with its
+  query to resolveId in dev, and resolves relative imports from a queried importer fine.
+- Ark modules under the query go through the real unplugin handler; changed ones get a marker appended:
+  `globalThis.__zagCompiledModules.add("dist/components/.../x.js")` (declared in tests/browser/env.d.ts). The first Ark
+  test asserts the set is exactly use-presence.js + use-tabs.js, so the comparison can never silently be runtime vs
+  runtime. Popover/tooltip Ark tests must extend that expectation (or filter it) as more Ark hooks compile.
+- A `?zag=compiled` fixture that is unchanged is still a build error, unless it imports from `@ark-ui/react` (Ark
+  fixtures have no call site of their own).
+- Browser project optimizeDeps: `@ark-ui/react` is excluded (served raw in both variants, as the real plugin does) and
+  `react/jsx-runtime` is included (Ark's dist imports it). A cold run (node_modules/.vite removed) had no reload.
+- Fixtures: tests/browser/fixtures/ark-tabs.tsx (same shape as raw tabs, wrapped in `LocaleProvider` with a `locale`
+  prop, `id="tabs"` on Root so ids don't depend on React's global useId counter, which differs between the two
+  sequential mounts) and ark-tabs-controlled.tsx (parent state + `Tabs.Context` render prop exposing api.value).
+- tests/browser/ark-tabs.test.tsx (15 tests): the raw-tabs matrix, rtl via `LocaleProvider locale="ar-SA"` (asserts
+  `dir="rtl"` in the DOM), lazyMount, lazyMount + unmountOnExit (presence unmounting), and both controlled cases.
+- Ark fixtures import `@ark-ui/react`, not `@zag-js/*`, so react-compiler.test.ts's fixture list is unchanged.
