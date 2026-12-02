@@ -1,17 +1,27 @@
 use std::path::{Path, PathBuf};
 
-use zag_compiler::{MachineLoader, build_machine_ir, generate_hook};
+use zag_compiler::{
+    HookOptions, MachineLoader, MemoMode, build_machine_ir, generate_hook, generate_hook_with,
+};
 
 fn package_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn generate(specifier: &str) -> String {
+    generate_memo(specifier, MemoMode::Manual)
+}
+
+fn generate_memo(specifier: &str, memo: MemoMode) -> String {
     let loaded = MachineLoader::new()
         .load(&package_root(), specifier)
         .unwrap();
     let ir = build_machine_ir(&loaded).unwrap();
-    let hook = generate_hook(&loaded, &ir).unwrap();
+    let options = HookOptions {
+        memo,
+        ..HookOptions::default()
+    };
+    let hook = generate_hook_with(&loaded, &ir, options).unwrap();
     let dist = loaded
         .machine_module
         .path
@@ -25,6 +35,147 @@ fn generate(specifier: &str) -> String {
 #[test]
 fn generates_tabs_hook() {
     insta::assert_snapshot!(generate("@zag-js/tabs"));
+}
+
+#[test]
+fn parses_memo_modes() {
+    assert_eq!(MemoMode::default(), MemoMode::Manual);
+    assert_eq!("manual".parse(), Ok(MemoMode::Manual));
+    assert_eq!("compiler".parse(), Ok(MemoMode::Compiler));
+    let error = "auto".parse::<MemoMode>().unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "invalid memo \"auto\", expected \"manual\" or \"compiler\""
+    );
+}
+
+#[test]
+fn generates_tabs_hook_for_react_compiler() {
+    insta::assert_snapshot!(generate_memo("@zag-js/tabs", MemoMode::Compiler));
+}
+
+const MACHINES: &[&str] = &[
+    "@zag-js/tabs",
+    "@zag-js/popover",
+    "@zag-js/tooltip",
+    "@zag-js/accordion",
+    "@zag-js/checkbox",
+    "@zag-js/switch",
+    "@zag-js/toggle-group",
+    "@zag-js/dialog",
+    "@zag-js/select",
+    "@zag-js/menu",
+    "@zag-js/combobox",
+    "@zag-js/collapsible",
+    "@zag-js/presence",
+];
+
+#[test]
+fn leaves_memoisation_to_react_compiler_for_every_machine() {
+    for specifier in MACHINES {
+        let manual = generate_memo(specifier, MemoMode::Manual);
+        assert!(manual.contains("useMemo(() => createScope("), "{specifier}");
+        assert!(manual.contains("const [[send"), "{specifier}");
+
+        let compiler = generate_memo(specifier, MemoMode::Compiler);
+        for identity_only in ["useMemo", "useCallback", "const [["] {
+            assert!(
+                !compiler.contains(identity_only),
+                "{specifier} keeps {identity_only}"
+            );
+        }
+        assert!(
+            compiler.contains("const scope = createScope({"),
+            "{specifier}"
+        );
+        assert!(
+            compiler.contains("const [replaces] = useState(() => new Map());"),
+            "{specifier}"
+        );
+        assert!(
+            compiler.contains("useLayoutEffect(startMachine, []);"),
+            "{specifier}"
+        );
+        assert_eq!(
+            manual.matches("useEffect(").count(),
+            compiler.matches("useEffect(").count(),
+            "{specifier}"
+        );
+        assert_eq!(
+            manual.matches("useLayoutEffect(").count(),
+            compiler.matches("useLayoutEffect(").count(),
+            "{specifier}"
+        );
+    }
+}
+
+const RENDER_LOCAL_MACHINE: &str = r#"{
+  context({ prop, bindable }) {
+    const step = prop("step") ?? 1;
+    return {
+      count: bindable(() => ({
+        defaultValue: 0,
+        onChange(value) {
+          prop("onCount")?.(value * step);
+        },
+      })),
+    };
+  },
+  on: { STEP: { actions: ["step"] } },
+  initialState() {
+    return "idle";
+  },
+  states: { idle: {} },
+  implementations: {
+    actions: {
+      step({ context }) {
+        context.set("count", (prev) => prev + 1);
+      },
+    },
+  },
+}"#;
+
+const RENDER_LOCAL_CONNECT: &str = r#"function connect(service, normalize) {
+  const { send, context } = service;
+  return {
+    count: context.get("count"),
+    getRootProps() {
+      return normalize.element({
+        onClick() {
+          send({ type: "STEP" });
+        },
+      });
+    },
+  };
+}"#;
+
+#[test]
+fn keeps_send_stable_through_a_ref_when_machine_functions_read_render_locals() {
+    let options = |memo| HookOptions {
+        expose_service: false,
+        memo,
+    };
+    let manual = generate_machine_with_connect_options(
+        RENDER_LOCAL_MACHINE,
+        RENDER_LOCAL_CONNECT,
+        options(MemoMode::Manual),
+    )
+    .unwrap();
+    assert!(manual.contains("const send = useCallback((event) => {"));
+    assert!(manual.contains("transitionRef.current?.(event);"));
+
+    let compiler = generate_machine_with_connect_options(
+        RENDER_LOCAL_MACHINE,
+        RENDER_LOCAL_CONNECT,
+        options(MemoMode::Compiler),
+    )
+    .unwrap();
+    assert!(!compiler.contains("useCallback"));
+    assert!(!compiler.contains("useMemo"));
+    assert!(compiler.contains("const send = (event) => {"));
+    assert!(compiler.contains("transitionRef.current?.(event);"));
+    assert!(compiler.contains("transitionRef.current = transition;"));
+    insta::assert_snapshot!(compiler);
 }
 
 fn generate_source(prelude: &str, config: &str) -> Result<String, Vec<String>> {
@@ -44,6 +195,7 @@ fn generate_source(prelude: &str, config: &str) -> Result<String, Vec<String>> {
         &ir,
         "useTestMachine",
         None,
+        zag_compiler::MemoMode::Manual,
     )
     .map(|hook| hook.code)
     .map_err(|errors| errors.iter().map(|error| error.message.clone()).collect())
@@ -235,6 +387,24 @@ fn generate_machine_with_connect_exposing(
     connect: &str,
     expose_service: bool,
 ) -> Result<String, Vec<String>> {
+    generate_machine_with_connect_options(
+        config,
+        connect,
+        HookOptions {
+            expose_service,
+            memo: MemoMode::Manual,
+        },
+    )
+}
+
+fn generate_machine_with_connect_options(
+    config: &str,
+    connect: &str,
+    HookOptions {
+        expose_service,
+        memo,
+    }: HookOptions,
+) -> Result<String, Vec<String>> {
     let head = format!("{SETUP}\nvar machine = createMachine(");
     let source = format!("{head}{config});");
     let start = head.len() as u32;
@@ -258,6 +428,7 @@ fn generate_machine_with_connect_exposing(
             span: oxc_span::Span::new(function_start as u32, function_end as u32),
             expose_service,
         }),
+        memo,
     )
     .map(|hook| hook.code.replace("/pkg/dist", "<pkg>/dist"))
     .map_err(|errors| errors.iter().map(|error| error.message.clone()).collect())

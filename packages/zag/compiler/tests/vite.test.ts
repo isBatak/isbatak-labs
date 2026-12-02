@@ -3,7 +3,8 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-import { build, createServer, resolveConfig, type Plugin, type Rollup } from "vite"
+import react from "@vitejs/plugin-react"
+import { build, createServer, resolveConfig, type Plugin, type PluginOption, type Rollup } from "vite"
 
 import type { HookStrategy } from "../src/index.ts"
 import zagCompiler, { type ZagCompilerOptions } from "../src/vite.ts"
@@ -36,14 +37,19 @@ const entry = (source: string): Plugin => ({
   load: (loaded) => (loaded === id ? source : null),
 })
 
-const run = async (source: string, options?: ZagCompilerOptions, bundled: string[] = []) => {
+const run = async (
+  source: string,
+  options?: ZagCompilerOptions,
+  bundled: string[] = [],
+  plugins: PluginOption[] = [],
+) => {
   const warnings: string[] = []
   const output = (await build({
     configFile: false,
     mode: "production",
     logLevel: "silent",
     oxc: { jsx: { runtime: "automatic" } },
-    plugins: [entry(source), zagCompiler(options)],
+    plugins: [entry(source), zagCompiler(options), ...plugins],
     build: {
       write: false,
       minify: false,
@@ -69,10 +75,12 @@ const run = async (source: string, options?: ZagCompilerOptions, bundled: string
   return { code, warnings }
 }
 
-test("is a pre plugin named zag-compiler", () => {
-  const plugin = zagCompiler()
-  expect(plugin.name).toBe("zag-compiler")
-  expect(plugin.enforce).toBe("pre")
+test("is a pre plugin named zag-compiler, followed by the React Compiler memo check", () => {
+  const plugins = zagCompiler()
+  expect(plugins.map((plugin) => [plugin.name, plugin.enforce])).toEqual([
+    ["zag-compiler", "pre"],
+    ["zag-compiler:memo-check", "post"],
+  ])
 })
 
 test.for(hookStrategies)(
@@ -155,6 +163,32 @@ test.for(hookStrategies)(
     expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
   },
 )
+
+const reactCompiler = () => react({ compiler: { panicThreshold: "all_errors" } })
+
+test("fails a memo compiler build when React Compiler skips Ark's hooks in node_modules under hookStrategy call-site", async () => {
+  await expect(
+    run(arkTabsApp, { panicThreshold: "all", memo: "compiler" }, ["@ark-ui/", "@zag-js/"], [reactCompiler()]),
+  ).rejects.toThrow(/use(?:Tabs|Presence)Machine in \S+\/node_modules\/\S+ was not memoised by React Compiler/)
+})
+
+test("builds Ark under memo compiler with hookStrategy shared, where React Compiler compiles the hook modules", async () => {
+  const { code, warnings } = await run(
+    arkTabsApp,
+    { panicThreshold: "all", hookStrategy: "shared", memo: "compiler" },
+    ["@ark-ui/", "@zag-js/"],
+    [reactCompiler()],
+  )
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTabsMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  const hookRegions = code.split(/\n(?=\/\/ )/).filter((region) => region.startsWith("// \\0zag:hook/"))
+  expect(hookRegions).toHaveLength(2)
+  for (const region of hookRegions) {
+    expect(region).toMatch(/\bconst \$ = c\(\d+\);/)
+    expect(region).not.toMatch(/\buseMemo\(|\buseCallback\(/)
+  }
+})
 
 const popoverApp = `import * as popover from "@zag-js/popover";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -339,7 +373,7 @@ test.for(hookStrategies)(
 )
 
 test("transforms handled packages in node_modules and skips the rest", () => {
-  const transform = zagCompiler().transform
+  const transform = zagCompiler()[0]?.transform
   if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")
   const { exclude } = transform.filter.id as { exclude: RegExp }
   const store = "/repo/node_modules/.pnpm"

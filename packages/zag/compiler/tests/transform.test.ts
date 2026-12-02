@@ -59,6 +59,33 @@ test("rejects an unknown hook strategy", () => {
   )
 })
 
+test("names the generated hook functions in the module and in each shared hook module", () => {
+  expect(transform(tabsApp, id).hookFunctions).toEqual(["useTabsMachine"])
+  const shared = transform(tabsApp, id, { hookStrategy: "shared" })
+  expect(shared.hookFunctions).toEqual([])
+  expect(shared.hooks.map((hook) => hook.name)).toEqual(["useTabsMachine"])
+})
+
+test("leaves memoisation to React Compiler under memo compiler", () => {
+  const manual = transform(tabsApp, id)
+  expect(manual.code).toContain("useMemo(() => createScope(")
+  expect(manual.code).toContain("const [[send")
+  const compiler = transform(tabsApp, id, { memo: "compiler" })
+  expect(compiler.diagnostics).toEqual([])
+  expect(compiler.code).toContain("const scope = createScope(")
+  expect(compiler.code).not.toMatch(/useMemo|useCallback|const \[\[/)
+  expect(compiler.hookFunctions).toEqual(["useTabsMachine"])
+  const shared = transform(tabsApp, id, { hookStrategy: "shared", memo: "compiler" })
+  expect(shared.hooks[0].code).not.toMatch(/useMemo|useCallback|const \[\[/)
+  expect(shared.hooks[0].id).not.toBe(transform(tabsApp, id, { hookStrategy: "shared" }).hooks[0].id)
+})
+
+test("rejects an unknown memo mode", () => {
+  expect(() => transform(tabsApp, id, { memo: "auto" as "manual" })).toThrow(
+    expect.objectContaining({ code: "InvalidArg", message: expect.stringContaining(`invalid memo "auto"`) }),
+  )
+})
+
 test("strips the query from the module id", () => {
   const result = transform(tabsApp, `${id}?v=1`)
   expect(result.diagnostics).toEqual([])

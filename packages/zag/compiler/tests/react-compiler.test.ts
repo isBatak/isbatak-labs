@@ -7,10 +7,24 @@ import react from "@vitejs/plugin-react"
 import { transformSync } from "oxc-transform-react"
 import { build, type Plugin, type Rollup } from "vite"
 
-import { hookModulePrefix, transform, type HookModule, type HookStrategy, type TransformResult } from "../src/index.ts"
+import {
+  hookModulePrefix,
+  transform,
+  type HookModule,
+  type HookStrategy,
+  type MemoMode,
+  type TransformResult,
+} from "../src/index.ts"
+import { memoisedByReactCompiler } from "../src/unplugin.ts"
 import zagCompiler from "../src/vite.ts"
 
 const hookStrategies: HookStrategy[] = ["call-site", "shared"]
+
+const memoModes: MemoMode[] = ["manual", "compiler"]
+
+const modes = hookStrategies.flatMap((hookStrategy) => memoModes.map((memo) => ({ hookStrategy, memo })))
+
+const identityOnlyHooks = /\b(?:useMemo|useCallback)\(|const \[\[/
 
 const fixturesDir = fileURLToPath(new URL("browser/fixtures/", import.meta.url))
 
@@ -81,12 +95,21 @@ test("reports a React Compiler bailout as fatal", () => {
 
 const hookFile = (hook: HookModule) => hook.id.split("?")[0] ?? hook.id
 
-const machineModule = (zag: TransformResult, id: string, machine: string, hookStrategy: HookStrategy) => {
+const machineModule = (
+  zag: TransformResult,
+  id: string,
+  machine: string,
+  hookStrategy: HookStrategy,
+  memo: MemoMode = "manual",
+) => {
   const hooks = zag.hooks.filter((hook) => hook.code.includes(`function ${machine}(`))
   expect(hooks).toHaveLength(hookStrategy === "shared" ? 1 : 0)
   expect(zag.code.includes(`function ${machine}(`)).toBe(hookStrategy === "call-site")
   const [hook] = hooks
-  return hook ? { id: hookFile(hook), code: hook.code } : { id, code: zag.code }
+  const module = hook ? { id: hookFile(hook), code: hook.code } : { id, code: zag.code }
+  const generated = module.code.slice(module.code.indexOf(`function ${machine}(`))
+  expect(identityOnlyHooks.test(generated.slice(0, generated.indexOf("\n}\n")))).toBe(memo === "manual")
+  return module
 }
 
 const functionBody = (code: string, start: string, end: string) => {
@@ -94,10 +117,10 @@ const functionBody = (code: string, start: string, end: string) => {
   return body.slice(0, body.indexOf(end))
 }
 
-describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
   describe.each(fixtures)("$name", ({ id, source }) => {
     test("compiles with no React Compiler bailouts and memoises every component and hook", () => {
-      const zag = transform(source, id, { panicThreshold: "all", hookStrategy })
+      const zag = transform(source, id, { panicThreshold: "all", hookStrategy, memo })
       const optsOut = source.includes(`"use no zag"`)
       expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
       expect(zag.hooks.length > 0).toBe(hookStrategy === "shared")
@@ -114,6 +137,16 @@ describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
       })
       expect(memoised.length).toBeGreaterThanOrEqual(2)
       expect(memoised.filter((fn) => !fn.memoised)).toEqual([])
+      const generated = [
+        ...zag.hookFunctions.map((name) => ({ id, code: zag.code, name })),
+        ...zag.hooks.map((hook) => ({ id: hookFile(hook), code: hook.code, name: hook.name })),
+      ]
+      expect(generated.length).toBeGreaterThan(0)
+      for (const hook of generated) {
+        const body = functionBody(hook.code, `function ${hook.name}(`, "\n}\n")
+        expect(identityOnlyHooks.test(body)).toBe(memo === "manual")
+        expect(memoisedByReactCompiler(reactCompile(hook.id, hook.code).code, hook.name)).toBe(true)
+      }
     })
   })
 })
@@ -125,7 +158,13 @@ const entry = (id: string, source: string): Plugin => ({
   load: (loaded) => (loaded === id ? source : null),
 })
 
-const buildWithReactCompiler = async (id: string, source: string, hookStrategy: HookStrategy = "call-site") => {
+const buildWithReactCompiler = async (
+  id: string,
+  source: string,
+  hookStrategy: HookStrategy = "call-site",
+  memo: MemoMode = "manual",
+  reactCompiler = true,
+) => {
   const logs: string[] = []
   const output = (await build({
     configFile: false,
@@ -133,8 +172,8 @@ const buildWithReactCompiler = async (id: string, source: string, hookStrategy: 
     logLevel: "silent",
     plugins: [
       entry(id, source),
-      zagCompiler({ panicThreshold: "all", hookStrategy }),
-      react({ compiler: { panicThreshold: "all_errors", logDiagnostics: true } }),
+      zagCompiler({ panicThreshold: "all", hookStrategy, memo }),
+      react(reactCompiler ? { compiler: { panicThreshold: "all_errors", logDiagnostics: true } } : {}),
     ],
     build: {
       write: false,
@@ -153,10 +192,10 @@ const buildWithReactCompiler = async (id: string, source: string, hookStrategy: 
   return { code: output.output[0].code, logs }
 }
 
-describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
   describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, source }) => {
     test("builds with no zag or React Compiler diagnostics", async () => {
-      const { code, logs } = await buildWithReactCompiler(id, source, hookStrategy)
+      const { code, logs } = await buildWithReactCompiler(id, source, hookStrategy, memo)
       const optsOut = source.includes(`"use no zag"`)
       expect(logs.filter((log) => !(optsOut && log.includes("warning[opted-out]")))).toEqual([])
       expect(code).toMatch(/function use\w+Machine\(/)
@@ -170,6 +209,20 @@ describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
     })
   })
 })
+
+const tabsFixture = fixtures.find((fixture) => fixture.name === "tabs.tsx")
+
+test.each(hookStrategies)(
+  "fails a memo compiler build when React Compiler does not run, under hookStrategy %s",
+  async (hookStrategy) => {
+    if (!tabsFixture) throw new Error("no tabs fixture")
+    await expect(
+      buildWithReactCompiler(tabsFixture.id, tabsFixture.source, hookStrategy, "compiler", false),
+    ).rejects.toThrow(/useTabsMachine in \S+ was not memoised by React Compiler/)
+    const { logs } = await buildWithReactCompiler(tabsFixture.id, tabsFixture.source, hookStrategy, "manual", false)
+    expect(logs).toEqual([])
+  },
+)
 
 test("fails a Vite build on a React Compiler bailout", async () => {
   await expect(buildWithReactCompiler(`${fixturesDir}bailout.ts`, refBailout)).rejects.toThrow(
@@ -203,12 +256,12 @@ const arkHooks = [
   ["menu", "use-menu.js", "useMenuMachine", "useMenu"],
 ]
 
-describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
   test.each(arkHooks)(
     "Ark's %s hook compiles with no React Compiler bailouts and memoises both hooks",
     (component, file, machine, hook) => {
       const id = arkHook(component, file)
-      const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all", hookStrategy })
+      const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all", hookStrategy, memo })
       expect(zag.diagnostics).toEqual([])
 
       const result = reactCompile(id, zag.code, ["node_modules"])
@@ -216,11 +269,12 @@ describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
       expect(result.fatal).toBe(false)
       expect(functionBody(result.code, `var ${hook} = `, "\n};\n")).toContain(" = _c(")
 
-      const module = machineModule(zag, id, machine, hookStrategy)
+      const module = machineModule(zag, id, machine, hookStrategy, memo)
       const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
       expect(hookResult.errors).toEqual([])
       expect(hookResult.fatal).toBe(false)
       expect(functionBody(hookResult.code, `function ${machine}(`, "\n}\n")).toContain(" = _c(")
+      expect(memoisedByReactCompiler(hookResult.code, machine)).toBe(true)
     },
   )
 
@@ -244,7 +298,7 @@ const reactCompileLenient = (id: string, code: string) => {
   }
 }
 
-describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
   test.each([
     ["presence", "use-presence.js", "usePresenceMachine", "usePresence"],
     ["collapsible", "use-collapsible.js", "useCollapsibleMachine", "useCollapsible"],
@@ -253,7 +307,7 @@ describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
     (component, file, machine, hook) => {
       const id = arkHook(component, file)
       const source = readFileSync(id, "utf8")
-      const zag = transform(source, id, { panicThreshold: "all", hookStrategy })
+      const zag = transform(source, id, { panicThreshold: "all", hookStrategy, memo })
       const optsOut = source.includes(`"use no zag"`)
       expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
 
@@ -269,10 +323,11 @@ describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
       expect(arkStart).toBeGreaterThan(zag.code.indexOf(`function ${machine}(`))
       for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
 
-      const module = machineModule(zag, id, machine, hookStrategy)
+      const module = machineModule(zag, id, machine, hookStrategy, memo)
       const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
       expect(hookResult.errors).toEqual(module.code === zag.code ? result.errors : [])
       expect(functionBody(hookResult.code, `function ${machine}(`, "\n}\n")).toContain(" = _c(")
+      expect(memoisedByReactCompiler(hookResult.code, machine)).toBe(true)
     },
   )
 })
@@ -282,10 +337,10 @@ const resolvePackageFile = (specifier: string, file: string) =>
 
 const arkCaliper = resolvePackageFile("@isbatak/ark-caliper/package.json", "./src/react/caliper.tsx")
 
-test.each(hookStrategies)(
-  "ark-caliper's specialised definePrimitive compiles with no React Compiler bailouts under hookStrategy %s",
-  (hookStrategy) => {
-    const zag = transform(readFileSync(arkCaliper, "utf8"), arkCaliper, { panicThreshold: "all", hookStrategy })
+test.each(modes)(
+  "ark-caliper's specialised definePrimitive compiles with no React Compiler bailouts under hookStrategy $hookStrategy, memo $memo",
+  ({ hookStrategy, memo }) => {
+    const zag = transform(readFileSync(arkCaliper, "utf8"), arkCaliper, { panicThreshold: "all", hookStrategy, memo })
     expect(zag.diagnostics).toEqual([])
     expect(zag.code).toContain("useCompiledMachine: useZagCaliperMachine")
 
@@ -293,12 +348,13 @@ test.each(hookStrategies)(
     expect(result.errors).toEqual([])
     expect(result.fatal).toBe(false)
 
-    const module = machineModule(zag, arkCaliper, "useZagCaliperMachine", hookStrategy)
+    const module = machineModule(zag, arkCaliper, "useZagCaliperMachine", hookStrategy, memo)
     const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
     expect(hookResult.errors).toEqual([])
     expect(hookResult.fatal).toBe(false)
     const hook = topLevelFunctions(hookResult.code).find((fn) => fn.name === "useZagCaliperMachine")
     expect(hook?.body).toContain(" = _c(")
+    expect(memoisedByReactCompiler(hookResult.code, "useZagCaliperMachine")).toBe(true)
   },
 )
 

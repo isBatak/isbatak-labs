@@ -9,9 +9,9 @@ use oxc_span::SourceType;
 use super::HookModule;
 use super::inline::{invariant, resolve_import};
 use super::sourcemap::{self, Edit};
-use crate::codegen::GeneratedHook;
 use crate::codegen::names::Names;
 use crate::codegen::rewrite::js_string;
+use crate::codegen::{GeneratedHook, HookOptions, MemoMode};
 use crate::diagnostics::Diagnostic;
 use crate::machine_loader::{LoadedMachine, MachineLoader};
 
@@ -45,14 +45,14 @@ impl<'l> SharedHooks<'l> {
         &mut self,
         hook: &GeneratedHook,
         loaded: &LoadedMachine,
-        expose_service: bool,
+        options: HookOptions,
     ) -> Result<String, Diagnostic> {
         let machine_dir = loaded
             .machine_module
             .path
             .parent()
             .unwrap_or(Path::new("."));
-        let id = hook_module_id(loaded, expose_service);
+        let id = hook_module_id(loaded, options);
         let (code, map) = hook_module(self.loader, hook, machine_dir, &id)?;
         let local = self.names.fresh(&hook.name);
         let specifier = if local == hook.name {
@@ -62,7 +62,12 @@ impl<'l> SharedHooks<'l> {
         };
         self.imports
             .push(format!("import {{ {specifier} }} from {};", js_string(&id)));
-        self.modules.push(HookModule { id, code, map });
+        self.modules.push(HookModule {
+            id,
+            name: hook.name.clone(),
+            code,
+            map,
+        });
         Ok(local)
     }
 
@@ -71,14 +76,22 @@ impl<'l> SharedHooks<'l> {
     }
 }
 
-pub fn hook_module_id(loaded: &LoadedMachine, expose_service: bool) -> String {
+pub fn hook_module_id(loaded: &LoadedMachine, options: HookOptions) -> String {
     let name = loaded.package.rsplit('/').next().unwrap_or(&loaded.package);
-    let key = format!(
+    let mut key = format!(
         "{}@{}\0{}",
         loaded.package,
         loaded.version,
-        if expose_service { "service" } else { "api" }
+        if options.expose_service {
+            "service"
+        } else {
+            "api"
+        }
     );
+    if options.memo != MemoMode::Manual {
+        key.push('\0');
+        key.push_str(options.memo.as_str());
+    }
     format!("{HOOK_MODULE_PREFIX}{name}.js?spec={:016x}", fnv1a(&key))
 }
 

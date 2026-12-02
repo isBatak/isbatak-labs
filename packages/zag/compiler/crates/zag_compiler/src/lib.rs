@@ -6,8 +6,8 @@ pub mod machine_loader;
 pub mod transform;
 
 pub use codegen::{
-    ConnectInput, GeneratedHook, generate_hook, generate_hook_from_source, generate_hook_with,
-    hook_name,
+    ConnectInput, GeneratedHook, HookOptions, InvalidMemoMode, MemoMode, generate_hook,
+    generate_hook_from_source, generate_hook_with, hook_name,
 };
 pub use diagnostics::{
     Diagnostic, DiagnosticCode, InvalidPanicThreshold, Location, PanicThreshold, Severity,

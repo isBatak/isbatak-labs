@@ -32,7 +32,8 @@ const hookModuleMarker = (id: string) =>
   `\n;(globalThis.__zagHookModules ??= new Set()).add(${JSON.stringify(id.split("?")[0])});\n`
 
 const compiledVariant = (hookStrategy: HookStrategy): Plugin => {
-  const plugin = zagCompiler.vite({ panicThreshold: "all", hookStrategy })
+  const [plugin] = zagCompiler.vite({ panicThreshold: "all", hookStrategy })
+  if (!plugin) throw new Error("zag-compiler returned no plugin")
   const { transform, resolveId, load } = plugin
   if (!transform || typeof transform !== "object") throw new Error("zag-compiler has no transform object hook")
   if (!resolveId || typeof resolveId !== "object") throw new Error("zag-compiler has no resolveId object hook")

@@ -6,8 +6,8 @@ use oxc_semantic::SemanticBuilder;
 use oxc_sourcemap::SourceMap;
 use oxc_span::SourceType;
 use zag_compiler::{
-    DiagnosticCode, HOOK_MODULE_PREFIX, HookStrategy, MachineLoader, Severity, TransformOptions,
-    TransformOutput, transform, transform_with_options,
+    DiagnosticCode, HOOK_MODULE_PREFIX, HookStrategy, MachineLoader, MemoMode, Severity,
+    TransformOptions, TransformOutput, transform, transform_with_options,
 };
 
 fn package_root() -> PathBuf {
@@ -32,12 +32,25 @@ fn run_shared_at(source: &str, path: &Path) -> TransformOutput {
         path,
         &TransformOptions {
             hook_strategy: HookStrategy::Shared,
+            ..TransformOptions::default()
         },
     )
 }
 
 fn run_shared(source: &str) -> TransformOutput {
     run_shared_at(source, &app_path())
+}
+
+fn run_with(source: &str, hook_strategy: HookStrategy, memo: MemoMode) -> TransformOutput {
+    transform_with_options(
+        &MachineLoader::new(),
+        source,
+        &app_path(),
+        &TransformOptions {
+            hook_strategy,
+            memo,
+        },
+    )
 }
 
 fn normalize_paths(code: &str) -> String {
@@ -533,6 +546,48 @@ fn parses_hook_strategies() {
         "invalid hookStrategy \"inline\", expected \"call-site\" or \"shared\""
     );
     assert!(run(TABS_APP).hooks.is_empty());
+}
+
+#[test]
+fn names_the_generated_hook_functions() {
+    let call_site = run(TABS_APP);
+    assert_eq!(call_site.hook_functions, vec!["useTabsMachine".to_string()]);
+    let shared = run_shared(TABS_APP);
+    assert!(shared.hook_functions.is_empty());
+    assert_eq!(shared.hooks[0].name, "useTabsMachine");
+    let renamed = TABS_APP.replace(
+        "export function Tabs(",
+        "const useTabsMachine = () => null;\n\nexport function Tabs(",
+    );
+    assert_eq!(
+        run(&renamed).hook_functions,
+        vec!["useTabsMachine2".to_string()]
+    );
+}
+
+#[test]
+fn transforms_a_raw_tabs_call_site_for_react_compiler() {
+    let output = run_with(TABS_APP, HookStrategy::CallSite, MemoMode::Compiler);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_valid_module(&output.code);
+    assert!(!output.code.contains("useMemo"));
+    assert!(!output.code.contains("const [["));
+    assert_eq!(output.hook_functions, vec!["useTabsMachine".to_string()]);
+    insta::assert_snapshot!(normalize_paths(&output.code));
+}
+
+#[test]
+fn keys_shared_hook_modules_by_memo_mode() {
+    let manual = run_with(TABS_APP, HookStrategy::Shared, MemoMode::Manual);
+    assert_eq!(manual.hooks[0].id, run_shared(TABS_APP).hooks[0].id);
+    let compiler = run_with(TABS_APP, HookStrategy::Shared, MemoMode::Compiler);
+    assert!(compiler.diagnostics.is_empty(), "{:?}", messages(&compiler));
+    assert_valid_module(&compiler.code);
+    assert!(compiler.hooks[0].id.starts_with("zag:hook/tabs.js?spec="));
+    assert_ne!(compiler.hooks[0].id, manual.hooks[0].id);
+    assert!(manual.hooks[0].code.contains("useMemo"));
+    assert!(!compiler.hooks[0].code.contains("useMemo"));
+    assert!(!compiler.hooks[0].code.contains("const [["));
 }
 
 #[test]

@@ -1767,3 +1767,72 @@
   `c` from react/compiler-runtime (rolldown renames `_c` to `c`, so `" = _c("` only works on unbundled output).
 - Counts: node 220 tests, browser 405 per strategy, 1030 in the package. Root `pnpm test` passes.
 - Next item: `memo` option ("manual" | "compiler").
+
+## Iteration 52: `memo` option (done)
+
+- Core: `MemoMode { Manual (default), Compiler }` in codegen/mod.rs with FromStr/Display ("manual" | "compiler",
+  error `invalid memo "x", expected "manual" or "compiler"`), `HookOptions { expose_service, memo }`;
+  `generate_hook_with(machine, ir, HookOptions)` (was a bool) and `generate_hook_from_source(..., memo)` (new last
+  arg). `TransformOptions { hook_strategy, memo }`. Manual output is byte-identical to before (no manual snapshot
+  changed).
+- What "compiler" drops: `useMemo(() => createScope(...), deps)` becomes `const scope = createScope(...)`; the lazy
+  `const [[send, ...]] = useState(() => { ... })` machine factory is gone, so its body sits inline in the hook and the
+  machine-only refs stay `useRef` (no `{ current }` objects); `send` is a plain arrow. useMemo is only imported when
+  used. What stays: `useState` per bindable, the dynamic `initialMachineState` lazy useState, the `useRef` mirrors,
+  `const [replaces] = useState(() => new Map())` (persistent mutable map, not identity), effects, flushSync.
+- `send` in compiler mode: when the machine functions read no render local, `send` calls `transition` directly and
+  there is no `transitionRef` (same check memoize_machine used). When they do read render locals (only the synthetic
+  RENDER_LOCAL_MACHINE test hits this; no real machine does), `send` stays stable through
+  `transitionRef.current?.(event)` with the ref synced in the layout effect, exactly like manual's fallback but with a
+  plain arrow instead of useCallback.
+- React Compiler and machine `refs` (the big lesson): Zag reads `refs` during render (computed and connect, e.g.
+  menu's `isTypingAhead`, select/menu `highlightedId`) and mutates them in actions/effects. As `useRef`, RC rejects
+  the render reads ("Cannot access refs during render"); as a `useState` value, RC rejects `refs.current.x = v` in
+  closures ("This value cannot be modified" / "Modifying a value returned from useState()"). Manual mode dodged both
+  because the refs object was born inside the factory. Compiler mode now emits
+  `const [refs] = useState(() => ({ current: {...} }))`, keeps Render-phase `refs.get("x")` as the path
+  `refs.current.x` (RC then tracks `refs.current.x` as a dependency path and re-checks it every render, verified
+  with a probe), and routes Event-phase `refs.get` and every `refs.set` (both phases; connect is rewritten in Render
+  phase, including its handlers) through two module-level helpers `getRef(refs, key)` / `setRef(refs, key, value)`,
+  emitted only when used (names via `Names`, `RefHelpers` in rewrite.rs `Targets.ref_helpers`, None in manual). RC
+  treats a frozen value passed to an unknown function as fine, and values returned from it as mutable. The service
+  facade's refs get/set use the helpers too. A `get/set` method object also passes RC but would memoise render reads
+  on `refs` alone (stale), so paths were kept for render.
+- Shared hook ids: the spec key gets `\0compiler` appended under memo compiler only, so manual ids (and the
+  snapshots) are unchanged and the two modes never share a module.
+- napi: `memo` option (InvalidArg on a bad value); `TransformResult.hookFunctions` (names of hooks generated into
+  `code`, call-site only, sorted; renamed locals like useTabsMachine2 included) and `HookModule.name`.
+- Vite plugin: `zagCompiler()` now ALWAYS returns two plugins, `[zag-compiler (pre), zag-compiler:memo-check (post)]`
+  (unplugin returns a bare object when the factory gives a 1-element array, so a conditional second plugin would
+  change the shape). Consumers that read `.transform` now destructure `const [plugin] = zagCompiler.vite(...)`
+  (packages/zag/compiler/vitest.config.mts, apps/zag-bench/vitest.config.ts, vite.test.ts). The memo check runs
+  only under memo compiler: for each module with `hookFunctions` and each `\0zag:hook/...` module it requires
+  `function <name>(...) { const $ = <c>(N);` after React Compiler (`memoisedByReactCompiler` in unplugin.ts, reads
+  the local name of `c` from the react/compiler-runtime import) and `this.error`s otherwise, whatever panicThreshold
+  says. Skipped for `environment.config.consumer === "server"` (plugin-react's RC skips SSR).
+- Consequence for the bench item: under call-site + memo compiler, Ark's inlined hooks live in node_modules and
+  @vitejs/plugin-react's RC skips them (default exclude /node_modules/, and oxc RC skips node_modules unless
+  `sources` says so), so a dashboard-ark build FAILS the memo check by design. vite.test.ts asserts exactly this
+  (call-site rejects with "useTabsMachine|usePresenceMachine in .../node_modules/... was not memoised"), and that
+  shared + compiler builds Ark fine. zag-rc-nomemo (call-site) therefore needs plugin-react configured to compile
+  @ark-ui/react (its `include`/`exclude` plus RC `sources`), or the Ark fixtures need another answer; decide in the
+  bench variants item, do not weaken the check.
+- Tests: Rust codegen parses_memo_modes, generates_tabs_hook_for_react_compiler (snapshot),
+  leaves_memoisation_to_react_compiler_for_every_machine (13 machines), keeps_send_stable_through_a_ref_when_...
+  (snapshot); transform names_the_generated_hook_functions, transforms_a_raw_tabs_call_site_for_react_compiler
+  (snapshot), keys_shared_hook_modules_by_memo_mode. JS: transform.test.ts (memo output, hookFunctions, InvalidArg);
+  react-compiler.test.ts now runs fixtures, Vite builds, Ark hooks, presence/collapsible and ark-caliper under
+  `modes` = both strategies x both memo modes, asserts identity-only hooks (`useMemo(`, `useCallback(`, `const [[`)
+  are present exactly under manual and that `memoisedByReactCompiler` holds on real RC output, plus "fails a memo
+  compiler build when React Compiler does not run"; vite.test.ts has the two Ark memo-compiler builds.
+- Sanity check done but NOT committed (the next item owns it): temporarily set memo "compiler" in vitest.config.mts
+  and ran both browser projects without RC: 810/810 differential tests pass. The next item must run them after
+  React Compiler; the browser config's compiledVariant only wraps the zag transform, so it needs plugin-react's RC
+  (with node_modules sources for Ark under call-site) in the browser projects.
+- Flake seen once in root `pnpm test`: browser (shared) ark-menu "checkbox and radio items fire their callbacks" got
+  one extra `onHighlightChange {"highlightedValue":"framed"}` after a 104 ms click (others ~50 ms). Manual output is
+  unchanged by this item; 3/3 passes in isolation and the root rerun passed. Same family as the iteration 50 select
+  flake (slow click under load).
+- Counts: cargo 102 tests, node 353, browser 405 per strategy (1163 in the package).
+- Next item: differential tests run the memo "compiler" output after React Compiler, for every machine, raw and Ark,
+  under both strategies.

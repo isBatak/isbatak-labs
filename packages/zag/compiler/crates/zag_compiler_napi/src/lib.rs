@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use zag_compiler::{HookStrategy, Location, MachineLoader, PanicThreshold};
+use zag_compiler::{HookStrategy, Location, MachineLoader, MemoMode, PanicThreshold};
 
 static LOADER: LazyLock<MachineLoader> = LazyLock::new(MachineLoader::new);
 
@@ -19,6 +19,8 @@ pub struct TransformOptions {
     pub panic_threshold: Option<String>,
     #[napi(ts_type = "\"call-site\" | \"shared\"")]
     pub hook_strategy: Option<String>,
+    #[napi(ts_type = "\"manual\" | \"compiler\"")]
+    pub memo: Option<String>,
 }
 
 #[napi(object)]
@@ -27,11 +29,13 @@ pub struct TransformResult {
     pub map: Option<String>,
     pub diagnostics: Vec<JsDiagnostic>,
     pub hooks: Vec<JsHookModule>,
+    pub hook_functions: Vec<String>,
 }
 
 #[napi(object, js_name = "HookModule")]
 pub struct JsHookModule {
     pub id: String,
+    pub name: String,
     pub code: String,
     pub map: String,
 }
@@ -67,12 +71,21 @@ pub fn transform(
             Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
         })?,
     };
+    let memo = match options.memo.as_deref() {
+        None => MemoMode::default(),
+        Some(value) => value.parse::<MemoMode>().map_err(|error| {
+            Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
+        })?,
+    };
     let path = Path::new(id.split(['?', '#']).next().unwrap_or(&id));
     let output = zag_compiler::transform_with_options(
         &LOADER,
         &code,
         path,
-        &zag_compiler::TransformOptions { hook_strategy },
+        &zag_compiler::TransformOptions {
+            hook_strategy,
+            memo,
+        },
     );
     let diagnostics: Vec<JsDiagnostic> = output
         .diagnostics
@@ -119,9 +132,11 @@ pub fn transform(
             .into_iter()
             .map(|hook| JsHookModule {
                 id: hook.id,
+                name: hook.name,
                 code: hook.code,
                 map: hook.map,
             })
             .collect(),
+        hook_functions: output.hook_functions,
     })
 }

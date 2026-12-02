@@ -5,8 +5,8 @@ import { defineConfig } from "vitest/config"
 const compiledQuery = /[?&]zag=compiled(?:&|$)/
 
 const compiledVariant = (): Plugin => {
-  const plugin = zagCompiler.vite({ panicThreshold: "all" })
-  const transform = plugin.transform
+  const [plugin] = zagCompiler.vite({ panicThreshold: "all" })
+  const transform = plugin?.transform
   if (!transform || typeof transform !== "object") throw new Error("zag-compiler has no transform object hook")
   return {
     name: "zag-bench:compiled-variant",

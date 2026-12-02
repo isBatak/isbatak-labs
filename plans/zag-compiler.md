@@ -592,7 +592,7 @@ literal-prop specialisation becomes part of the virtual module's key.
       `resolveId`/`load`), with source maps, and every matching call site imports it. Insta snapshots for both
 - [x] Differential tests, Vite build tests and the React Compiler test run under both strategies for every machine, raw
       and Ark
-- [ ] `memo` option (`"manual" | "compiler"`, default `"manual"`) in core, the napi binding and the Vite plugin.
+- [x] `memo` option (`"manual" | "compiler"`, default `"manual"`) in core, the napi binding and the Vite plugin.
       `"compiler"` drops `useMemo`, `useCallback` and identity-only `useState` factories and keeps hooks that carry
       meaning. A React Compiler bailout in this mode is always an error. Insta snapshots for both modes
 - [ ] Differential tests run the `memo: "compiler"` output after React Compiler, for every machine, raw and Ark, under

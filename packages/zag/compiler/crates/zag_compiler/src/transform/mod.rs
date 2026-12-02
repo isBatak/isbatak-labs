@@ -24,9 +24,8 @@ use self::inline::{Inliner, import_kind};
 use self::shared::SharedHooks;
 pub use self::shared::{HOOK_MODULE_PREFIX, hook_module_id};
 use self::sourcemap::Edit;
-use crate::codegen::GeneratedHook;
-use crate::codegen::generate_hook_with;
 use crate::codegen::module::ImportItem;
+use crate::codegen::{GeneratedHook, HookOptions, MemoMode, generate_hook_with};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
 use crate::ir::build_machine_ir;
@@ -94,11 +93,13 @@ impl FromStr for HookStrategy {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TransformOptions {
     pub hook_strategy: HookStrategy,
+    pub memo: MemoMode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HookModule {
     pub id: String,
+    pub name: String,
     pub code: String,
     pub map: String,
 }
@@ -109,6 +110,7 @@ pub struct TransformOutput {
     pub map: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
     pub hooks: Vec<HookModule>,
+    pub hook_functions: Vec<String>,
 }
 
 impl TransformOutput {
@@ -118,6 +120,7 @@ impl TransformOutput {
             map: None,
             diagnostics,
             hooks: Vec::new(),
+            hook_functions: Vec::new(),
         }
     }
 
@@ -211,11 +214,14 @@ pub fn transform_with_options(
     let mut edits = Vec::new();
     for site in &sites {
         let hook = hooks.entry(site.package.clone()).or_insert_with(|| {
-            let expose_service = escaping.contains(&site.package);
-            match compile_hook(loader, from_dir, &site.package, expose_service).and_then(
+            let hook_options = HookOptions {
+                expose_service: escaping.contains(&site.package),
+                memo: options.memo,
+            };
+            match compile_hook(loader, from_dir, &site.package, hook_options).and_then(
                 |(loaded, hook)| {
                     output
-                        .add(&hook, &loaded, expose_service)
+                        .add(&hook, &loaded, hook_options)
                         .map_err(|error| vec![error])
                 },
             ) {
@@ -237,6 +243,14 @@ pub fn transform_with_options(
     if edits.is_empty() {
         return TransformOutput::unchanged(source, diagnostics);
     }
+    let hook_functions = match options.hook_strategy {
+        HookStrategy::CallSite => {
+            let mut names: Vec<String> = hooks.values().flatten().cloned().collect();
+            names.sort();
+            names
+        }
+        HookStrategy::Shared => Vec::new(),
+    };
     let (block, hook_modules) = output.finish();
     edits.push(Edit {
         span: Span::empty(insertion_point(program)),
@@ -249,6 +263,7 @@ pub fn transform_with_options(
         map: Some(map),
         diagnostics,
         hooks: hook_modules,
+        hook_functions,
     }
 }
 
@@ -276,7 +291,7 @@ impl<'l> HookOutput<'l> {
         &mut self,
         hook: &GeneratedHook,
         loaded: &LoadedMachine,
-        expose_service: bool,
+        options: HookOptions,
     ) -> Result<String, Diagnostic> {
         match self {
             Self::CallSite(inliner) => {
@@ -287,7 +302,7 @@ impl<'l> HookOutput<'l> {
                     .unwrap_or(Path::new("."));
                 inliner.add(hook, machine_dir)
             }
-            Self::Shared(shared) => shared.add(hook, loaded, expose_service),
+            Self::Shared(shared) => shared.add(hook, loaded, options),
         }
     }
 
@@ -303,13 +318,13 @@ fn compile_hook(
     loader: &MachineLoader,
     from_dir: &Path,
     package: &str,
-    expose_service: bool,
+    options: HookOptions,
 ) -> Result<(LoadedMachine, GeneratedHook), Vec<Diagnostic>> {
     let loaded = loader
         .load(from_dir, package)
         .map_err(|error| vec![error])?;
     let ir = build_machine_ir(&loaded)?;
-    let hook = generate_hook_with(&loaded, &ir, expose_service)?;
+    let hook = generate_hook_with(&loaded, &ir, options)?;
     Ok((loaded, hook))
 }
 
