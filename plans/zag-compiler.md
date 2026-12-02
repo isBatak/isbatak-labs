@@ -8,7 +8,7 @@ A Rust compiler that turns Zag machines used from React into specialised inline 
 | Package / app              | Path                    | Holds                                                                                |
 | -------------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
 | `@isbatak/zag-compiler`    | `packages/zag/compiler` | Rust crates (core, napi, wasm), npm binding with per-platform binaries, unplugin     |
-| `zag-bench` (private)      | `apps/zag-bench`        | Vite fixtures app in 4 build variants, Playwright runner, Vitest micro bench, report |
+| `zag-bench` (private)      | `apps/zag-bench`        | Vite fixtures app in 8 build variants, Playwright runner, Vitest micro bench, report |
 | `zag-playground` (private) | `apps/zag-playground`   | Standalone Vite playground on the wasm build                                         |
 
 Layout follows Panda's split: `@pandacss/compiler` (OXC crate shipped through napi-rs, one native package per platform,
@@ -61,10 +61,30 @@ Ark components work with no change to user code.
 
 ### Compilation
 
-- **Phase 1, machine to hook.** Machine plus `connect` become one specialised React hook per call site: a `useState` per
-  bindable, a switch-based `send`, effects and `watch`/`track` inlined, and no service, scope or scheduler objects.
-  Machine implementations (actions, guards, effects) are inlined, with `context.set("x", v)` rewritten to the matching
-  setter.
+- **Phase 1, machine to hook.** Machine plus `connect` become one specialised React hook: a `useState` per bindable, a
+  switch-based `send`, effects and `watch`/`track` inlined, and no service, scope or scheduler objects. Machine
+  implementations (actions, guards, effects) are inlined, with `context.set("x", v)` rewritten to the matching setter.
+- **Hook strategy, both implemented and compared.** The `hookStrategy` option picks where generated hooks live:
+  - `"call-site"`: each module that pairs a machine gets its own generated hook (what M1 and M2 built).
+  - `"shared"`: one hook module per machine and specialisation key, served as a virtual module such as
+    `\0zag:hook/tabs?spec=<hash>`. Every call site with the same key imports it, so a machine ships once per distinct
+    specialisation. Without literal props (every Ark site) the key is just the machine.
+
+  Both strategies stay supported, tested and benchmarked through M3. The M2 baseline showed per-call-site hooks cost
+  28.3 kB gzip over runtime, so the choice is made from the M3 numbers by the user. The loop must not pick a strategy,
+  change the default or remove either one.
+
+- **Memoisation mode, both implemented and compared.** The `memo` option says who memoises the generated hook:
+  - `"manual"`: the hook memoises itself (`useMemo` for `scope` and similar values, the lazy `useState` factory that
+    keeps machine functions stable). Needed when React Compiler does not run afterwards.
+  - `"compiler"`: for builds where React Compiler runs after us. The hook emits plain expressions and closures and lets
+    React Compiler memoise them, so there is no `useMemo`, `useCallback` or `useState` factory used only for identity.
+    Hooks that carry meaning stay: `useState` per bindable, the `useRef` mirrors for Event-phase reads, effects, `useId`
+    and `flushSync`.
+  - In `"compiler"` mode a React Compiler bailout on our output would leave it unmemoised, so it is always an error,
+    whatever `panicThreshold` says.
+  - Like the hook strategy, both modes stay through M3 and the user picks from the numbers. The loop must not pick a
+    mode or remove one.
 - **Phase 2, prop-getter inlining.** `{...api.getXProps(args)}` is inlined into the JSX only when `api` is local to the
   component: used only in its JSX and handlers, and never passed to children, context or hooks. Otherwise that component
   keeps the Phase 1 hook.
@@ -129,7 +149,10 @@ Uses React Compiler's model.
 
 ### Benchmark
 
-- 4 build variants of the same fixtures: runtime, RC only, zag only, zag + RC.
+- 8 build variants of the same fixtures: runtime, RC only, zag (`"call-site"`), zag + RC, zag-shared (`"shared"`),
+  zag-shared + RC, and the two RC variants again with `memo: "compiler"` (zag-rc-nomemo, zag-shared-rc-nomemo). The
+  first four keep their names so results stay comparable with earlier runs. Every variant without `-nomemo` uses
+  `memo: "manual"`.
 - Browser suite: Playwright on Chromium drives fixed scripts (mount, N keyboard and click interactions). It records
   scripting time, React Profiler commit durations, render counts and heap.
 - Micro suite: Vitest bench in Node for pure transition cost.
@@ -140,7 +163,7 @@ Uses React Compiler's model.
     open from the list.
   - Unrelated parent re-renders stress memoisation.
   - Built twice: with raw Zag hooks (`useMachine` + `connect` in user code) and with Ark components. Both builds run in
-    all 4 variants.
+    every variant.
   - M1 runs the tabs, popover and tooltip parts.
 - `pnpm bench` builds the variants, runs N iterations per scenario, and writes JSON plus a static HTML report with
   median, p95, confidence intervals and charts. Runs locally only; a CI job may come later.
@@ -421,7 +444,7 @@ Run these after every todo item, and fix everything they report before ticking t
 - At the root, on the files you changed: `pnpm exec oxlint <files>`, then `pnpm exec oxfmt <files>`.
 - Once the differential tests exist, they must pass for every machine compiled so far, both raw and Ark.
 - Once the React Compiler test exists, it must pass: our output compiles with no React Compiler bailouts.
-- Once `apps/zag-bench` exists: `pnpm build` there must build all 4 variants.
+- Once `apps/zag-bench` exists: `pnpm build` there must build every variant.
 - Before the commit, run `pnpm test` at the root once.
 
 Wasm items are marked **[wasm]**. They need `rustup` with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
@@ -540,7 +563,8 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       cause before changing anything. Measured, and the machine functions now sit in one lazy `useState` factory that
       React Compiler memoises as one closure: zag-rc 124.2 → 121.6 kB gzip. See the progress notes.
 - [ ] zag-rc gzip no bigger than rc (121.6 vs 116.6 kB), with the compiled micro transition still no slower than the
-      runtime for every machine and every differential and React Compiler test passing. Blocked: see the progress notes.
+      runtime for every machine and every differential and React Compiler test passing. Blocked under `"call-site"`: see
+      the progress notes. Retried under `"shared"` by the M3 strategy items.
 - [x] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
       first run; if one is, measure the cause and fix it in the compiler. Mount heap was worse; fixed by folding `send`
       and machine-only refs into the machine factory. See the progress notes.
@@ -560,6 +584,24 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 
 ### M3: Phase 2 and specialisation, raw Zag and Ark
 
+Every M3 item must work, and be tested, under both `hookStrategy` values and both `memo` modes. Under `"shared"`,
+literal-prop specialisation becomes part of the virtual module's key.
+
+- [ ] `hookStrategy` option (`"call-site" | "shared"`, default `"call-site"`) in core, the napi binding and the Vite
+      plugin. `"shared"` emits each generated hook once per machine and specialisation key as a virtual module (Vite
+      `resolveId`/`load`), with source maps, and every matching call site imports it. Insta snapshots for both
+- [ ] Differential tests, Vite build tests and the React Compiler test run under both strategies for every machine, raw
+      and Ark
+- [ ] `memo` option (`"manual" | "compiler"`, default `"manual"`) in core, the napi binding and the Vite plugin.
+      `"compiler"` drops `useMemo`, `useCallback` and identity-only `useState` factories and keeps hooks that carry
+      meaning. A React Compiler bailout in this mode is always an error. Insta snapshots for both modes
+- [ ] Differential tests run the `memo: "compiler"` output after React Compiler, for every machine, raw and Ark, under
+      both strategies
+- [ ] `apps/zag-bench`: add the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo variants; bundle size,
+      browser and micro suites cover all 8
+- [ ] Run `pnpm bench` and record "M3, strategy comparison" under Results: every metric for both strategies and both
+      memo modes against the M2 baseline, plus where each one wins. Retry the blocked zag-rc size target under
+      `"shared"` and tick it if zag-shared-rc gzip is no bigger than rc
 - [ ] Escape analysis for `api` in one component, with diagnostics on escape
 - [ ] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
 - [ ] Literal-prop specialisation: fold guards, remove dead branches, events and handlers
@@ -570,7 +612,8 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [ ] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine
 - [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
-- [ ] Run `pnpm bench` and record the numbers against the M2 baseline
+- [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the strategy comparison, for both strategies,
+      with a per-metric summary of which strategy and memo mode win. Leave both choices to the user
 
 ### Later
 
