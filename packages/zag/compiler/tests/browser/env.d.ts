@@ -6,3 +6,5 @@ declare module "*?zag=compiled" {
 declare var __zagCompiledModules: Set<string> | undefined
 
 declare var __zagHookModules: Set<string> | undefined
+
+declare var __zagReactCompiledModules: Set<string> | undefined

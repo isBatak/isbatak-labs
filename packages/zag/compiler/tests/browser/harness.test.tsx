@@ -38,6 +38,16 @@ test("the compiled variant imports a shared hook module only under hookStrategy 
   )
 })
 
+test("React Compiler runs on the compiled variant and its hook modules only under memo compiler", () => {
+  const compiled = [...(globalThis.__zagReactCompiledModules ?? [])]
+  if (inject("memo") === "manual") {
+    expect(compiled).toEqual([])
+    return
+  }
+  expect(compiled).toContain("tabs.tsx")
+  expect(compiled.includes("zag:hook/tabs.js")).toBe(inject("hookStrategy") === "shared")
+})
+
 test("runtime and compiled tabs match on mount, click and arrow keys", async () => {
   const snapshots = await expectParity(tabs, {}, [
     { name: "click B", run: () => userEvent.click(page.getByRole("tab", { name: "B" })) },

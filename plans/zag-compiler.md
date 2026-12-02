@@ -595,7 +595,7 @@ literal-prop specialisation becomes part of the virtual module's key.
 - [x] `memo` option (`"manual" | "compiler"`, default `"manual"`) in core, the napi binding and the Vite plugin.
       `"compiler"` drops `useMemo`, `useCallback` and identity-only `useState` factories and keeps hooks that carry
       meaning. A React Compiler bailout in this mode is always an error. Insta snapshots for both modes
-- [ ] Differential tests run the `memo: "compiler"` output after React Compiler, for every machine, raw and Ark, under
+- [x] Differential tests run the `memo: "compiler"` output after React Compiler, for every machine, raw and Ark, under
       both strategies
 - [ ] `apps/zag-bench`: add the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo variants; bundle size,
       browser and micro suites cover all 8

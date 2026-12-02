@@ -1836,3 +1836,41 @@
 - Counts: cargo 102 tests, node 353, browser 405 per strategy (1163 in the package).
 - Next item: differential tests run the memo "compiler" output after React Compiler, for every machine, raw and Ark,
   under both strategies.
+
+## Iteration 53: differential tests on memo "compiler" output after React Compiler (done)
+
+- No compiler change was needed: every differential test (raw and Ark, all 11 machines plus presence, collapsible and
+  ark-caliper) matches the runtime under memo "compiler" after React Compiler, under both strategies.
+- vitest.config.mts: the browser projects are now `strategy x memo`, four of them, named
+  `browser (<call-site|shared>, memo <manual|compiler>)` (run one with `--project "browser (shared, memo compiler)"`).
+  `provide: { hookStrategy, memo }` (ProvidedContext gains `memo`). compiledVariant(hookStrategy, memo) returns
+  `[variant, memoCheck]` under manual and `[variant, zag-compiler:react-compiler, memoCheck]` under compiler, where
+  memoCheck is the plugin's own post `zag-compiler:memo-check` from the same `zagCompiler.vite(...)` call (it shares
+  the generatedHooks map with the transform the variant delegates to), so a generated hook React Compiler did not
+  memoise fails the module load exactly as in a real build.
+- The React Compiler step (pre, after the variant): `transformSync` from oxc-transform-react with `jsx: "preserve"`,
+  `lang` from the extension, `sourcemap: true`, `sources: [path]` (replaces RC's default node_modules skip). It runs on
+  `?zag=compiled` app modules and `\0zag:hook/` modules with panicThreshold "all_errors" + reportDiagnostics (any
+  error fails the load), and on node_modules modules ONLY when the zag transform rewrote them (a `rewritten` Set
+  filled by the variant), with panicThreshold "none" and no diagnostics. Why: Ark's own components (menu parts,
+  factory.js, create-context.js, compose-refs.js) and Ark's own code inside use-presence.js / use-collapsible.js bail
+  under all_errors ("Cannot access refs during render", "Hooks may not be referenced as normal values", ...). That
+  is Ark, not our output (react-compiler.test.ts already proves the presence/collapsible errors all start inside Ark's
+  hook), and a real `@vitejs/plugin-react` set up to compile Ark would use the default panicThreshold "none". The
+  memo check is what guarantees our generated hooks in those files were compiled. Ark modules zag did not rewrite are
+  left alone, as with plugin-react's default node_modules exclude; this is the configuration the zag-rc-nomemo
+  (call-site) bench variant needs (see iteration 52).
+- `react/compiler-runtime` must be in the browser projects' optimizeDeps.include. Without it Vite discovers it mid
+  run, re-optimises, and the page ends up with two Reacts ("Cannot read properties of null (reading
+  'useMemoCache')").
+- harness.test.tsx: a `globalThis.__zagReactCompiledModules` marker (appended by the RC step) must be empty under
+  manual, contain "tabs.tsx" under compiler, and contain "zag:hook/tabs.js" exactly under shared + compiler.
+- Counts: node 353, browser 406 per project x 4, 1977 in the package. A whole-package run takes ~6 minutes.
+- Flake seen once (first full run of the two compiler projects): browser (call-site, memo compiler) ark-menu "ark
+  nested menu > clicking a trigger item opens the submenu, and typeahead stays in it" differed from the runtime.
+  It passed 3/3 alone, 3/3 with the menu files under both call-site projects, and in the next full package run (all
+  four projects). Same slow-click-under-load family as iterations 50 and 52. If it recurs, capture the diff before
+  assuming codegen.
+- Next item: `apps/zag-bench` variants zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo. For the
+  call-site nomemo variant, plugin-react must compile the Ark modules that contain generated hooks (include them, RC
+  `sources`, panicThreshold "none" for Ark), mirroring the React Compiler step above.
