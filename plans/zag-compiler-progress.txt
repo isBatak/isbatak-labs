@@ -1911,3 +1911,31 @@
   (Ark and dashboards included) with identical event counts. beforeAll timeout 480 s; the unit project takes ~75 s.
 - Next item: run `pnpm bench` and record "M3, strategy comparison". Micro now has 8 x 8 benches, so expect it to take
   ~4x longer than in M2.
+
+## Iteration 55: `pnpm bench`, M3 strategy comparison (done)
+
+- No code change. `pnpm build:native`, then the bench in apps/zag-bench with the defaults (10 iterations, count 20,
+  rounds 10), all 8 variants. Numbers and "where each one wins" are in plans/zag-compiler.md under "M3, strategy
+  comparison".
+- TIMING GOTCHA: with 8 variants one full iteration takes ~11.5 min (dashboards ~5 min of it), so a single `pnpm bench`
+  needs ~2 h plus micro and is killed by the 2 h background-task limit (and a detached nohup run was refused by the
+  permission classifier). Split it instead, sequentially, never concurrently:
+  1. `pnpm bench --skip-micro --fixture dashboard-raw --fixture dashboard-ark --out results/m3-dashboards` (~55 min,
+     builds every variant)
+  2. `pnpm bench --skip-build --fixture tabs-raw --fixture tabs-ark --fixture popover-raw --fixture popover-ark
+     --fixture tooltip-raw --fixture tooltip-ark --out results/m3-single` (~60 min, includes micro, ~1.5 min of it).
+  Both bench.json files carry the same bundle sizes. The tables came from a throwaway script over
+  `report.bundles/browser/renderCounts/micro` in both files; results/ is not committed.
+- Findings: `"shared"` is the strategy to default to once M3 settles. Same interaction, commit, heap and render
+  numbers as call-site, 22.9 kB (zag) / 25.6 kB (zag-rc) less gzip, and the fastest mount on every single-machine
+  fixture; the M2 dashboard-ark mount regression is gone under shared.
+- The blocked M2 size target was retried: zag-shared-rc 187.9 vs rc 165.3 kB gzip. Still blocked (22.6 kB over). The
+  remaining gap is React Compiler output over the generated hooks plus generated hooks being bigger than machine +
+  connect; Phase 2 inlining and literal-prop specialisation are the remaining levers.
+- `memo: "compiler"` buys nothing measurable at runtime and costs bundle (+41.4 kB call-site, +15.3 kB shared), mount
+  (0.8–2.7 ms over zag-rc) and heap. Under call-site the main cost is RC compiling Ark's inlined hooks (27 vs 14
+  memoised hooks) with one cache slot per closure. Keep "manual" as the default.
+- Unexplained: dashboard-ark zag-shared-rc interaction render count 18769 vs 19313–19322 in the other RC variants.
+  Probably dashboard script timing (tooltip delays, pointer intent); check if it repeats in the next bench run.
+- tabs-ark runtime/zag/shared render counts are 8449 this run (8424 in M2): the known tabs harness noise.
+- Next item: "Escape analysis for `api` in one component, with diagnostics on escape".
