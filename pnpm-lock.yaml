@@ -950,6 +950,46 @@ importers:
         specifier: 0.4.0
         version: 0.4.0(supports-color@10.2.2)
 
+  apps/zag-bench:
+    dependencies:
+      '@zag-js/react':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@zag-js/tabs':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@isbatak/zag-compiler':
+        specifier: workspace:*
+        version: link:../../packages/zag/compiler
+      '@types/node':
+        specifier: 'catalog:'
+        version: 25.9.5
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.3.0(oxc-transform-react@0.156.0)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      oxc-transform-react:
+        specifier: 'catalog:'
+        version: 0.156.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@types/node@25.9.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(jsdom@30.1.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+
   packages/ark/caliper:
     dependencies:
       '@isbatak/ark-kit':

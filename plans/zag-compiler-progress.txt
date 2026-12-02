@@ -848,3 +848,31 @@
 - react-compiler.test.ts pinned fixture list now includes tooltip-controlled.tsx and tooltip.tsx; both compile with no
   bailouts. Ark marker set for ark-tooltip.test.tsx: use-presence.js + use-tooltip.js.
 - Next item: `apps/zag-bench`.
+
+## Iteration 27: apps/zag-bench with 4 build variants (done)
+
+- New private app `zag-bench` (apps/zag-bench). `src/variants.ts` is the single source: `variants` = runtime, rc,
+  zag, zag-rc; `variantPlugins(variant)` adds `zagCompiler({ panicThreshold: "all" })` for zag/zag-rc and
+  `react({ compiler: { panicThreshold: "all_errors" } })` for rc/zag-rc (plain `react()` otherwise). React Compiler keeps
+  its default `sources`, so it skips node_modules: Ark's own usePresence would fail "all_errors" (iteration 20), and
+  the zag-rc variant still compiles Ark's hooks with zag (zag's filter includes handled packages in node_modules).
+- vite.config.ts selects the variant by `mode` ("development" → runtime, so plain `pnpm dev` works; any unknown mode,
+  including Vite's default "production", throws). `build.outDir` is `dist/<variant>`. `__VARIANT__` is a define; the
+  entry writes it to `document.documentElement.dataset.variant` for the Playwright runner to assert.
+- `pnpm build` = `node scripts/build.ts`: Vite's `build({ root, mode })` for each variant in turn.
+- vitest.config.ts is separate on purpose: Vitest loads vite.config.ts with mode "test" otherwise, which throws.
+- tests/variants.test.ts builds each variant in memory (`write: false`, `minify: false`) and asserts: no zag or
+  React Compiler diagnostics (onLog filtered to `zag-compiler` / `vite:react-compiler`; an onLog override also sees the
+  MODULE_LEVEL_DIRECTIVE "use client" warnings Vite normally hides, so do not collect every warn), `function
+  useTabsMachine(` iff zag, `function useMachine(` iff not, and `import_compiler_runtime.c)(` iff React Compiler.
+  Do not use the `react.memo_cache_sentinel` string as the RC marker: react-dom's bundle contains it in every variant.
+- src/app.tsx is a placeholder raw tabs component so every variant has a call site; the next item (fixtures) replaces
+  it with tabs/popover/tooltip raw + Ark and the unrelated parent re-renders. Add @zag-js/popover, @zag-js/tooltip and
+  @ark-ui/react to the app's dependencies then (zag's config hook reads the app's package.json for handled packages).
+- The app needs the native binding at packages/zag/compiler/zag-compiler.<platform>-<arch>.node (gitignored). The
+  compiler package has no `build` script, so turbo does not build it before zag-bench; a fresh clone must run
+  `pnpm build:native` in packages/zag/compiler first. Root `pnpm test` runs the compiler's `build:native --debug`
+  concurrently with zag-bench; it passed, but if a flaky dlopen shows up there, that race is the suspect.
+- First sizes (raw tabs only, default minified build): runtime 244K, rc 244K, zag 232K, zag-rc 236K (raw JS,
+  not gzip; the bundle-size item measures gzip properly).
+- README `## Map` has an `apps/zag-bench` line.
