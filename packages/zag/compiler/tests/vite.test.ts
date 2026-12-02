@@ -581,6 +581,66 @@ test("compiles Ark's useToggleGroup in a Vite build under panicThreshold all", a
   expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
 })
 
+const dialogApp = `import * as dialog from "@zag-js/dialog";
+import { normalizeProps, Portal, useMachine } from "@zag-js/react";
+
+export function Dialog() {
+  const service = useMachine(dialog.machine, { id: "d" });
+  const api = dialog.connect(service, normalizeProps);
+  return (
+    <>
+      <button {...api.getTriggerProps()}>Open</button>
+      <Portal>
+        <div {...api.getBackdropProps()} />
+        <div {...api.getPositionerProps()}>
+          <div {...api.getContentProps()}>
+            <h2 {...api.getTitleProps()}>Title</h2>
+            <button {...api.getCloseTriggerProps()}>Close</button>
+          </div>
+        </div>
+      </Portal>
+    </>
+  );
+}
+`
+
+test("compiles a raw dialog call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(dialogApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useDialogMachine(")
+  expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
+})
+
+const arkDialogApp = `import { Dialog } from "@ark-ui/react/dialog";
+import { Portal } from "@ark-ui/react/portal";
+
+export function App() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger>Open</Dialog.Trigger>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner>
+          <Dialog.Content>
+            <Dialog.Title>Title</Dialog.Title>
+            <Dialog.CloseTrigger>Close</Dialog.CloseTrigger>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  );
+}
+`
+
+test("compiles Ark's useDialog in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkDialogApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useDialogMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

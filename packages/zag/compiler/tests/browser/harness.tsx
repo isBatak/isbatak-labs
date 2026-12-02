@@ -73,11 +73,22 @@ const serializeElement = (element: Element, depth: number): string => {
   return [`${indent}<${open}>`, ...children, `${indent}</${element.localName}>`].join("\n")
 }
 
+const serializeAttributes = (element: Element) =>
+  [
+    element.localName,
+    ...Array.from(element.attributes)
+      .map((attribute) => `${attribute.name}="${attribute.value}"`)
+      .sort(),
+  ].join(" ")
+
 const serializeBody = () =>
-  Array.from(document.body.children)
-    .filter((element) => element.localName !== "script" && element.localName !== "style")
-    .map((element) => serializeElement(element, 0))
-    .join("\n")
+  [
+    `[${serializeAttributes(document.documentElement)}]`,
+    `[${serializeAttributes(document.body)}]`,
+    ...Array.from(document.body.children)
+      .filter((element) => element.localName !== "script" && element.localName !== "style")
+      .map((element) => serializeElement(element, 0)),
+  ].join("\n")
 
 const resetFocus = () => {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur()

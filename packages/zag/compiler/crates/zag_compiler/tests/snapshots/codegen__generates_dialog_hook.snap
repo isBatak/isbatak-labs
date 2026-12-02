@@ -1,0 +1,607 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: "generate(\"@zag-js/dialog\")"
+---
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact, isEqual } from "@zag-js/utils";
+import { ariaHidden } from "@zag-js/aria-hidden";
+import { trackDismissableElement, getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable";
+import { getInitialFocus, raf, dataAttr } from "@zag-js/dom-query";
+import { trapFocus } from "@zag-js/focus-trap";
+import { preventBodyScroll } from "@zag-js/remove-scroll";
+import * as dom from "<@zag-js/dialog>/dist/dialog.dom.mjs";
+import { parts } from "<@zag-js/dialog>/dist/dialog.anatomy.mjs";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function reconcileEffects(getEffects) {
+	const stale = [];
+	for (const record of getEffects()) {
+		if (!record.deps) continue;
+		const next = record.deps.map((dep) => dep());
+		if (!next.some((value, index) => !isEqual(record.values[index], value))) continue;
+		record.values = next;
+		if (record.pending) continue;
+		record.pending = true;
+		stale.push(record);
+	}
+	if (stale.length === 0) return;
+	queueMicrotask(() => {
+		for (const record of stale) {
+			record.pending = false;
+			if (!getEffects().has(record)) continue;
+			record.cleanup?.("restart");
+			const cleanup = record.setup();
+			record.cleanup = typeof cleanup === "function" ? cleanup : undefined;
+		}
+	});
+}
+function machineProps({ props, scope }) {
+	const alertDialog = props.role === "alertdialog";
+	const initialFocusEl = alertDialog ? () => dom.getCloseTriggerEl(scope) : void 0;
+	const modal = typeof props.modal === "boolean" ? props.modal : true;
+	return {
+		role: "dialog",
+		modal,
+		trapFocus: modal,
+		preventScroll: modal,
+		closeOnInteractOutside: modal && !alertDialog,
+		closeOnEscape: true,
+		restoreFocus: true,
+		initialFocusEl,
+		...props
+	};
+}
+export function useDialogMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
+	const [contextLayer, setContextLayerState] = useState(() => null);
+	const contextLayerRef = useRef(contextLayer);
+	const [contextRendered, setContextRenderedState] = useState(() => ({
+		title: true,
+		description: true
+	}));
+	const contextRenderedRef = useRef(contextRendered);
+	const contextTriggerValueProp = props2.triggerValue;
+	const [contextTriggerValueState, setContextTriggerValueState] = useState(() => contextTriggerValueProp ?? props2.defaultTriggerValue ?? null);
+	const contextTriggerValue = contextTriggerValueProp !== undefined ? contextTriggerValueProp : contextTriggerValueState;
+	const contextTriggerValueRef = useRef(contextTriggerValue);
+	const [initialMachineState] = useState(() => {
+		const open = props2.open || props2.defaultOpen;
+		return open ? "open" : "closed";
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const [[send, setTriggerValue, startMachine, trackEffect, markTracked, reconcileMachineEffects]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const effectsRef = { current: new Set() };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key = event2.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event2);
+			});
+		};
+		const setContextLayer = (next) => {
+			const value2 = typeof next === "function" ? next(contextLayerRef.current) : next;
+			setContextLayerState(value2);
+		};
+		const setContextRendered = (next) => {
+			const value2 = typeof next === "function" ? next(contextRenderedRef.current) : next;
+			setContextRenderedState(value2);
+		};
+		const setContextTriggerValue = (next) => {
+			const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
+			if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
+			if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
+				const onTriggerValueChange = propsRef.current.onTriggerValueChange;
+				if (!onTriggerValueChange) return;
+				const triggerElement = dom.getActiveTriggerEl(scopeRef.current, value);
+				onTriggerValueChange({
+					value,
+					triggerElement
+				});
+			})(value2, contextTriggerValueRef.current);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const startWatchEffect = (path, effect) => {
+			const cleanup = effect.setup();
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined,
+				deps: effect.deps,
+				setup: effect.setup,
+				values: effect.deps.map((dep) => dep()),
+				pending: false
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const isOpenControlledGuard = () => propsRef.current.open != void 0;
+		const setInitialFocus = () => {
+			if (propsRef.current.trapFocus) return;
+			raf(() => {
+				const element = getInitialFocus({
+					root: dom.getContentEl(scopeRef.current),
+					getInitialEl: propsRef.current.initialFocusEl
+				});
+				element?.focus({ preventScroll: true });
+			});
+		};
+		const checkRenderedElements = () => {
+			raf(() => {
+				setContextRendered({
+					title: !!dom.getTitleEl(scopeRef.current),
+					description: !!dom.getDescriptionEl(scopeRef.current)
+				});
+			});
+		};
+		const invokeOnClose = () => {
+			propsRef.current.onOpenChange?.({ open: false });
+		};
+		const invokeOnOpen = () => {
+			propsRef.current.onOpenChange?.({ open: true });
+		};
+		const setTriggerValue = (event) => {
+			if (event.value === void 0) return;
+			setContextTriggerValue(event.value);
+		};
+		const toggleVisibility = (event) => {
+			send({
+				type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+				previousEvent: event
+			});
+		};
+		const trackDismissableElementEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				const getContentEl2 = () => dom.getContentEl(scopeRef.current);
+				return trackDismissableElement(getContentEl2, {
+					type: "dialog",
+					defer: true,
+					pointerBlocking: propsRef.current.modal,
+					onLayerChange(layer) {
+						setContextLayer(layer);
+					},
+					exclude: [dom.getTriggerEl(scopeRef.current), ...dom.getTriggerEls(scopeRef.current)].filter(Boolean),
+					onInteractOutside(event) {
+						propsRef.current.onInteractOutside?.(event);
+						if (!propsRef.current.closeOnInteractOutside) {
+							event.preventDefault();
+						}
+					},
+					persistentElements: propsRef.current.persistentElements,
+					onFocusOutside: propsRef.current.onFocusOutside,
+					onPointerDownOutside: propsRef.current.onPointerDownOutside,
+					onRequestDismiss: propsRef.current.onRequestDismiss,
+					onEscapeKeyDown(event) {
+						propsRef.current.onEscapeKeyDown?.(event);
+						if (!propsRef.current.closeOnEscape) {
+							event.preventDefault();
+						}
+					},
+					onDismiss() {
+						send({
+							type: "CLOSE",
+							src: "interact-outside"
+						});
+					}
+				});
+			}
+		});
+		const preventScrollEffect = () => ({
+			deps: [() => propsRef.current.preventScroll],
+			setup: () => {
+				if (!propsRef.current.preventScroll) return;
+				return preventBodyScroll(scopeRef.current.getDoc());
+			}
+		});
+		const trapFocusEffect = () => ({
+			deps: [() => propsRef.current.trapFocus],
+			setup: () => {
+				if (!propsRef.current.trapFocus) return;
+				const contentEl = () => dom.getContentEl(scopeRef.current);
+				const destroy = trapFocus(contentEl, {
+					preventScroll: true,
+					returnFocusOnDeactivate: !!propsRef.current.restoreFocus,
+					initialFocus: () => getInitialFocus({
+						root: dom.getContentEl(scopeRef.current),
+						getInitialEl: propsRef.current.initialFocusEl
+					}),
+					setReturnFocus: (el) => {
+						const finalFocusEl = propsRef.current.finalFocusEl?.();
+						if (finalFocusEl) return finalFocusEl;
+						const triggerValue = contextTriggerValueRef.current;
+						if (triggerValue) {
+							const activeTriggerEl = dom.getActiveTriggerEl(scopeRef.current, triggerValue);
+							if (activeTriggerEl) return activeTriggerEl;
+						}
+						const fallbackTrigger = dom.getTriggerEls(scopeRef.current)[0];
+						if (fallbackTrigger) return fallbackTrigger;
+						return el;
+					},
+					getShadowRoot: true
+				});
+				return () => destroy({ returnFocus: !!propsRef.current.restoreFocus && !!propsRef.current.trapFocus });
+			}
+		});
+		const hideContentBelowEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				if (!propsRef.current.modal) return;
+				const getElements = () => [dom.getContentEl(scopeRef.current)];
+				return ariaHidden(getElements, { defer: true });
+			}
+		});
+		const enterState = (machineStateName) => {
+			switch (machineStateName) {
+				case "open": {
+					checkRenderedElements();
+					setInitialFocus();
+					break;
+				}
+			}
+		};
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "open": {
+					startWatchEffect("open", trackDismissableElementEffect());
+					startWatchEffect("open", trapFocusEffect());
+					startWatchEffect("open", preventScrollEffect());
+					startWatchEffect("open", hideContentBelowEffect());
+					break;
+				}
+			}
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "open": {
+					switch (event2.type) {
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+							});
+							return;
+						}
+						case "TOGGLE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+							});
+							return;
+						}
+						case "TRIGGER_VALUE.SET": {
+							setTriggerValue(eventRef.current);
+							return;
+						}
+					}
+					break;
+				}
+				case "closed": {
+					switch (event2.type) {
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								startWatchEffect("open", trackDismissableElementEffect());
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								checkRenderedElements();
+								setInitialFocus();
+							});
+							return;
+						}
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								startWatchEffect("open", trackDismissableElementEffect());
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								checkRenderedElements();
+								setInitialFocus();
+							});
+							return;
+						}
+						case "TOGGLE": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								startWatchEffect("open", trackDismissableElementEffect());
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								checkRenderedElements();
+								setInitialFocus();
+							});
+							return;
+						}
+						case "TRIGGER_VALUE.SET": {
+							setTriggerValue(eventRef.current);
+							return;
+						}
+					}
+					break;
+				}
+			}
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+				enterState(initial);
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			toggleVisibility(eventRef.current);
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		const reconcileMachineEffects = () => {
+			if (statusRef.current !== 1) return;
+			reconcileEffects(() => effectsRef.current);
+		};
+		return [
+			send,
+			setTriggerValue,
+			startMachine,
+			trackEffect,
+			markTracked,
+			reconcileMachineEffects
+		];
+	});
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		scopeRef.current = scope;
+		contextLayerRef.current = contextLayer;
+		contextRenderedRef.current = contextRendered;
+		contextTriggerValueRef.current = contextTriggerValue;
+		machineStateRef.current = machineState;
+	});
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props2.open]);
+	useEffect(markTracked, []);
+	useEffect(reconcileMachineEffects);
+	const ariaLabel = props2["aria-label"];
+	const open = machineState === "open";
+	const triggerValue = contextTriggerValue;
+	const layer = contextLayer;
+	function getTriggerState(props = {}) {
+		const { value } = props;
+		const current = value == null ? false : triggerValue === value;
+		return {
+			value,
+			current,
+			open: value == null ? open : open && current
+		};
+	}
+	function getBackdropState() {
+		return {
+			open,
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested
+		};
+	}
+	function getPositionerState() {
+		return {
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested
+		};
+	}
+	function getContentState() {
+		return {
+			open,
+			modal: props2.modal,
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested
+		};
+	}
+	return {
+		open,
+		setOpen(nextOpen) {
+			send({
+				type: nextOpen ? "OPEN" : "CLOSE",
+				replaces: "open"
+			});
+		},
+		triggerValue,
+		setTriggerValue(value) {
+			send({
+				type: "TRIGGER_VALUE.SET",
+				value
+			});
+		},
+		getTriggerState,
+		getTriggerProps(props = {}) {
+			const { value } = props;
+			const triggerState = getTriggerState(props);
+			const { current } = triggerState;
+			return normalize.button({
+				...parts.trigger.attrs(scope.id),
+				dir: props2.dir,
+				id: dom.getTriggerId(scope, value),
+				"data-value": value,
+				"aria-haspopup": "dialog",
+				type: "button",
+				"aria-expanded": triggerState.open,
+				"data-state": open ? "open" : "closed",
+				"aria-controls": dom.getContentId(scope),
+				"data-current": dataAttr(current),
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					const shouldSwitch = open && value != null && !current;
+					send({
+						type: shouldSwitch ? "TRIGGER_VALUE.SET" : "TOGGLE",
+						value
+					});
+				}
+			});
+		},
+		getBackdropState,
+		getBackdropProps() {
+			const backdropState = getBackdropState();
+			return normalize.element({
+				...parts.backdrop.attrs(scope.id),
+				dir: props2.dir,
+				hidden: !backdropState.open,
+				"data-state": backdropState.open ? "open" : "closed",
+				...getDismissableLayerAttrs(layer),
+				style: getDismissableLayerStyle(layer, { zIndex: true })
+			});
+		},
+		getPositionerState,
+		getPositionerProps() {
+			return normalize.element({
+				...parts.positioner.attrs(scope.id),
+				dir: props2.dir,
+				...getDismissableLayerAttrs(layer),
+				style: {
+					...getDismissableLayerStyle(layer, { zIndex: true }),
+					pointerEvents: !open || !props2.modal ? "none" : void 0
+				}
+			});
+		},
+		getContentState,
+		getContentProps() {
+			const rendered = contextRendered;
+			const contentState = getContentState();
+			return normalize.element({
+				...parts.content.attrs(scope.id),
+				dir: props2.dir,
+				role: props2.role,
+				hidden: !contentState.open,
+				id: dom.getContentId(scope),
+				tabIndex: -1,
+				"data-state": contentState.open ? "open" : "closed",
+				"aria-modal": contentState.modal,
+				"aria-label": ariaLabel || void 0,
+				"aria-labelledby": ariaLabel || !rendered.title ? void 0 : dom.getTitleId(scope),
+				"aria-describedby": rendered.description ? dom.getDescriptionId(scope) : void 0,
+				...getDismissableLayerAttrs(layer),
+				style: getDismissableLayerStyle(layer, { pointerEvents: true })
+			});
+		},
+		getTitleProps() {
+			return normalize.element({
+				...parts.title.attrs(scope.id),
+				dir: props2.dir,
+				id: dom.getTitleId(scope)
+			});
+		},
+		getDescriptionProps() {
+			return normalize.element({
+				...parts.description.attrs(scope.id),
+				dir: props2.dir,
+				id: dom.getDescriptionId(scope)
+			});
+		},
+		getCloseTriggerProps() {
+			return normalize.button({
+				...parts.closeTrigger.attrs(scope.id),
+				dir: props2.dir,
+				type: "button",
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					event.stopPropagation();
+					send({ type: "CLOSE" });
+				}
+			});
+		}
+	};
+}

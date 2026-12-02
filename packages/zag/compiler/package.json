@@ -48,6 +48,7 @@
     "@zag-js/checkbox": "catalog:",
     "@zag-js/collapsible": "catalog:",
     "@zag-js/core": "catalog:",
+    "@zag-js/dialog": "catalog:",
     "@zag-js/popover": "catalog:",
     "@zag-js/presence": "catalog:",
     "@zag-js/react": "catalog:",

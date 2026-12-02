@@ -86,6 +86,7 @@ export default defineConfig({
             "@zag-js/checkbox",
             "@zag-js/switch",
             "@zag-js/toggle-group",
+            "@zag-js/dialog",
           ],
           exclude: ["@ark-ui/react", "@zag-js/tooltip", "@zag-js/focus-visible"],
         },

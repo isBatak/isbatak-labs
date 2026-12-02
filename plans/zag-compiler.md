@@ -455,7 +455,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
       first run; if one is, measure the cause and fix it in the compiler. Mount heap was worse; fixed by folding `send`
       and machine-only refs into the machine factory. See the progress notes.
-- [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
+- [x] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [ ] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)
 - [ ] combobox (live input, list filtering, positioning)

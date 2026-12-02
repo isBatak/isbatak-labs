@@ -1265,3 +1265,40 @@
 - Render counts: tabs-raw moves by 1 and tabs-ark by 25 between runs in every variant, runtime and rc included. That is
   harness timing (tabs indicator/raf), not codegen. Don't chase it as a compiler regression.
 - Next item: dialog (the zag-rc ≤ rc size item stays blocked until after M3).
+
+## Iteration 40: dialog (done)
+
+- No compiler change was needed. `@zag-js/dialog` is popover without positioning: four state watchEffects on `open`
+  (trackDismissableElement, trapFocus, preventScroll, hideContentBelow) through the existing startWatchEffect/
+  reconcileEffects path, entry actions with raf (checkRenderedElements, setInitialFocus), a `track([prop("open")])` that
+  sends CONTROLLED.OPEN/CLOSE, and a controlled `triggerValue` bindable whose onChange reads `scope`
+  (`dom.getActiveTriggerEl(scopeRef.current, value)`). `machineProps` reads `scope` (alertdialog's initialFocusEl is
+  `() => dom.getCloseTriggerEl(scope)`); the generated `machineProps({ props, scope })` already passes it. Everything
+  lands in the iteration-38/39 machine factory with no safety-net bailout.
+- Seen, harmless: the factory returns `setTriggerValue` because connect has a method key with the same name and
+  `references` in codegen/mod.rs is a text match that counts object keys. It costs one array slot. If bundle size work
+  comes back, make `references` skip `name(` method keys and `name:` property keys (toggle-group's `setValue` is the
+  same case).
+- Ark: `useDialog` (env, locale, useId) compiled unchanged; Dialog.Content and Dialog.Backdrop each call `usePresence`,
+  so the marker set is use-dialog.js + use-presence.js. @zag-js/dialog has no module state of its own; its stateful
+  leaves (dismissable, focus-trap, remove-scroll, aria-hidden) were already in `sharedPackages`.
+- Harness change (tests/browser/harness.tsx): each DOM snapshot now starts with the `<html>` and `<body>` attributes,
+  so scroll lock (`data-scroll-lock`, `--scrollbar-width`, `overflow`) is compared too. Every existing test still
+  passes (popover `modal` now compares its scroll lock as well).
+- Test gotchas for modal layers:
+  - Under a modal dialog, everything outside is `aria-hidden` and the body has `pointer-events: none`. `getByRole`
+    no longer finds outside buttons, and Playwright waits forever for them to be clickable. Use
+    `userEvent.click(page.getByText(name, { exact: true }), { force: true })` for the outside pointer-down.
+  - The dialog trigger has an `id` (`dialog:trigger`), so focus paths end in `button#dialog:trigger:1`.
+  - `exact: true` on getByRole names: "Open" otherwise also matches "Open nested", "Open a".
+  - Nested dialogs: Escape closes only the top layer; the parent logs nothing for that Escape. The parent's
+    `data-has-nested` shows up while the child is open.
+- Tests: snapshot codegen__generates_dialog_hook; vite.test.ts raw dialog and Ark Dialog builds under "all" (Ark asserts
+  usePresenceMachine and one `var layerStack = `); react-compiler.test.ts pins dialog(-controlled).tsx and checks Ark's
+  use-dialog.js strictly (both hooks `_c(`); catalog test; @zag-js/dialog in the browser project's
+  optimizeDeps.include and the package's devDependencies (lockfile edited by hand: catalog + importer entries only).
+  Browser: dialog.test.tsx (23: modal and non-modal, focus trap, Escape, outside pointer-down, alertdialog,
+  restoreFocus, initialFocusEl/finalFocusEl, trapFocus/preventScroll off, aria-label, api.setOpen, portal, defaultOpen,
+  rtl, nested, multiple triggers with triggerValue, controlled triggerValue, controlled open) and ark-dialog.test.tsx
+  (16, incl. lazyMount + unmountOnExit and nested Ark dialogs) matched the runtime on the first run.
+- Next item: select.

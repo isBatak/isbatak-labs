@@ -563,3 +563,8 @@ fn generates_switch_hook() {
 fn generates_toggle_group_hook() {
     insta::assert_snapshot!(generate("@zag-js/toggle-group"));
 }
+
+#[test]
+fn generates_dialog_hook() {
+    insta::assert_snapshot!(generate("@zag-js/dialog"));
+}
