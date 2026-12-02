@@ -44,6 +44,8 @@ const isComponentOrHook = (name: string) => /^(?:use[A-Z]|[A-Z])/.test(name)
 
 test("finds the differential fixtures that use Zag", () => {
   expect(fixtures.map((fixture) => fixture.name)).toEqual([
+    "accordion-controlled.tsx",
+    "accordion.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
     "tabs-controlled.tsx",
@@ -186,9 +188,25 @@ test("Ark's useTooltip compiles with no React Compiler bailouts and memoises bot
   expect(useTooltip.slice(0, useTooltip.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
-const arkUsePresence = realpathSync(
-  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/presence/use-presence.js", import.meta.url)),
-)
+const arkHook = (component: string, file: string) =>
+  realpathSync(
+    fileURLToPath(new URL(`../node_modules/@ark-ui/react/dist/components/${component}/${file}`, import.meta.url)),
+  )
+
+test("Ark's useAccordion compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("accordion", "use-accordion.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useAccordionMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useAccordionMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useAccordion = result.code.slice(result.code.indexOf("var useAccordion = "))
+  expect(useAccordion.slice(0, useAccordion.indexOf("\n};\n"))).toContain(" = _c(")
+})
 
 const reactCompileLenient = (id: string, code: string) => {
   const result = transformSync(id, code, {
@@ -203,25 +221,34 @@ const reactCompileLenient = (id: string, code: string) => {
   }
 }
 
-test("Ark's usePresence compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads", () => {
-  const source = readFileSync(arkUsePresence, "utf8")
-  const zag = transform(source, arkUsePresence, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function usePresenceMachine(")
+test.each([
+  ["presence", "use-presence.js", "usePresenceMachine", "usePresence"],
+  ["collapsible", "use-collapsible.js", "useCollapsibleMachine", "useCollapsible"],
+])(
+  "Ark's %s hook compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads",
+  (component, file, machine, hook) => {
+    const id = arkHook(component, file)
+    const source = readFileSync(id, "utf8")
+    const zag = transform(source, id, { panicThreshold: "all" })
+    expect(zag.diagnostics).toEqual([])
+    expect(zag.code).toContain(`function ${machine}(`)
 
-  const original = reactCompileLenient(arkUsePresence, source)
-  expect(original.errors.length).toBeGreaterThan(0)
-  expect(new Set(original.errors.map((error) => error.message))).toEqual(new Set(["Cannot access refs during render"]))
+    const original = reactCompileLenient(id, source)
+    expect(original.errors.length).toBeGreaterThan(0)
+    expect(new Set(original.errors.map((error) => error.message))).toEqual(
+      new Set(["Cannot access refs during render"]),
+    )
 
-  const result = reactCompileLenient(arkUsePresence, zag.code)
-  expect(result.errors.map((error) => error.message)).toEqual(original.errors.map((error) => error.message))
-  const arkStart = zag.code.indexOf("var usePresence = ")
-  expect(arkStart).toBeGreaterThan(zag.code.indexOf("function usePresenceMachine("))
-  for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
+    const result = reactCompileLenient(id, zag.code)
+    expect(result.errors.map((error) => error.message)).toEqual(original.errors.map((error) => error.message))
+    const arkStart = zag.code.indexOf(`var ${hook} = `)
+    expect(arkStart).toBeGreaterThan(zag.code.indexOf(`function ${machine}(`))
+    for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
 
-  const hookMachine = result.code.slice(result.code.indexOf("function usePresenceMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-})
+    const hookMachine = result.code.slice(result.code.indexOf(`function ${machine}(`))
+    expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  },
+)
 
 const resolvePackageFile = (specifier: string, file: string) =>
   realpathSync(fileURLToPath(new URL(file, import.meta.resolve(specifier))))

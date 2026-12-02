@@ -61,6 +61,7 @@ pub struct BindableNames {
 #[derive(Debug, Clone)]
 pub struct ComputedName {
     pub name: String,
+    pub render: String,
     pub takes_event: bool,
 }
 
@@ -95,6 +96,7 @@ pub struct Rewrite {
     pub diagnostics: Vec<Diagnostic>,
     pub module_refs: Vec<(Span, SymbolId)>,
     pub hashes: Vec<(Span, String)>,
+    pub computed: Vec<(Span, String)>,
 }
 
 impl Rewrite {
@@ -303,14 +305,24 @@ impl<'s> Rewriter<'s> {
             Param::Computed => {
                 if let Some(key) = self.single_key(call, "computed()") {
                     match self.targets.computed.get(&key).cloned() {
-                        Some(computed) => {
-                            let text = if computed.takes_event {
-                                format!("{}({}.current)", computed.name, self.targets.event_ref)
-                            } else {
-                                format!("{}()", computed.name)
-                            };
-                            self.edit(call.span.start, call.span.end, text);
-                        }
+                        Some(computed) => match self.phase {
+                            Phase::Render => {
+                                self.edit(
+                                    call.span.start,
+                                    call.span.end,
+                                    format!("{}()", computed.render),
+                                );
+                                self.out.computed.push((call.span, key));
+                            }
+                            Phase::Event => {
+                                let text = if computed.takes_event {
+                                    format!("{}({}.current)", computed.name, self.targets.event_ref)
+                                } else {
+                                    format!("{}()", computed.name)
+                                };
+                                self.edit(call.span.start, call.span.end, text);
+                            }
+                        },
                         None => self.unsupported(
                             format!("computed(\"{key}\") without a computed function"),
                             call.span,

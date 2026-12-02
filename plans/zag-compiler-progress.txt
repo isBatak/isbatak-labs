@@ -1008,3 +1008,41 @@
 - Findings worth M3 work: zag alone beats runtime on every browser metric but leaves render counts unchanged; tabs-ark
   with zag renders 25 more times than runtime per interaction run (8449 vs 8424) while tabs-raw renders one fewer;
   zag-rc is 7.7 kB gzip over rc; the tabs micro transition is still ~25% slower compiled.
+
+## Iteration 33: accordion (done)
+
+- Only compiler gap: `computed` read from connect (accordion's keyMap uses `computed("isHorizontal")`). connect.rs now
+  maps the destructured `computed` key to Param::Computed (`service.computed(..)` already resolved through
+  Param::Service). Each `ComputedName` has a second fresh name `render` (`renderComputedX`). In Render phase the
+  rewriter emits `renderComputedX()` and records `(span, key)` in the new `Rewrite.computed`; Event phase is unchanged
+  (`computedX(eventRef.current?)` reading refs).
+- `Generator::render_computed()` emits the Render-phase variants right before the tracks (after the lifecycle layout
+  effects, before connect), only for keys actually read during render: connect body calls, track deps, plus the
+  transitive closure through other computed bodies (from the machine program's Render rewrite, matched by span).
+  They read `props`/`contextX` render values, which matches the runtime: @zag-js/react's `computed` reads refs that are
+  written during render. A computed that destructures `event` and is needed during render is an UnsupportedConstruct
+  "computed(\"k\") that reads the event during render" (the runtime reads eventRef there, a ref read in render that
+  React Compiler rejects). The check lives in render_computed, NOT in the rewriter: rewrite diagnostics are filtered by
+  `in_spliced`, which is phase-blind, so a Render-phase diagnostic on a function only spliced in Event phase would
+  leak (the lifecycle snapshot test caught it). Rule: phase-specific diagnostics go where the phase is known.
+- Event-phase `computedX` is still emitted even when only the render variant is used (accordion's
+  `computedIsHorizontal` is dead code). Harmless; drop unused implementations later if bundle size matters.
+- Ark Accordion needs `@zag-js/collapsible` too: `Accordion.Item` renders `CollapsibleRoot`, whose `useCollapsible` is a
+  useMachine/connect pair. It compiled with no change (state effects with raf + animationend, a track with
+  `action([...])`, `sync` bindable). `@zag-js/collapsible` is now in the catalog and a dev dependency. Neither accordion
+  nor collapsible has module state, so nothing joins `sharedPackages`.
+- Ark's `useCollapsible` writes `wasVisible.current` during render, so React Compiler rejects Ark's own function, like
+  `usePresence`. react-compiler.test.ts: the presence test is now a `test.each` over presence and collapsible (same
+  "only Ark's own ref reads" assertions, helper `arkHook(component, file)`); Ark's use-accordion.js compiles strictly
+  with `_c(` in both hooks. Pinned fixture list includes accordion(-controlled).tsx.
+- Tests: snapshots codegen__generates_accordion_hook, codegen__generates_collapsible_hook,
+  codegen__reads_computed_during_render_in_connect_and_track_deps (hand-written machine: chained computed, track dep,
+  `service.computed`, unused and event-reading computed not emitted) plus a test for the event diagnostic;
+  reports_unsupported_connects snapshot message changed (computed without a function). vite.test.ts: raw accordion and
+  Ark Accordion build under "all" with no warnings. Browser: accordion.test.tsx (14) and ark-accordion.test.tsx (16,
+  marker set use-accordion.js + use-collapsible.js, rtl via LocaleProvider, lazyMount + unmountOnExit) all matched the
+  runtime first run. browser optimizeDeps.include gained @zag-js/accordion and @zag-js/collapsible.
+- Test gotchas: the indicator is aria-hidden, so trigger names are "A", not "A›"; Playwright waits for disabled buttons
+  to be enabled, so click them with `{ force: true }` (clickDisabled step). Zag fires `onFocusChange {value:null}` on
+  blur before the next trigger's focus (TRIGGER.BLUR → idle), also when force-clicking a disabled trigger.
+- Shell gotcha: zsh does not word-split `$FILES`; pass file lists to oxlint/oxfmt through xargs.

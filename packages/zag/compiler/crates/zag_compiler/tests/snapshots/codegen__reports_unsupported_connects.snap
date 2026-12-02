@@ -7,7 +7,7 @@ expression: messages
     "unsupported construct: arguments in connect",
     "unsupported construct: this in connect",
     "unsupported construct: use of \"service.state\" other than a supported call in generated code",
-    "unsupported construct: use of \"computed\" other than a supported call in generated code",
+    "unsupported construct: computed(\"open\") without a computed function in generated code",
     "unsupported construct: use of \"refs\" other than a supported call in generated code",
     "unsupported construct: use of \"event\" other than a supported call in generated code",
     "unsupported construct: \"raf\" declared differently in the machine and connect modules",

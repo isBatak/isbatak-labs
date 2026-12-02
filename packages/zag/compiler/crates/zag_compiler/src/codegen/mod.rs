@@ -500,6 +500,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     computed.name.clone(),
                     ComputedName {
                         name: names.fresh(&format!("computed{}", pascal(&computed.name))),
+                        render: names.fresh(&format!(
+                            "render{}",
+                            pascal(&format!("computed{}", pascal(&computed.name)))
+                        )),
                         takes_event: takes_event.contains(&computed.function.span),
                     },
                 )
@@ -1306,6 +1310,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             hook,
             "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{start_initial}{machine_entry}{machine_effects}{enter_initial}}});\n{snapshot}return () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\n{stop_all}queueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
         );
+        hook.push_str(&self.render_computed());
         let tracks = self.tracks();
         if !tracks.is_empty() {
             let tracked = self.n.tracked_ref.clone();
@@ -1449,6 +1454,74 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             "({param}) => ({{ deps: [{}], setup: {setup} }})",
             deps.join(", ")
         )
+    }
+
+    fn render_computed(&mut self) -> String {
+        let within = |outer: &Span, span: Span| outer.start <= span.start && span.end <= outer.end;
+        let deps: Vec<Span> = self
+            .ir
+            .watch
+            .iter()
+            .flat_map(|watch| watch.tracks.iter())
+            .flat_map(|track| track.deps.iter().copied())
+            .collect();
+        let statements: Vec<Span> = self
+            .connect
+            .as_ref()
+            .map(|connect| connect.plan.statements.clone())
+            .unwrap_or_default();
+        let mut needed: Vec<(String, Span)> = Vec::new();
+        let used = self
+            .connect_rewrite
+            .computed
+            .iter()
+            .filter(|(span, _)| statements.iter().any(|outer| within(outer, *span)))
+            .chain(
+                self.render
+                    .computed
+                    .iter()
+                    .filter(|(span, _)| deps.iter().any(|dep| within(dep, *span))),
+            );
+        for (span, key) in used {
+            if !needed.iter().any(|(name, _)| name == key) {
+                needed.push((key.clone(), *span));
+            }
+        }
+        let mut index = 0;
+        while index < needed.len() {
+            if let Some(computed) = self.ir.computed.iter().find(|c| c.name == needed[index].0) {
+                let span = computed.function.span;
+                for (call, key) in &self.render.computed {
+                    if within(&span, *call) && !needed.iter().any(|(name, _)| name == key) {
+                        needed.push((key.clone(), needed[index].1));
+                    }
+                }
+            }
+            index += 1;
+        }
+        let mut out = String::new();
+        for computed in &self.ir.computed {
+            let Some((_, span)) = needed.iter().find(|(name, _)| *name == computed.name) else {
+                continue;
+            };
+            if self.computed[&computed.name].takes_event {
+                self.diagnostics.push(Diagnostic::unsupported_construct(
+                    &format!(
+                        "computed(\"{}\") that reads the event during render",
+                        computed.name
+                    ),
+                    *span,
+                ));
+                continue;
+            }
+            let arrow = self.arrow(&computed.function, Phase::Render);
+            let _ = writeln!(
+                out,
+                "const {} = {arrow};",
+                self.computed[&computed.name].render
+            );
+        }
+        out
     }
 
     fn tracks(&mut self) -> String {

@@ -235,6 +235,53 @@ test("compiles Ark's useTooltip and usePresence in a Vite build under panicThres
   expect(code.match(/= createStore\(/g)).toHaveLength(1)
 })
 
+const accordionApp = `import * as accordion from "@zag-js/accordion";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function Accordion() {
+  const service = useMachine(accordion.machine, { id: "a" });
+  const api = accordion.connect(service, normalizeProps);
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getItemProps({ value: "a" })}>
+        <button {...api.getItemTriggerProps({ value: "a" })}>A</button>
+        <div {...api.getItemContentProps({ value: "a" })}>Panel</div>
+      </div>
+    </div>
+  );
+}
+`
+
+test("compiles a raw accordion call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(accordionApp, { panicThreshold: "all" }, ["@zag-js/accordion"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useAccordionMachine(")
+  expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
+})
+
+const arkAccordionApp = `import { Accordion } from "@ark-ui/react/accordion";
+
+export function App() {
+  return (
+    <Accordion.Root>
+      <Accordion.Item value="a">
+        <Accordion.ItemTrigger>A</Accordion.ItemTrigger>
+        <Accordion.ItemContent>Panel</Accordion.ItemContent>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+`
+
+test("compiles Ark's useAccordion and useCollapsible in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkAccordionApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useAccordionMachine(")
+  expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
+  expect(code).toContain("function useCollapsibleMachine(")
+  expect(code).not.toMatch(/useMachine\(collapsible\S*\.machine/)
+})
+
 test("transforms handled packages in node_modules and skips the rest", () => {
   const transform = zagCompiler().transform
   if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")

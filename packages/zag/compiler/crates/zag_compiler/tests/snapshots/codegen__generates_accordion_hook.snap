@@ -1,0 +1,395 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 474
+expression: "generate(\"@zag-js/accordion\")"
+---
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact } from "@zag-js/utils";
+import { add, remove, warn } from "@zag-js/utils";
+import * as dom from "<@zag-js/accordion>/dist/accordion.dom.mjs";
+import { dataAttr, getEventKey, isSafari } from "@zag-js/dom-query";
+import { parts } from "<@zag-js/accordion>/dist/accordion.anatomy.mjs";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function machineProps({ props }) {
+	return {
+		collapsible: false,
+		multiple: false,
+		orientation: "vertical",
+		loopFocus: true,
+		defaultValue: [],
+		...props
+	};
+}
+export function useAccordionMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const [contextFocusedValue, setContextFocusedValueState] = useState(() => null);
+	const contextFocusedValueRef = useRef(contextFocusedValue);
+	const contextValueProp = props2.value;
+	const [contextValueState, setContextValueState] = useState(() => contextValueProp ?? props2.defaultValue);
+	const contextValue = contextValueProp !== undefined ? contextValueProp : contextValueState;
+	const contextValueRef = useRef(contextValue);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const send = useCallback((event2) => {
+		const key2 = event2.replaces;
+		const token = key2 ? Symbol(key2) : undefined;
+		if (key2) replaces.set(key2, token);
+		queueMicrotask(() => {
+			if (key2 && token && replaces.get(key2) !== token) return;
+			transitionRef.current?.(event2);
+		});
+	}, [replaces]);
+	const setContextFocusedValue = (next2) => {
+		flushSync(() => {
+			const value3 = typeof next2 === "function" ? next2(contextFocusedValueRef.current) : next2;
+			setContextFocusedValueState(value3);
+			if (!Object.is(value3, contextFocusedValueRef.current)) (function(value) {
+				propsRef.current.onFocusChange?.({ value });
+			})(value3, contextFocusedValueRef.current);
+		});
+	};
+	const setContextValue = (next2) => {
+		const value3 = typeof next2 === "function" ? next2(contextValueRef.current) : next2;
+		if (propsRef.current.value === undefined) setContextValueState(value3);
+		if (!Object.is(value3, contextValueRef.current)) (function(value) {
+			propsRef.current.onValueChange?.({ value });
+		})(value3, contextValueRef.current);
+	};
+	const computedIsHorizontal = () => propsRef.current.orientation === "horizontal";
+	const canToggleGuard = () => !!propsRef.current.collapsible || !!propsRef.current.multiple;
+	const isExpandedGuard = (event) => contextValueRef.current.includes(event.value);
+	const collapse = (event) => {
+		const next = propsRef.current.multiple ? remove(contextValueRef.current, event.value) : [];
+		setContextValue(next);
+	};
+	const expand = (event) => {
+		const next = propsRef.current.multiple ? add(contextValueRef.current, event.value) : [event.value];
+		setContextValue(next);
+	};
+	const focusFirstTrigger = () => {
+		dom.getFirstTriggerEl(scope)?.focus();
+	};
+	const focusLastTrigger = () => {
+		dom.getLastTriggerEl(scope)?.focus();
+	};
+	const focusNextTrigger = () => {
+		const focusedValue = contextFocusedValueRef.current;
+		if (!focusedValue) return;
+		const triggerEl = dom.getNextTriggerEl(scope, focusedValue, propsRef.current.loopFocus);
+		triggerEl?.focus();
+	};
+	const focusPrevTrigger = () => {
+		const focusedValue = contextFocusedValueRef.current;
+		if (!focusedValue) return;
+		const triggerEl = dom.getPrevTriggerEl(scope, focusedValue, propsRef.current.loopFocus);
+		triggerEl?.focus();
+	};
+	const setFocusedValue = (event) => {
+		setContextFocusedValue(event.value);
+	};
+	const clearFocusedValue = () => {
+		setContextFocusedValue(null);
+	};
+	const setValue2 = (event) => {
+		setContextValue(event.value);
+	};
+	const coarseValue = () => {
+		if (!propsRef.current.multiple && contextValueRef.current.length > 1) {
+			warn(`The value of accordion should be a single value when multiple is false.`);
+			setContextValue([contextValueRef.current[0]]);
+		}
+	};
+	const transition = (event2) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event2;
+		switch (machineStateRef.current) {
+			case "idle": {
+				switch (event2.type) {
+					case "TRIGGER.FOCUS": {
+						flushSync(() => {
+							setMachineState("focused");
+							setFocusedValue(eventRef.current);
+						});
+						return;
+					}
+				}
+				break;
+			}
+			case "focused": {
+				switch (event2.type) {
+					case "GOTO.NEXT": {
+						focusNextTrigger();
+						return;
+					}
+					case "GOTO.PREV": {
+						focusPrevTrigger();
+						return;
+					}
+					case "TRIGGER.CLICK": {
+						if (isExpandedGuard(eventRef.current) && canToggleGuard()) {
+							collapse(eventRef.current);
+							return;
+						}
+						if (!isExpandedGuard(eventRef.current)) {
+							expand(eventRef.current);
+							return;
+						}
+						return;
+					}
+					case "GOTO.FIRST": {
+						focusFirstTrigger();
+						return;
+					}
+					case "GOTO.LAST": {
+						focusLastTrigger();
+						return;
+					}
+					case "TRIGGER.BLUR": {
+						flushSync(() => {
+							setMachineState("idle");
+							clearFocusedValue();
+						});
+						return;
+					}
+				}
+				break;
+			}
+		}
+		switch (event2.type) {
+			case "VALUE.SET": {
+				setValue2(eventRef.current);
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		contextFocusedValueRef.current = contextFocusedValue;
+		contextValueRef.current = contextValue;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+		});
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const renderComputedIsHorizontal = () => props2.orientation === "horizontal";
+	const focusedValue = contextFocusedValue;
+	const value = contextValue;
+	const multiple = props2.multiple;
+	function setValue(value2) {
+		let nextValue = value2;
+		if (!multiple && nextValue.length > 1) {
+			nextValue = [nextValue[0]];
+		}
+		send({
+			type: "VALUE.SET",
+			value: nextValue
+		});
+	}
+	function getItemState(props) {
+		return {
+			expanded: value.includes(props.value),
+			focused: focusedValue === props.value,
+			disabled: Boolean(props.disabled ?? props2.disabled)
+		};
+	}
+	return {
+		focusedValue,
+		value,
+		setValue,
+		getItemState,
+		getRootProps() {
+			return normalize.element({
+				...parts.root.attrs(scope.id),
+				dir: props2.dir,
+				"data-orientation": props2.orientation
+			});
+		},
+		getItemProps(props) {
+			const itemState = getItemState(props);
+			return normalize.element({
+				...parts.item.attrs(scope.id),
+				dir: props2.dir,
+				id: dom.getItemId(scope, props.value),
+				"data-state": itemState.expanded ? "open" : "closed",
+				"data-focus": dataAttr(itemState.focused),
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-orientation": props2.orientation
+			});
+		},
+		getItemContentProps(props) {
+			const itemState = getItemState(props);
+			return normalize.element({
+				...parts.itemContent.attrs(scope.id),
+				dir: props2.dir,
+				role: "region",
+				id: dom.getItemContentId(scope, props.value),
+				"aria-labelledby": dom.getItemTriggerId(scope, props.value),
+				hidden: !itemState.expanded,
+				"data-state": itemState.expanded ? "open" : "closed",
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-focus": dataAttr(itemState.focused),
+				"data-orientation": props2.orientation
+			});
+		},
+		getItemIndicatorProps(props) {
+			const itemState = getItemState(props);
+			return normalize.element({
+				...parts.itemIndicator.attrs(scope.id),
+				dir: props2.dir,
+				"aria-hidden": true,
+				"data-state": itemState.expanded ? "open" : "closed",
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-focus": dataAttr(itemState.focused),
+				"data-orientation": props2.orientation
+			});
+		},
+		getItemHeaderProps(props) {
+			const itemState = getItemState(props);
+			return normalize.element({
+				...parts.itemHeader.attrs(scope.id),
+				dir: props2.dir,
+				"data-state": itemState.expanded ? "open" : "closed",
+				"data-focus": dataAttr(itemState.focused),
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-orientation": props2.orientation
+			});
+		},
+		getItemTriggerProps(props) {
+			const { value: value2 } = props;
+			const itemState = getItemState(props);
+			return normalize.button({
+				...parts.itemTrigger.attrs(scope.id),
+				type: "button",
+				dir: props2.dir,
+				id: dom.getItemTriggerId(scope, value2),
+				"aria-controls": dom.getItemContentId(scope, value2),
+				"data-controls": dom.getItemContentId(scope, value2),
+				"aria-expanded": itemState.expanded,
+				disabled: itemState.disabled,
+				"data-orientation": props2.orientation,
+				"data-state": itemState.expanded ? "open" : "closed",
+				"data-focus": dataAttr(itemState.focused),
+				onFocus() {
+					if (itemState.disabled) return;
+					send({
+						type: "TRIGGER.FOCUS",
+						value: value2
+					});
+				},
+				onBlur() {
+					if (itemState.disabled) return;
+					send({ type: "TRIGGER.BLUR" });
+				},
+				onClick(event) {
+					if (itemState.disabled) return;
+					if (isSafari()) {
+						event.currentTarget.focus();
+					}
+					send({
+						type: "TRIGGER.CLICK",
+						value: value2
+					});
+				},
+				onKeyDown(event) {
+					if (event.defaultPrevented) return;
+					if (itemState.disabled) return;
+					const keyMap = {
+						ArrowDown() {
+							if (renderComputedIsHorizontal()) return;
+							send({
+								type: "GOTO.NEXT",
+								value: value2
+							});
+						},
+						ArrowUp() {
+							if (renderComputedIsHorizontal()) return;
+							send({
+								type: "GOTO.PREV",
+								value: value2
+							});
+						},
+						ArrowRight() {
+							if (!renderComputedIsHorizontal()) return;
+							send({
+								type: "GOTO.NEXT",
+								value: value2
+							});
+						},
+						ArrowLeft() {
+							if (!renderComputedIsHorizontal()) return;
+							send({
+								type: "GOTO.PREV",
+								value: value2
+							});
+						},
+						Home() {
+							send({
+								type: "GOTO.FIRST",
+								value: value2
+							});
+						},
+						End() {
+							send({
+								type: "GOTO.LAST",
+								value: value2
+							});
+						}
+					};
+					const key = getEventKey(event, {
+						dir: props2.dir,
+						orientation: props2.orientation
+					});
+					const exec = keyMap[key];
+					if (exec) {
+						exec(event);
+						event.preventDefault();
+					}
+				}
+			});
+		}
+	};
+}

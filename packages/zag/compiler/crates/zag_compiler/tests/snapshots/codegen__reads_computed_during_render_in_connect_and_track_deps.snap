@@ -1,0 +1,117 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+assertion_line: 528
+expression: code
+---
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [userProps]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const [contextCount, setContextCountState] = useState(() => 0);
+	const contextCountRef = useRef(contextCount);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const statusRef = useRef(0);
+	const hydratedStateRef = useRef(undefined);
+	const eventRef = useRef({ type: "" });
+	const previousEventRef = useRef(null);
+	const refs = useRef({});
+	const [replaces] = useState(() => new Map());
+	const transitionRef = useRef(null);
+	const send = useCallback((event) => {
+		const key = event.replaces;
+		const token = key ? Symbol(key) : undefined;
+		if (key) replaces.set(key, token);
+		queueMicrotask(() => {
+			if (key && token && replaces.get(key) !== token) return;
+			transitionRef.current?.(event);
+		});
+	}, [replaces]);
+	const setContextCount = (next) => {
+		const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
+		setContextCountState(value2);
+	};
+	const computedDouble = () => contextCountRef.current * 2;
+	const computedLabel = () => `${propsRef.current.name}:${computedDouble()}`;
+	const computedUnused = () => contextCountRef.current + 1;
+	const computedLastType = (event) => event.type;
+	const log = () => {
+		console.log(computedLabel(), computedLastType(eventRef.current));
+	};
+	const transition = (event) => {
+		if (statusRef.current !== 1) return;
+		previousEventRef.current = eventRef.current;
+		eventRef.current = event;
+		switch (event.type) {
+			case "DOUBLED": {
+				log();
+				return;
+			}
+		}
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		contextCountRef.current = contextCount;
+		machineStateRef.current = machineState;
+		transitionRef.current = transition;
+	});
+	useLayoutEffect(() => {
+		queueMicrotask(() => {
+			statusRef.current = 1;
+		});
+		return () => {
+			hydratedStateRef.current = machineStateRef.current;
+			statusRef.current = 2;
+			queueMicrotask(() => {
+				statusRef.current = 2;
+			});
+		};
+	}, []);
+	const renderComputedDouble = () => contextCount * 2;
+	const renderComputedLabel = () => `${props.name}:${renderComputedDouble()}`;
+	const trackedRef = useRef(false);
+	useEffect(() => {
+		if (!trackedRef.current) return;
+		return send({ type: "DOUBLED" });
+	}, [renderComputedDouble()]);
+	useEffect(() => {
+		trackedRef.current = true;
+		return () => {
+			trackedRef.current = false;
+		};
+	}, []);
+	return {
+		label: renderComputedLabel(),
+		getRootProps() {
+			return normalize.element({
+				"data-double": renderComputedDouble(),
+				onClick() {
+					if (renderComputedLabel()) send({ type: "DOUBLED" });
+				}
+			});
+		}
+	};
+}

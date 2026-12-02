@@ -223,10 +223,14 @@ const CONNECT_MACHINE: &str = r#"{
 }"#;
 
 fn generate_with_connect(connect: &str) -> Result<String, Vec<String>> {
+    generate_machine_with_connect(CONNECT_MACHINE, connect)
+}
+
+fn generate_machine_with_connect(config: &str, connect: &str) -> Result<String, Vec<String>> {
     let head = format!("{SETUP}\nvar machine = createMachine(");
-    let source = format!("{head}{CONNECT_MACHINE});");
+    let source = format!("{head}{config});");
     let start = head.len() as u32;
-    let span = oxc_span::Span::new(start, start + CONNECT_MACHINE.len() as u32);
+    let span = oxc_span::Span::new(start, start + config.len() as u32);
     let ir = zag_compiler::build_machine_ir_from_source(&source, span).map_err(|errors| {
         errors
             .iter()
@@ -467,4 +471,80 @@ fn generates_popover_hook() {
 #[test]
 fn generates_tooltip_hook() {
     insta::assert_snapshot!(generate("@zag-js/tooltip"));
+}
+
+#[test]
+fn generates_accordion_hook() {
+    insta::assert_snapshot!(generate("@zag-js/accordion"));
+}
+
+const COMPUTED_MACHINE: &str = r#"{
+  context({ bindable }) {
+    return { count: bindable(() => ({ defaultValue: 0 })) };
+  },
+  computed: {
+    double: ({ context }) => context.get("count") * 2,
+    label: ({ computed, prop }) => `${prop("name")}:${computed("double")}`,
+    unused: ({ context }) => context.get("count") + 1,
+    lastType: ({ event }) => event.type,
+  },
+  watch({ track, computed, send }) {
+    track([() => computed("double")], () => send({ type: "DOUBLED" }));
+  },
+  on: { DOUBLED: { actions: ["log"] } },
+  initialState() {
+    return "idle";
+  },
+  states: { idle: {} },
+  implementations: {
+    actions: {
+      log({ computed }) {
+        console.log(computed("label"), computed("lastType"));
+      },
+    },
+  },
+}"#;
+
+#[test]
+fn reads_computed_during_render_in_connect_and_track_deps() {
+    let code = generate_machine_with_connect(
+        COMPUTED_MACHINE,
+        r#"function connect(service, normalize) {
+  const { computed, send } = service;
+  return {
+    label: computed("label"),
+    getRootProps() {
+      return normalize.element({
+        "data-double": service.computed("double"),
+        onClick() {
+          if (computed("label")) send({ type: "DOUBLED" });
+        },
+      });
+    },
+  };
+}"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn reports_computed_reading_the_event_during_render() {
+    let messages = generate_machine_with_connect(
+        COMPUTED_MACHINE,
+        r#"function connect(service, normalize) {
+  const { computed } = service;
+  return { type: computed("lastType") };
+}"#,
+    )
+    .unwrap_err();
+    assert_eq!(
+        messages,
+        ["unsupported construct: computed(\"lastType\") that reads the event during render"]
+    );
+}
+
+#[test]
+fn generates_collapsible_hook() {
+    insta::assert_snapshot!(generate("@zag-js/collapsible"));
 }

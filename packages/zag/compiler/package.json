@@ -44,6 +44,8 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
+    "@zag-js/accordion": "catalog:",
+    "@zag-js/collapsible": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/popover": "catalog:",
     "@zag-js/presence": "catalog:",

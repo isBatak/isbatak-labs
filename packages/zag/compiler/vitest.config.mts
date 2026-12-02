@@ -81,6 +81,8 @@ export default defineConfig({
             "@zag-js/react",
             "@zag-js/tabs",
             "@zag-js/popover",
+            "@zag-js/accordion",
+            "@zag-js/collapsible",
           ],
           exclude: ["@ark-ui/react", "@zag-js/tooltip"],
         },
