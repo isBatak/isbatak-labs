@@ -244,6 +244,79 @@ Takeaways for M2 and M3:
   the second one's `querySelector` calls walked past the first tree. With each variant mounted alone, compiled tabs is
   no slower than runtime.
 
+### M2, second run (2026-12-02)
+
+Same defaults, machine and browser as the first run (Chromium 158.0.8127.18). Compiler state: the lazy `useState`
+machine factory, with `send`, its `replaces` map and the machine-only refs moved inside it (see the progress notes,
+iteration 39). "Worse" means the 95% CI of the median lies wholly above the first run's CI; no metric is.
+
+Bundle size, gzip, all fixtures in one bundle:
+
+| Variant | JS raw   | JS gzip  |
+| ------- | -------- | -------- |
+| runtime | 373.9 kB | 114.8 kB |
+| rc      | 378.8 kB | 116.7 kB |
+| zag     | 398.9 kB | 112.7 kB |
+| zag-rc  | 410.7 kB | 120.6 kB |
+
+Interaction scripting time, ms:
+
+| Fixture     | runtime             | rc                  | zag                 | zag-rc              |
+| ----------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| tabs-raw    | 41.1 [36.1–45.5]    | 35.7 [31.3–40.0]    | 38.0 [32.1–42.1]    | 32.8 [28.6–36.6]    |
+| tabs-ark    | 88.6 [86.0–90.1]    | 57.2 [55.4–58.2]    | 73.3 [71.8–76.2]    | 49.9 [48.5–50.9]    |
+| popover-raw | 36.0 [31.4–37.4]    | 25.6 [19.7–27.1]    | 33.7 [31.5–36.0]    | 25.3 [21.3–27.5]    |
+| popover-ark | 53.8 [51.9–54.9]    | 38.3 [33.0–39.5]    | 49.5 [48.1–52.3]    | 35.7 [33.2–39.1]    |
+| tooltip-raw | 120.2 [115.1–127.6] | 105.4 [101.7–108.7] | 107.9 [105.2–111.0] | 93.2 [91.6–100.5]   |
+| tooltip-ark | 186.4 [180.0–192.5] | 147.4 [135.4–149.4] | 165.5 [163.7–169.2] | 134.7 [127.2–138.2] |
+
+Interaction React commit time (Profiler `actualDuration` sum), ms:
+
+| Fixture     | runtime          | rc               | zag              | zag-rc           |
+| ----------- | ---------------- | ---------------- | ---------------- | ---------------- |
+| tabs-raw    | 10.1 [8.4–10.7]  | 4.9 [3.4–5.5]    | 6.9 [5.6–7.9]    | 3.5 [2.9–4.7]    |
+| tabs-ark    | 39.2 [36.8–42.3] | 17.9 [16.7–18.9] | 28.5 [26.8–30.2] | 13.9 [12.9–15.4] |
+| popover-raw | 10.4 [9.5–11.5]  | 3.3 [2.3–4.2]    | 8.4 [7.7–9.4]    | 2.6 [2.0–3.0]    |
+| popover-ark | 20.3 [18.7–21.9] | 9.3 [7.8–10.5]   | 16.2 [15.1–17.3] | 7.9 [6.9–8.5]    |
+| tooltip-raw | 22.0 [21.3–22.7] | 10.5 [9.8–10.8]  | 16.1 [15.4–16.4] | 6.6 [5.2–7.2]    |
+| tooltip-ark | 56.6 [52.9–58.5] | 29.1 [26.9–30.7] | 41.6 [39.8–44.4] | 23.7 [22.3–26.1] |
+
+Mount scripting time, ms, and heap after interaction, MB:
+
+| Fixture     | mount runtime | mount zag | mount zag-rc | heap runtime | heap rc | heap zag | heap zag-rc |
+| ----------- | ------------- | --------- | ------------ | ------------ | ------- | -------- | ----------- |
+| tabs-raw    | 17.9          | 16.4      | 16.2         | 4.01         | 3.91    | 3.63     | 3.64        |
+| tabs-ark    | 25.6          | 22.9      | 22.9         | 5.95         | 5.73    | 4.92     | 4.83        |
+| popover-raw | 14.6          | 14.2      | 14.4         | 4.00         | 3.73    | 3.68     | 3.54        |
+| popover-ark | 18.3          | 17.3      | 17.2         | 4.91         | 4.54    | 4.44     | 4.18        |
+| tooltip-raw | 14.0          | 13.3      | 13.5         | 4.26         | 4.06    | 3.91     | 3.80        |
+| tooltip-ark | 16.8          | 15.8      | 15.8         | 5.00         | 4.71    | 4.49     | 4.32        |
+
+Render counts per interaction run:
+
+| Fixture     | runtime | rc   | zag  | zag-rc |
+| ----------- | ------- | ---- | ---- | ------ |
+| tabs-raw    | 311     | 101  | 310  | 100    |
+| tabs-ark    | 8449    | 3014 | 8424 | 3014   |
+| popover-raw | 480     | 70   | 480  | 70     |
+| popover-ark | 4860    | 1050 | 4860 | 1050   |
+| tooltip-raw | 260     | 50   | 260  | 50     |
+| tooltip-ark | 3580    | 970  | 3580 | 970    |
+
+Micro suite (jsdom, production React, each variant mounted alone), p50 runtime → compiled, ms: tabs 0.084 → 0.081,
+popover 0.037 → 0.036, tooltip 0.162 → 0.162, accordion 0.029 → 0.028, checkbox 0.075 → 0.074, switch 0.075 → 0.074,
+toggle-group 0.023 → 0.023, collapsible 0.013 → 0.012. Not comparable with the M1 micro row (harness fixed since).
+
+Takeaways:
+
+- zag-rc gzip 124.4 → 120.6 kB; zag stays at 112.7 kB. zag-rc is still 3.9 kB over rc; that item stays blocked.
+- Compiled heap is lower than in the first run in every cell after interaction (by up to 0.23 MB, tabs-ark zag-rc) and
+  lower or equal after mount (by up to 0.18 MB, tabs-ark zag). The first attempt at this run had mount heap 0.4–0.7%
+  above the first run for popover and tooltip; the cause and fix are in the progress notes.
+- The tabs render counts move by 1 (raw) or 25 (Ark) between runs in every variant, runtime and rc included, so they are
+  timing noise in the harness, not codegen. tabs-ark zag now matches runtime's first-run count (8424).
+- Interaction and commit medians are within the first run's CIs; tabs-ark zag-rc commit time dropped 15.2 → 13.9 ms.
+
 ## Checks
 
 Run these after every todo item, and fix everything they report before ticking the item.
@@ -379,8 +452,9 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       React Compiler memoises as one closure: zag-rc 124.2 → 121.6 kB gzip. See the progress notes.
 - [ ] zag-rc gzip no bigger than rc (121.6 vs 116.6 kB), with the compiled micro transition still no slower than the
       runtime for every machine and every differential and React Compiler test passing. Blocked: see the progress notes.
-- [ ] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
-      first run; if one is, measure the cause and fix it in the compiler.
+- [x] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
+      first run; if one is, measure the cause and fix it in the compiler. Mount heap was worse; fixed by folding `send`
+      and machine-only refs into the machine factory. See the progress notes.
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [ ] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)

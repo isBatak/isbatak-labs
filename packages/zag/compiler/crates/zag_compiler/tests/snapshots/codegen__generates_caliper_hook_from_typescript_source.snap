@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "hook.code.replace(&src, \"<@isbatak/zag-caliper>/src\")"
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -79,24 +79,23 @@ export function useZagCaliperMachine(userProps = {}, normalize) {
 	const contextToggledRef = useRef(contextToggled);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const send = useCallback((event) => {
-		const key = event.replaces;
-		const token = key ? Symbol(key) : undefined;
-		if (key) replaces.set(key, token);
-		queueMicrotask(() => {
-			if (key && token && replaces.get(key) !== token) return;
-			transitionRef.current?.(event);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[setOverlay, transition, startMachine, trackEffect, markTracked]] = useState(() => {
+	const [[send, setOverlay, startMachine, trackEffect, markTracked]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
 		const setContextOverlay = (next2) => {
 			const value = typeof next2 === "function" ? next2(contextOverlayRef.current) : next2;
 			if (propsRef.current.overlay === undefined) setContextOverlayState(value);
@@ -148,8 +147,8 @@ export function useZagCaliperMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			setOverlay,
-			transition,
 			startMachine,
 			trackEffect,
 			markTracked
@@ -161,7 +160,6 @@ export function useZagCaliperMachine(userProps = {}, normalize) {
 		contextOverlayRef.current = contextOverlay;
 		contextToggledRef.current = contextToggled;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	useEffect(trackEffect, [contextOverlay]);

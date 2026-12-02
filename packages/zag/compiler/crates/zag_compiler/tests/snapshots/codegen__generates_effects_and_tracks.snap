@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: code
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { isEqual } from "@zag-js/utils";
@@ -66,25 +66,24 @@ export function useTestMachine(userProps = {}) {
 	const contextCountRef = useRef(contextCount);
 	const [machineState, setMachineState] = useState("closed");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const effectsRef = useRef(new Set());
-	const send = useCallback((event) => {
-		const key = event.replaces;
-		const token = key ? Symbol(key) : undefined;
-		if (key) replaces.set(key, token);
-		queueMicrotask(() => {
-			if (key && token && replaces.get(key) !== token) return;
-			transitionRef.current?.(event);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[setContextItems, setContextCount, contextItemsHash, contextCountHash, transition, startMachine, trackEffect, trackEffect2, markTracked, reconcileMachineEffects]] = useState(() => {
+	const [[setContextItems, setContextCount, send, contextItemsHash, contextCountHash, startMachine, trackEffect, trackEffect2, markTracked, reconcileMachineEffects]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const effectsRef = { current: new Set() };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
 		const setContextItems = (next) => {
 			const value2 = typeof next === "function" ? next(contextItemsRef.current) : next;
 			setContextItemsState(value2);
@@ -273,9 +272,9 @@ export function useTestMachine(userProps = {}) {
 		return [
 			setContextItems,
 			setContextCount,
+			send,
 			contextItemsHash,
 			contextCountHash,
-			transition,
 			startMachine,
 			trackEffect,
 			trackEffect2,
@@ -289,7 +288,6 @@ export function useTestMachine(userProps = {}) {
 		contextItemsRef.current = contextItems;
 		contextCountRef.current = contextCount;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	useEffect(trackEffect, [contextItemsHash(contextItems), props.open]);

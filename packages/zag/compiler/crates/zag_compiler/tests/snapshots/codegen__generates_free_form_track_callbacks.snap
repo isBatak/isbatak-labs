@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: code
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 function createScope(props) {
@@ -36,24 +36,23 @@ export function useTestMachine(userProps = {}) {
 	const scopeRef = useRef(scope);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const send = useCallback((event) => {
-		const key = event.replaces;
-		const token = key ? Symbol(key) : undefined;
-		if (key) replaces.set(key, token);
-		queueMicrotask(() => {
-			if (key && token && replaces.get(key) !== token) return;
-			transitionRef.current?.(event);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+	const [[send, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
 		const transition = (event) => {
 			if (statusRef.current !== 1) return;
 			previousEventRef.current = eventRef.current;
@@ -102,7 +101,7 @@ export function useTestMachine(userProps = {}) {
 			};
 		};
 		return [
-			transition,
+			send,
 			startMachine,
 			trackEffect,
 			trackEffect2,
@@ -113,7 +112,6 @@ export function useTestMachine(userProps = {}) {
 		propsRef.current = props;
 		scopeRef.current = scope;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	useEffect(trackEffect, [props.open]);

@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/collapsible\")"
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { getComputedStyle, getEventTarget, getTabbables, nextTick, observeChildren, raf, setAttribute, setStyle, dataAttr } from "@zag-js/dom-query";
@@ -51,28 +51,27 @@ export function useCollapsibleMachine(userProps = {}, normalize) {
 	});
 	const [machineState, setMachineState] = useState(initialMachineState);
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({
-		"cleanup": void 0,
-		"stylesRef": void 0
-	});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const effectsRef = useRef(new Set());
-	const send = useCallback((event2) => {
-		const key = event2.replaces;
-		const token = key ? Symbol(key) : undefined;
-		if (key) replaces.set(key, token);
-		queueMicrotask(() => {
-			if (key && token && replaces.get(key) !== token) return;
-			transitionRef.current?.(event2);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[measureSize, transition, startMachine, trackEffect, markTracked]] = useState(() => {
+	const [[send, measureSize, startMachine, trackEffect, markTracked]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {
+			"cleanup": void 0,
+			"stylesRef": void 0
+		} };
+		const effectsRef = { current: new Set() };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key = event2.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event2);
+			});
+		};
 		const setContextSize = (next) => {
 			flushSync(() => {
 				const value = typeof next === "function" ? next(contextSizeRef.current) : next;
@@ -406,8 +405,8 @@ export function useCollapsibleMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			measureSize,
-			transition,
 			startMachine,
 			trackEffect,
 			markTracked
@@ -419,7 +418,6 @@ export function useCollapsibleMachine(userProps = {}, normalize) {
 		contextSizeRef.current = contextSize;
 		contextInitialRef.current = contextInitial;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	useEffect(trackEffect, [props.open]);

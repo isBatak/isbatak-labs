@@ -1228,3 +1228,40 @@
   124.4 (the first run measured all JS assets with bench/bundle-size.ts; use the same tool).
 - BLOCKED item: "zag-rc gzip no bigger than rc (121.6 vs 116.6 kB) ..." under M2 in plans/zag-compiler.md. Reason above:
   it can't be done within the Decisions. Skip it until M3 is done.
+
+## Iteration 39: second `pnpm bench` run (done)
+
+- The first attempt at the second run had one metric worse than the first run: mount heap (`heapBytes` after a forced
+  GC, mount phase) for zag and zag-rc on popover-raw/ark and tooltip-raw/ark, +0.4–0.7% with CIs that did not overlap.
+  Every timing metric was within the first run's CIs. Compare runs with a 95%-CI-disjoint test; heap CIs are ~0 wide, so
+  any heap change shows up.
+- Measuring: build the compiler at an older commit (`git archive <sha> packages/zag/compiler | tar -x` into the
+  scratchpad, `cargo build -p zag_compiler_napi --release` there, ~30 s), copy its dylib over
+  `zag-compiler.darwin-arm64.node`, `buildVariants(["zag"])`, then `node scripts/bench-browser.ts --variant zag
+  --fixture ... --iterations 2 --rounds 1 --count N`. Restore the binary afterwards. Run counts 1 and 40 to split
+  per-instance heap from constant heap (`JSHeapUsedSize` also counts bytecode). Then take CDP heap snapshots
+  (`HeapProfiler.takeHeapSnapshot`) of both builds and diff counts per node type. DOM wrapper counts in snapshots are
+  noisy between runs, so ignore them.
+  - Cause: iteration 38's machine factory added a `useState` slot (hook object, update queue, dispatch closure, the
+    returned array) and `scopeRef` (hook plus ref object), about 440 B per popover instance. It was not V8 closure
+    contexts. Moving the factory to a module-level `function machineFunctions(refs...)` made it worse (+5 KB at count
+    40, presumably the larger argument context), so that was reverted.
+- Fix (codegen/mod.rs, `memoize_machine`): when the machine factory is used, fewer hooks run per instance.
+  - `send` and its `replaces` map are created inside the factory, so the `useCallback` and the `useState(() => new
+    Map())` are gone. `send` calls `transition` directly, so `transitionRef` (declaration and layout-effect sync) is
+    dropped. The queued microtask runs after commit, so this matches the old `transitionRef.current?.()` call.
+  - `machine_only_refs`: any single-line `const x = useRef(init);` in the hook prefix whose name is used nowhere else
+    in the prefix and not after the factory becomes `const x = { current: init };` at the top of the factory. Today
+    that is statusRef, hydratedStateRef, eventRef, previousEventRef, refs, effectsRef and trackedRef. machineStateRef,
+    propsRef, scopeRef and the bindable refs stay, because the render-phase layout effect syncs them.
+  - The render-local safety net now checks the body with the moved refs included. When it bails out, the hook is the
+    old per-render form, with `SendPreludes.per_render` (useState Map + useCallback send through transitionRef)
+    inserted at the machine start.
+  - The `useCallback` import is only emitted when the hook still uses it.
+- Result at count 40 (bytes per instance, old build before iteration 38 → now): popover-raw 13765 → 13523, tooltip-raw
+  11668 → 11358. Bundles: zag-rc 121.6 → 120.6 kB gzip, zag 112.9 → 112.7. Micro p50 compiled is still ≤ runtime for
+  every machine. All 294 zag-compiler tests (differential and React Compiler) and 53 zag-bench tests pass.
+- Second-run numbers are in plans/zag-compiler.md under "M2, second run". No metric is worse than the first run.
+- Render counts: tabs-raw moves by 1 and tabs-ark by 25 between runs in every variant, runtime and rc included. That is
+  harness timing (tabs indicator/raf), not codegen. Don't chase it as a compiler regression.
+- Next item: dialog (the zag-rc ≤ rc size item stays blocked until after M3).

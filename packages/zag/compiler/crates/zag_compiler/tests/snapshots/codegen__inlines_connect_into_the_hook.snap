@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: code
 ---
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -55,23 +55,22 @@ export function useTestMachine(userProps = {}, normalize) {
 	const contextValueRef = useRef(contextValue);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const send = useCallback((event) => {
-		const key = event.replaces;
-		const token = key ? Symbol(key) : undefined;
-		if (key) replaces.set(key, token);
-		queueMicrotask(() => {
-			if (key && token && replaces.get(key) !== token) return;
-			transitionRef.current?.(event);
-		});
-	}, [replaces]);
-	const [[select, transition, startMachine]] = useState(() => {
+	const [[send, select, startMachine]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
 		const setContextValue = (next) => {
 			const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
 			if (propsRef.current.value === undefined) setContextValueState(value2);
@@ -126,8 +125,8 @@ export function useTestMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			select,
-			transition,
 			startMachine
 		];
 	});
@@ -136,7 +135,6 @@ export function useTestMachine(userProps = {}, normalize) {
 		scopeRef.current = scope;
 		contextValueRef.current = contextValue;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	const focused = machineState === "focused";

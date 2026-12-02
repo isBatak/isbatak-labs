@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/toggle-group\")"
 ---
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -66,24 +66,23 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 	const contextIsWithinToolbarRef = useRef(contextIsWithinToolbar);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const effectsRef = useRef(new Set());
-	const send = useCallback((event2) => {
-		const key2 = event2.replaces;
-		const token = key2 ? Symbol(key2) : undefined;
-		if (key2) replaces.set(key2, token);
-		queueMicrotask(() => {
-			if (key2 && token && replaces.get(key2) !== token) return;
-			transitionRef.current?.(event2);
-		});
-	}, [replaces]);
-	const [[setValue, transition, startMachine]] = useState(() => {
+	const [[send, setValue, startMachine]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const effectsRef = { current: new Set() };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key2 = event2.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event2);
+			});
+		};
 		const setContextValue = (next2) => {
 			const value3 = typeof next2 === "function" ? next2(contextValueRef.current) : next2;
 			if (propsRef.current.value === undefined) setContextValueState(value3);
@@ -299,8 +298,8 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			setValue,
-			transition,
 			startMachine
 		];
 	});
@@ -313,7 +312,6 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 		contextIsClickFocusRef.current = contextIsClickFocus;
 		contextIsWithinToolbarRef.current = contextIsWithinToolbar;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	const value = contextValue;

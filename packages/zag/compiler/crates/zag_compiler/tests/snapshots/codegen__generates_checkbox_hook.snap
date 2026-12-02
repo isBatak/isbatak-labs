@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/checkbox\")"
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -85,25 +85,24 @@ export function useCheckboxMachine(userProps = {}, normalize) {
 	const contextHoveredRef = useRef(contextHovered);
 	const [machineState, setMachineState] = useState("ready");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const effectsRef = useRef(new Set());
-	const send = useCallback((event2) => {
-		const key2 = event2.replaces;
-		const token = key2 ? Symbol(key2) : undefined;
-		if (key2) replaces.set(key2, token);
-		queueMicrotask(() => {
-			if (key2 && token && replaces.get(key2) !== token) return;
-			transitionRef.current?.(event2);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[setChecked, toggleChecked, transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+	const [[send, setChecked, toggleChecked, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const effectsRef = { current: new Set() };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key2 = event2.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event2);
+			});
+		};
 		const setContextChecked = (next) => {
 			const value = typeof next === "function" ? next(contextCheckedRef.current) : next;
 			if (propsRef.current.checked === undefined) setContextCheckedState(value);
@@ -287,9 +286,9 @@ export function useCheckboxMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			setChecked,
 			toggleChecked,
-			transition,
 			startMachine,
 			trackEffect,
 			trackEffect2,
@@ -306,7 +305,6 @@ export function useCheckboxMachine(userProps = {}, normalize) {
 		contextFocusedRef.current = contextFocused;
 		contextHoveredRef.current = contextHovered;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	const renderComputedIndeterminate = () => isIndeterminate(contextChecked);

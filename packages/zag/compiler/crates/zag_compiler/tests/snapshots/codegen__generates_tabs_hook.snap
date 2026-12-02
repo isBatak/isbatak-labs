@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/tabs\")"
 ---
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -70,27 +70,26 @@ export function useTabsMachine(userProps = {}, normalize) {
 	const contextAnimateIndicatorRef = useRef(contextAnimateIndicator);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({
-		"indicatorCleanup": null,
-		"prevValue": null
-	});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const send = useCallback((event2) => {
-		const key2 = event2.replaces;
-		const token = key2 ? Symbol(key2) : undefined;
-		if (key2) replaces.set(key2, token);
-		queueMicrotask(() => {
-			if (key2 && token && replaces.get(key2) !== token) return;
-			transitionRef.current?.(event2);
-		});
-	}, [replaces]);
-	const trackedRef = useRef(false);
-	const [[setValue, clearValue, syncTabIndex, setIndicatorRect, transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+	const [[send, setValue, clearValue, syncTabIndex, setIndicatorRect, transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {
+			"indicatorCleanup": null,
+			"prevValue": null
+		} };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key2 = event2.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event2);
+			});
+		};
 		const setContextValue = (next) => {
 			const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
 			if (propsRef.current.value === undefined) setContextValueState(value2);
@@ -402,6 +401,7 @@ export function useTabsMachine(userProps = {}, normalize) {
 			};
 		};
 		return [
+			send,
 			setValue,
 			clearValue,
 			syncTabIndex,
@@ -422,7 +422,6 @@ export function useTabsMachine(userProps = {}, normalize) {
 		contextIndicatorRectRef.current = contextIndicatorRect;
 		contextAnimateIndicatorRef.current = contextAnimateIndicator;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	useEffect(trackEffect, [contextValue]);

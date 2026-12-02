@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/codegen.rs
 expression: "generate(\"@zag-js/accordion\")"
 ---
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 import { compact } from "@zag-js/utils";
@@ -60,23 +60,22 @@ export function useAccordionMachine(userProps = {}, normalize) {
 	const contextValueRef = useRef(contextValue);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
-	const statusRef = useRef(0);
-	const hydratedStateRef = useRef(undefined);
-	const eventRef = useRef({ type: "" });
-	const previousEventRef = useRef(null);
-	const refs = useRef({});
-	const [replaces] = useState(() => new Map());
-	const transitionRef = useRef(null);
-	const send = useCallback((event2) => {
-		const key2 = event2.replaces;
-		const token = key2 ? Symbol(key2) : undefined;
-		if (key2) replaces.set(key2, token);
-		queueMicrotask(() => {
-			if (key2 && token && replaces.get(key2) !== token) return;
-			transitionRef.current?.(event2);
-		});
-	}, [replaces]);
-	const [[transition, startMachine]] = useState(() => {
+	const [[send, startMachine]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const replaces = new Map();
+		const send = (event2) => {
+			const key2 = event2.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event2);
+			});
+		};
 		const setContextFocusedValue = (next2) => {
 			flushSync(() => {
 				const value3 = typeof next2 === "function" ? next2(contextFocusedValueRef.current) : next2;
@@ -213,7 +212,7 @@ export function useAccordionMachine(userProps = {}, normalize) {
 				});
 			};
 		};
-		return [transition, startMachine];
+		return [send, startMachine];
 	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
@@ -221,7 +220,6 @@ export function useAccordionMachine(userProps = {}, normalize) {
 		contextFocusedValueRef.current = contextFocusedValue;
 		contextValueRef.current = contextValue;
 		machineStateRef.current = machineState;
-		transitionRef.current = transition;
 	});
 	useLayoutEffect(startMachine, []);
 	const renderComputedIsHorizontal = () => props2.orientation === "horizontal";

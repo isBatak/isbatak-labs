@@ -1117,12 +1117,9 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             None => "{}".to_string(),
         };
         let _ = writeln!(hook, "const {n_refs} = {use_ref}({refs_object});");
-        let _ = writeln!(
-            hook,
-            "const [{}] = {use_state}(() => new Map());",
-            self.n.replaces
-        );
-        let _ = writeln!(hook, "const {} = {use_ref}(null);", self.n.transition_ref);
+        let transition_ref_declaration =
+            format!("const {} = {use_ref}(null);\n", self.n.transition_ref);
+        hook.push_str(&transition_ref_declaration);
         let uses_effects = !ir.effects.is_empty() || self.has_state_effects();
         let uses_watch_effects = ir
             .implementations
@@ -1139,11 +1136,25 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             self.n.replaces.clone(),
             self.n.transition_ref.clone(),
         );
-        let _ = writeln!(
-            hook,
-            "const {send} = {use_callback}(({n_event}) => {{\nconst {n_key} = {n_event}.replaces;\nconst {n_token} = {n_key} ? Symbol({n_key}) : undefined;\nif ({n_key}) {n_replaces}.set({n_key}, {n_token});\nqueueMicrotask(() => {{\nif ({n_key} && {n_token} && {n_replaces}.get({n_key}) !== {n_token}) return;\n{n_transition_ref}.current?.({n_event});\n}});\n}}, [{n_replaces}]);",
-            send = self.n.send
-        );
+        let send = self.n.send.clone();
+        let send_body = |transition: &str| {
+            format!(
+                "({n_event}) => {{\nconst {n_key} = {n_event}.replaces;\nconst {n_token} = {n_key} ? Symbol({n_key}) : undefined;\nif ({n_key}) {n_replaces}.set({n_key}, {n_token});\nqueueMicrotask(() => {{\nif ({n_key} && {n_token} && {n_replaces}.get({n_key}) !== {n_token}) return;\n{transition}({n_event});\n}});\n}}"
+            )
+        };
+        let send_preludes = SendPreludes {
+            memoized: format!(
+                "const {n_replaces} = new Map();\nconst {send} = {};\n",
+                send_body(&self.n.transition)
+            ),
+            per_render: format!(
+                "const [{n_replaces}] = {use_state}(() => new Map());\nconst {send} = {use_callback}({}, [{n_replaces}]);\n",
+                send_body(&format!("{n_transition_ref}.current?."))
+            ),
+            transition_ref_declaration,
+            transition_ref_sync: format!("{n_transition_ref}.current = {};\n", self.n.transition),
+        };
+        machine_names.push(send.clone());
         let has_tracks = ir
             .watch
             .as_ref()
@@ -1397,8 +1408,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
 
         let _ = writeln!(
             hook,
-            "{use_layout_effect}(() => {{\n{n_props_ref}.current = {n_props};\n{n_scope_ref}.current = {n_scope};\n{sync_refs}{n_transition_ref}.current = {};\n}});",
-            self.n.transition
+            "{use_layout_effect}(() => {{\n{n_props_ref}.current = {n_props};\n{n_scope_ref}.current = {n_scope};\n{sync_refs}{}}});",
+            send_preludes.transition_ref_sync
         );
         let _ = writeln!(hook, "{use_layout_effect}({start_machine}, []);");
         hook.push_str(&self.render_computed());
@@ -1460,13 +1471,17 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         let hook = memoize_machine(
             &hook,
             machine_start..machine_end,
+            &send_preludes,
             &machine_names,
             &render_locals,
-            &self.n.react.use_state,
+            (&self.n.react.use_ref, &self.n.react.use_state),
         );
         let r = &self.n.react;
         let mut out = String::new();
-        let mut react = vec![alias("useCallback", &r.use_callback)];
+        let mut react = Vec::new();
+        if hook.contains(&format!("{}(", r.use_callback)) {
+            react.push(alias("useCallback", &r.use_callback));
+        }
         if hook.contains(&format!("{}(", r.use_effect)) {
             react.push(alias("useEffect", &r.use_effect));
         }
@@ -1896,33 +1911,87 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
     }
 }
 
+struct SendPreludes {
+    memoized: String,
+    per_render: String,
+    transition_ref_declaration: String,
+    transition_ref_sync: String,
+}
+
 fn memoize_machine(
     hook: &str,
     machine: std::ops::Range<usize>,
+    send: &SendPreludes,
     names: &[String],
     render_locals: &[String],
-    use_state: &str,
+    (use_ref, use_state): (&str, &str),
 ) -> String {
     let (before, body, after) = (
         &hook[..machine.start],
         &hook[machine.clone()],
         &hook[machine.end..],
     );
+    let before = before.replacen(&send.transition_ref_declaration, "", 1);
+    let after = after.replacen(&send.transition_ref_sync, "", 1);
+    let (before, machine_refs) = machine_only_refs(&before, &after, use_ref);
+    let body = format!("{machine_refs}{}{body}", send.memoized);
     if render_locals
         .iter()
-        .any(|local| !names.contains(local) && references(body, local))
+        .any(|local| !names.contains(local) && references(&body, local))
     {
-        return hook.to_string();
+        return format!(
+            "{}{}{}{}",
+            &hook[..machine.start],
+            send.per_render,
+            &hook[machine.clone()],
+            &hook[machine.end..]
+        );
     }
     let exported: Vec<&str> = names
         .iter()
-        .filter(|name| references(after, name))
+        .filter(|name| references(&after, name))
         .map(String::as_str)
         .collect();
     let exported = exported.join(", ");
     format!(
         "{before}const [[{exported}]] = {use_state}(() => {{\n{body}return [{exported}];\n}});\n{after}"
     )
+}
+
+fn machine_only_refs(before: &str, after: &str, use_ref: &str) -> (String, String) {
+    let prefix = format!(" = {use_ref}(");
+    let mut kept = String::new();
+    let mut moved = String::new();
+    let lines: Vec<&str> = before.split_inclusive('\n').collect();
+    for (index, line) in lines.iter().enumerate() {
+        let declaration = line
+            .strip_prefix("const ")
+            .and_then(|rest| rest.strip_suffix(");\n"))
+            .and_then(|rest| rest.split_once(&prefix))
+            .filter(|(name, _)| {
+                name.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '$')
+            });
+        let Some((name, initial)) = declaration else {
+            kept.push_str(line);
+            continue;
+        };
+        let elsewhere = lines
+            .iter()
+            .enumerate()
+            .any(|(other, text)| other != index && references(text, name));
+        if elsewhere || references(after, name) {
+            kept.push_str(line);
+            continue;
+        }
+        let initial = if initial.is_empty() {
+            "undefined"
+        } else {
+            initial
+        };
+        let _ = writeln!(moved, "const {name} = {{ current: {initial} }};");
+    }
+    (kept, moved)
 }
 
 fn references(code: &str, name: &str) -> bool {
