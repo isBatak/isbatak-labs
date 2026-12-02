@@ -641,6 +641,67 @@ test("compiles Ark's useDialog in a Vite build under panicThreshold all", async 
   expect(code.match(/var layerStack = /g)).toHaveLength(1)
 })
 
+const selectApp = `import * as select from "@zag-js/select";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+const collection = select.collection({ items: ["Bosch", "Goya"] });
+
+export function Select() {
+  const service = useMachine(select.machine, { id: "s", collection });
+  const api = select.connect(service, normalizeProps);
+  return (
+    <div {...api.getRootProps()}>
+      <button {...api.getTriggerProps()}>{api.valueAsString}</button>
+      <div {...api.getPositionerProps()}>
+        <ul {...api.getContentProps()}>
+          <li {...api.getItemProps({ item: "Bosch" })}>Bosch</li>
+          <li {...api.getItemProps({ item: "Goya" })}>Goya</li>
+        </ul>
+      </div>
+      <select {...api.getHiddenSelectProps()} />
+    </div>
+  );
+}
+`
+
+test("compiles a raw select call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(selectApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSelectMachine(")
+  expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
+})
+
+const arkSelectApp = `import { Select, createListCollection } from "@ark-ui/react/select";
+
+const collection = createListCollection({ items: ["Bosch", "Goya"] });
+
+export function App() {
+  return (
+    <Select.Root collection={collection}>
+      <Select.Trigger>
+        <Select.ValueText />
+      </Select.Trigger>
+      <Select.Positioner>
+        <Select.Content>
+          <Select.Item item="Bosch">Bosch</Select.Item>
+          <Select.Item item="Goya">Goya</Select.Item>
+        </Select.Content>
+      </Select.Positioner>
+      <Select.HiddenSelect />
+    </Select.Root>
+  );
+}
+`
+
+test("compiles Ark's useSelect in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkSelectApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSelectMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

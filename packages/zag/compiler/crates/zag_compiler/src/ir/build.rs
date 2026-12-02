@@ -883,12 +883,6 @@ impl Builder {
         let parts = self.function(expression, "context")?;
         let function = self.function_ir(&parts, "context", CONTEXT_PARAMS);
         let returned = self.returned(&parts, "context")?;
-        if let Some(first) = returned.prelude.first() {
-            self.diagnostics.push(Diagnostic::unsupported_construct(
-                "statements before the return in context",
-                *first,
-            ));
-        }
         let Expression::ObjectExpression(object) = returned.value else {
             self.unsupported(
                 "context that does not return an object literal",
@@ -903,6 +897,7 @@ impl Builder {
             .collect();
         Some(ContextIr {
             function,
+            prelude: returned.prelude,
             bindables,
         })
     }

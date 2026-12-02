@@ -202,6 +202,7 @@ impl InitialState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContextIr {
     pub function: FunctionIr,
+    pub prelude: Vec<Span>,
     pub bindables: Vec<BindableIr>,
 }
 

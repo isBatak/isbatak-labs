@@ -1,8 +1,9 @@
 use std::collections::HashMap;
 
 use oxc_ast::ast::{
-    Argument, CallExpression, Expression, ExpressionStatement, IdentifierReference,
-    StaticMemberExpression,
+    Argument, BindingPattern, CallExpression, Expression, ExpressionStatement, ForStatement,
+    IdentifierReference, Program, SimpleAssignmentTarget, StaticMemberExpression, UpdateExpression,
+    UpdateOperator, VariableDeclaration, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -30,6 +31,9 @@ pub enum Param {
     Computed,
     Normalize,
     Service,
+    GetContext,
+    GetComputed,
+    GetRefs,
     Other,
 }
 
@@ -45,6 +49,9 @@ impl Param {
             "scope" => Self::Scope,
             "flush" => Self::Flush,
             "computed" => Self::Computed,
+            "getContext" => Self::GetContext,
+            "getComputed" => Self::GetComputed,
+            "getRefs" => Self::GetRefs,
             _ => Self::Other,
         }
     }
@@ -127,6 +134,7 @@ pub struct Rewriter<'s> {
     targets: &'s Targets,
     phase: Phase,
     statement_call: Option<Span>,
+    statement_update: Option<Span>,
     out: Rewrite,
 }
 
@@ -143,6 +151,7 @@ impl<'s> Rewriter<'s> {
             targets,
             phase,
             statement_call: None,
+            statement_update: None,
             out: Rewrite::default(),
         }
     }
@@ -436,28 +445,50 @@ impl<'s> Rewriter<'s> {
                 true
             }
             (Param::Refs, "get") => {
-                if let Some(key) = self.single_key(call, "refs.get()") {
-                    let text = format!("{}.current{}", self.targets.refs, member_access(&key));
-                    self.edit(call.span.start, call.span.end, text);
+                let refs = format!("{}.current", self.targets.refs);
+                match call.arguments.as_slice() {
+                    [Argument::StringLiteral(literal)] => {
+                        let text = format!("{refs}{}", member_access(&literal.value));
+                        self.edit(call.span.start, call.span.end, text);
+                    }
+                    [key] if !key.is_spread() => {
+                        let span = key.span();
+                        self.edit(call.span.start, span.start, format!("{refs}["));
+                        self.edit(span.end, call.span.end, "]");
+                        self.visit_argument(key);
+                    }
+                    _ => self.unsupported("refs.get() without exactly one key", call.span),
                 }
                 true
             }
             (Param::Refs, "set") => {
-                let Some(key) = self.single_key(call, "refs.set()") else {
-                    return true;
-                };
+                let refs = format!("{}.current", self.targets.refs);
+                let statement = self.statement_call == Some(call.span);
+                let (open, close) = if statement { ("", "") } else { ("void (", ")") };
                 match call.arguments.as_slice() {
-                    [_, value] if !value.is_spread() => {
-                        let span = value.span();
-                        let target =
-                            format!("{}.current{}", self.targets.refs, member_access(&key));
-                        if self.statement_call == Some(call.span) {
-                            self.edit(call.span.start, span.start, format!("{target} = "));
-                            self.edit(span.end, call.span.end, "");
-                        } else {
-                            self.edit(call.span.start, span.start, format!("void ({target} = "));
-                            self.edit(span.end, call.span.end, ")");
+                    [key, value] if !key.is_spread() && !value.is_spread() => {
+                        let value_span = value.span();
+                        match key {
+                            Argument::StringLiteral(literal) => {
+                                let target = format!("{refs}{}", member_access(&literal.value));
+                                self.edit(
+                                    call.span.start,
+                                    value_span.start,
+                                    format!("{open}{target} = "),
+                                );
+                            }
+                            key => {
+                                let key_span = key.span();
+                                self.edit(
+                                    call.span.start,
+                                    key_span.start,
+                                    format!("{open}{refs}["),
+                                );
+                                self.edit(key_span.end, value_span.start, "] = ");
+                                self.visit_argument(key);
+                            }
                         }
+                        self.edit(value_span.end, call.span.end, close);
                         self.visit_argument(value);
                     }
                     _ => self.unsupported("refs.set() without a key and a value", call.span),
@@ -512,6 +543,16 @@ impl<'s> Rewriter<'s> {
 }
 
 impl<'a> Visit<'a> for Rewriter<'_> {
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        if let [declarator] = declaration.declarations.as_slice()
+            && getter_alias(self.scoping, self.params, declarator).is_some()
+        {
+            self.edit(declaration.span.start, declaration.span.end, "");
+            return;
+        }
+        walk::walk_variable_declaration(self, declaration);
+    }
+
     fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
         let Some(param) = self.service_member(member) else {
             walk::walk_static_member_expression(self, member);
@@ -535,10 +576,53 @@ impl<'a> Visit<'a> for Rewriter<'_> {
     }
 
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
-        if let Expression::CallExpression(call) = statement.expression.without_parentheses() {
-            self.statement_call = Some(call.span);
+        match statement.expression.without_parentheses() {
+            Expression::CallExpression(call) => self.statement_call = Some(call.span),
+            Expression::UpdateExpression(update) => self.statement_update = Some(update.span),
+            _ => {}
         }
         walk::walk_expression_statement(self, statement);
+    }
+
+    fn visit_for_statement(&mut self, statement: &ForStatement<'a>) {
+        if let Some(Expression::UpdateExpression(update)) = statement
+            .update
+            .as_ref()
+            .map(Expression::without_parentheses)
+        {
+            self.statement_update = Some(update.span);
+        }
+        walk::walk_for_statement(self, statement);
+    }
+
+    fn visit_update_expression(&mut self, update: &UpdateExpression<'a>) {
+        let SimpleAssignmentTarget::AssignmentTargetIdentifier(id) = &update.argument else {
+            walk::walk_update_expression(self, update);
+            return;
+        };
+        let Some(symbol) = self.symbol(id) else {
+            return;
+        };
+        if self.scoping.symbol_scope_id(symbol) == self.scoping.root_scope_id()
+            || self.params.contains_key(&symbol)
+        {
+            walk::walk_update_expression(self, update);
+            return;
+        }
+        let name = id.name.as_str();
+        let operator = match update.operator {
+            UpdateOperator::Increment => '+',
+            UpdateOperator::Decrement => '-',
+        };
+        let assign = format!("{name} = {name} {operator} 1");
+        let text = if self.statement_update == Some(update.span) {
+            assign
+        } else if update.prefix {
+            format!("({assign})")
+        } else {
+            format!("[{name}, {assign}][0]")
+        };
+        self.edit(update.span.start, update.span.end, text);
     }
 
     fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
@@ -579,6 +663,60 @@ impl<'a> Visit<'a> for Rewriter<'_> {
     }
 }
 
+fn getter_alias(
+    scoping: &Scoping,
+    params: &HashMap<SymbolId, Param>,
+    declarator: &VariableDeclarator<'_>,
+) -> Option<(SymbolId, Param)> {
+    let BindingPattern::BindingIdentifier(id) = &declarator.id else {
+        return None;
+    };
+    let Some(Expression::CallExpression(call)) = declarator.init.as_ref() else {
+        return None;
+    };
+    let Expression::Identifier(callee) = &call.callee else {
+        return None;
+    };
+    if !call.arguments.is_empty() {
+        return None;
+    }
+    let symbol = scoping.get_reference(callee.reference_id()).symbol_id()?;
+    let target = match params.get(&symbol)? {
+        Param::GetContext => Param::Context,
+        Param::GetComputed => Param::Computed,
+        Param::GetRefs => Param::Refs,
+        _ => return None,
+    };
+    Some((id.symbol_id(), target))
+}
+
+pub fn getter_aliases<'a>(
+    program: &Program<'a>,
+    scoping: &Scoping,
+    params: &HashMap<SymbolId, Param>,
+) -> Vec<(SymbolId, Param)> {
+    struct Finder<'s> {
+        scoping: &'s Scoping,
+        params: &'s HashMap<SymbolId, Param>,
+        found: Vec<(SymbolId, Param)>,
+    }
+    impl<'a> Visit<'a> for Finder<'_> {
+        fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+            if let Some(alias) = getter_alias(self.scoping, self.params, declarator) {
+                self.found.push(alias);
+            }
+            walk::walk_variable_declarator(self, declarator);
+        }
+    }
+    let mut finder = Finder {
+        scoping,
+        params,
+        found: Vec::new(),
+    };
+    finder.visit_program(program);
+    finder.found
+}
+
 fn param_name(param: Param) -> &'static str {
     match param {
         Param::Prop => "prop",
@@ -592,6 +730,9 @@ fn param_name(param: Param) -> &'static str {
         Param::Computed => "computed",
         Param::Normalize => "normalize",
         Param::Service => "service",
+        Param::GetContext => "getContext",
+        Param::GetComputed => "getComputed",
+        Param::GetRefs => "getRefs",
         Param::Other => "parameter",
     }
 }

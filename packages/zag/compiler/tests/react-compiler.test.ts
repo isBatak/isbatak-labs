@@ -52,6 +52,8 @@ test("finds the differential fixtures that use Zag", () => {
     "dialog.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
+    "select-controlled.tsx",
+    "select.tsx",
     "switch-controlled.tsx",
     "switch.tsx",
     "tabs-controlled.tsx",
@@ -274,6 +276,21 @@ test("Ark's useDialog compiles with no React Compiler bailouts and memoises both
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
   const useDialog = result.code.slice(result.code.indexOf("var useDialog = "))
   expect(useDialog.slice(0, useDialog.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
+test("Ark's useSelect compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("select", "use-select.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useSelectMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useSelectMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useSelect = result.code.slice(result.code.indexOf("var useSelect = "))
+  expect(useSelect.slice(0, useSelect.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
 const reactCompileLenient = (id: string, code: string) => {

@@ -1,6 +1,5 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
-assertion_line: 310
 expression: messages
 ---
 [
@@ -8,7 +7,6 @@ expression: messages
     "unsupported construct: this in connect",
     "unsupported construct: use of \"service.state\" other than a supported call in generated code",
     "unsupported construct: computed(\"open\") without a computed function in generated code",
-    "unsupported construct: use of \"refs\" other than a supported call in generated code",
     "unsupported construct: use of \"event\" other than a supported call in generated code",
     "unsupported construct: \"raf\" declared differently in the machine and connect modules",
     "unsupported construct: connect local \"getDelay\" that shadows a name the machine implementations use",

@@ -171,6 +171,7 @@ impl ConnectPlan {
                             "prop" => Param::Prop,
                             "scope" => Param::Scope,
                             "computed" => Param::Computed,
+                            "refs" => Param::Refs,
                             _ => Param::Other,
                         };
                         self.params.insert(id.symbol_id(), param);

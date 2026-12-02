@@ -1302,3 +1302,64 @@
   rtl, nested, multiple triggers with triggerValue, controlled triggerValue, controlled open) and ark-dialog.test.tsx
   (16, incl. lazyMount + unmountOnExit and nested Ark dialogs) matched the runtime on the first run.
 - Next item: select.
+
+## Iteration 41: select (done)
+
+- Five compiler gaps, all in IR build and codegen:
+  - `context()` with statements before the return (select computes `initialValue`/`initialSelectedItems` from props
+    for selectedItemMap's default). `ContextIr.prelude` holds the statement spans (IR dump prints them). The hook emits
+    them as-is in Render phase right before the bindables, every render, like @zag-js/react, which calls
+    `machine.context(...)` on every render. Their declared names (bindings in the context function's own scope that sit
+    inside a prelude span, found through the first destructured param's scope) join `render_locals`, so the machine
+    factory safety net sees them.
+  - `getContext()` in a bindable `onChange` (`const context = getContext(); context.get/set(...)`). New
+    `Param::GetContext`/`GetComputed`/`GetRefs`. `rewrite::getter_aliases` finds `const x = getContext()` declarators
+    up front, and Generator::new maps `x` to `Param::Context` (or Computed/Refs). The rewriter's
+    `visit_variable_declaration` deletes that declaration. Any other use of `getContext` still reports
+    "use of getContext other than a supported call". `getEvent` is not aliased (it returns an object with methods).
+  - `refs` in connect: connect.rs maps the destructured `refs` key to `Param::Refs`. `refs.get`/`refs.set` with a
+    non-literal key rewrite to `refs.current[key]` (key visited, so params inside it still get rewritten).
+  - React Compiler rejects `refs.current` reads during render ("Cannot access refs during render") when `refs` is a
+    `useRef`. Fix in `memoize_machine`/`machine_only_refs`: the machine refs container (`HookNames.refs`) always moves
+    into the machine factory as `{ current: {...} }`, even when code after the factory reads it, and the factory
+    returns it. It is then a `useState` value, and RC accepts the render read and the handler write
+    (`refs.current.openMethod = ...` in the trigger onClick). Verified in RC output: RC uses the full path as the dep
+    (`$[40] !== refs_0.current.typeahead.keysSoFar`), so a later render sees the mutated value. Ref-like names are
+    only `ref`/`*Ref`; `refs` doesn't match. When the factory safety net bails, refs stays `useRef` (RC would then
+    reject a render read; no compiled machine hits that).
+  - React Compiler TODO error "Handle UpdateExpression to variables captured within lambdas" (`attempts++` inside
+    scrollToHighlightedItem's raf loop). The rewriter now turns every `++`/`--` on a non-module, non-param identifier
+    into an assignment: as a statement or for-update `x = x + 1`; prefix in an expression `(x = x + 1)`; postfix in an
+    expression `[x, x = x + 1][0]` (old value). It differs from `++` only for non-numeric values (`++` does ToNumeric).
+    No other compiled machine had update expressions, so no other snapshot changed.
+  - Connect-local shadow check relaxed: a connect body local (select's `const collection = prop("collection")`) used
+    to fail when ANY module-level machine name matched it (`collection` is imported by the machine module). It now
+    fails only for module names that the hook body itself references (machine rewrite `module_refs` inside spliced
+    spans, excluding the props function, which is emitted as module-level `machineProps`), plus globals as before.
+- Snapshots: codegen__generates_select_hook, codegen__compiles_context_prelude_get_context_dynamic_refs_and_updates
+  (hand-written machine + connect covering all five). reports_unsupported_connects and
+  reports_unsupported_uses_of_machine_params lost their `refs` in connect / dynamic `refs.get()` lines, since those
+  are now supported.
+- @zag-js/select has no module state of its own. @zag-js/live-region is DOM-only (region found by id), and
+  @zag-js/collection is pure, so nothing joins `sharedPackages`. Ark marker set: use-select.js + use-presence.js.
+  Ark's useSelect (field context, env, locale, useId) compiled unchanged.
+- Harness: `<select>` elements now serialise `.selected="a,b"` (selected option values), so syncSelectElement and
+  form reset are compared.
+- Tests: vite.test.ts raw select and Ark Select builds under "all" (Ark asserts one `var layerStack = `);
+  react-compiler.test.ts pins select(-controlled).tsx and checks Ark's use-select.js strictly; catalog test;
+  @zag-js/select in the browser optimizeDeps.include and the package devDependencies (lockfile: catalog + importer
+  entries only). Browser: select.test.tsx (26) and ark-select.test.tsx (16) match the runtime.
+- Test gotchas:
+  - FLAKE SOURCE, now fixed in the tests: when open, scrollToHighlightedItem retries in raf up to 10 frames while the
+    list isn't scrollable, then calls `setInteractionModality("virtual")`. Item onPointerMove/onPointerLeave ignore
+    non-"pointer" modality. So whether a hover or item click within ~10 frames of opening clears or moves the
+    highlight depends on wall-clock timing. Under full-suite load it flipped between runtime and compiled runs (same
+    code both sides). clickItem/hoverItem now wait 15 rafs before the pointer action. Combobox and menu likely have
+    similar modality-gated pointer handlers; do the same there.
+  - Item names include the indicator text, so match options with `getByRole("option", { name: /^Goya/ })`. The
+    hidden `<select>` is aria-hidden, so its options don't collide. The clear trigger's name is "Clear value".
+  - Snapshot index 0 is "mount". testIdText now JSON-parses the text node, so JSON values with quotes work.
+  - The typeahead buffer outlives an Escape: "g" in the content, Escape, then "v" on the trigger searches "gv" and
+    selects nothing. Runtime does the same.
+  - Fixture form onChange: read `event.nativeEvent.target` with an instanceof check (strict TS rejects the cast).
+- Next item: menu.

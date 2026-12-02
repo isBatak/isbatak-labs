@@ -1,0 +1,156 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: code
+---
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { raf } from "@zag-js/dom-query";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
+	const initial = props.start ?? 1;
+	const doubled = initial * 2;
+	const [contextCount, setContextCountState] = useState(() => initial);
+	const contextCountRef = useRef(contextCount);
+	const [contextTotal, setContextTotalState] = useState(() => doubled);
+	const contextTotalRef = useRef(contextTotal);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const [[send, startMachine, refs]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {
+			"mode": null,
+			"last": null
+		} };
+		const effectsRef = { current: new Set() };
+		const replaces = new Map();
+		const send = (event) => {
+			const key2 = event.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event);
+			});
+		};
+		const setContextCount = (next) => {
+			const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
+			setContextCountState(value2);
+			if (!Object.is(value2, contextCountRef.current)) (function(value) {
+				setContextTotal(contextTotalRef.current + value);
+			})(value2, contextCountRef.current);
+		};
+		const setContextTotal = (next) => {
+			const value2 = typeof next === "function" ? next(contextTotalRef.current) : next;
+			setContextTotalState(value2);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const step = (event) => {
+			const key = event.top ? "mode" : "last";
+			refs.current[key] = refs.current[key] ?? event.type;
+			setContextCount((prev) => prev + 1);
+		};
+		const retryEffect = () => {
+			let attempts = 0;
+			let seen = 0;
+			const tick = () => {
+				seen = seen + 1;
+				if ([attempts, attempts = attempts + 1][0] < 3) return seen = seen + 1;
+				for (let index = 0; index < 2; index = index + 1) refs.current.last = attempts = attempts - 1;
+			};
+			return raf(tick);
+		};
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (event.type) {
+				case "STEP": {
+					step(eventRef.current);
+					return;
+				}
+			}
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				startEffect("__init__", retryEffect());
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		return [
+			send,
+			startMachine,
+			refs
+		];
+	});
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		scopeRef.current = scope;
+		contextCountRef.current = contextCount;
+		contextTotalRef.current = contextTotal;
+		machineStateRef.current = machineState;
+	});
+	useLayoutEffect(startMachine, []);
+	const mode = refs.current.mode;
+	return {
+		mode,
+		getRootProps() {
+			return normalize.element({ onClick() {
+				refs.current.mode = "pointer";
+				send({ type: "STEP" });
+			} });
+		}
+	};
+}

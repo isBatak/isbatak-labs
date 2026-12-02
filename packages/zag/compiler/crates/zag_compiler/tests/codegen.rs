@@ -568,3 +568,81 @@ fn generates_toggle_group_hook() {
 fn generates_dialog_hook() {
     insta::assert_snapshot!(generate("@zag-js/dialog"));
 }
+
+#[test]
+fn generates_select_hook() {
+    insta::assert_snapshot!(generate("@zag-js/select"));
+}
+
+const SELECT_SHAPED_MACHINE: &str = r#"{
+  context({ prop, bindable, getContext }) {
+    const initial = prop("start") ?? 1;
+    const doubled = initial * 2;
+    return {
+      count: bindable(() => ({
+        defaultValue: initial,
+        onChange(value) {
+          const context = getContext();
+          context.set("total", context.get("total") + value);
+        },
+      })),
+      total: bindable(() => {
+        return { defaultValue: doubled };
+      }),
+    };
+  },
+  refs() {
+    return { mode: null, last: null };
+  },
+  on: { STEP: { actions: ["step"] } },
+  initialState() {
+    return "idle";
+  },
+  states: { idle: {} },
+  effects: ["retry"],
+  implementations: {
+    actions: {
+      step({ context, refs, event }) {
+        const key = event.top ? "mode" : "last";
+        refs.set(key, refs.get(key) ?? event.type);
+        context.set("count", (prev) => prev + 1);
+      },
+    },
+    effects: {
+      retry({ refs }) {
+        let attempts = 0;
+        let seen = 0;
+        const tick = () => {
+          seen++;
+          if (attempts++ < 3) return ++seen;
+          for (let index = 0; index < 2; index++) refs.set("last", --attempts);
+        };
+        return raf(tick);
+      },
+    },
+  },
+}"#;
+
+#[test]
+fn compiles_context_prelude_get_context_dynamic_refs_and_updates() {
+    let code = generate_machine_with_connect(
+        SELECT_SHAPED_MACHINE,
+        r#"function connect(service, normalize) {
+  const { refs, send } = service;
+  const mode = refs.get("mode");
+  return {
+    mode,
+    getRootProps() {
+      return normalize.element({
+        onClick() {
+          refs.set("mode", "pointer");
+          send({ type: "STEP" });
+        },
+      });
+    },
+  };
+}"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}

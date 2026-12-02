@@ -107,6 +107,9 @@ impl MachineIr {
 
         if let Some(context) = &self.context {
             let _ = writeln!(out, "context{}:", params(&context.function));
+            for statement in &context.prelude {
+                let _ = writeln!(out, "  prelude: {}", text(*statement));
+            }
             for bindable in &context.bindables {
                 let _ = writeln!(out, "  {}:", bindable.key);
                 let fields = [

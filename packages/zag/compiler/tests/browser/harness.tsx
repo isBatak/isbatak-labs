@@ -63,6 +63,8 @@ const serializeElement = (element: Element, depth: number): string => {
       `.checked=${element.checked}`,
       `.indeterminate=${element.indeterminate}`,
     )
+  if (element instanceof HTMLSelectElement)
+    attributes.push(`.selected="${Array.from(element.selectedOptions, (option) => option.value).join(",")}"`)
   const open = [element.localName, ...attributes].join(" ")
   const children = Array.from(element.childNodes).flatMap((child) => {
     if (child instanceof Element) return [serializeElement(child, depth + 1)]

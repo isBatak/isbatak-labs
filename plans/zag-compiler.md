@@ -456,7 +456,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       first run; if one is, measure the cause and fix it in the compiler. Mount heap was worse; fixed by folding `send`
       and machine-only refs into the machine factory. See the progress notes.
 - [x] dialog (focus trap, scroll lock, `aria-hidden` outside)
-- [ ] select (typeahead, positioning, hidden native select)
+- [x] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)
 - [ ] combobox (live input, list filtering, positioning)
 - [ ] Dashboard fixture, raw Zag version

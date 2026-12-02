@@ -364,6 +364,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             }
         }
 
+        for (symbol, param) in rewrite::getter_aliases(program, scoping, &params) {
+            params.insert(symbol, param);
+        }
+
         let module_level = ir.props.as_ref().map(|props| props.function.span);
         let mut taken: HashSet<String> = scoping
             .symbol_ids()
@@ -961,6 +965,13 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         let mut sync_refs = String::new();
         let mut machine_names: Vec<String> = Vec::new();
         let mut render_locals = vec![n_scope.clone(), n_props.clone(), n_user_props.clone()];
+        if let Some(context) = &ir.context {
+            for statement in &context.prelude {
+                let text = self.splice(*statement, Phase::Render);
+                let _ = writeln!(hook, "{text}");
+            }
+            render_locals.extend(self.prelude_locals(&context.function, &context.prelude));
+        }
         for bindable in &bindables {
             let local = &self
                 .bindables
@@ -1440,6 +1451,14 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             .filter(|(span, _)| self.in_spliced(*span))
             .copied()
             .collect();
+        let props_span = ir.props.as_ref().map(|props| props.function.span);
+        let hook_module_names: HashSet<String> = module_refs
+            .iter()
+            .filter(|(span, _)| {
+                !props_span.is_some_and(|outer| outer.start <= span.start && span.end <= outer.end)
+            })
+            .map(|(_, symbol)| self.scoping.symbol_name(*symbol).to_string())
+            .collect();
         let rewrite_diagnostics: Vec<Diagnostic> = self
             .render
             .diagnostics
@@ -1464,7 +1483,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             &mut self.diagnostics,
         );
         let parts = match self.connect {
-            Some(connect) => self.merge_parts(connect, parts, connect_parts),
+            Some(connect) => self.merge_parts(connect, parts, connect_parts, &hook_module_names),
             None => parts,
         };
 
@@ -1475,6 +1494,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             &machine_names,
             &render_locals,
             (&self.n.react.use_ref, &self.n.react.use_state),
+            &self.n.refs,
         );
         let r = &self.n.react;
         let mut out = String::new();
@@ -1703,6 +1723,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         connect: ConnectSide<'g, 'c>,
         machine: ModuleParts,
         from_connect: ModuleParts,
+        hook_module_names: &HashSet<String>,
     ) -> ModuleParts {
         let machine_names: HashSet<String> = machine.names().map(ToString::to_string).collect();
         let machine_globals: HashSet<String> = self
@@ -1770,7 +1791,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             ));
         }
         for name in &connect.plan.body_names {
-            if machine_names.contains(name) || machine_globals.contains(name) {
+            if hook_module_names.contains(name) || machine_globals.contains(name) {
                 self.diagnostics.push(Diagnostic::unsupported_construct(
                     &format!(
                         "connect local \"{name}\" that shadows a name the machine implementations use"
@@ -1825,6 +1846,28 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             local.names.initial, self.n.react.use_state
         );
         local.names.initial.clone()
+    }
+
+    fn prelude_locals(&self, function: &FunctionIr, prelude: &[Span]) -> Vec<String> {
+        let Some(scope) = self
+            .functions
+            .by_span
+            .get(&function.span)
+            .and_then(|node| destructured(node.params).first().map(|(_, symbol)| *symbol))
+            .map(|symbol| self.scoping.symbol_scope_id(symbol))
+        else {
+            return Vec::new();
+        };
+        self.scoping
+            .iter_bindings_in(scope)
+            .filter(|symbol| {
+                let declared = self.scoping.symbol_span(*symbol);
+                prelude
+                    .iter()
+                    .any(|outer| outer.start <= declared.start && declared.end <= outer.end)
+            })
+            .map(|symbol| self.scoping.symbol_name(symbol).to_string())
+            .collect()
     }
 
     fn in_spliced(&self, span: Span) -> bool {
@@ -1925,6 +1968,7 @@ fn memoize_machine(
     names: &[String],
     render_locals: &[String],
     (use_ref, use_state): (&str, &str),
+    refs: &str,
 ) -> String {
     let (before, body, after) = (
         &hook[..machine.start],
@@ -1933,7 +1977,7 @@ fn memoize_machine(
     );
     let before = before.replacen(&send.transition_ref_declaration, "", 1);
     let after = after.replacen(&send.transition_ref_sync, "", 1);
-    let (before, machine_refs) = machine_only_refs(&before, &after, use_ref);
+    let (before, machine_refs, moved) = machine_only_refs(&before, &after, use_ref, refs);
     let body = format!("{machine_refs}{}{body}", send.memoized);
     if render_locals
         .iter()
@@ -1949,6 +1993,7 @@ fn memoize_machine(
     }
     let exported: Vec<&str> = names
         .iter()
+        .chain(moved.iter())
         .filter(|name| references(&after, name))
         .map(String::as_str)
         .collect();
@@ -1958,10 +2003,16 @@ fn memoize_machine(
     )
 }
 
-fn machine_only_refs(before: &str, after: &str, use_ref: &str) -> (String, String) {
+fn machine_only_refs(
+    before: &str,
+    after: &str,
+    use_ref: &str,
+    shared: &str,
+) -> (String, String, Vec<String>) {
     let prefix = format!(" = {use_ref}(");
     let mut kept = String::new();
     let mut moved = String::new();
+    let mut moved_shared = Vec::new();
     let lines: Vec<&str> = before.split_inclusive('\n').collect();
     for (index, line) in lines.iter().enumerate() {
         let declaration = line
@@ -1980,9 +2031,12 @@ fn machine_only_refs(before: &str, after: &str, use_ref: &str) -> (String, Strin
             .iter()
             .enumerate()
             .any(|(other, text)| other != index && references(text, name));
-        if elsewhere || references(after, name) {
+        if elsewhere || (name != shared && references(after, name)) {
             kept.push_str(line);
             continue;
+        }
+        if name == shared {
+            moved_shared.push(name.to_string());
         }
         let initial = if initial.is_empty() {
             "undefined"
@@ -1991,7 +2045,7 @@ fn machine_only_refs(before: &str, after: &str, use_ref: &str) -> (String, Strin
         };
         let _ = writeln!(moved, "const {name} = {{ current: {initial} }};");
     }
-    (kept, moved)
+    (kept, moved, moved_shared)
 }
 
 fn references(code: &str, name: &str) -> bool {
