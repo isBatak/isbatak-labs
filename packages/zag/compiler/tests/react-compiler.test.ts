@@ -7,8 +7,10 @@ import react from "@vitejs/plugin-react"
 import { transformSync } from "oxc-transform-react"
 import { build, type Plugin, type Rollup } from "vite"
 
-import { transform } from "../src/index.ts"
+import { hookModulePrefix, transform, type HookModule, type HookStrategy, type TransformResult } from "../src/index.ts"
 import zagCompiler from "../src/vite.ts"
+
+const hookStrategies: HookStrategy[] = ["call-site", "shared"]
 
 const fixturesDir = fileURLToPath(new URL("browser/fixtures/", import.meta.url))
 
@@ -77,22 +79,42 @@ test("reports a React Compiler bailout as fatal", () => {
   expect(result.errors).toContain("Cannot access refs during render")
 })
 
-describe.each(fixtures)("$name", ({ id, source }) => {
-  test("compiles with no React Compiler bailouts and memoises every component and hook", () => {
-    const zag = transform(source, id, { panicThreshold: "all" })
-    const optsOut = source.includes(`"use no zag"`)
-    expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
-    expect(zag.code).toMatch(/function use\w+Machine\(/)
+const hookFile = (hook: HookModule) => hook.id.split("?")[0] ?? hook.id
 
-    const result = reactCompile(id, zag.code)
-    expect(result.errors).toEqual([])
-    expect(result.fatal).toBe(false)
+const machineModule = (zag: TransformResult, id: string, machine: string, hookStrategy: HookStrategy) => {
+  const hooks = zag.hooks.filter((hook) => hook.code.includes(`function ${machine}(`))
+  expect(hooks).toHaveLength(hookStrategy === "shared" ? 1 : 0)
+  expect(zag.code.includes(`function ${machine}(`)).toBe(hookStrategy === "call-site")
+  const [hook] = hooks
+  return hook ? { id: hookFile(hook), code: hook.code } : { id, code: zag.code }
+}
 
-    const memoised = topLevelFunctions(result.code)
-      .filter((fn) => isComponentOrHook(fn.name))
-      .map((fn) => ({ name: fn.name, memoised: fn.body.includes(" = _c(") }))
-    expect(memoised.length).toBeGreaterThanOrEqual(2)
-    expect(memoised.filter((fn) => !fn.memoised)).toEqual([])
+const functionBody = (code: string, start: string, end: string) => {
+  const body = code.slice(code.indexOf(start))
+  return body.slice(0, body.indexOf(end))
+}
+
+describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+  describe.each(fixtures)("$name", ({ id, source }) => {
+    test("compiles with no React Compiler bailouts and memoises every component and hook", () => {
+      const zag = transform(source, id, { panicThreshold: "all", hookStrategy })
+      const optsOut = source.includes(`"use no zag"`)
+      expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
+      expect(zag.hooks.length > 0).toBe(hookStrategy === "shared")
+
+      const modules = [{ id, code: zag.code }, ...zag.hooks.map((hook) => ({ id: hookFile(hook), code: hook.code }))]
+      expect(modules.map((module) => module.code).join("\n")).toMatch(/function use\w+Machine\(/)
+      const memoised = modules.flatMap((module) => {
+        const result = reactCompile(module.id, module.code)
+        expect(result.errors).toEqual([])
+        expect(result.fatal).toBe(false)
+        return topLevelFunctions(result.code)
+          .filter((fn) => isComponentOrHook(fn.name))
+          .map((fn) => ({ name: fn.name, memoised: fn.body.includes(" = _c(") }))
+      })
+      expect(memoised.length).toBeGreaterThanOrEqual(2)
+      expect(memoised.filter((fn) => !fn.memoised)).toEqual([])
+    })
   })
 })
 
@@ -103,7 +125,7 @@ const entry = (id: string, source: string): Plugin => ({
   load: (loaded) => (loaded === id ? source : null),
 })
 
-const buildWithReactCompiler = async (id: string, source: string) => {
+const buildWithReactCompiler = async (id: string, source: string, hookStrategy: HookStrategy = "call-site") => {
   const logs: string[] = []
   const output = (await build({
     configFile: false,
@@ -111,7 +133,7 @@ const buildWithReactCompiler = async (id: string, source: string) => {
     logLevel: "silent",
     plugins: [
       entry(id, source),
-      zagCompiler({ panicThreshold: "all" }),
+      zagCompiler({ panicThreshold: "all", hookStrategy }),
       react({ compiler: { panicThreshold: "all_errors", logDiagnostics: true } }),
     ],
     build: {
@@ -120,7 +142,8 @@ const buildWithReactCompiler = async (id: string, source: string) => {
       rolldownOptions: {
         input: "entry",
         preserveEntrySignatures: "strict",
-        external: (external) => !external.startsWith("/") && !external.startsWith("."),
+        external: (external) =>
+          !external.startsWith("/") && !external.startsWith(".") && !external.startsWith(hookModulePrefix),
         onLog: (_level, log) => {
           if (log.plugin === "zag-compiler" || log.plugin === "vite:react-compiler") logs.push(log.message)
         },
@@ -130,13 +153,21 @@ const buildWithReactCompiler = async (id: string, source: string) => {
   return { code: output.output[0].code, logs }
 }
 
-describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, source }) => {
-  test("builds with no zag or React Compiler diagnostics", async () => {
-    const { code, logs } = await buildWithReactCompiler(id, source)
-    const optsOut = source.includes(`"use no zag"`)
-    expect(logs.filter((log) => !(optsOut && log.includes("warning[opted-out]")))).toEqual([])
-    expect(code).toMatch(/function use\w+Machine\(/)
-    expect(code).toContain("react/compiler-runtime")
+describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+  describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, source }) => {
+    test("builds with no zag or React Compiler diagnostics", async () => {
+      const { code, logs } = await buildWithReactCompiler(id, source, hookStrategy)
+      const optsOut = source.includes(`"use no zag"`)
+      expect(logs.filter((log) => !(optsOut && log.includes("warning[opted-out]")))).toEqual([])
+      expect(code).toMatch(/function use\w+Machine\(/)
+      expect(code).toContain("react/compiler-runtime")
+      expect(code.includes(`// \\0${hookModulePrefix}`)).toBe(hookStrategy === "shared")
+      const memoCache = /import \{ c(?: as ([\w$]+))? \} from "react\/compiler-runtime"/.exec(code)?.[1] ?? "c"
+      const hookRegions = code.split(/\n(?=\/\/ )/).filter((region) => region.startsWith(`// \\0${hookModulePrefix}`))
+      expect(hookRegions.length > 0).toBe(hookStrategy === "shared")
+      for (const region of hookRegions)
+        expect(region).toMatch(new RegExp(`\\bconst \\$ = ${memoCache.replaceAll("$", "\\$")}\\(\\d+\\);`))
+    })
   })
 })
 
@@ -146,190 +177,58 @@ test("fails a Vite build on a React Compiler bailout", async () => {
   )
 })
 
-const arkUseTabs = realpathSync(
-  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/tabs/use-tabs.js", import.meta.url)),
-)
-
-test("React Compiler skips node_modules unless sources says otherwise", () => {
-  const source = readFileSync(arkUseTabs, "utf8")
-  expect(reactCompile(arkUseTabs, source).code).not.toContain("react/compiler-runtime")
-  expect(reactCompile(arkUseTabs, source, ["node_modules"]).code).toContain("react/compiler-runtime")
-})
-
-test("Ark's useTabs compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const zag = transform(readFileSync(arkUseTabs, "utf8"), arkUseTabs, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useTabsMachine(")
-
-  const result = reactCompile(arkUseTabs, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useTabsMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useTabs = result.code.slice(result.code.indexOf("var useTabs = "))
-  expect(useTabs.slice(0, useTabs.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-const arkUsePopover = realpathSync(
-  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/popover/use-popover.js", import.meta.url)),
-)
-
-test("Ark's usePopover compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const zag = transform(readFileSync(arkUsePopover, "utf8"), arkUsePopover, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function usePopoverMachine(")
-
-  const result = reactCompile(arkUsePopover, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function usePopoverMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const usePopover = result.code.slice(result.code.indexOf("var usePopover = "))
-  expect(usePopover.slice(0, usePopover.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-const arkUseTooltip = realpathSync(
-  fileURLToPath(new URL("../node_modules/@ark-ui/react/dist/components/tooltip/use-tooltip.js", import.meta.url)),
-)
-
-test("Ark's useTooltip compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const zag = transform(readFileSync(arkUseTooltip, "utf8"), arkUseTooltip, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useTooltipMachine(")
-
-  const result = reactCompile(arkUseTooltip, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useTooltipMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useTooltip = result.code.slice(result.code.indexOf("var useTooltip = "))
-  expect(useTooltip.slice(0, useTooltip.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
 const arkHook = (component: string, file: string) =>
   realpathSync(
     fileURLToPath(new URL(`../node_modules/@ark-ui/react/dist/components/${component}/${file}`, import.meta.url)),
   )
 
-test("Ark's useAccordion compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("accordion", "use-accordion.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useAccordionMachine(")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useAccordionMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useAccordion = result.code.slice(result.code.indexOf("var useAccordion = "))
-  expect(useAccordion.slice(0, useAccordion.indexOf("\n};\n"))).toContain(" = _c(")
+test("React Compiler skips node_modules unless sources says otherwise", () => {
+  const arkUseTabs = arkHook("tabs", "use-tabs.js")
+  const source = readFileSync(arkUseTabs, "utf8")
+  expect(reactCompile(arkUseTabs, source).code).not.toContain("react/compiler-runtime")
+  expect(reactCompile(arkUseTabs, source, ["node_modules"]).code).toContain("react/compiler-runtime")
 })
 
-test("Ark's useCheckbox compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("checkbox", "use-checkbox.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useCheckboxMachine(")
+const arkHooks = [
+  ["tabs", "use-tabs.js", "useTabsMachine", "useTabs"],
+  ["popover", "use-popover.js", "usePopoverMachine", "usePopover"],
+  ["tooltip", "use-tooltip.js", "useTooltipMachine", "useTooltip"],
+  ["accordion", "use-accordion.js", "useAccordionMachine", "useAccordion"],
+  ["checkbox", "use-checkbox.js", "useCheckboxMachine", "useCheckbox"],
+  ["switch", "use-switch.js", "useSwitchMachine", "useSwitch"],
+  ["toggle-group", "use-toggle-group.js", "useToggleGroupMachine", "useToggleGroup"],
+  ["dialog", "use-dialog.js", "useDialogMachine", "useDialog"],
+  ["select", "use-select.js", "useSelectMachine", "useSelect"],
+  ["combobox", "use-combobox.js", "useComboboxMachine", "useCombobox"],
+  ["menu", "use-menu.js", "useMenuMachine", "useMenu"],
+]
 
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useCheckboxMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useCheckbox = result.code.slice(result.code.indexOf("var useCheckbox = "))
-  expect(useCheckbox.slice(0, useCheckbox.indexOf("\n};\n"))).toContain(" = _c(")
-})
+describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+  test.each(arkHooks)(
+    "Ark's %s hook compiles with no React Compiler bailouts and memoises both hooks",
+    (component, file, machine, hook) => {
+      const id = arkHook(component, file)
+      const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all", hookStrategy })
+      expect(zag.diagnostics).toEqual([])
 
-test("Ark's useSwitch compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("switch", "use-switch.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useSwitchMachine(")
+      const result = reactCompile(id, zag.code, ["node_modules"])
+      expect(result.errors).toEqual([])
+      expect(result.fatal).toBe(false)
+      expect(functionBody(result.code, `var ${hook} = `, "\n};\n")).toContain(" = _c(")
 
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useSwitchMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useSwitch = result.code.slice(result.code.indexOf("var useSwitch = "))
-  expect(useSwitch.slice(0, useSwitch.indexOf("\n};\n"))).toContain(" = _c(")
-})
+      const module = machineModule(zag, id, machine, hookStrategy)
+      const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
+      expect(hookResult.errors).toEqual([])
+      expect(hookResult.fatal).toBe(false)
+      expect(functionBody(hookResult.code, `function ${machine}(`, "\n}\n")).toContain(" = _c(")
+    },
+  )
 
-test("Ark's useToggleGroup compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("toggle-group", "use-toggle-group.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useToggleGroupMachine(")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useToggleGroupMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useToggleGroup = result.code.slice(result.code.indexOf("var useToggleGroup = "))
-  expect(useToggleGroup.slice(0, useToggleGroup.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-test("Ark's useDialog compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("dialog", "use-dialog.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useDialogMachine(")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useDialogMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useDialog = result.code.slice(result.code.indexOf("var useDialog = "))
-  expect(useDialog.slice(0, useDialog.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-test("Ark's useSelect compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("select", "use-select.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useSelectMachine(")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useSelectMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useSelect = result.code.slice(result.code.indexOf("var useSelect = "))
-  expect(useSelect.slice(0, useSelect.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-test("Ark's useCombobox compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("combobox", "use-combobox.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useComboboxMachine(")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useComboboxMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useCombobox = result.code.slice(result.code.indexOf("var useCombobox = "))
-  expect(useCombobox.slice(0, useCombobox.indexOf("\n};\n"))).toContain(" = _c(")
-})
-
-test("Ark's useMenu compiles with no React Compiler bailouts and memoises both hooks", () => {
-  const id = arkHook("menu", "use-menu.js")
-  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("function useMenuMachine(")
-  expect(zag.code).toContain("const [serviceApi, service] = useMenuMachine(machineProps, normalizeProps)")
-
-  const result = reactCompile(id, zag.code, ["node_modules"])
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hookMachine = result.code.slice(result.code.indexOf("function useMenuMachine("))
-  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  const useMenu = result.code.slice(result.code.indexOf("var useMenu = "))
-  expect(useMenu.slice(0, useMenu.indexOf("\n};\n"))).toContain(" = _c(")
+  test("Ark's useMenu takes the machine service next to the api", () => {
+    const id = arkHook("menu", "use-menu.js")
+    const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all", hookStrategy })
+    expect(zag.code).toContain("const [serviceApi, service] = useMenuMachine(machineProps, normalizeProps)")
+  })
 })
 
 const reactCompileLenient = (id: string, code: string) => {
@@ -345,52 +244,63 @@ const reactCompileLenient = (id: string, code: string) => {
   }
 }
 
-test.each([
-  ["presence", "use-presence.js", "usePresenceMachine", "usePresence"],
-  ["collapsible", "use-collapsible.js", "useCollapsibleMachine", "useCollapsible"],
-])(
-  "Ark's %s hook compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads",
-  (component, file, machine, hook) => {
-    const id = arkHook(component, file)
-    const source = readFileSync(id, "utf8")
-    const zag = transform(source, id, { panicThreshold: "all" })
-    const optsOut = source.includes(`"use no zag"`)
-    expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
-    expect(zag.code).toContain(`function ${machine}(`)
+describe.each(hookStrategies)("hookStrategy %s", (hookStrategy) => {
+  test.each([
+    ["presence", "use-presence.js", "usePresenceMachine", "usePresence"],
+    ["collapsible", "use-collapsible.js", "useCollapsibleMachine", "useCollapsible"],
+  ])(
+    "Ark's %s hook compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads",
+    (component, file, machine, hook) => {
+      const id = arkHook(component, file)
+      const source = readFileSync(id, "utf8")
+      const zag = transform(source, id, { panicThreshold: "all", hookStrategy })
+      const optsOut = source.includes(`"use no zag"`)
+      expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
 
-    const original = reactCompileLenient(id, source)
-    expect(original.errors.length).toBeGreaterThan(0)
-    expect(new Set(original.errors.map((error) => error.message))).toEqual(
-      new Set(["Cannot access refs during render"]),
-    )
+      const original = reactCompileLenient(id, source)
+      expect(original.errors.length).toBeGreaterThan(0)
+      expect(new Set(original.errors.map((error) => error.message))).toEqual(
+        new Set(["Cannot access refs during render"]),
+      )
 
-    const result = reactCompileLenient(id, zag.code)
-    expect(result.errors.map((error) => error.message)).toEqual(original.errors.map((error) => error.message))
-    const arkStart = zag.code.indexOf(`var ${hook} = `)
-    expect(arkStart).toBeGreaterThan(zag.code.indexOf(`function ${machine}(`))
-    for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
+      const result = reactCompileLenient(id, zag.code)
+      expect(result.errors.map((error) => error.message)).toEqual(original.errors.map((error) => error.message))
+      const arkStart = zag.code.indexOf(`var ${hook} = `)
+      expect(arkStart).toBeGreaterThan(zag.code.indexOf(`function ${machine}(`))
+      for (const error of result.errors) for (const start of error.starts) expect(start).toBeGreaterThan(arkStart)
 
-    const hookMachine = result.code.slice(result.code.indexOf(`function ${machine}(`))
-    expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
-  },
-)
+      const module = machineModule(zag, id, machine, hookStrategy)
+      const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
+      expect(hookResult.errors).toEqual(module.code === zag.code ? result.errors : [])
+      expect(functionBody(hookResult.code, `function ${machine}(`, "\n}\n")).toContain(" = _c(")
+    },
+  )
+})
 
 const resolvePackageFile = (specifier: string, file: string) =>
   realpathSync(fileURLToPath(new URL(file, import.meta.resolve(specifier))))
 
 const arkCaliper = resolvePackageFile("@isbatak/ark-caliper/package.json", "./src/react/caliper.tsx")
 
-test("ark-caliper's specialised definePrimitive compiles with no React Compiler bailouts", () => {
-  const zag = transform(readFileSync(arkCaliper, "utf8"), arkCaliper, { panicThreshold: "all" })
-  expect(zag.diagnostics).toEqual([])
-  expect(zag.code).toContain("useCompiledMachine: useZagCaliperMachine")
+test.each(hookStrategies)(
+  "ark-caliper's specialised definePrimitive compiles with no React Compiler bailouts under hookStrategy %s",
+  (hookStrategy) => {
+    const zag = transform(readFileSync(arkCaliper, "utf8"), arkCaliper, { panicThreshold: "all", hookStrategy })
+    expect(zag.diagnostics).toEqual([])
+    expect(zag.code).toContain("useCompiledMachine: useZagCaliperMachine")
 
-  const result = reactCompile(arkCaliper, zag.code)
-  expect(result.errors).toEqual([])
-  expect(result.fatal).toBe(false)
-  const hook = topLevelFunctions(result.code).find((fn) => fn.name === "useZagCaliperMachine")
-  expect(hook?.body).toContain(" = _c(")
-})
+    const result = reactCompile(arkCaliper, zag.code)
+    expect(result.errors).toEqual([])
+    expect(result.fatal).toBe(false)
+
+    const module = machineModule(zag, arkCaliper, "useZagCaliperMachine", hookStrategy)
+    const hookResult = module.code === zag.code ? result : reactCompile(module.id, module.code)
+    expect(hookResult.errors).toEqual([])
+    expect(hookResult.fatal).toBe(false)
+    const hook = topLevelFunctions(hookResult.code).find((fn) => fn.name === "useZagCaliperMachine")
+    expect(hook?.body).toContain(" = _c(")
+  },
+)
 
 test("ark-kit's hook around a compiled machine compiles with no React Compiler bailouts", () => {
   const arkKit = createRequire(arkCaliper).resolve("@isbatak/ark-kit/react")

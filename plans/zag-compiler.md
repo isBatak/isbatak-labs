@@ -590,7 +590,7 @@ literal-prop specialisation becomes part of the virtual module's key.
 - [x] `hookStrategy` option (`"call-site" | "shared"`, default `"call-site"`) in core, the napi binding and the Vite
       plugin. `"shared"` emits each generated hook once per machine and specialisation key as a virtual module (Vite
       `resolveId`/`load`), with source maps, and every matching call site imports it. Insta snapshots for both
-- [ ] Differential tests, Vite build tests and the React Compiler test run under both strategies for every machine, raw
+- [x] Differential tests, Vite build tests and the React Compiler test run under both strategies for every machine, raw
       and Ark
 - [ ] `memo` option (`"manual" | "compiler"`, default `"manual"`) in core, the napi binding and the Vite plugin.
       `"compiler"` drops `useMemo`, `useCallback` and identity-only `useState` factories and keeps hooks that carry

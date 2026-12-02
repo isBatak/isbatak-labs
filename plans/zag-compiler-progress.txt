@@ -1739,3 +1739,31 @@
   `onOpenChange {"open":false,...}` after a "Parent toggle" click that took 118 ms (others ~50 ms). Call-site output
   is unchanged by this item; the test passed in the package run, 5/5 in isolation and in a second root run. If it
   recurs, give that step a `settle` wait like the other select steps rather than treating it as a codegen change.
+
+## Iteration 51: differential, Vite build and React Compiler suites under both hook strategies (done)
+
+- No compiler change was needed: every differential test (raw and Ark, all 11 machines plus presence, collapsible and
+  ark-caliper) matches the runtime under "shared" too, and every shared hook module compiles under React Compiler with
+  no bailouts and a memo cache.
+- vitest.config.mts: the browser project is now two projects, `browser (call-site)` and `browser (shared)`, built
+  from `hookStrategies.map(...)`; each passes its strategy to `compiledVariant(hookStrategy)` and to the tests through
+  `provide: { hookStrategy }` (read with `inject("hookStrategy")` from "vitest"; the `ProvidedContext` augmentation
+  lives in tests/browser/provided-context.d.ts, since vitest.config.mts is outside the tsconfig include).
+  compiledVariant delegates `zag:hook/` ids to the plugin's own resolveId/load handlers, and appends a
+  `globalThis.__zagHookModules` marker (id without the query) to every served hook module. harness.test.tsx asserts
+  it is `["zag:hook/tabs.js"]` under shared and empty under call-site, so the shared project can't silently run
+  call-site output. Run one with `pnpm exec vitest run --project "browser (shared)"` (~80 s each).
+- tests/vite.test.ts: every Vite build test (28, bailouts and opted-out included; not the dev-server ones, the
+  optimizeDeps one or the explicit call-site-vs-shared bundle test) is `test.for(hookStrategies)(... %s)`. The `run`
+  helper asserts the bundle has a `// \0zag:hook/` region comment exactly when the strategy is shared and a hook was
+  generated. All existing count assertions (one createStore, one layerStack, one listenerMap, useTabsMachine counts,
+  `, machineService]`) hold unchanged under shared.
+- tests/react-compiler.test.ts: the fixture test, the Vite + @vitejs/plugin-react build test, the Ark hook tests
+  (now one `test.each` table of 11 hooks plus a useMenu service-return test), presence/collapsible and ark-caliper all
+  run under both strategies. Under shared each `result.hooks` module is React-compiled on its own (filename = id
+  without `?spec=`, so it is not under node_modules and RC compiles it with no `sources`); `machineModule` asserts the
+  machine function is in the call-site code under call-site and in exactly one hook module under shared. In the Vite
+  build, every `// \0zag:hook/` region must contain `const $ = <c>(N);` where `<c>` is the bundle's local name of
+  `c` from react/compiler-runtime (rolldown renames `_c` to `c`, so `" = _c("` only works on unbundled output).
+- Counts: node 220 tests, browser 405 per strategy, 1030 in the package. Root `pnpm test` passes.
+- Next item: `memo` option ("manual" | "compiler").

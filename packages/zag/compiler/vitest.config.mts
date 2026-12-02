@@ -6,6 +6,7 @@ import { playwright } from "@vitest/browser-playwright"
 import type { Plugin } from "vite"
 import { defineConfig } from "vitest/config"
 
+import { hookModulePrefix, type HookStrategy } from "./src/index.ts"
 import { sharedPackages, zagCompiler } from "./src/unplugin.ts"
 
 const compiledQuery = /[?&]zag=compiled(?:&|$)/
@@ -27,20 +28,32 @@ const withCompiledQuery = (id: string) => `${id}${id.includes("?") ? "&" : "?"}z
 const compiledMarker = (module: string) =>
   `\n;(globalThis.__zagCompiledModules ??= new Set()).add(${JSON.stringify(module)});\n`
 
-const compiledVariant = (): Plugin => {
-  const plugin = zagCompiler.vite({ panicThreshold: "all" })
-  const transform = plugin.transform
+const hookModuleMarker = (id: string) =>
+  `\n;(globalThis.__zagHookModules ??= new Set()).add(${JSON.stringify(id.split("?")[0])});\n`
+
+const compiledVariant = (hookStrategy: HookStrategy): Plugin => {
+  const plugin = zagCompiler.vite({ panicThreshold: "all", hookStrategy })
+  const { transform, resolveId, load } = plugin
   if (!transform || typeof transform !== "object") throw new Error("zag-compiler has no transform object hook")
+  if (!resolveId || typeof resolveId !== "object") throw new Error("zag-compiler has no resolveId object hook")
+  if (!load || typeof load !== "object") throw new Error("zag-compiler has no load object hook")
   return {
     name: "zag-compiler:compiled-variant",
     enforce: "pre",
     async resolveId(source, importer, options) {
+      if (source.startsWith(hookModulePrefix)) return resolveId.handler.call(this, source, importer, options)
       if (!importer || !compiledQuery.test(importer)) return null
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
       if (!resolved || resolved.external || !handledModule(resolved.id) || compiledQuery.test(resolved.id)) {
         return resolved
       }
       return { ...resolved, id: withCompiledQuery(resolved.id) }
+    },
+    async load(id, options) {
+      if (!id.startsWith(`\0${hookModulePrefix}`)) return null
+      const result = await load.handler.call(this, id, options)
+      if (!result || typeof result !== "object") throw new Error(`${id} loaded no code`)
+      return { ...result, code: result.code + hookModuleMarker(id.slice(1)) }
     },
     async transform(code, id, options) {
       if (!compiledQuery.test(id)) return null
@@ -58,6 +71,8 @@ const compiledVariant = (): Plugin => {
   }
 }
 
+const hookStrategies: HookStrategy[] = ["call-site", "shared"]
+
 export default defineConfig({
   test: {
     projects: [
@@ -68,8 +83,8 @@ export default defineConfig({
           include: ["tests/*.test.ts"],
         },
       },
-      {
-        plugins: [compiledVariant()],
+      ...hookStrategies.map((hookStrategy) => ({
+        plugins: [compiledVariant(hookStrategy)],
         oxc: { jsx: { runtime: "automatic" } },
         optimizeDeps: {
           include: [
@@ -94,7 +109,8 @@ export default defineConfig({
           exclude: ["@ark-ui/react", ...sharedPackages],
         },
         test: {
-          name: "browser",
+          name: `browser (${hookStrategy})`,
+          provide: { hookStrategy },
           globals: true,
           include: ["tests/browser/**/*.test.tsx"],
           browser: {
@@ -104,7 +120,7 @@ export default defineConfig({
             instances: [{ browser: "chromium" }],
           },
         },
-      },
+      })),
     ],
   },
 })
