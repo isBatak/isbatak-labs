@@ -227,6 +227,14 @@ fn generate_with_connect(connect: &str) -> Result<String, Vec<String>> {
 }
 
 fn generate_machine_with_connect(config: &str, connect: &str) -> Result<String, Vec<String>> {
+    generate_machine_with_connect_exposing(config, connect, false)
+}
+
+fn generate_machine_with_connect_exposing(
+    config: &str,
+    connect: &str,
+    expose_service: bool,
+) -> Result<String, Vec<String>> {
     let head = format!("{SETUP}\nvar machine = createMachine(");
     let source = format!("{head}{config});");
     let start = head.len() as u32;
@@ -248,6 +256,7 @@ fn generate_machine_with_connect(config: &str, connect: &str) -> Result<String, 
             source: connect,
             path: Path::new("/pkg/dist/m.connect.mjs"),
             span: oxc_span::Span::new(function_start as u32, function_end as u32),
+            expose_service,
         }),
     )
     .map(|hook| hook.code.replace("/pkg/dist", "<pkg>/dist"))
@@ -718,4 +727,54 @@ function connect(service, normalize) {
     )
     .unwrap();
     insta::assert_snapshot!(code);
+}
+
+#[test]
+fn exposes_the_service_facade_next_to_the_api() {
+    let code = generate_machine_with_connect_exposing(
+        MENU_SHAPED_MACHINE,
+        r#"function connect(service, normalize) {
+  const { send, state } = service;
+  if (state.matches("open")) {
+    return {
+      open: true,
+      close() {
+        send({ type: "CLOSE" });
+      },
+    };
+  }
+  return {
+    open: false,
+    getRootProps() {
+      return normalize.element({
+        onClick() {
+          const inner = () => {
+            return 1;
+          };
+          send({ type: "OPEN", value: inner() });
+        },
+      });
+    },
+  };
+}"#,
+        true,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn reports_bare_returns_in_a_connect_whose_service_escapes() {
+    let connect = r#"function connect(service, normalize) {
+  const { state } = service;
+  if (state.matches("open")) return;
+  return { open: false };
+}"#;
+    let errors =
+        generate_machine_with_connect_exposing(MENU_SHAPED_MACHINE, connect, true).unwrap_err();
+    assert_eq!(
+        errors,
+        vec!["unsupported construct: return without a value in a connect whose service escapes"]
+    );
+    assert!(generate_machine_with_connect_exposing(MENU_SHAPED_MACHINE, connect, false).is_ok());
 }

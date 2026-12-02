@@ -16,8 +16,7 @@ export function Tabs() {
 const tabsApp = app(`const service = useMachine(tabs.machine, { id: "t", defaultValue: "a" });
   const api = tabs.connect(service, normalizeProps);`)
 
-const bailoutApp = app(`const service = useMachine(tabs.machine, { id: "é" });
-  service.send({ type: "X" });
+const bailoutApp = app(`let service = useMachine(tabs.machine, { id: "é" });
   const api = tabs.connect(service, normalizeProps);`)
 
 test("loads the native binding", () => {
@@ -58,7 +57,7 @@ test("reports bailouts with UTF-16 offsets, a 1-based line and a 0-based column"
     {
       code: "unsupported-construct",
       severity: "error",
-      message: expect.stringContaining('service "service" used outside connect'),
+      message: expect.stringContaining("useMachine result that is not assigned to a const"),
       start,
       end,
       line: 5,
@@ -76,7 +75,7 @@ test("throws on the first diagnostic at the panic threshold", () => {
   expect(() => transform(bailoutApp, id, { panicThreshold: "all" })).toThrow(
     expect.objectContaining({
       code: "zag-compiler/unsupported-construct",
-      message: expect.stringMatching(/App\.tsx:5:\d+ error\[unsupported-construct\] .*used outside connect/),
+      message: expect.stringMatching(/App\.tsx:5:\d+ error\[unsupported-construct\] .*not assigned to a const/),
     }),
   )
 })

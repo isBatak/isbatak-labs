@@ -6,7 +6,7 @@ import { playwright } from "@vitest/browser-playwright"
 import type { Plugin } from "vite"
 import { defineConfig } from "vitest/config"
 
-import { zagCompiler } from "./src/unplugin.ts"
+import { sharedPackages, zagCompiler } from "./src/unplugin.ts"
 
 const compiledQuery = /[?&]zag=compiled(?:&|$)/
 
@@ -90,7 +90,7 @@ export default defineConfig({
             "@zag-js/select",
             "@zag-js/menu",
           ],
-          exclude: ["@ark-ui/react", "@zag-js/tooltip", "@zag-js/focus-visible"],
+          exclude: ["@ark-ui/react", ...sharedPackages],
         },
         test: {
           name: "browser",

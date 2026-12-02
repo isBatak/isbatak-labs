@@ -1450,3 +1450,57 @@
   bails) must interoperate, so keep the facade shape equal to the runtime service. Ark (`useMenu` returns
   `{ api, service }`, MenuRoot calls `parentApi.setChild(service)` and `api.setParent(parentMachine)` from
   `useMenuMachineContext`) needs the same escape, plus `useMenubarContext` stays runtime.
+
+## Iteration 43: menu, nested raw menus (done)
+
+- Escaping services. transform/mod.rs no longer bails when the useMachine result has references besides the one in
+  connect(service, normalizeProps); `PairSite.escapes` records it. When ANY pair site of a package in a module escapes,
+  that package's hook is generated with `generate_hook_with(loaded, ir, expose_service: true)` and EVERY site of that
+  package in the module is rewritten to `const [serviceApi, service] = useMenuMachine(props, normalizeProps)` with the
+  connect call replaced by `serviceApi` (the binding identifier span is replaced by the array pattern). The api name is
+  `${service}Api`, suffixed 2, 3, ... until it matches no symbol name and no unresolved reference anywhere in the
+  module (module-wide, so two components can both get `serviceApi2`; harmless). Non-escaping modules are unchanged
+  (`const service = useX(...)`, connect → `service`); no existing snapshot changed.
+- Hook side: `ConnectInput.expose_service` (new field; the codegen tests pass `false`). With it, `uses_service_facade`
+  is always true (facade base in the machine factory + `const machineService = { ...machineServiceBase, scope }` in
+  render, exactly as iteration 42), and every return statement of connect that is not inside a nested function,
+  arrow or class gets two zero-width edits: `[` before the argument and `, machineService]` after it, pushed into the
+  connect Rewrite and re-sorted by (start, end) so `Rewrite::apply` keeps them in order with the existing edits.
+  `ConnectPlan.returns` / `empty_returns` come from a ReturnFinder visitor. A bare `return;` reports "return without
+  a value in a connect whose service escapes" only in exposing mode.
+- The facade from iteration 42 already covers everything nested menus do across services: PARENT.SET/CHILD.SET store
+  the facade in refs, `parent.send`, `parent.refs.get/set`, `parent.context.get/set` (setParentRoutingLock),
+  `child.state.hasTag("open")`, `child.scope` in highlightedId, `child.context.get("intentPolygon")` in
+  closeSiblingMenus, `parent.prop("id")`. No codegen change was needed for pointer intent; it matched on first run.
+- Mixed runtime/compiled menus interoperate (runtime root with "use no zag" → compiled submenu → runtime leaf), once
+  both sides share one @zag-js/dismissable. Gotcha found: the browser test project in vitest.config.mts wraps only the
+  plugin's transform, not its Vite `config` hook, so `sharedPackages` were never excluded from optimizeDeps there and
+  `.vite/deps/@zag-js_menu.js` carried its own layerStack (mixed test: no data-nested/data-has-nested, wrong
+  --layer-index). vitest.config.mts now spreads `sharedPackages` into `optimizeDeps.exclude` (replacing the hand list
+  of tooltip + focus-visible). All earlier browser tests still pass with it.
+- Test gotchas (tests/browser/menu-nested.test.tsx):
+  - The runtime ran slower on a cold first test: the mount snapshot could be taken before the setParent/setChild
+    useEffect re-render landed (3 `data-menu-trigger=` instead of `data-menu-trigger-item`). A `beforeAll` renders
+    both variants once (runVariant with no steps) to warm up. Measured with a scratch test running each variant
+    several times: only the first runtime run differed; compiled was stable throughout.
+  - The Playwright pointer stays where the previous test (or the previous variant run) left it. Runtime ran first with
+    the pointer over a menu item from the last hover test, compiled ran with it on Outside, so keyboard-only scripts
+    diverged (school closed without onOpenChange, focus body). Every script now starts with a `parkPointer` step
+    (hover "Outside"). Outside clicks wait 15 rafs too (deferred dismissable registration).
+  - Submenu hover opening needs `wait(300)` steps after hovering a trigger item.
+- Tests: snapshot codegen__exposes_the_service_facade_next_to_the_api (hand-written menu-shaped machine, two connect
+  returns, a nested arrow return left alone); codegen reports_bare_returns_in_a_connect_whose_service_escapes;
+  transform.rs exposes_the_service_facade_when_the_service_escapes (name collision → serviceApi2, a second
+  non-escaping component in the same module destructures too, one hook) and returns_only_the_api_when_no_service_escapes.
+  The "service used outside connect" bailout case is gone from keeps_unsupported_call_sites_on_the_runtime; the JS
+  bailout fixtures in tests/transform.test.ts and tests/vite.test.ts now use `let service = useMachine(...)` ("not
+  assigned to a const"; vite column 5:18 → 5:16). vite.test.ts: nested raw menus build under "all" (one
+  useMenuMachine, one layerStack, `, machineService]`). react-compiler.test.ts pins menu-nested.tsx and
+  menu-nested-mixed.tsx; for fixtures containing "use no zag" it ignores only opted-out warnings. Browser: 10 nested
+  (three levels, keyboard, Enter/ArrowRight/ArrowLeft/Escape per level, hover + intent polygon, sibling hover closes,
+  outside click, typeahead, loopFocus) and 4 mixed runtime/compiled tests, all matching the runtime.
+- Next: menu, Ark. Ark's `useMenu` returns `{ api, service }` and MenuRoot passes `service` through
+  `MenuMachineProvider` and calls `parentApi.setChild(service)` / `api.setParent(parentMachine)`. In Ark the service
+  escapes the hook through its return object, so the useMenu site will take the expose path automatically; check that
+  `{ api, service }` (shorthand property) is handled — the binding stays named `service`, so shorthand works.
+  useMenubarContext stays runtime.

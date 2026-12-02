@@ -51,6 +51,8 @@ test("finds the differential fixtures that use Zag", () => {
     "dialog-controlled.tsx",
     "dialog.tsx",
     "menu-controlled.tsx",
+    "menu-nested-mixed.tsx",
+    "menu-nested.tsx",
     "menu.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
@@ -76,7 +78,8 @@ test("reports a React Compiler bailout as fatal", () => {
 describe.each(fixtures)("$name", ({ id, source }) => {
   test("compiles with no React Compiler bailouts and memoises every component and hook", () => {
     const zag = transform(source, id, { panicThreshold: "all" })
-    expect(zag.diagnostics).toEqual([])
+    const optsOut = source.includes(`"use no zag"`)
+    expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
     expect(zag.code).toMatch(/function use\w+Machine\(/)
 
     const result = reactCompile(id, zag.code)
@@ -128,7 +131,8 @@ const buildWithReactCompiler = async (id: string, source: string) => {
 describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, source }) => {
   test("builds with no zag or React Compiler diagnostics", async () => {
     const { code, logs } = await buildWithReactCompiler(id, source)
-    expect(logs).toEqual([])
+    const optsOut = source.includes(`"use no zag"`)
+    expect(logs.filter((log) => !(optsOut && log.includes("warning[opted-out]")))).toEqual([])
     expect(code).toMatch(/function use\w+Machine\(/)
     expect(code).toContain("react/compiler-runtime")
   })
@@ -317,7 +321,8 @@ test.each([
     const id = arkHook(component, file)
     const source = readFileSync(id, "utf8")
     const zag = transform(source, id, { panicThreshold: "all" })
-    expect(zag.diagnostics).toEqual([])
+    const optsOut = source.includes(`"use no zag"`)
+    expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
     expect(zag.code).toContain(`function ${machine}(`)
 
     const original = reactCompileLenient(id, source)

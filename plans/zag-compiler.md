@@ -459,7 +459,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] select (typeahead, positioning, hidden native select)
 - [x] menu, raw, one level (typeahead, context trigger, option items). Split: nesting and Ark below. See the progress
       notes.
-- [ ] menu, nested raw menus: the compiled hook exposes its service facade so `api.setParent(service)`,
+- [x] menu, nested raw menus: the compiled hook exposes its service facade so `api.setParent(service)`,
       `api.setChild(service)` and `api.getTriggerItemProps(childApi)` work between compiled menus (and against a runtime
       service), plus pointer intent across the submenu polygon. Differential tests for nested raw menus
 - [ ] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark

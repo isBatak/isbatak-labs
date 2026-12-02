@@ -3,8 +3,9 @@ use std::path::Path;
 
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
-    ArrowFunctionBody, BindingPattern, Class, Expression, FormalParameters, Function, FunctionBody,
-    IdentifierReference, Statement, Super, ThisExpression,
+    ArrowFunctionBody, ArrowFunctionExpression, BindingPattern, Class, Expression,
+    FormalParameters, Function, FunctionBody, IdentifierReference, ReturnStatement, Statement,
+    Super, ThisExpression,
 };
 use oxc_ast_visit::Visit;
 use oxc_semantic::{AstNodes, Scoping};
@@ -20,6 +21,7 @@ pub struct ConnectInput<'s> {
     pub source: &'s str,
     pub path: &'s Path,
     pub span: Span,
+    pub expose_service: bool,
 }
 
 #[derive(Debug, Default)]
@@ -28,6 +30,8 @@ pub struct ConnectPlan {
     pub statements: Vec<Span>,
     pub dropped: HashSet<SymbolId>,
     pub body_names: Vec<String>,
+    pub returns: Vec<Span>,
+    pub empty_returns: Vec<Span>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -68,6 +72,7 @@ pub fn plan(scoping: &Scoping, nodes: &AstNodes<'_>, span: Span) -> ConnectPlan 
         plan.params.insert(service, Param::Service);
     }
     plan.receivers(body);
+    plan.returns(body);
     plan.body_names(scoping, scope);
     plan
 }
@@ -195,6 +200,13 @@ impl ConnectPlan {
         }
     }
 
+    fn returns(&mut self, body: &FunctionBody<'_>) {
+        let mut finder = ReturnFinder::default();
+        finder.visit_function_body(body);
+        self.returns = finder.arguments;
+        self.empty_returns = finder.empty;
+    }
+
     fn body_names(&mut self, scoping: &Scoping, scope: ScopeId) {
         self.body_names = scoping
             .symbol_ids()
@@ -203,6 +215,27 @@ impl ConnectPlan {
             .map(|symbol| scoping.symbol_name(symbol).to_string())
             .collect();
     }
+}
+
+#[derive(Default)]
+struct ReturnFinder {
+    arguments: Vec<Span>,
+    empty: Vec<Span>,
+}
+
+impl<'a> Visit<'a> for ReturnFinder {
+    fn visit_return_statement(&mut self, statement: &ReturnStatement<'a>) {
+        match &statement.argument {
+            Some(argument) => self.arguments.push(argument.span()),
+            None => self.empty.push(statement.span),
+        }
+    }
+
+    fn visit_function(&mut self, _function: &Function<'a>, _flags: ScopeFlags) {}
+
+    fn visit_arrow_function_expression(&mut self, _arrow: &ArrowFunctionExpression<'a>) {}
+
+    fn visit_class(&mut self, _class: &Class<'a>) {}
 }
 
 #[derive(Default)]

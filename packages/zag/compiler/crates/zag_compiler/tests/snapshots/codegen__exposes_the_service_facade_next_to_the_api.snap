@@ -1,0 +1,158 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: code
+---
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
+	const [contextLevel, setContextLevelState] = useState(() => 0);
+	const contextLevelRef = useRef(contextLevel);
+	const [machineState, setMachineState] = useState("idle");
+	const machineStateRef = useRef(machineState);
+	const [[send, startMachine, machineServiceBase]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: { "parent": null } };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
+		const setContextLevel = (next) => {
+			const value2 = typeof next === "function" ? next(contextLevelRef.current) : next;
+			setContextLevelState(value2);
+		};
+		const computedNested = () => refs.current.parent != null;
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const machineServiceBase = {
+			state: {
+				get: () => machineStateRef.current,
+				matches: (...values) => values.includes(machineStateRef.current),
+				hasTag: (tag) => {
+					switch (tag) {
+						case "closed": return machineStateRef.current === "idle";
+						case "open": return machineStateRef.current === "open";
+						default: return false;
+					}
+				}
+			},
+			send,
+			context: {
+				get: (key) => {
+					switch (key) {
+						case "level": return contextLevelRef.current;
+					}
+				},
+				set: (key, value2) => {
+					switch (key) {
+						case "level":
+							setContextLevel(value2);
+							return;
+					}
+				}
+			},
+			refs: {
+				get: (key) => refs.current[key],
+				set: (key, value2) => {
+					refs.current[key] = value2;
+				}
+			},
+			computed: (key) => {
+				switch (key) {
+					case "nested": return computedNested();
+				}
+			},
+			prop: (key) => propsRef.current[key]
+		};
+		return [
+			send,
+			startMachine,
+			machineServiceBase
+		];
+	});
+	const machineService = {
+		...machineServiceBase,
+		scope
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		scopeRef.current = scope;
+		contextLevelRef.current = contextLevel;
+		machineStateRef.current = machineState;
+	});
+	useLayoutEffect(startMachine, []);
+	if (machineState === "open") {
+		return [{
+			open: true,
+			close() {
+				send({ type: "CLOSE" });
+			}
+		}, machineService];
+	}
+	return [{
+		open: false,
+		getRootProps() {
+			return normalize.element({ onClick() {
+				const inner = () => {
+					return 1;
+				};
+				send({
+					type: "OPEN",
+					value: inner()
+				});
+			} });
+		}
+	}, machineService];
+}

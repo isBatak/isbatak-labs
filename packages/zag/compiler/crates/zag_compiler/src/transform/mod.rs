@@ -19,7 +19,7 @@ use oxc_syntax::symbol::SymbolId;
 
 use self::inline::{Inliner, import_kind};
 use self::sourcemap::Edit;
-use crate::codegen::generate_hook;
+use crate::codegen::generate_hook_with;
 use crate::codegen::module::ImportItem;
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
@@ -122,13 +122,25 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         return TransformOutput::unchanged(source, diagnostics);
     }
 
+    let escaping: HashSet<String> = sites
+        .iter()
+        .filter(|site| matches!(&site.kind, SiteKind::Pair(pair) if pair.escapes))
+        .map(|site| site.package.clone())
+        .collect();
     let from_dir = path.parent().unwrap_or(Path::new("."));
     let mut inliner = Inliner::new(loader, scoping, bindings.imports.clone());
     let mut hooks: HashMap<String, Option<String>> = HashMap::new();
     let mut edits = Vec::new();
     for site in &sites {
         let hook = hooks.entry(site.package.clone()).or_insert_with(|| {
-            match compile_hook(loader, &mut inliner, from_dir, &site.package) {
+            let expose_service = escaping.contains(&site.package);
+            match compile_hook(
+                loader,
+                &mut inliner,
+                from_dir,
+                &site.package,
+                expose_service,
+            ) {
                 Ok(name) => Some(name),
                 Err(errors) => {
                     diagnostics.extend(errors.into_iter().map(|mut diagnostic| {
@@ -141,7 +153,7 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
             }
         });
         if let Some(name) = hook {
-            edits.extend(site.edits(name));
+            edits.extend(site.edits(name, escaping.contains(&site.package)));
         }
     }
     if edits.is_empty() {
@@ -165,12 +177,13 @@ fn compile_hook(
     inliner: &mut Inliner<'_>,
     from_dir: &Path,
     package: &str,
+    expose_service: bool,
 ) -> Result<String, Vec<Diagnostic>> {
     let loaded = loader
         .load(from_dir, package)
         .map_err(|error| vec![error])?;
     let ir = build_machine_ir(&loaded)?;
-    let hook = generate_hook(&loaded, &ir)?;
+    let hook = generate_hook_with(&loaded, &ir, expose_service)?;
     let machine_dir = loaded
         .machine_module
         .path
@@ -269,7 +282,10 @@ struct PairSite {
     head: Span,
     tail: Option<Span>,
     connect: Span,
+    binding: Span,
     service: String,
+    api: String,
+    escapes: bool,
     normalize: String,
 }
 
@@ -279,9 +295,9 @@ enum PrimitiveSite {
 }
 
 impl Site {
-    fn edits(&self, hook: &str) -> Vec<Edit> {
+    fn edits(&self, hook: &str, expose_service: bool) -> Vec<Edit> {
         match &self.kind {
-            SiteKind::Pair(pair) => pair.edits(self.span, hook),
+            SiteKind::Pair(pair) => pair.edits(self.span, hook, expose_service),
             SiteKind::Primitive(PrimitiveSite::Object { last_property }) => vec![Edit {
                 span: Span::empty(*last_property),
                 text: format!(", {COMPILED_MACHINE_KEY}: {hook}"),
@@ -298,7 +314,7 @@ impl Site {
 }
 
 impl PairSite {
-    fn edits(&self, span: Span, hook: &str) -> Vec<Edit> {
+    fn edits(&self, span: Span, hook: &str, expose_service: bool) -> Vec<Edit> {
         let call = match self.tail {
             Some(tail) => vec![
                 Edit {
@@ -315,10 +331,23 @@ impl PairSite {
                 text: format!("{hook}(undefined, {})", self.normalize),
             }],
         };
-        call.into_iter()
+        let (binding, connect) = if expose_service {
+            (
+                Some(Edit {
+                    span: self.binding,
+                    text: format!("[{}, {}]", self.api, self.service),
+                }),
+                self.api.clone(),
+            )
+        } else {
+            (None, self.service.clone())
+        };
+        binding
+            .into_iter()
+            .chain(call)
             .chain(std::iter::once(Edit {
                 span: self.connect,
-                text: self.service.clone(),
+                text: connect,
             }))
             .collect()
     }
@@ -429,12 +458,6 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 service.name
             )));
         };
-        if references.len() != 1 {
-            return Err(unsupported(&format!(
-                "service \"{}\" used outside connect({0}, normalizeProps)",
-                service.name
-            )));
-        }
         if connect.package != package {
             return Err(unsupported(&format!(
                 "service \"{}\" passed to the connect of {}",
@@ -489,7 +512,10 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 head,
                 tail,
                 connect: connect.call.span,
+                binding: service.span,
                 service: service.name.to_string(),
+                api: self.fresh(&format!("{}Api", service.name)),
+                escapes: references.len() > 1,
                 normalize: normalize.name.to_string(),
             }),
         })
@@ -574,6 +600,20 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 last_property: object.properties.last()?.span().end,
             },
         )
+    }
+
+    fn fresh(&self, base: &str) -> String {
+        let taken = |name: &str| {
+            self.scoping.symbol_names().any(|taken| taken == name)
+                || self.scoping.root_unresolved_references().contains_key(name)
+        };
+        let mut name = base.to_string();
+        let mut index = 2;
+        while taken(&name) {
+            name = format!("{base}{index}");
+            index += 1;
+        }
+        name
     }
 
     fn namespace(&self, id: &oxc_ast::ast::IdentifierReference<'_>) -> Option<&'s str> {

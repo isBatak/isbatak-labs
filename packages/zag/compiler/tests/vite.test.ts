@@ -21,8 +21,7 @@ export function Tabs() {
 const tabsApp = app(`const service = useMachine(tabs.machine, { id: "t", defaultValue: "a" });
   const api = tabs.connect(service, normalizeProps);`)
 
-const bailoutApp = app(`const service = useMachine(tabs.machine, { id: "t" });
-  service.send({ type: "X" });
+const bailoutApp = app(`let service = useMachine(tabs.machine, { id: "t" });
   const api = tabs.connect(service, normalizeProps);`)
 
 const optedOutApp = `"use no zag";\n${tabsApp}`
@@ -78,7 +77,7 @@ test("prints bailouts as warnings and keeps the call site on the runtime", async
   expect(code).not.toContain("useTabsMachine")
   expect(warnings).toHaveLength(1)
   expect(warnings[0]).toContain("error[unsupported-construct]")
-  expect(warnings[0]).toContain(`${id}:5:18`)
+  expect(warnings[0]).toContain(`${id}:5:16`)
 })
 
 test("fails the build on a bailout when panicThreshold is all", async () => {
@@ -697,6 +696,46 @@ test("compiles a raw menu call site in a Vite build under panicThreshold all", a
   expect(code).toContain("function useMenuMachine(")
   expect(code).toContain("const machineService = {")
   expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
+const nestedMenuApp = `import * as menu from "@zag-js/menu";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { useEffect } from "react";
+
+export function Menu() {
+  const service = useMachine(menu.machine, { id: "m" });
+  const api = menu.connect(service, normalizeProps);
+  const subService = useMachine(menu.machine, { id: "s" });
+  const subApi = menu.connect(subService, normalizeProps);
+  useEffect(() => {
+    api.setChild(subService);
+    subApi.setParent(service);
+  }, []);
+  return (
+    <div>
+      <button {...api.getTriggerProps()}>Paintings</button>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          <div {...api.getTriggerItemProps(subApi)}>Schools</div>
+        </div>
+      </div>
+      <div {...subApi.getPositionerProps()}>
+        <div {...subApi.getContentProps()}>
+          <div {...subApi.getItemProps({ value: "baroque" })}>Baroque</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+`
+
+test("compiles nested raw menus whose services escape in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(nestedMenuApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code).toMatch(/, machineService\]/)
   expect(code.match(/var layerStack = /g)).toHaveLength(1)
 })
 

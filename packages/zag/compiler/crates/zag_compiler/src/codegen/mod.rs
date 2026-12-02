@@ -49,6 +49,14 @@ pub fn generate_hook(
     machine: &LoadedMachine,
     ir: &MachineIr,
 ) -> Result<GeneratedHook, Vec<Diagnostic>> {
+    generate_hook_with(machine, ir, false)
+}
+
+pub fn generate_hook_with(
+    machine: &LoadedMachine,
+    ir: &MachineIr,
+    expose_service: bool,
+) -> Result<GeneratedHook, Vec<Diagnostic>> {
     generate_hook_from_source(
         &machine.machine_module.source,
         &machine.machine_module.path,
@@ -58,6 +66,7 @@ pub fn generate_hook(
             source: &machine.connect_module.source,
             path: &machine.connect_module.path,
             span: machine.connect,
+            expose_service,
         }),
     )
 }
@@ -597,7 +606,29 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     Phase::Render,
                 );
                 oxc_ast_visit::Visit::visit_program(&mut rewriter, connect.program);
-                rewriter.finish()
+                let mut rewrite = rewriter.finish();
+                if connect.input.expose_service {
+                    for span in &connect.plan.empty_returns {
+                        diagnostics.push(Diagnostic::unsupported_construct(
+                            "return without a value in a connect whose service escapes",
+                            *span,
+                        ));
+                    }
+                    for span in &connect.plan.returns {
+                        rewrite.edits.push(rewrite::Edit {
+                            span: Span::empty(span.start),
+                            text: "[".to_string(),
+                        });
+                        rewrite.edits.push(rewrite::Edit {
+                            span: Span::empty(span.end),
+                            text: format!(", {}]", n.service),
+                        });
+                    }
+                    rewrite
+                        .edits
+                        .sort_by_key(|edit| (edit.span.start, edit.span.end));
+                }
+                rewrite
             }
             None => Rewrite::default(),
         };
@@ -1934,6 +1965,9 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         let Some(connect) = &self.connect else {
             return false;
         };
+        if connect.input.expose_service {
+            return true;
+        }
         self.connect_rewrite.services.iter().any(|span| {
             connect
                 .plan

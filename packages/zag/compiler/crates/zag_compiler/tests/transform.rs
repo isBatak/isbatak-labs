@@ -167,10 +167,6 @@ fn respects_use_no_zag() {
 fn keeps_unsupported_call_sites_on_the_runtime() {
     let cases = [
         (
-            "const service = useMachine(tabs.machine, { id: \"t\" });\n  service.send({ type: \"X\" });\n  const api = tabs.connect(service, normalizeProps);",
-            "service \"service\" used outside connect",
-        ),
-        (
             "const service = useMachine(tabs.machine, { id: \"t\" });\n  const api = useMemo(() => tabs.connect(service, normalizeProps), []);",
             "connect called in a different function than useMachine",
         ),
@@ -210,6 +206,71 @@ fn keeps_unsupported_call_sites_on_the_runtime() {
             "{expected}"
         );
     }
+}
+
+const NESTED_MENUS_APP: &str = r#"import * as menu from "@zag-js/menu";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { useEffect } from "react";
+
+export function Menus() {
+  const serviceApi = "taken";
+  const service = useMachine(menu.machine, { id: "root" });
+  const api = menu.connect(service, normalizeProps);
+  const subService = useMachine(menu.machine, { id: "sub" });
+  const subApi = menu.connect(subService, normalizeProps);
+  useEffect(() => {
+    api.setChild(subService);
+    subApi.setParent(service);
+  }, []);
+  return <div {...api.getTriggerItemProps(subApi)}>{serviceApi}</div>;
+}
+
+export function Plain() {
+  const service = useMachine(menu.machine, { id: "plain" });
+  const api = menu.connect(service, normalizeProps);
+  return <button {...api.getTriggerProps()} />;
+}
+"#;
+
+#[test]
+fn exposes_the_service_facade_when_the_service_escapes() {
+    let output = run(NESTED_MENUS_APP);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_valid_module(&output.code);
+    let code = &output.code;
+    assert!(code.contains(
+        "const [serviceApi2, service] = useMenuMachine({ id: \"root\" }, normalizeProps);"
+    ));
+    assert!(code.contains(
+        "const [subServiceApi, subService] = useMenuMachine({ id: \"sub\" }, normalizeProps);"
+    ));
+    assert!(code.contains("const subApi = subServiceApi;"));
+    assert!(code.contains(
+        "const [serviceApi2, service] = useMenuMachine({ id: \"plain\" }, normalizeProps);"
+    ));
+    assert_eq!(code.matches("const api = serviceApi2;").count(), 2);
+    assert!(code.contains("subApi.setParent(service);"));
+    assert_eq!(code.matches("function useMenuMachine(").count(), 1);
+    assert!(code.contains("}, machineService];"));
+    assert!(!code.contains("useMachine(menu.machine"));
+}
+
+#[test]
+fn returns_only_the_api_when_no_service_escapes() {
+    let source = NESTED_MENUS_APP
+        .split("export function Plain")
+        .nth(1)
+        .map(|plain| format!("import * as menu from \"@zag-js/menu\";\nimport {{ normalizeProps, useMachine }} from \"@zag-js/react\";\n\nexport function Plain{plain}"))
+        .unwrap();
+    let output = run(&source);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert!(
+        output
+            .code
+            .contains("const service = useMenuMachine({ id: \"plain\" }, normalizeProps);")
+    );
+    assert!(output.code.contains("const api = service;"));
+    assert!(!output.code.contains("machineService]"));
 }
 
 #[test]
