@@ -26,9 +26,14 @@ export function useTestMachine(userProps = {}) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props = userProps;
 	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
 	const [machineState, setMachineState] = useState("idle");
 	const machineStateRef = useRef(machineState);
 	const statusRef = useRef(0);
@@ -47,59 +52,73 @@ export function useTestMachine(userProps = {}) {
 			transitionRef.current?.(event);
 		});
 	}, [replaces]);
-	const transition = (event) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event;
-		switch (machineStateRef.current) {
-			case "idle": {
-				switch (event.type) {
-					case "GO": {
-						return;
+	const trackedRef = useRef(false);
+	const [[transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (machineStateRef.current) {
+				case "idle": {
+					switch (event.type) {
+						case "GO": {
+							return;
+						}
 					}
+					break;
 				}
-				break;
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			{
+				if (propsRef.current.open) return;
+				send({ type: "GO" });
+			}
+		};
+		const trackEffect2 = () => {
+			if (!trackedRef.current) return;
+			return send({
+				type: "GO",
+				value: propsRef.current.value
+			});
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			transition,
+			startMachine,
+			trackEffect,
+			trackEffect2,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props;
+		scopeRef.current = scope;
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-		});
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		{
-			if (propsRef.current.open) return;
-			send({ type: "GO" });
-		}
-	}, [props.open]);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		return send({
-			type: "GO",
-			value: propsRef.current.value
-		});
-	}, [props.value]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props.open]);
+	useEffect(trackEffect2, [props.value]);
+	useEffect(markTracked, []);
 	return {
 		state: {
 			get: () => machineState,

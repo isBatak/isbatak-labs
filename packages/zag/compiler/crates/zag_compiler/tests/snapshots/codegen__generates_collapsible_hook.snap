@@ -1,6 +1,5 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
-assertion_line: 549
 expression: "generate(\"@zag-js/collapsible\")"
 ---
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -31,9 +30,14 @@ export function useCollapsibleMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props = userProps;
 	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
 	const [contextSize, setContextSizeState] = useState(() => ({
 		height: 0,
 		width: 0
@@ -67,346 +71,359 @@ export function useCollapsibleMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextSize = (next) => {
-		flushSync(() => {
-			const value = typeof next === "function" ? next(contextSizeRef.current) : next;
-			setContextSizeState(value);
-		});
-	};
-	const setContextInitial = (next) => {
-		const value = typeof next === "function" ? next(contextInitialRef.current) : next;
-		setContextInitialState(value);
-	};
-	const startEffect = (path, cleanup) => {
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined
-		});
-	};
-	const stopEffects = (path) => {
-		for (const record of effectsRef.current) {
-			if (record.path !== path) continue;
-			record.cleanup?.("exit");
-			effectsRef.current.delete(record);
-		}
-	};
-	const isOpenControlledGuard = () => propsRef.current.open != void 0;
-	const setInitial = () => {
-		queueMicrotask(() => flushSync(() => {
-			setContextInitial(true);
-		}));
-	};
-	const clearInitial = () => {
-		setContextInitial(false);
-	};
-	const cleanupNode = () => {
-		refs.current.stylesRef = null;
-	};
-	const measureSize = () => {
-		const contentEl = dom.getContentEl(scope);
-		if (!contentEl) return;
-		const { height, width } = contentEl.getBoundingClientRect();
-		setContextSize({
-			height,
-			width
-		});
-	};
-	const computeSize = () => {
-		refs.current.cleanup?.();
-		const rafCleanup = raf(() => {
-			const contentEl = dom.getContentEl(scope);
-			if (!contentEl) return;
-			const hidden = contentEl.hidden;
-			contentEl.style.animationName = "none";
-			contentEl.style.animationDuration = "0s";
-			contentEl.hidden = false;
-			const rect = contentEl.getBoundingClientRect();
-			setContextSize({
-				height: rect.height,
-				width: rect.width
+	const trackedRef = useRef(false);
+	const [[measureSize, transition, startMachine, trackEffect, markTracked]] = useState(() => {
+		const setContextSize = (next) => {
+			flushSync(() => {
+				const value = typeof next === "function" ? next(contextSizeRef.current) : next;
+				setContextSizeState(value);
 			});
-			if (contextInitialRef.current) {
-				contentEl.style.animationName = "";
-				contentEl.style.animationDuration = "";
-			}
-			contentEl.hidden = hidden;
-		});
-		refs.current.cleanup = rafCleanup;
-	};
-	const invokeOnOpen = () => {
-		propsRef.current.onOpenChange?.({ open: true });
-	};
-	const invokeOnClose = () => {
-		propsRef.current.onOpenChange?.({ open: false });
-	};
-	const invokeOnExitComplete = () => {
-		propsRef.current.onExitComplete?.();
-	};
-	const toggleVisibility = () => {
-		send({ type: propsRef.current.open ? "controlled.open" : "controlled.close" });
-	};
-	const trackEnterAnimationEffect = () => {
-		let cleanup;
-		const rafCleanup = raf(() => {
-			const contentEl = dom.getContentEl(scope);
-			if (!contentEl) return;
-			const animationName = getComputedStyle(contentEl).animationName;
-			const hasNoAnimation = !animationName || animationName === "none";
-			if (hasNoAnimation) {
-				send({ type: "animation.end" });
-				return;
-			}
-			const onEnd = (event) => {
-				const target = getEventTarget(event);
-				if (target === contentEl) {
-					send({ type: "animation.end" });
-				}
-			};
-			contentEl.addEventListener("animationend", onEnd);
-			cleanup = () => {
-				contentEl.removeEventListener("animationend", onEnd);
-			};
-		});
-		return () => {
-			rafCleanup();
-			cleanup?.();
 		};
-	};
-	const trackExitAnimationEffect = () => {
-		let cleanup;
-		const rafCleanup = raf(() => {
-			const contentEl = dom.getContentEl(scope);
-			if (!contentEl) return;
-			const animationName = getComputedStyle(contentEl).animationName;
-			const hasNoAnimation = !animationName || animationName === "none";
-			if (hasNoAnimation) {
-				send({ type: "animation.end" });
-				return;
-			}
-			const onEnd = (event) => {
-				const target = getEventTarget(event);
-				if (target === contentEl) {
-					send({ type: "animation.end" });
-				}
-			};
-			contentEl.addEventListener("animationend", onEnd);
-			const restoreStyles = setStyle(contentEl, { animationFillMode: "forwards" });
-			cleanup = () => {
-				contentEl.removeEventListener("animationend", onEnd);
-				nextTick(() => restoreStyles());
-			};
-		});
-		return () => {
-			rafCleanup();
-			cleanup?.();
+		const setContextInitial = (next) => {
+			const value = typeof next === "function" ? next(contextInitialRef.current) : next;
+			setContextInitialState(value);
 		};
-	};
-	const trackTabbableElementsEffect = () => {
-		if (!propsRef.current.collapsedHeight && !propsRef.current.collapsedWidth) return;
-		const contentEl = dom.getContentEl(scope);
-		if (!contentEl) return;
-		const applyInertToTabbables = () => {
-			const tabbables = getTabbables(contentEl);
-			const restoreAttrs = tabbables.map((tabbable) => setAttribute(tabbable, "inert", ""));
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const isOpenControlledGuard = () => propsRef.current.open != void 0;
+		const setInitial = () => {
+			queueMicrotask(() => flushSync(() => {
+				setContextInitial(true);
+			}));
+		};
+		const clearInitial = () => {
+			setContextInitial(false);
+		};
+		const cleanupNode = () => {
+			refs.current.stylesRef = null;
+		};
+		const measureSize = () => {
+			const contentEl = dom.getContentEl(scopeRef.current);
+			if (!contentEl) return;
+			const { height, width } = contentEl.getBoundingClientRect();
+			setContextSize({
+				height,
+				width
+			});
+		};
+		const computeSize = () => {
+			refs.current.cleanup?.();
+			const rafCleanup = raf(() => {
+				const contentEl = dom.getContentEl(scopeRef.current);
+				if (!contentEl) return;
+				const hidden = contentEl.hidden;
+				contentEl.style.animationName = "none";
+				contentEl.style.animationDuration = "0s";
+				contentEl.hidden = false;
+				const rect = contentEl.getBoundingClientRect();
+				setContextSize({
+					height: rect.height,
+					width: rect.width
+				});
+				if (contextInitialRef.current) {
+					contentEl.style.animationName = "";
+					contentEl.style.animationDuration = "";
+				}
+				contentEl.hidden = hidden;
+			});
+			refs.current.cleanup = rafCleanup;
+		};
+		const invokeOnOpen = () => {
+			propsRef.current.onOpenChange?.({ open: true });
+		};
+		const invokeOnClose = () => {
+			propsRef.current.onOpenChange?.({ open: false });
+		};
+		const invokeOnExitComplete = () => {
+			propsRef.current.onExitComplete?.();
+		};
+		const toggleVisibility = () => {
+			send({ type: propsRef.current.open ? "controlled.open" : "controlled.close" });
+		};
+		const trackEnterAnimationEffect = () => {
+			let cleanup;
+			const rafCleanup = raf(() => {
+				const contentEl = dom.getContentEl(scopeRef.current);
+				if (!contentEl) return;
+				const animationName = getComputedStyle(contentEl).animationName;
+				const hasNoAnimation = !animationName || animationName === "none";
+				if (hasNoAnimation) {
+					send({ type: "animation.end" });
+					return;
+				}
+				const onEnd = (event) => {
+					const target = getEventTarget(event);
+					if (target === contentEl) {
+						send({ type: "animation.end" });
+					}
+				};
+				contentEl.addEventListener("animationend", onEnd);
+				cleanup = () => {
+					contentEl.removeEventListener("animationend", onEnd);
+				};
+			});
 			return () => {
-				restoreAttrs.forEach((attr) => attr());
+				rafCleanup();
+				cleanup?.();
 			};
 		};
-		let restoreInert = applyInertToTabbables();
-		const observerCleanup = observeChildren(contentEl, { callback() {
-			restoreInert();
-			restoreInert = applyInertToTabbables();
-		} });
-		return () => {
-			restoreInert();
-			observerCleanup();
+		const trackExitAnimationEffect = () => {
+			let cleanup;
+			const rafCleanup = raf(() => {
+				const contentEl = dom.getContentEl(scopeRef.current);
+				if (!contentEl) return;
+				const animationName = getComputedStyle(contentEl).animationName;
+				const hasNoAnimation = !animationName || animationName === "none";
+				if (hasNoAnimation) {
+					send({ type: "animation.end" });
+					return;
+				}
+				const onEnd = (event) => {
+					const target = getEventTarget(event);
+					if (target === contentEl) {
+						send({ type: "animation.end" });
+					}
+				};
+				contentEl.addEventListener("animationend", onEnd);
+				const restoreStyles = setStyle(contentEl, { animationFillMode: "forwards" });
+				cleanup = () => {
+					contentEl.removeEventListener("animationend", onEnd);
+					nextTick(() => restoreStyles());
+				};
+			});
+			return () => {
+				rafCleanup();
+				cleanup?.();
+			};
 		};
-	};
-	const startStateEffects = (machineStateName) => {
-		switch (machineStateName) {
-			case "closed": {
-				startEffect("closed", trackTabbableElementsEffect());
-				break;
-			}
-			case "closing": {
-				startEffect("closing", trackExitAnimationEffect());
-				break;
-			}
-			case "open": {
-				startEffect("open", trackEnterAnimationEffect());
-				break;
-			}
-		}
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (machineStateRef.current) {
-			case "closed": {
-				switch (event2.type) {
-					case "controlled.open": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closed");
-							startEffect("open", trackEnterAnimationEffect());
-						});
-						return;
-					}
-					case "open": {
-						if (isOpenControlledGuard()) {
-							invokeOnOpen();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closed");
-							setInitial();
-							computeSize();
-							invokeOnOpen();
-							startEffect("open", trackEnterAnimationEffect());
-						});
-						return;
-					}
+		const trackTabbableElementsEffect = () => {
+			if (!propsRef.current.collapsedHeight && !propsRef.current.collapsedWidth) return;
+			const contentEl = dom.getContentEl(scopeRef.current);
+			if (!contentEl) return;
+			const applyInertToTabbables = () => {
+				const tabbables = getTabbables(contentEl);
+				const restoreAttrs = tabbables.map((tabbable) => setAttribute(tabbable, "inert", ""));
+				return () => {
+					restoreAttrs.forEach((attr) => attr());
+				};
+			};
+			let restoreInert = applyInertToTabbables();
+			const observerCleanup = observeChildren(contentEl, { callback() {
+				restoreInert();
+				restoreInert = applyInertToTabbables();
+			} });
+			return () => {
+				restoreInert();
+				observerCleanup();
+			};
+		};
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "closed": {
+					startEffect("closed", trackTabbableElementsEffect());
+					break;
 				}
-				break;
+				case "closing": {
+					startEffect("closing", trackExitAnimationEffect());
+					break;
+				}
+				case "open": {
+					startEffect("open", trackEnterAnimationEffect());
+					break;
+				}
 			}
-			case "closing": {
-				switch (event2.type) {
-					case "controlled.close": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							startEffect("closed", trackTabbableElementsEffect());
-						});
-						return;
-					}
-					case "controlled.open": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							startEffect("open", trackEnterAnimationEffect());
-						});
-						return;
-					}
-					case "open": {
-						if (isOpenControlledGuard()) {
-							invokeOnOpen();
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "closed": {
+					switch (event2.type) {
+						case "controlled.open": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closed");
+								startEffect("open", trackEnterAnimationEffect());
+							});
 							return;
 						}
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							setInitial();
-							invokeOnOpen();
-							startEffect("open", trackEnterAnimationEffect());
-						});
-						return;
-					}
-					case "close": {
-						if (isOpenControlledGuard()) {
-							invokeOnExitComplete();
+						case "open": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closed");
+								setInitial();
+								computeSize();
+								invokeOnOpen();
+								startEffect("open", trackEnterAnimationEffect());
+							});
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							setInitial();
-							computeSize();
-							invokeOnExitComplete();
-							startEffect("closed", trackTabbableElementsEffect());
-						});
-						return;
 					}
-					case "animation.end": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							invokeOnExitComplete();
+					break;
+				}
+				case "closing": {
+					switch (event2.type) {
+						case "controlled.close": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								startEffect("closed", trackTabbableElementsEffect());
+							});
+							return;
+						}
+						case "controlled.open": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								startEffect("open", trackEnterAnimationEffect());
+							});
+							return;
+						}
+						case "open": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								setInitial();
+								invokeOnOpen();
+								startEffect("open", trackEnterAnimationEffect());
+							});
+							return;
+						}
+						case "close": {
+							if (isOpenControlledGuard()) {
+								invokeOnExitComplete();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								setInitial();
+								computeSize();
+								invokeOnExitComplete();
+								startEffect("closed", trackTabbableElementsEffect());
+							});
+							return;
+						}
+						case "animation.end": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								invokeOnExitComplete();
+								clearInitial();
+								startEffect("closed", trackTabbableElementsEffect());
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "open": {
+					switch (event2.type) {
+						case "controlled.close": {
+							flushSync(() => {
+								setMachineState("closing");
+								stopEffects("open");
+								startEffect("closing", trackExitAnimationEffect());
+							});
+							return;
+						}
+						case "close": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closing");
+								stopEffects("open");
+								setInitial();
+								computeSize();
+								invokeOnClose();
+								startEffect("closing", trackExitAnimationEffect());
+							});
+							return;
+						}
+						case "size.measure": {
+							measureSize();
+							return;
+						}
+						case "animation.end": {
 							clearInitial();
-							startEffect("closed", trackTabbableElementsEffect());
-						});
-						return;
-					}
-				}
-				break;
-			}
-			case "open": {
-				switch (event2.type) {
-					case "controlled.close": {
-						flushSync(() => {
-							setMachineState("closing");
-							stopEffects("open");
-							startEffect("closing", trackExitAnimationEffect());
-						});
-						return;
-					}
-					case "close": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closing");
-							stopEffects("open");
-							setInitial();
-							computeSize();
-							invokeOnClose();
-							startEffect("closing", trackExitAnimationEffect());
-						});
-						return;
 					}
-					case "size.measure": {
-						measureSize();
-						return;
-					}
-					case "animation.end": {
-						clearInitial();
-						return;
-					}
+					break;
 				}
-				break;
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					cleanupNode();
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			setInitial();
+			computeSize();
+			toggleVisibility();
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			measureSize,
+			transition,
+			startMachine,
+			trackEffect,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props;
+		scopeRef.current = scope;
 		contextSizeRef.current = contextSize;
 		contextInitialRef.current = contextInitial;
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			const initial = hydratedStateRef.current ?? initialMachineState;
-			startStateEffects(initial);
-		});
-		const effects = effectsRef.current;
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			effects.forEach((record) => record.cleanup?.("exit"));
-			effectsRef.current = new Set();
-			queueMicrotask(() => {
-				cleanupNode();
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		setInitial();
-		computeSize();
-		toggleVisibility();
-	}, [props.open]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props.open]);
+	useEffect(markTracked, []);
 	const visible = machineState === "open" || machineState === "closing";
 	const open = machineState === "open";
 	const closed = machineState === "closed";

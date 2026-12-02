@@ -73,12 +73,17 @@ export function usePopoverMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const [contextLayer, setContextLayerState] = useState(() => null);
 	const contextLayerRef = useRef(contextLayer);
 	const [contextCurrentPlacement, setContextCurrentPlacementState] = useState(() => void 0);
@@ -115,376 +120,421 @@ export function usePopoverMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextLayer = (next) => {
-		const value2 = typeof next === "function" ? next(contextLayerRef.current) : next;
-		setContextLayerState(value2);
-	};
-	const setContextCurrentPlacement = (next) => {
-		const value2 = typeof next === "function" ? next(contextCurrentPlacementRef.current) : next;
-		setContextCurrentPlacementState(value2);
-	};
-	const setContextRenderedElements = (next) => {
-		const value2 = typeof next === "function" ? next(contextRenderedElementsRef.current) : next;
-		setContextRenderedElementsState(value2);
-	};
-	const setContextTriggerValue = (next) => {
-		const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
-		if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
-		if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
-			const onTriggerValueChange = propsRef.current.onTriggerValueChange;
-			if (!onTriggerValueChange) return;
-			const triggerElement = dom.getActiveTriggerEl(scope, value);
-			onTriggerValueChange({
-				value,
-				triggerElement
+	const trackedRef = useRef(false);
+	const [[reposition, setTriggerValue, transition, startMachine, trackEffect, markTracked, reconcileMachineEffects]] = useState(() => {
+		const setContextLayer = (next) => {
+			const value2 = typeof next === "function" ? next(contextLayerRef.current) : next;
+			setContextLayerState(value2);
+		};
+		const setContextCurrentPlacement = (next) => {
+			const value2 = typeof next === "function" ? next(contextCurrentPlacementRef.current) : next;
+			setContextCurrentPlacementState(value2);
+		};
+		const setContextRenderedElements = (next) => {
+			const value2 = typeof next === "function" ? next(contextRenderedElementsRef.current) : next;
+			setContextRenderedElementsState(value2);
+		};
+		const setContextTriggerValue = (next) => {
+			const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
+			if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
+			if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
+				const onTriggerValueChange = propsRef.current.onTriggerValueChange;
+				if (!onTriggerValueChange) return;
+				const triggerElement = dom.getActiveTriggerEl(scopeRef.current, value);
+				onTriggerValueChange({
+					value,
+					triggerElement
+				});
+			})(value2, contextTriggerValueRef.current);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
 			});
-		})(value2, contextTriggerValueRef.current);
-	};
-	const startEffect = (path, cleanup) => {
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined
-		});
-	};
-	const startWatchEffect = (path, effect) => {
-		const cleanup = effect.setup();
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined,
-			deps: effect.deps,
-			setup: effect.setup,
-			values: effect.deps.map((dep) => dep()),
-			pending: false
-		});
-	};
-	const stopEffects = (path) => {
-		for (const record of effectsRef.current) {
-			if (record.path !== path) continue;
-			record.cleanup?.("exit");
-			effectsRef.current.delete(record);
-		}
-	};
-	const isOpenControlledGuard = () => propsRef.current.open != void 0;
-	const reposition = (event) => {
-		const anchorEl = dom.getAnchorEl(scope);
-		const getPositionerEl2 = () => dom.getPositionerEl(scope);
-		const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-		getPlacement(getTriggerEl, getPositionerEl2, {
-			getArrowElement: () => dom.getArrowEl(scope),
-			...propsRef.current.positioning,
-			...event.options,
-			defer: true,
-			listeners: false,
-			onComplete(data) {
-				setContextCurrentPlacement(data.placement);
-			}
-		});
-	};
-	const setTriggerValue = (event) => {
-		if (event.value === void 0) return;
-		setContextTriggerValue(event.value);
-	};
-	const checkRenderedElements = () => {
-		raf(() => {
-			Object.assign(contextRenderedElementsRef.current, {
-				title: !!dom.getTitleEl(scope),
-				description: !!dom.getDescriptionEl(scope)
+		};
+		const startWatchEffect = (path, effect) => {
+			const cleanup = effect.setup();
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined,
+				deps: effect.deps,
+				setup: effect.setup,
+				values: effect.deps.map((dep) => dep()),
+				pending: false
 			});
-		});
-	};
-	const setInitialFocus = () => {
-		if (propsRef.current.modal) return;
-		raf(() => {
-			const element = getInitialFocus({
-				root: dom.getContentEl(scope),
-				getInitialEl: propsRef.current.initialFocusEl,
-				enabled: propsRef.current.autoFocus
-			});
-			element?.focus({ preventScroll: true });
-		});
-	};
-	const setFinalFocus = (event) => {
-		const eventRestoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus;
-		if (eventRestoreFocus != null && !eventRestoreFocus) return;
-		if (!propsRef.current.restoreFocus) return;
-		raf(() => {
-			const finalFocusEl = propsRef.current.finalFocusEl?.();
-			if (finalFocusEl) {
-				finalFocusEl.focus({ preventScroll: true });
-				return;
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
 			}
-			const element = dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-			element?.focus({ preventScroll: true });
-		});
-	};
-	const invokeOnOpen = () => {
-		queueMicrotask(() => flushSync(() => {
-			propsRef.current.onOpenChange?.({ open: true });
-		}));
-	};
-	const invokeOnClose = () => {
-		queueMicrotask(() => flushSync(() => {
-			propsRef.current.onOpenChange?.({ open: false });
-		}));
-	};
-	const toggleVisibility = (event) => {
-		send({
-			type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
-			previousEvent: event
-		});
-	};
-	const trackPositioningEffect = () => {
-		setContextCurrentPlacement(propsRef.current.positioning.placement);
-		const anchorEl = dom.getAnchorEl(scope);
-		const getPositionerEl2 = () => dom.getPositionerEl(scope);
-		const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-		return getPlacement(getTriggerEl, getPositionerEl2, {
-			getArrowElement: () => dom.getArrowEl(scope),
-			...propsRef.current.positioning,
-			defer: true,
-			onComplete(data) {
-				setContextCurrentPlacement(data.placement);
-			}
-		});
-	};
-	const trackDismissableElementEffect = () => ({
-		deps: [() => propsRef.current.modal],
-		setup: () => {
-			const getContentEl2 = () => dom.getContentEl(scope);
-			let restoreFocus = true;
-			return trackDismissableElement(getContentEl2, {
-				type: "popover",
-				pointerBlocking: propsRef.current.modal,
-				onLayerChange(layer) {
-					setContextLayer(layer);
-				},
-				exclude: dom.getTriggerEls(scope),
+		};
+		const isOpenControlledGuard = () => propsRef.current.open != void 0;
+		const reposition = (event) => {
+			const anchorEl = dom.getAnchorEl(scopeRef.current);
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+			getPlacement(getTriggerEl, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...propsRef.current.positioning,
+				...event.options,
 				defer: true,
-				onEscapeKeyDown(event) {
-					propsRef.current.onEscapeKeyDown?.(event);
-					if (propsRef.current.closeOnEscape) return;
-					event.preventDefault();
-				},
-				onInteractOutside(event) {
-					propsRef.current.onInteractOutside?.(event);
-					if (event.defaultPrevented) return;
-					restoreFocus = !(event.detail.focusable || event.detail.contextmenu);
-					if (!propsRef.current.closeOnInteractOutside) {
-						event.preventDefault();
-					}
-				},
-				onPointerDownOutside: propsRef.current.onPointerDownOutside,
-				onFocusOutside: propsRef.current.onFocusOutside,
-				persistentElements: propsRef.current.persistentElements,
-				onRequestDismiss: propsRef.current.onRequestDismiss,
-				onDismiss() {
-					send({
-						type: "CLOSE",
-						src: "interact-outside",
-						restoreFocus
-					});
+				listeners: false,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
 				}
 			});
-		}
-	});
-	const proxyTabFocusEffect = () => ({
-		deps: [() => propsRef.current.modal],
-		setup: () => {
-			if (propsRef.current.modal) return;
-			const getContentEl2 = () => dom.getContentEl(scope);
-			let cleanup;
-			const rafCleanup = raf(() => {
-				const triggerEl = dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-				const contentEl = getContentEl2();
-				if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return;
-				cleanup = proxyTabFocus(getContentEl2, {
-					triggerElement: triggerEl,
-					getShadowRoot: true,
-					onFocus(el) {
-						el.focus({ preventScroll: true });
-					}
+		};
+		const setTriggerValue = (event) => {
+			if (event.value === void 0) return;
+			setContextTriggerValue(event.value);
+		};
+		const checkRenderedElements = () => {
+			raf(() => {
+				Object.assign(contextRenderedElementsRef.current, {
+					title: !!dom.getTitleEl(scopeRef.current),
+					description: !!dom.getDescriptionEl(scopeRef.current)
 				});
 			});
-			return () => {
-				rafCleanup();
-				cleanup?.();
-			};
-		}
-	});
-	const hideContentBelowEffect = () => ({
-		deps: [() => propsRef.current.modal],
-		setup: () => {
-			if (!propsRef.current.modal) return;
-			const getElements = () => [dom.getContentEl(scope), dom.getActiveTriggerEl(scope, contextTriggerValueRef.current)];
-			return ariaHidden(getElements, { defer: true });
-		}
-	});
-	const preventScrollEffect = () => ({
-		deps: [() => propsRef.current.modal],
-		setup: () => {
-			if (!propsRef.current.modal) return;
-			return preventBodyScroll(scope.getDoc());
-		}
-	});
-	const trapFocusEffect = () => ({
-		deps: [() => propsRef.current.modal],
-		setup: () => {
-			if (!propsRef.current.modal) return;
-			const contentEl = () => dom.getContentEl(scope);
-			const destroy = trapFocus(contentEl, {
-				preventScroll: true,
-				returnFocusOnDeactivate: !!propsRef.current.restoreFocus,
-				initialFocus: () => getInitialFocus({
-					root: dom.getContentEl(scope),
+		};
+		const setInitialFocus = () => {
+			if (propsRef.current.modal) return;
+			raf(() => {
+				const element = getInitialFocus({
+					root: dom.getContentEl(scopeRef.current),
 					getInitialEl: propsRef.current.initialFocusEl,
 					enabled: propsRef.current.autoFocus
-				}),
-				setReturnFocus: (el) => {
-					const finalFocusEl = propsRef.current.finalFocusEl?.();
-					if (finalFocusEl) return finalFocusEl;
-					const triggerValue = contextTriggerValueRef.current;
-					if (triggerValue) {
-						const activeTriggerEl = dom.getActiveTriggerEl(scope, triggerValue);
-						if (activeTriggerEl) return activeTriggerEl;
-					}
-					const fallbackTrigger = dom.getTriggerEls(scope)[0];
-					if (fallbackTrigger) return fallbackTrigger;
-					return el;
-				},
-				getShadowRoot: true
+				});
+				element?.focus({ preventScroll: true });
 			});
-			return () => destroy({ returnFocus: !!propsRef.current.restoreFocus && !!propsRef.current.modal });
-		}
+		};
+		const setFinalFocus = (event) => {
+			const eventRestoreFocus = event.restoreFocus ?? event.previousEvent?.restoreFocus;
+			if (eventRestoreFocus != null && !eventRestoreFocus) return;
+			if (!propsRef.current.restoreFocus) return;
+			raf(() => {
+				const finalFocusEl = propsRef.current.finalFocusEl?.();
+				if (finalFocusEl) {
+					finalFocusEl.focus({ preventScroll: true });
+					return;
+				}
+				const element = dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+				element?.focus({ preventScroll: true });
+			});
+		};
+		const invokeOnOpen = () => {
+			queueMicrotask(() => flushSync(() => {
+				propsRef.current.onOpenChange?.({ open: true });
+			}));
+		};
+		const invokeOnClose = () => {
+			queueMicrotask(() => flushSync(() => {
+				propsRef.current.onOpenChange?.({ open: false });
+			}));
+		};
+		const toggleVisibility = (event) => {
+			send({
+				type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+				previousEvent: event
+			});
+		};
+		const trackPositioningEffect = () => {
+			setContextCurrentPlacement(propsRef.current.positioning.placement);
+			const anchorEl = dom.getAnchorEl(scopeRef.current);
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl = () => anchorEl ?? dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+			return getPlacement(getTriggerEl, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...propsRef.current.positioning,
+				defer: true,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
+			});
+		};
+		const trackDismissableElementEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				const getContentEl2 = () => dom.getContentEl(scopeRef.current);
+				let restoreFocus = true;
+				return trackDismissableElement(getContentEl2, {
+					type: "popover",
+					pointerBlocking: propsRef.current.modal,
+					onLayerChange(layer) {
+						setContextLayer(layer);
+					},
+					exclude: dom.getTriggerEls(scopeRef.current),
+					defer: true,
+					onEscapeKeyDown(event) {
+						propsRef.current.onEscapeKeyDown?.(event);
+						if (propsRef.current.closeOnEscape) return;
+						event.preventDefault();
+					},
+					onInteractOutside(event) {
+						propsRef.current.onInteractOutside?.(event);
+						if (event.defaultPrevented) return;
+						restoreFocus = !(event.detail.focusable || event.detail.contextmenu);
+						if (!propsRef.current.closeOnInteractOutside) {
+							event.preventDefault();
+						}
+					},
+					onPointerDownOutside: propsRef.current.onPointerDownOutside,
+					onFocusOutside: propsRef.current.onFocusOutside,
+					persistentElements: propsRef.current.persistentElements,
+					onRequestDismiss: propsRef.current.onRequestDismiss,
+					onDismiss() {
+						send({
+							type: "CLOSE",
+							src: "interact-outside",
+							restoreFocus
+						});
+					}
+				});
+			}
+		});
+		const proxyTabFocusEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				if (propsRef.current.modal) return;
+				const getContentEl2 = () => dom.getContentEl(scopeRef.current);
+				let cleanup;
+				const rafCleanup = raf(() => {
+					const triggerEl = dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+					const contentEl = getContentEl2();
+					if (!triggerEl || !contentEl || contains(triggerEl.parentElement, contentEl)) return;
+					cleanup = proxyTabFocus(getContentEl2, {
+						triggerElement: triggerEl,
+						getShadowRoot: true,
+						onFocus(el) {
+							el.focus({ preventScroll: true });
+						}
+					});
+				});
+				return () => {
+					rafCleanup();
+					cleanup?.();
+				};
+			}
+		});
+		const hideContentBelowEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				if (!propsRef.current.modal) return;
+				const getElements = () => [dom.getContentEl(scopeRef.current), dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current)];
+				return ariaHidden(getElements, { defer: true });
+			}
+		});
+		const preventScrollEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				if (!propsRef.current.modal) return;
+				return preventBodyScroll(scopeRef.current.getDoc());
+			}
+		});
+		const trapFocusEffect = () => ({
+			deps: [() => propsRef.current.modal],
+			setup: () => {
+				if (!propsRef.current.modal) return;
+				const contentEl = () => dom.getContentEl(scopeRef.current);
+				const destroy = trapFocus(contentEl, {
+					preventScroll: true,
+					returnFocusOnDeactivate: !!propsRef.current.restoreFocus,
+					initialFocus: () => getInitialFocus({
+						root: dom.getContentEl(scopeRef.current),
+						getInitialEl: propsRef.current.initialFocusEl,
+						enabled: propsRef.current.autoFocus
+					}),
+					setReturnFocus: (el) => {
+						const finalFocusEl = propsRef.current.finalFocusEl?.();
+						if (finalFocusEl) return finalFocusEl;
+						const triggerValue = contextTriggerValueRef.current;
+						if (triggerValue) {
+							const activeTriggerEl = dom.getActiveTriggerEl(scopeRef.current, triggerValue);
+							if (activeTriggerEl) return activeTriggerEl;
+						}
+						const fallbackTrigger = dom.getTriggerEls(scopeRef.current)[0];
+						if (fallbackTrigger) return fallbackTrigger;
+						return el;
+					},
+					getShadowRoot: true
+				});
+				return () => destroy({ returnFocus: !!propsRef.current.restoreFocus && !!propsRef.current.modal });
+			}
+		});
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "open": {
+					startWatchEffect("open", trapFocusEffect());
+					startWatchEffect("open", preventScrollEffect());
+					startWatchEffect("open", hideContentBelowEffect());
+					startWatchEffect("open", trackDismissableElementEffect());
+					startEffect("open", trackPositioningEffect());
+					startWatchEffect("open", proxyTabFocusEffect());
+					break;
+				}
+			}
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "closed": {
+					switch (event2.type) {
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								setInitialFocus();
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								startWatchEffect("open", trackDismissableElementEffect());
+								startEffect("open", trackPositioningEffect());
+								startWatchEffect("open", proxyTabFocusEffect());
+							});
+							return;
+						}
+						case "TOGGLE": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								setInitialFocus();
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								startWatchEffect("open", trackDismissableElementEffect());
+								startEffect("open", trackPositioningEffect());
+								startWatchEffect("open", proxyTabFocusEffect());
+							});
+							return;
+						}
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								setInitialFocus();
+								startWatchEffect("open", trapFocusEffect());
+								startWatchEffect("open", preventScrollEffect());
+								startWatchEffect("open", hideContentBelowEffect());
+								startWatchEffect("open", trackDismissableElementEffect());
+								startEffect("open", trackPositioningEffect());
+								startWatchEffect("open", proxyTabFocusEffect());
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "open": {
+					switch (event2.type) {
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								setFinalFocus(eventRef.current);
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+								setFinalFocus(eventRef.current);
+							});
+							return;
+						}
+						case "TOGGLE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+							});
+							return;
+						}
+						case "POSITIONING.SET": {
+							reposition(eventRef.current);
+							return;
+						}
+					}
+					break;
+				}
+			}
+			switch (event2.type) {
+				case "TRIGGER_VALUE.SET": {
+					setTriggerValue(eventRef.current);
+					reposition(eventRef.current);
+					return;
+				}
+			}
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+				checkRenderedElements();
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			toggleVisibility(eventRef.current);
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		const reconcileMachineEffects = () => {
+			if (statusRef.current !== 1) return;
+			reconcileEffects(() => effectsRef.current);
+		};
+		return [
+			reposition,
+			setTriggerValue,
+			transition,
+			startMachine,
+			trackEffect,
+			markTracked,
+			reconcileMachineEffects
+		];
 	});
-	const startStateEffects = (machineStateName) => {
-		switch (machineStateName) {
-			case "open": {
-				startWatchEffect("open", trapFocusEffect());
-				startWatchEffect("open", preventScrollEffect());
-				startWatchEffect("open", hideContentBelowEffect());
-				startWatchEffect("open", trackDismissableElementEffect());
-				startEffect("open", trackPositioningEffect());
-				startWatchEffect("open", proxyTabFocusEffect());
-				break;
-			}
-		}
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (machineStateRef.current) {
-			case "closed": {
-				switch (event2.type) {
-					case "CONTROLLED.OPEN": {
-						flushSync(() => {
-							setMachineState("open");
-							setInitialFocus();
-							startWatchEffect("open", trapFocusEffect());
-							startWatchEffect("open", preventScrollEffect());
-							startWatchEffect("open", hideContentBelowEffect());
-							startWatchEffect("open", trackDismissableElementEffect());
-							startEffect("open", trackPositioningEffect());
-							startWatchEffect("open", proxyTabFocusEffect());
-						});
-						return;
-					}
-					case "TOGGLE": {
-						if (isOpenControlledGuard()) {
-							invokeOnOpen();
-							setTriggerValue(eventRef.current);
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							invokeOnOpen();
-							setTriggerValue(eventRef.current);
-							setInitialFocus();
-							startWatchEffect("open", trapFocusEffect());
-							startWatchEffect("open", preventScrollEffect());
-							startWatchEffect("open", hideContentBelowEffect());
-							startWatchEffect("open", trackDismissableElementEffect());
-							startEffect("open", trackPositioningEffect());
-							startWatchEffect("open", proxyTabFocusEffect());
-						});
-						return;
-					}
-					case "OPEN": {
-						if (isOpenControlledGuard()) {
-							invokeOnOpen();
-							setTriggerValue(eventRef.current);
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							invokeOnOpen();
-							setTriggerValue(eventRef.current);
-							setInitialFocus();
-							startWatchEffect("open", trapFocusEffect());
-							startWatchEffect("open", preventScrollEffect());
-							startWatchEffect("open", hideContentBelowEffect());
-							startWatchEffect("open", trackDismissableElementEffect());
-							startEffect("open", trackPositioningEffect());
-							startWatchEffect("open", proxyTabFocusEffect());
-						});
-						return;
-					}
-				}
-				break;
-			}
-			case "open": {
-				switch (event2.type) {
-					case "CONTROLLED.CLOSE": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("open");
-							setFinalFocus(eventRef.current);
-						});
-						return;
-					}
-					case "CLOSE": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("open");
-							invokeOnClose();
-							setFinalFocus(eventRef.current);
-						});
-						return;
-					}
-					case "TOGGLE": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("open");
-							invokeOnClose();
-						});
-						return;
-					}
-					case "POSITIONING.SET": {
-						reposition(eventRef.current);
-						return;
-					}
-				}
-				break;
-			}
-		}
-		switch (event2.type) {
-			case "TRIGGER_VALUE.SET": {
-				setTriggerValue(eventRef.current);
-				reposition(eventRef.current);
-				return;
-			}
-		}
-	};
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextLayerRef.current = contextLayer;
 		contextCurrentPlacementRef.current = contextCurrentPlacement;
 		contextRenderedElementsRef.current = contextRenderedElements;
@@ -492,39 +542,10 @@ export function usePopoverMachine(userProps = {}, normalize) {
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			const initial = hydratedStateRef.current ?? initialMachineState;
-			startStateEffects(initial);
-			checkRenderedElements();
-		});
-		const effects = effectsRef.current;
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			effects.forEach((record) => record.cleanup?.("exit"));
-			effectsRef.current = new Set();
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		toggleVisibility(eventRef.current);
-	}, [props2.open]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
-	useEffect(() => {
-		if (statusRef.current !== 1) return;
-		reconcileEffects(() => effectsRef.current);
-	});
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props2.open]);
+	useEffect(markTracked, []);
+	useEffect(reconcileMachineEffects);
 	const layer = contextLayer;
 	const translations = mergeWithDefault(defaultTranslations, props2.translations);
 	const open = machineState === "open";

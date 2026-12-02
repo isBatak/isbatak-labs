@@ -55,12 +55,17 @@ export function useTooltipMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const [contextCurrentPlacement, setContextCurrentPlacementState] = useState(() => void 0);
 	const contextCurrentPlacementRef = useRef(contextCurrentPlacement);
 	const [contextHasPointerMoveOpened, setContextHasPointerMoveOpenedState] = useState(() => null);
@@ -94,338 +99,290 @@ export function useTooltipMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextCurrentPlacement = (next) => {
-		const value2 = typeof next === "function" ? next(contextCurrentPlacementRef.current) : next;
-		setContextCurrentPlacementState(value2);
-	};
-	const setContextHasPointerMoveOpened = (next) => {
-		const value2 = typeof next === "function" ? next(contextHasPointerMoveOpenedRef.current) : next;
-		setContextHasPointerMoveOpenedState(value2);
-	};
-	const setContextIsPointer = (next) => {
-		const value2 = typeof next === "function" ? next(contextIsPointerRef.current) : next;
-		setContextIsPointerState(value2);
-	};
-	const setContextTriggerValue = (next) => {
-		const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
-		if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
-		if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
-			const onTriggerValueChange = propsRef.current.onTriggerValueChange;
-			if (!onTriggerValueChange) return;
-			const triggerElement = dom.getActiveTriggerEl(scope, value);
-			onTriggerValueChange({
-				value,
-				triggerElement
-			});
-		})(value2, contextTriggerValueRef.current);
-	};
-	const startEffect = (path, cleanup) => {
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined
-		});
-	};
-	const stopEffects = (path) => {
-		for (const record of effectsRef.current) {
-			if (record.path !== path) continue;
-			record.cleanup?.("exit");
-			effectsRef.current.delete(record);
-		}
-	};
-	const noVisibleTooltipGuard = () => store.get("id") === null;
-	const isVisibleGuard = () => propsRef.current.id === store.get("id");
-	const isInteractiveGuard = () => !!propsRef.current.interactive;
-	const hasPointerMoveOpenedGuard = () => !!contextHasPointerMoveOpenedRef.current;
-	const isOpenControlledGuard = () => propsRef.current.open !== void 0;
-	const setGlobalId = (event) => {
-		const prevId = store.get("id");
-		const isInstant = event.src === "trigger.focus" || prevId !== null && prevId !== propsRef.current.id;
-		store.update({
-			id: propsRef.current.id,
-			prevId: isInstant && prevId !== null ? prevId : null,
-			instant: isInstant
-		});
-	};
-	const clearGlobalId = () => {
-		if (propsRef.current.id === store.get("id")) {
-			store.update({
-				id: null,
-				prevId: null,
-				instant: false
-			});
-		}
-	};
-	const invokeOnOpen = () => {
-		propsRef.current.onOpenChange?.({ open: true });
-	};
-	const invokeOnClose = () => {
-		propsRef.current.onOpenChange?.({ open: false });
-	};
-	const closeIfDisabled = () => {
-		if (!propsRef.current.disabled) return;
-		send({
-			type: "CLOSE",
-			src: "disabled.change"
-		});
-	};
-	const reposition = (event) => {
-		if (event.type !== "POSITIONING.SET") return;
-		const getPositionerEl2 = () => dom.getPositionerEl(scope);
-		const getTriggerEl = () => dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-		getPlacement(getTriggerEl, getPositionerEl2, {
-			getArrowElement: () => dom.getArrowEl(scope),
-			...propsRef.current.positioning,
-			...event.options,
-			listeners: false,
-			onComplete(data) {
-				setContextCurrentPlacement(data.placement);
-			}
-		});
-	};
-	const repositionImmediate = (event) => {
-		const triggerValue = event.value ?? contextTriggerValueRef.current;
-		const getPositionerEl2 = () => dom.getPositionerEl(scope);
-		const getTriggerEl = () => dom.getActiveTriggerEl(scope, triggerValue);
-		return getPlacement(getTriggerEl, getPositionerEl2, {
-			getArrowElement: () => dom.getArrowEl(scope),
-			...propsRef.current.positioning,
-			onComplete(data) {
-				setContextCurrentPlacement(data.placement);
-			}
-		});
-	};
-	const toggleVisibility = (event) => {
-		queueMicrotask(() => {
-			send({
-				type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
-				previousEvent: event
-			});
-		});
-	};
-	const setPointerMoveOpened = (event) => {
-		const triggerId = event.triggerId ?? event.previousEvent?.triggerId;
-		setContextHasPointerMoveOpened(triggerId ?? null);
-	};
-	const clearPointerMoveOpened = () => {
-		setContextHasPointerMoveOpened(null);
-	};
-	const setIsPointer = () => {
-		setContextIsPointer(true);
-	};
-	const clearIsPointer = () => {
-		setContextIsPointer(false);
-	};
-	const setTriggerValue = (event) => {
-		if (event.value === void 0) return;
-		setContextTriggerValue(event.value);
-	};
-	const immediateReopen = () => {
-		queueMicrotask(() => {
-			send({ type: "REOPEN" });
-		});
-	};
-	const trackFocusVisibleEffect = () => {
-		return trackFocusVisible({ root: scope.getRootNode?.() });
-	};
-	const trackSafeAreaEffect = () => {
-		if (!propsRef.current.interactive) return;
-		return trackSafeArea({
-			getTriggerEl: () => dom.getActiveTriggerEl(scope, contextTriggerValueRef.current),
-			getContentEl: () => dom.getContentEl(scope),
-			openedByPointer: () => contextIsPointerRef.current,
-			defer: true,
-			onLeave() {
-				send({ type: "SAFE_AREA.EXIT" });
-			}
-		});
-	};
-	const trackPositioningEffect = () => {
-		if (!contextCurrentPlacementRef.current) {
-			setContextCurrentPlacement(propsRef.current.positioning.placement);
-		}
-		const getPositionerEl2 = () => dom.getPositionerEl(scope);
-		const getTriggerEl = () => dom.getActiveTriggerEl(scope, contextTriggerValueRef.current);
-		return getPlacement(getTriggerEl, getPositionerEl2, {
-			getArrowElement: () => dom.getArrowEl(scope),
-			...propsRef.current.positioning,
-			defer: true,
-			onComplete(data) {
-				setContextCurrentPlacement(data.placement);
-			}
-		});
-	};
-	const trackPointerlockChangeEffect = () => {
-		const doc = scope.getDoc();
-		const onChange = () => send({
-			type: "CLOSE",
-			src: "pointerlock:change"
-		});
-		return addDomEvent(doc, "pointerlockchange", onChange, false);
-	};
-	const trackScrollEffect = () => {
-		if (!propsRef.current.closeOnScroll) return;
-		const triggerValue = contextTriggerValueRef.current;
-		const triggerEl = dom.getActiveTriggerEl(scope, triggerValue);
-		if (!triggerEl) return;
-		const overflowParents = getOverflowAncestors(triggerEl);
-		const cleanups = overflowParents.map((overflowParent) => {
-			const onScroll = () => {
-				send({
-					type: "CLOSE",
-					src: "scroll"
-				});
-			};
-			return addDomEvent(overflowParent, "scroll", onScroll, {
-				passive: true,
-				capture: true
-			});
-		});
-		return () => {
-			cleanups.forEach((fn) => fn?.());
+	const trackedRef = useRef(false);
+	const [[reposition, setTriggerValue, transition, startMachine, trackEffect, trackEffect2, trackEffect3, markTracked]] = useState(() => {
+		const setContextCurrentPlacement = (next) => {
+			const value2 = typeof next === "function" ? next(contextCurrentPlacementRef.current) : next;
+			setContextCurrentPlacementState(value2);
 		};
-	};
-	const trackStoreEffect = () => {
-		let cleanup;
-		queueMicrotask(() => {
-			cleanup = store.subscribe(() => {
-				const id = store.get("id");
-				if (id !== null && id !== propsRef.current.id) {
-					send({
-						type: "CLOSE",
-						src: "id.change"
-					});
-				}
+		const setContextHasPointerMoveOpened = (next) => {
+			const value2 = typeof next === "function" ? next(contextHasPointerMoveOpenedRef.current) : next;
+			setContextHasPointerMoveOpenedState(value2);
+		};
+		const setContextIsPointer = (next) => {
+			const value2 = typeof next === "function" ? next(contextIsPointerRef.current) : next;
+			setContextIsPointerState(value2);
+		};
+		const setContextTriggerValue = (next) => {
+			const value2 = typeof next === "function" ? next(contextTriggerValueRef.current) : next;
+			if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
+			if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
+				const onTriggerValueChange = propsRef.current.onTriggerValueChange;
+				if (!onTriggerValueChange) return;
+				const triggerElement = dom.getActiveTriggerEl(scopeRef.current, value);
+				onTriggerValueChange({
+					value,
+					triggerElement
+				});
+			})(value2, contextTriggerValueRef.current);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
 			});
-		});
-		return () => cleanup?.();
-	};
-	const trackEscapeKeyEffect = () => {
-		if (!propsRef.current.closeOnEscape) return;
-		const onKeyDown = (event) => {
-			if (isComposingEvent(event)) return;
-			if (event.key !== "Escape") return;
-			event.stopPropagation();
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const noVisibleTooltipGuard = () => store.get("id") === null;
+		const isVisibleGuard = () => propsRef.current.id === store.get("id");
+		const isInteractiveGuard = () => !!propsRef.current.interactive;
+		const hasPointerMoveOpenedGuard = () => !!contextHasPointerMoveOpenedRef.current;
+		const isOpenControlledGuard = () => propsRef.current.open !== void 0;
+		const setGlobalId = (event) => {
+			const prevId = store.get("id");
+			const isInstant = event.src === "trigger.focus" || prevId !== null && prevId !== propsRef.current.id;
+			store.update({
+				id: propsRef.current.id,
+				prevId: isInstant && prevId !== null ? prevId : null,
+				instant: isInstant
+			});
+		};
+		const clearGlobalId = () => {
+			if (propsRef.current.id === store.get("id")) {
+				store.update({
+					id: null,
+					prevId: null,
+					instant: false
+				});
+			}
+		};
+		const invokeOnOpen = () => {
+			propsRef.current.onOpenChange?.({ open: true });
+		};
+		const invokeOnClose = () => {
+			propsRef.current.onOpenChange?.({ open: false });
+		};
+		const closeIfDisabled = () => {
+			if (!propsRef.current.disabled) return;
 			send({
 				type: "CLOSE",
-				src: "keydown.escape"
+				src: "disabled.change"
 			});
 		};
-		return addDomEvent(document, "keydown", onKeyDown, true);
-	};
-	const waitForOpenDelayEffect = (event) => {
-		const id = setTimeout(() => {
-			send({
-				type: "OPEN_DELAY",
-				previousEvent: event
+		const reposition = (event) => {
+			if (event.type !== "POSITIONING.SET") return;
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl = () => dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+			getPlacement(getTriggerEl, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...propsRef.current.positioning,
+				...event.options,
+				listeners: false,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
 			});
-		}, propsRef.current.openDelay);
-		return () => clearTimeout(id);
-	};
-	const waitForCloseDelayEffect = (event) => {
-		const id = setTimeout(() => {
-			send({
-				type: "CLOSE_DELAY",
-				previousEvent: event
+		};
+		const repositionImmediate = (event) => {
+			const triggerValue = event.value ?? contextTriggerValueRef.current;
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl = () => dom.getActiveTriggerEl(scopeRef.current, triggerValue);
+			return getPlacement(getTriggerEl, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...propsRef.current.positioning,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
 			});
-		}, propsRef.current.closeDelay);
-		return () => clearTimeout(id);
-	};
-	const enterState = (machineStateName) => {
-		switch (machineStateName) {
-			case "closed": {
-				clearGlobalId();
-				clearIsPointer();
-				break;
+		};
+		const toggleVisibility = (event) => {
+			queueMicrotask(() => {
+				send({
+					type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+					previousEvent: event
+				});
+			});
+		};
+		const setPointerMoveOpened = (event) => {
+			const triggerId = event.triggerId ?? event.previousEvent?.triggerId;
+			setContextHasPointerMoveOpened(triggerId ?? null);
+		};
+		const clearPointerMoveOpened = () => {
+			setContextHasPointerMoveOpened(null);
+		};
+		const setIsPointer = () => {
+			setContextIsPointer(true);
+		};
+		const clearIsPointer = () => {
+			setContextIsPointer(false);
+		};
+		const setTriggerValue = (event) => {
+			if (event.value === void 0) return;
+			setContextTriggerValue(event.value);
+		};
+		const immediateReopen = () => {
+			queueMicrotask(() => {
+				send({ type: "REOPEN" });
+			});
+		};
+		const trackFocusVisibleEffect = () => {
+			return trackFocusVisible({ root: scopeRef.current.getRootNode?.() });
+		};
+		const trackSafeAreaEffect = () => {
+			if (!propsRef.current.interactive) return;
+			return trackSafeArea({
+				getTriggerEl: () => dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current),
+				getContentEl: () => dom.getContentEl(scopeRef.current),
+				openedByPointer: () => contextIsPointerRef.current,
+				defer: true,
+				onLeave() {
+					send({ type: "SAFE_AREA.EXIT" });
+				}
+			});
+		};
+		const trackPositioningEffect = () => {
+			if (!contextCurrentPlacementRef.current) {
+				setContextCurrentPlacement(propsRef.current.positioning.placement);
 			}
-			case "open": {
-				setGlobalId(eventRef.current);
-				break;
-			}
-		}
-	};
-	const startStateEffects = (machineStateName) => {
-		switch (machineStateName) {
-			case "opening": {
-				startEffect("opening", trackScrollEffect());
-				startEffect("opening", trackPointerlockChangeEffect());
-				startEffect("opening", waitForOpenDelayEffect(eventRef.current));
-				break;
-			}
-			case "open": {
-				startEffect("open", trackEscapeKeyEffect());
-				startEffect("open", trackScrollEffect());
-				startEffect("open", trackPointerlockChangeEffect());
-				startEffect("open", trackPositioningEffect());
-				startEffect("open", trackSafeAreaEffect());
-				break;
-			}
-			case "closing": {
-				startEffect("closing", trackPositioningEffect());
-				startEffect("closing", waitForCloseDelayEffect(eventRef.current));
-				break;
-			}
-		}
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (machineStateRef.current) {
-			case "closed": {
-				switch (event2.type) {
-					case "CONTROLLED.OPEN": {
-						flushSync(() => {
-							setMachineState("open");
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl = () => dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+			return getPlacement(getTriggerEl, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...propsRef.current.positioning,
+				defer: true,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
+			});
+		};
+		const trackPointerlockChangeEffect = () => {
+			const doc = scopeRef.current.getDoc();
+			const onChange = () => send({
+				type: "CLOSE",
+				src: "pointerlock:change"
+			});
+			return addDomEvent(doc, "pointerlockchange", onChange, false);
+		};
+		const trackScrollEffect = () => {
+			if (!propsRef.current.closeOnScroll) return;
+			const triggerValue = contextTriggerValueRef.current;
+			const triggerEl = dom.getActiveTriggerEl(scopeRef.current, triggerValue);
+			if (!triggerEl) return;
+			const overflowParents = getOverflowAncestors(triggerEl);
+			const cleanups = overflowParents.map((overflowParent) => {
+				const onScroll = () => {
+					send({
+						type: "CLOSE",
+						src: "scroll"
+					});
+				};
+				return addDomEvent(overflowParent, "scroll", onScroll, {
+					passive: true,
+					capture: true
+				});
+			});
+			return () => {
+				cleanups.forEach((fn) => fn?.());
+			};
+		};
+		const trackStoreEffect = () => {
+			let cleanup;
+			queueMicrotask(() => {
+				cleanup = store.subscribe(() => {
+					const id = store.get("id");
+					if (id !== null && id !== propsRef.current.id) {
+						send({
+							type: "CLOSE",
+							src: "id.change"
 						});
-						return;
 					}
-					case "OPEN": {
-						if (isOpenControlledGuard()) {
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "POINTER_LEAVE": {
-						clearPointerMoveOpened();
-						return;
-					}
-					case "POINTER_MOVE": {
-						if (noVisibleTooltipGuard() && !hasPointerMoveOpenedGuard()) {
-							flushSync(() => {
-								setMachineState("opening");
-								setTriggerValue(eventRef.current);
-								startEffect("opening", trackScrollEffect());
-								startEffect("opening", trackPointerlockChangeEffect());
-								startEffect("opening", waitForOpenDelayEffect(eventRef.current));
-							});
-							return;
-						}
-						if (!hasPointerMoveOpenedGuard()) {
+				});
+			});
+			return () => cleanup?.();
+		};
+		const trackEscapeKeyEffect = () => {
+			if (!propsRef.current.closeOnEscape) return;
+			const onKeyDown = (event) => {
+				if (isComposingEvent(event)) return;
+				if (event.key !== "Escape") return;
+				event.stopPropagation();
+				send({
+					type: "CLOSE",
+					src: "keydown.escape"
+				});
+			};
+			return addDomEvent(document, "keydown", onKeyDown, true);
+		};
+		const waitForOpenDelayEffect = (event) => {
+			const id = setTimeout(() => {
+				send({
+					type: "OPEN_DELAY",
+					previousEvent: event
+				});
+			}, propsRef.current.openDelay);
+			return () => clearTimeout(id);
+		};
+		const waitForCloseDelayEffect = (event) => {
+			const id = setTimeout(() => {
+				send({
+					type: "CLOSE_DELAY",
+					previousEvent: event
+				});
+			}, propsRef.current.closeDelay);
+			return () => clearTimeout(id);
+		};
+		const enterState = (machineStateName) => {
+			switch (machineStateName) {
+				case "closed": {
+					clearGlobalId();
+					clearIsPointer();
+					break;
+				}
+				case "open": {
+					setGlobalId(eventRef.current);
+					break;
+				}
+			}
+		};
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "opening": {
+					startEffect("opening", trackScrollEffect());
+					startEffect("opening", trackPointerlockChangeEffect());
+					startEffect("opening", waitForOpenDelayEffect(eventRef.current));
+					break;
+				}
+				case "open": {
+					startEffect("open", trackEscapeKeyEffect());
+					startEffect("open", trackScrollEffect());
+					startEffect("open", trackPointerlockChangeEffect());
+					startEffect("open", trackPositioningEffect());
+					startEffect("open", trackSafeAreaEffect());
+					break;
+				}
+				case "closing": {
+					startEffect("closing", trackPositioningEffect());
+					startEffect("closing", waitForCloseDelayEffect(eventRef.current));
+					break;
+				}
+			}
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "closed": {
+					switch (event2.type) {
+						case "CONTROLLED.OPEN": {
 							flushSync(() => {
 								setMachineState("open");
-								setPointerMoveOpened(eventRef.current);
-								setIsPointer();
-								invokeOnOpen();
-								setTriggerValue(eventRef.current);
 								startEffect("open", trackEscapeKeyEffect());
 								startEffect("open", trackScrollEffect());
 								startEffect("open", trackPointerlockChangeEffect());
@@ -435,139 +392,217 @@ export function useTooltipMachine(userProps = {}, normalize) {
 							});
 							return;
 						}
-						return;
-					}
-				}
-				break;
-			}
-			case "opening": {
-				switch (event2.type) {
-					case "OPEN_DELAY": {
-						if (isOpenControlledGuard()) {
-							setPointerMoveOpened(eventRef.current);
-							setIsPointer();
-							invokeOnOpen();
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
 							return;
 						}
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("opening");
-							setPointerMoveOpened(eventRef.current);
-							setIsPointer();
-							invokeOnOpen();
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "CONTROLLED.OPEN": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("opening");
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "CONTROLLED.CLOSE": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("opening");
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "OPEN": {
-						if (isOpenControlledGuard()) {
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("opening");
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "POINTER_LEAVE": {
-						if (isOpenControlledGuard()) {
+						case "POINTER_LEAVE": {
 							clearPointerMoveOpened();
-							invokeOnClose();
-							toggleVisibility(eventRef.current);
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("opening");
-							clearPointerMoveOpened();
-							invokeOnClose();
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "CLOSE": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
-							toggleVisibility(eventRef.current);
+						case "POINTER_MOVE": {
+							if (noVisibleTooltipGuard() && !hasPointerMoveOpenedGuard()) {
+								flushSync(() => {
+									setMachineState("opening");
+									setTriggerValue(eventRef.current);
+									startEffect("opening", trackScrollEffect());
+									startEffect("opening", trackPointerlockChangeEffect());
+									startEffect("opening", waitForOpenDelayEffect(eventRef.current));
+								});
+								return;
+							}
+							if (!hasPointerMoveOpenedGuard()) {
+								flushSync(() => {
+									setMachineState("open");
+									setPointerMoveOpened(eventRef.current);
+									setIsPointer();
+									invokeOnOpen();
+									setTriggerValue(eventRef.current);
+									startEffect("open", trackEscapeKeyEffect());
+									startEffect("open", trackScrollEffect());
+									startEffect("open", trackPointerlockChangeEffect());
+									startEffect("open", trackPositioningEffect());
+									startEffect("open", trackSafeAreaEffect());
+									setGlobalId(eventRef.current);
+								});
+								return;
+							}
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("opening");
-							invokeOnClose();
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
 					}
+					break;
 				}
-				break;
-			}
-			case "open": {
-				switch (event2.type) {
-					case "CONTROLLED.CLOSE": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("open");
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "CLOSE": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
+				case "opening": {
+					switch (event2.type) {
+						case "OPEN_DELAY": {
+							if (isOpenControlledGuard()) {
+								setPointerMoveOpened(eventRef.current);
+								setIsPointer();
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								setPointerMoveOpened(eventRef.current);
+								setIsPointer();
+								invokeOnOpen();
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("open");
-							invokeOnClose();
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
+							return;
+						}
+						case "POINTER_LEAVE": {
+							if (isOpenControlledGuard()) {
+								clearPointerMoveOpened();
+								invokeOnClose();
+								toggleVisibility(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								clearPointerMoveOpened();
+								invokeOnClose();
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								toggleVisibility(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								invokeOnClose();
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
 					}
-					case "POINTER_LEAVE": {
-						if (!isInteractiveGuard() && isVisibleGuard()) {
+					break;
+				}
+				case "open": {
+					switch (event2.type) {
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
+						case "POINTER_LEAVE": {
+							if (!isInteractiveGuard() && isVisibleGuard()) {
+								flushSync(() => {
+									setMachineState("closing");
+									stopEffects("open");
+									clearPointerMoveOpened();
+									startEffect("closing", trackPositioningEffect());
+									startEffect("closing", waitForCloseDelayEffect(eventRef.current));
+								});
+								return;
+							}
+							if (!isInteractiveGuard() && isOpenControlledGuard()) {
+								clearPointerMoveOpened();
+								invokeOnClose();
+								return;
+							}
+							if (!isInteractiveGuard()) {
+								flushSync(() => {
+									setMachineState("closed");
+									stopEffects("open");
+									clearPointerMoveOpened();
+									invokeOnClose();
+									clearGlobalId();
+									clearIsPointer();
+								});
+								return;
+							}
+							return;
+						}
+						case "SAFE_AREA.EXIT": {
 							flushSync(() => {
 								setMachineState("closing");
 								stopEffects("open");
@@ -577,159 +612,50 @@ export function useTooltipMachine(userProps = {}, normalize) {
 							});
 							return;
 						}
-						if (!isInteractiveGuard() && isOpenControlledGuard()) {
-							clearPointerMoveOpened();
-							invokeOnClose();
+						case "POSITIONING.SET": {
+							reposition(eventRef.current);
 							return;
 						}
-						if (!isInteractiveGuard()) {
+						case "TRIGGER_VALUE.SET": {
+							flushSync(() => {
+								setMachineState("closing");
+								stopEffects("open");
+								setTriggerValue(eventRef.current);
+								immediateReopen();
+								startEffect("closing", trackPositioningEffect());
+								startEffect("closing", waitForCloseDelayEffect(eventRef.current));
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "closing": {
+					switch (event2.type) {
+						case "CLOSE_DELAY": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
 							flushSync(() => {
 								setMachineState("closed");
-								stopEffects("open");
-								clearPointerMoveOpened();
+								stopEffects("closing");
 								invokeOnClose();
 								clearGlobalId();
 								clearIsPointer();
 							});
 							return;
 						}
-						return;
-					}
-					case "SAFE_AREA.EXIT": {
-						flushSync(() => {
-							setMachineState("closing");
-							stopEffects("open");
-							clearPointerMoveOpened();
-							startEffect("closing", trackPositioningEffect());
-							startEffect("closing", waitForCloseDelayEffect(eventRef.current));
-						});
-						return;
-					}
-					case "POSITIONING.SET": {
-						reposition(eventRef.current);
-						return;
-					}
-					case "TRIGGER_VALUE.SET": {
-						flushSync(() => {
-							setMachineState("closing");
-							stopEffects("open");
-							setTriggerValue(eventRef.current);
-							immediateReopen();
-							startEffect("closing", trackPositioningEffect());
-							startEffect("closing", waitForCloseDelayEffect(eventRef.current));
-						});
-						return;
-					}
-				}
-				break;
-			}
-			case "closing": {
-				switch (event2.type) {
-					case "CLOSE_DELAY": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								clearGlobalId();
+								clearIsPointer();
+							});
 							return;
 						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							invokeOnClose();
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "CONTROLLED.CLOSE": {
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "CONTROLLED.OPEN": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "CLOSE": {
-						if (isOpenControlledGuard()) {
-							invokeOnClose();
-							return;
-						}
-						flushSync(() => {
-							setMachineState("closed");
-							stopEffects("closing");
-							invokeOnClose();
-							clearGlobalId();
-							clearIsPointer();
-						});
-						return;
-					}
-					case "POINTER_MOVE": {
-						if (isOpenControlledGuard()) {
-							setPointerMoveOpened(eventRef.current);
-							setIsPointer();
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							toggleVisibility(eventRef.current);
-							return;
-						}
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							setPointerMoveOpened(eventRef.current);
-							setIsPointer();
-							setTriggerValue(eventRef.current);
-							invokeOnOpen();
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "TRIGGER_VALUE.SET": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							setTriggerValue(eventRef.current);
-							repositionImmediate(eventRef.current);
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "REOPEN": {
-						flushSync(() => {
-							setMachineState("open");
-							stopEffects("closing");
-							startEffect("open", trackEscapeKeyEffect());
-							startEffect("open", trackScrollEffect());
-							startEffect("open", trackPointerlockChangeEffect());
-							startEffect("open", trackPositioningEffect());
-							startEffect("open", trackSafeAreaEffect());
-							setGlobalId(eventRef.current);
-						});
-						return;
-					}
-					case "CONTENT_POINTER_MOVE": {
-						if (isInteractiveGuard()) {
+						case "CONTROLLED.OPEN": {
 							flushSync(() => {
 								setMachineState("open");
 								stopEffects("closing");
@@ -742,26 +668,157 @@ export function useTooltipMachine(userProps = {}, normalize) {
 							});
 							return;
 						}
-						return;
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								invokeOnClose();
+								clearGlobalId();
+								clearIsPointer();
+							});
+							return;
+						}
+						case "POINTER_MOVE": {
+							if (isOpenControlledGuard()) {
+								setPointerMoveOpened(eventRef.current);
+								setIsPointer();
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								toggleVisibility(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								setPointerMoveOpened(eventRef.current);
+								setIsPointer();
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
+							return;
+						}
+						case "TRIGGER_VALUE.SET": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								setTriggerValue(eventRef.current);
+								repositionImmediate(eventRef.current);
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
+							return;
+						}
+						case "REOPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								startEffect("open", trackEscapeKeyEffect());
+								startEffect("open", trackScrollEffect());
+								startEffect("open", trackPointerlockChangeEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", trackSafeAreaEffect());
+								setGlobalId(eventRef.current);
+							});
+							return;
+						}
+						case "CONTENT_POINTER_MOVE": {
+							if (isInteractiveGuard()) {
+								flushSync(() => {
+									setMachineState("open");
+									stopEffects("closing");
+									startEffect("open", trackEscapeKeyEffect());
+									startEffect("open", trackScrollEffect());
+									startEffect("open", trackPointerlockChangeEffect());
+									startEffect("open", trackPositioningEffect());
+									startEffect("open", trackSafeAreaEffect());
+									setGlobalId(eventRef.current);
+								});
+								return;
+							}
+							return;
+						}
+						case "POSITIONING.SET": {
+							reposition(eventRef.current);
+							return;
+						}
 					}
-					case "POSITIONING.SET": {
-						reposition(eventRef.current);
-						return;
-					}
+					break;
 				}
-				break;
 			}
-		}
-		switch (event2.type) {
-			case "TRIGGER_VALUE.SET": {
-				setTriggerValue(eventRef.current);
-				repositionImmediate(eventRef.current);
-				return;
+			switch (event2.type) {
+				case "TRIGGER_VALUE.SET": {
+					setTriggerValue(eventRef.current);
+					repositionImmediate(eventRef.current);
+					return;
+				}
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+				startEffect("__init__", trackFocusVisibleEffect());
+				startEffect("__init__", trackStoreEffect());
+				enterState(initial);
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			closeIfDisabled();
+		};
+		const trackEffect2 = () => {
+			if (!trackedRef.current) return;
+			toggleVisibility(eventRef.current);
+		};
+		const trackEffect3 = () => {
+			if (!trackedRef.current) return;
+			repositionImmediate(eventRef.current);
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			reposition,
+			setTriggerValue,
+			transition,
+			startMachine,
+			trackEffect,
+			trackEffect2,
+			trackEffect3,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextCurrentPlacementRef.current = contextCurrentPlacement;
 		contextHasPointerMoveOpenedRef.current = contextHasPointerMoveOpened;
 		contextIsPointerRef.current = contextIsPointer;
@@ -769,45 +826,11 @@ export function useTooltipMachine(userProps = {}, normalize) {
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			const initial = hydratedStateRef.current ?? initialMachineState;
-			startStateEffects(initial);
-			startEffect("__init__", trackFocusVisibleEffect());
-			startEffect("__init__", trackStoreEffect());
-			enterState(initial);
-		});
-		const effects = effectsRef.current;
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			effects.forEach((record) => record.cleanup?.("exit"));
-			effectsRef.current = new Set();
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		closeIfDisabled();
-	}, [props2.disabled]);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		toggleVisibility(eventRef.current);
-	}, [props2.open]);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		repositionImmediate(eventRef.current);
-	}, [props2.triggerValue]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props2.disabled]);
+	useEffect(trackEffect2, [props2.open]);
+	useEffect(trackEffect3, [props2.triggerValue]);
+	useEffect(markTracked, []);
 	const id = props2.id;
 	const hasAriaLabel = !!props2["aria-label"];
 	const open = machineState === "open" || machineState === "closing";

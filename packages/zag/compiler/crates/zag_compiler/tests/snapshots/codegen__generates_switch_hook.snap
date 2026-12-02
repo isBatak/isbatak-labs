@@ -52,12 +52,17 @@ export function useSwitchMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
 	const contextCheckedProp = props.checked;
 	const [contextCheckedInitial] = useState(() => contextCheckedProp ?? props.defaultChecked);
 	const [contextCheckedState, setContextCheckedState] = useState(contextCheckedInitial);
@@ -92,158 +97,203 @@ export function useSwitchMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextChecked = (next) => {
-		const value2 = typeof next === "function" ? next(contextCheckedRef.current) : next;
-		if (propsRef.current.checked === undefined) setContextCheckedState(value2);
-		if (!Object.is(value2, contextCheckedRef.current)) (function(value) {
-			propsRef.current.onCheckedChange?.({ checked: value });
-		})(value2, contextCheckedRef.current);
-	};
-	const setContextFieldsetDisabled = (next) => {
-		const value2 = typeof next === "function" ? next(contextFieldsetDisabledRef.current) : next;
-		setContextFieldsetDisabledState(value2);
-	};
-	const setContextFocusVisible = (next) => {
-		const value2 = typeof next === "function" ? next(contextFocusVisibleRef.current) : next;
-		setContextFocusVisibleState(value2);
-	};
-	const setContextActive = (next) => {
-		const value2 = typeof next === "function" ? next(contextActiveRef.current) : next;
-		setContextActiveState(value2);
-	};
-	const setContextFocused = (next) => {
-		const value2 = typeof next === "function" ? next(contextFocusedRef.current) : next;
-		setContextFocusedState(value2);
-	};
-	const setContextHovered = (next) => {
-		const value2 = typeof next === "function" ? next(contextHoveredRef.current) : next;
-		setContextHoveredState(value2);
-	};
-	const setContextKey = (key2, value2) => {
-		switch (key2) {
-			case "checked":
-				setContextChecked(value2);
-				break;
-			case "fieldsetDisabled":
-				setContextFieldsetDisabled(value2);
-				break;
-			case "focusVisible":
-				setContextFocusVisible(value2);
-				break;
-			case "active":
-				setContextActive(value2);
-				break;
-			case "focused":
-				setContextFocused(value2);
-				break;
-			case "hovered":
-				setContextHovered(value2);
-				break;
-		}
-	};
-	const startEffect = (path, cleanup) => {
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined
-		});
-	};
-	const stopEffects = (path) => {
-		for (const record of effectsRef.current) {
-			if (record.path !== path) continue;
-			record.cleanup?.("exit");
-			effectsRef.current.delete(record);
-		}
-	};
-	const computedIsDisabled = () => propsRef.current.disabled || contextFieldsetDisabledRef.current;
-	const isTrustedGuard = (event) => !!event.isTrusted;
-	const setContext = (event) => {
-		for (const key in event.context) {
-			setContextKey(key, event.context[key]);
-		}
-	};
-	const syncInputElement = () => {
-		const inputEl = dom.getHiddenInputEl(scope);
-		if (!inputEl) return;
-		setElementChecked(inputEl, !!contextCheckedRef.current);
-	};
-	const removeFocusIfNeeded = () => {
-		if (propsRef.current.disabled) {
-			setContextFocused(false);
-		}
-	};
-	const setChecked = (event) => {
-		setContextChecked(event.checked);
-	};
-	const toggleChecked = () => {
-		setContextChecked(!contextCheckedRef.current);
-	};
-	const dispatchChangeEvent = () => {
-		queueMicrotask(() => {
-			const inputEl = dom.getHiddenInputEl(scope);
-			dispatchInputCheckedEvent(inputEl, { checked: contextCheckedRef.current });
-		});
-	};
-	const trackPressEventEffect = () => {
-		if (computedIsDisabled()) return;
-		return trackPress({
-			pointerNode: dom.getRootEl(scope),
-			keyboardNode: dom.getHiddenInputEl(scope),
-			isValidKey: (event) => event.key === " ",
-			onPress: () => setContextActive(false),
-			onPressStart: () => setContextActive(true),
-			onPressEnd: () => setContextActive(false)
-		});
-	};
-	const trackFocusVisibleEffect = () => {
-		if (computedIsDisabled()) return;
-		return trackFocusVisible({ root: scope.getRootNode() });
-	};
-	const trackFormControlStateEffect = () => {
-		return trackFormControl(dom.getHiddenInputEl(scope), {
-			onFieldsetDisabledChange(disabled) {
-				setContextFieldsetDisabled(disabled);
-			},
-			onFormReset() {
-				const checked = contextCheckedInitial;
-				send({
-					type: "CHECKED.SET",
-					checked: !!checked,
-					src: "form-reset"
-				});
+	const trackedRef = useRef(false);
+	const [[setChecked, toggleChecked, transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const setContextChecked = (next) => {
+			const value2 = typeof next === "function" ? next(contextCheckedRef.current) : next;
+			if (propsRef.current.checked === undefined) setContextCheckedState(value2);
+			if (!Object.is(value2, contextCheckedRef.current)) (function(value) {
+				propsRef.current.onCheckedChange?.({ checked: value });
+			})(value2, contextCheckedRef.current);
+		};
+		const setContextFieldsetDisabled = (next) => {
+			const value2 = typeof next === "function" ? next(contextFieldsetDisabledRef.current) : next;
+			setContextFieldsetDisabledState(value2);
+		};
+		const setContextFocusVisible = (next) => {
+			const value2 = typeof next === "function" ? next(contextFocusVisibleRef.current) : next;
+			setContextFocusVisibleState(value2);
+		};
+		const setContextActive = (next) => {
+			const value2 = typeof next === "function" ? next(contextActiveRef.current) : next;
+			setContextActiveState(value2);
+		};
+		const setContextFocused = (next) => {
+			const value2 = typeof next === "function" ? next(contextFocusedRef.current) : next;
+			setContextFocusedState(value2);
+		};
+		const setContextHovered = (next) => {
+			const value2 = typeof next === "function" ? next(contextHoveredRef.current) : next;
+			setContextHoveredState(value2);
+		};
+		const setContextKey = (key2, value2) => {
+			switch (key2) {
+				case "checked":
+					setContextChecked(value2);
+					break;
+				case "fieldsetDisabled":
+					setContextFieldsetDisabled(value2);
+					break;
+				case "focusVisible":
+					setContextFocusVisible(value2);
+					break;
+				case "active":
+					setContextActive(value2);
+					break;
+				case "focused":
+					setContextFocused(value2);
+					break;
+				case "hovered":
+					setContextHovered(value2);
+					break;
 			}
-		});
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (event2.type) {
-			case "CHECKED.TOGGLE": {
-				if (!isTrustedGuard(eventRef.current)) {
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const computedIsDisabled = () => propsRef.current.disabled || contextFieldsetDisabledRef.current;
+		const isTrustedGuard = (event) => !!event.isTrusted;
+		const setContext = (event) => {
+			for (const key in event.context) {
+				setContextKey(key, event.context[key]);
+			}
+		};
+		const syncInputElement = () => {
+			const inputEl = dom.getHiddenInputEl(scopeRef.current);
+			if (!inputEl) return;
+			setElementChecked(inputEl, !!contextCheckedRef.current);
+		};
+		const removeFocusIfNeeded = () => {
+			if (propsRef.current.disabled) {
+				setContextFocused(false);
+			}
+		};
+		const setChecked = (event) => {
+			setContextChecked(event.checked);
+		};
+		const toggleChecked = () => {
+			setContextChecked(!contextCheckedRef.current);
+		};
+		const dispatchChangeEvent = () => {
+			queueMicrotask(() => {
+				const inputEl = dom.getHiddenInputEl(scopeRef.current);
+				dispatchInputCheckedEvent(inputEl, { checked: contextCheckedRef.current });
+			});
+		};
+		const trackPressEventEffect = () => {
+			if (computedIsDisabled()) return;
+			return trackPress({
+				pointerNode: dom.getRootEl(scopeRef.current),
+				keyboardNode: dom.getHiddenInputEl(scopeRef.current),
+				isValidKey: (event) => event.key === " ",
+				onPress: () => setContextActive(false),
+				onPressStart: () => setContextActive(true),
+				onPressEnd: () => setContextActive(false)
+			});
+		};
+		const trackFocusVisibleEffect = () => {
+			if (computedIsDisabled()) return;
+			return trackFocusVisible({ root: scopeRef.current.getRootNode() });
+		};
+		const trackFormControlStateEffect = () => {
+			return trackFormControl(dom.getHiddenInputEl(scopeRef.current), {
+				onFieldsetDisabledChange(disabled) {
+					setContextFieldsetDisabled(disabled);
+				},
+				onFormReset() {
+					const checked = contextCheckedInitial;
+					send({
+						type: "CHECKED.SET",
+						checked: !!checked,
+						src: "form-reset"
+					});
+				}
+			});
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (event2.type) {
+				case "CHECKED.TOGGLE": {
+					if (!isTrustedGuard(eventRef.current)) {
+						toggleChecked();
+						dispatchChangeEvent();
+						return;
+					}
 					toggleChecked();
-					dispatchChangeEvent();
 					return;
 				}
-				toggleChecked();
-				return;
-			}
-			case "CHECKED.SET": {
-				if (!isTrustedGuard(eventRef.current)) {
+				case "CHECKED.SET": {
+					if (!isTrustedGuard(eventRef.current)) {
+						setChecked(eventRef.current);
+						dispatchChangeEvent();
+						return;
+					}
 					setChecked(eventRef.current);
-					dispatchChangeEvent();
 					return;
 				}
-				setChecked(eventRef.current);
-				return;
+				case "CONTEXT.SET": {
+					setContext(eventRef.current);
+					return;
+				}
 			}
-			case "CONTEXT.SET": {
-				setContext(eventRef.current);
-				return;
-			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				startEffect("__init__", trackFormControlStateEffect());
+				startEffect("__init__", trackPressEventEffect());
+				startEffect("__init__", trackFocusVisibleEffect());
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			removeFocusIfNeeded();
+		};
+		const trackEffect2 = () => {
+			if (!trackedRef.current) return;
+			syncInputElement();
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			setChecked,
+			toggleChecked,
+			transition,
+			startMachine,
+			trackEffect,
+			trackEffect2,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props;
+		scopeRef.current = scope;
 		contextCheckedRef.current = contextChecked;
 		contextFieldsetDisabledRef.current = contextFieldsetDisabled;
 		contextFocusVisibleRef.current = contextFocusVisible;
@@ -253,39 +303,10 @@ export function useSwitchMachine(userProps = {}, normalize) {
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			startEffect("__init__", trackFormControlStateEffect());
-			startEffect("__init__", trackPressEventEffect());
-			startEffect("__init__", trackFocusVisibleEffect());
-		});
-		const effects = effectsRef.current;
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			effects.forEach((record) => record.cleanup?.("exit"));
-			effectsRef.current = new Set();
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		removeFocusIfNeeded();
-	}, [props.disabled]);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		syncInputElement();
-	}, [contextChecked]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [props.disabled]);
+	useEffect(trackEffect2, [contextChecked]);
+	useEffect(markTracked, []);
 	const disabled = !!props.disabled;
 	const readOnly = !!props.readOnly;
 	const required = !!props.required;

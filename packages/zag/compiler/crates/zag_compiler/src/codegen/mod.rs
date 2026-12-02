@@ -224,6 +224,7 @@ struct HookNames {
     reconcile_effects: String,
     machine_props: String,
     scope: String,
+    scope_ref: String,
     props: String,
     props_ref: String,
     state: String,
@@ -248,6 +249,10 @@ struct HookNames {
     stop_effects: String,
     start_state_effects: String,
     tracked_ref: String,
+    start_machine: String,
+    mark_tracked: String,
+    reconcile_machine: String,
+    track_effects: Vec<String>,
     event: String,
     previous: String,
     initial: String,
@@ -414,6 +419,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             reconcile_effects: names.fresh("reconcileEffects"),
             machine_props: names.fresh("machineProps"),
             scope: names.fresh("scope"),
+            scope_ref: names.fresh("scopeRef"),
             props: names.fresh("props"),
             props_ref: names.fresh("propsRef"),
             state: names.fresh("machineState"),
@@ -438,6 +444,15 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             stop_effects: names.fresh("stopEffects"),
             start_state_effects: names.fresh("startStateEffects"),
             tracked_ref: names.fresh("trackedRef"),
+            start_machine: names.fresh("startMachine"),
+            mark_tracked: names.fresh("markTracked"),
+            reconcile_machine: names.fresh("reconcileMachineEffects"),
+            track_effects: ir
+                .watch
+                .iter()
+                .flat_map(|watch| watch.tracks.iter())
+                .map(|_| names.fresh("trackEffect"))
+                .collect(),
             event: names.fresh("event"),
             previous: names.fresh("previous"),
             initial: names.fresh("initial"),
@@ -535,6 +550,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             tags,
             send: n.send.clone(),
             scope: n.scope.clone(),
+            scope_ref: n.scope_ref.clone(),
             event_ref: n.event_ref.clone(),
             previous_event_ref: n.previous_event_ref.clone(),
             flush_sync: n.react.flush_sync.clone(),
@@ -893,7 +909,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
 
         let _ = writeln!(
             hook,
-            "const {n_scope} = {use_memo}(() => {}({{ id: {n_user_props}.id, ids: {n_user_props}.ids, getRootNode: {n_user_props}.getRootNode }}), [{n_user_props}]);",
+            "const {n_scope} = {use_memo}(() => {}({{ id: {n_user_props}.id, ids: {n_user_props}.ids, getRootNode: {n_user_props}.getRootNode }}), [{n_user_props}.id, {n_user_props}.ids, {n_user_props}.getRootNode]);",
             self.n.create_scope
         );
         let mut module_functions = String::new();
@@ -933,6 +949,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             }
         }
         let _ = writeln!(hook, "const {n_props_ref} = {use_ref}({n_props});");
+        let n_scope_ref = self.n.scope_ref.clone();
+        let _ = writeln!(hook, "const {n_scope_ref} = {use_ref}({n_scope});");
 
         let bindables: Vec<_> = ir
             .context
@@ -941,6 +959,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             .collect();
         let mut setters = String::new();
         let mut sync_refs = String::new();
+        let mut machine_names: Vec<String> = Vec::new();
+        let mut render_locals = vec![n_scope.clone(), n_props.clone(), n_user_props.clone()];
         for bindable in &bindables {
             let local = &self
                 .bindables
@@ -1034,6 +1054,12 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 "const {} = ({n_next}) => {{\n{body}}};",
                 local.names.setter
             );
+            machine_names.push(local.names.setter.clone());
+            render_locals.extend([
+                local.names.value.clone(),
+                local.prop.clone(),
+                local.state.clone(),
+            ]);
         }
 
         let static_initial = match &ir.initial_state {
@@ -1061,6 +1087,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 self.n.state_initial.clone()
             }
         };
+        render_locals.push(n_state.clone());
         let _ = writeln!(hook, "const {n_state_ref} = {use_ref}({n_state});");
         let _ = writeln!(sync_refs, "{n_state_ref}.current = {n_state};");
         let _ = writeln!(hook, "const {n_status_ref} = {use_ref}({NOT_STARTED});");
@@ -1117,6 +1144,14 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             "const {send} = {use_callback}(({n_event}) => {{\nconst {n_key} = {n_event}.replaces;\nconst {n_token} = {n_key} ? Symbol({n_key}) : undefined;\nif ({n_key}) {n_replaces}.set({n_key}, {n_token});\nqueueMicrotask(() => {{\nif ({n_key} && {n_token} && {n_replaces}.get({n_key}) !== {n_token}) return;\n{n_transition_ref}.current?.({n_event});\n}});\n}}, [{n_replaces}]);",
             send = self.n.send
         );
+        let has_tracks = ir
+            .watch
+            .as_ref()
+            .is_some_and(|watch| !watch.tracks.is_empty());
+        if has_tracks {
+            let _ = writeln!(hook, "const {} = {use_ref}(false);", self.n.tracked_ref);
+        }
+        let machine_start = hook.len();
         hook.push_str(&setters);
         if self.uses_dynamic_set() {
             let cases: String = bindables
@@ -1139,6 +1174,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 "const {} = ({n_key}, {n_value}) => {{\nswitch ({n_key}) {{\n{cases}}}\n}};",
                 self.n.set_context
             );
+            machine_names.push(self.n.set_context.clone());
         }
         let mut hashed: Vec<String> = self
             .render
@@ -1168,6 +1204,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 None => format!("String({n_value})"),
             };
             let _ = writeln!(hook, "const {hash_name} = ({n_value}) => {body};");
+            machine_names.push(hash_name);
         }
         if uses_effects {
             let _ = writeln!(
@@ -1175,59 +1212,55 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 "const {} = (path, cleanup) => {{\n{n_effects_ref}.current.add({{ path, cleanup: typeof cleanup === \"function\" ? cleanup : undefined }});\n}};",
                 self.n.start_effect
             );
+            machine_names.push(self.n.start_effect.clone());
             if uses_watch_effects {
                 let _ = writeln!(
                     hook,
                     "const {} = (path, effect) => {{\nconst cleanup = effect.setup();\n{n_effects_ref}.current.add({{ path, cleanup: typeof cleanup === \"function\" ? cleanup : undefined, deps: effect.deps, setup: effect.setup, values: effect.deps.map((dep) => dep()), pending: false }});\n}};",
                     self.n.start_watch_effect
                 );
+                machine_names.push(self.n.start_watch_effect.clone());
             }
             let _ = writeln!(
                 hook,
                 "const {} = (path) => {{\nfor (const record of {n_effects_ref}.current) {{\nif (record.path !== path) continue;\nrecord.cleanup?.(\"exit\");\n{n_effects_ref}.current.delete(record);\n}}\n}};",
                 self.n.stop_effects
             );
+            machine_names.push(self.n.stop_effects.clone());
         }
 
         let mut implementations = String::new();
         for computed in &ir.computed {
             let arrow = self.arrow(&computed.function, Phase::Event);
-            let _ = writeln!(
-                implementations,
-                "const {} = {arrow};",
-                self.computed[&computed.name].name
-            );
+            let name = self.computed[&computed.name].name.clone();
+            let _ = writeln!(implementations, "const {name} = {arrow};");
+            machine_names.push(name);
         }
         for guard in &ir.implementations.guards {
             let arrow = self.arrow(&guard.function, Phase::Event);
-            let _ = writeln!(
-                implementations,
-                "const {} = {arrow};",
-                self.functions_by_name[&format!("guard:{}", guard.name)]
-            );
+            let name = self.functions_by_name[&format!("guard:{}", guard.name)].clone();
+            let _ = writeln!(implementations, "const {name} = {arrow};");
+            machine_names.push(name);
         }
         for span in inline_guard_spans(ir) {
             let function = self.inline_function(span);
             let arrow = self.arrow(&function, Phase::Event);
-            let _ = writeln!(
-                implementations,
-                "const {} = {arrow};",
-                self.inline_guards[&span]
-            );
+            let name = self.inline_guards[&span].clone();
+            let _ = writeln!(implementations, "const {name} = {arrow};");
+            machine_names.push(name);
         }
         for action in &ir.implementations.actions {
             let arrow = self.arrow(&action.function, Phase::Event);
-            let _ = writeln!(
-                implementations,
-                "const {} = {arrow};",
-                self.functions_by_name[&format!("action:{}", action.name)]
-            );
+            let name = self.functions_by_name[&format!("action:{}", action.name)].clone();
+            let _ = writeln!(implementations, "const {name} = {arrow};");
+            machine_names.push(name);
         }
         let effects: Vec<EffectIr> = ir.implementations.effects.clone();
         for effect in &effects {
             let local = self.functions_by_name[&format!("effect:{}", effect.name)].clone();
             let arrow = self.effect_function(effect);
             let _ = writeln!(implementations, "const {local} = {arrow};");
+            machine_names.push(local);
         }
         hook.push_str(&implementations);
 
@@ -1307,16 +1340,13 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     helpers,
                     "const {name} = ({state_param}) => {{\nswitch ({state_param}) {{\n{cases}}}\n}};"
                 );
+                machine_names.push(name);
             }
         }
         hook.push_str(&helpers);
         hook.push_str(&transition);
+        machine_names.push(self.n.transition.clone());
 
-        let _ = writeln!(
-            hook,
-            "{use_layout_effect}(() => {{\n{n_props_ref}.current = {n_props};\n{sync_refs}{n_transition_ref}.current = {};\n}});",
-            self.n.transition
-        );
         let hydrated = self.n.hydrated_ref.clone();
         let initial_line = if enter_initial.is_empty() && start_initial.is_empty() {
             String::new()
@@ -1334,26 +1364,52 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         } else {
             (String::new(), String::new())
         };
+        let start_machine = self.n.start_machine.clone();
         let _ = writeln!(
             hook,
-            "{use_layout_effect}(() => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{start_initial}{machine_entry}{machine_effects}{enter_initial}}});\n{snapshot}return () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\n{stop_all}queueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}}, []);"
+            "const {start_machine} = () => {{\nqueueMicrotask(() => {{\n{n_status_ref}.current = {STARTED};\n{initial_line}{start_initial}{machine_entry}{machine_effects}{enter_initial}}});\n{snapshot}return () => {{\n{hydrated}.current = {n_state_ref}.current;\n{n_status_ref}.current = {STOPPED};\n{stop_all}queueMicrotask(() => {{\n{machine_exit}{n_status_ref}.current = {STOPPED};\n}});\n}};\n}};"
         );
-        hook.push_str(&self.render_computed());
+        machine_names.push(start_machine.clone());
         let tracks = self.tracks();
-        if !tracks.is_empty() {
-            let tracked = self.n.tracked_ref.clone();
-            hook.push_str(&tracks);
+        for (name, (body, _)) in self.n.track_effects.clone().into_iter().zip(&tracks) {
+            let _ = writeln!(hook, "const {name} = () => {{\n{body}}};");
+            machine_names.push(name);
+        }
+        let tracked = self.n.tracked_ref.clone();
+        let mark_tracked = self.n.mark_tracked.clone();
+        if has_tracks {
             let _ = writeln!(
                 hook,
-                "{use_effect}(() => {{\n{tracked}.current = true;\nreturn () => {{\n{tracked}.current = false;\n}};\n}}, []);"
+                "const {mark_tracked} = () => {{\n{tracked}.current = true;\nreturn () => {{\n{tracked}.current = false;\n}};\n}};"
             );
+            machine_names.push(mark_tracked.clone());
         }
+        let reconcile_machine = self.n.reconcile_machine.clone();
         if uses_effects && uses_watch_effects {
             let _ = writeln!(
                 hook,
-                "{use_effect}(() => {{\nif ({n_status_ref}.current !== {STARTED}) return;\n{reconcile_effects}(() => {n_effects_ref}.current);\n}});",
+                "const {reconcile_machine} = () => {{\nif ({n_status_ref}.current !== {STARTED}) return;\n{reconcile_effects}(() => {n_effects_ref}.current);\n}};",
                 reconcile_effects = self.n.reconcile_effects
             );
+            machine_names.push(reconcile_machine.clone());
+        }
+        let machine_end = hook.len();
+
+        let _ = writeln!(
+            hook,
+            "{use_layout_effect}(() => {{\n{n_props_ref}.current = {n_props};\n{n_scope_ref}.current = {n_scope};\n{sync_refs}{n_transition_ref}.current = {};\n}});",
+            self.n.transition
+        );
+        let _ = writeln!(hook, "{use_layout_effect}({start_machine}, []);");
+        hook.push_str(&self.render_computed());
+        for (name, (_, deps)) in self.n.track_effects.clone().into_iter().zip(&tracks) {
+            let _ = writeln!(hook, "{use_effect}({name}, [{deps}]);");
+        }
+        if has_tracks {
+            let _ = writeln!(hook, "{use_effect}({mark_tracked}, []);");
+        }
+        if uses_effects && uses_watch_effects {
+            let _ = writeln!(hook, "{use_effect}({reconcile_machine});");
         }
 
         let connect_parts = match self.connect {
@@ -1401,6 +1457,13 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             None => parts,
         };
 
+        let hook = memoize_machine(
+            &hook,
+            machine_start..machine_end,
+            &machine_names,
+            &render_locals,
+            &self.n.react.use_state,
+        );
         let r = &self.n.react;
         let mut out = String::new();
         let mut react = vec![alias("useCallback", &r.use_callback)];
@@ -1552,18 +1615,18 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         out
     }
 
-    fn tracks(&mut self) -> String {
+    fn tracks(&mut self) -> Vec<(String, String)> {
         let Some(watch) = self.ir.watch.as_ref() else {
-            return String::new();
+            return Vec::new();
         };
-        let mut out = String::new();
+        let mut out = Vec::new();
         for track in &watch.tracks {
             let deps: Vec<String> = track
                 .deps
                 .iter()
                 .map(|dep| self.splice(*dep, Phase::Render))
                 .collect();
-            let body = match &track.actions {
+            let body: String = match &track.actions {
                 Some(actions) => actions.iter().map(|name| self.call_action(name)).collect(),
                 None => {
                     let callback = self.splice(track.callback.body, Phase::Event);
@@ -1574,19 +1637,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     }
                 }
             };
-            let _ = writeln!(
-                out,
-                "{}(() => {{\nif (!{}.current) return;\n{body}}}, [{}]);",
-                self.n.react.use_effect,
-                self.n.tracked_ref,
-                deps.join(", ")
-            );
-        }
-        if !out.is_empty() {
-            out = format!(
-                "const {} = {}(false);\n{out}",
-                self.n.tracked_ref, self.n.react.use_ref
-            );
+            out.push((
+                format!("if (!{}.current) return;\n{body}", self.n.tracked_ref),
+                deps.join(", "),
+            ));
         }
         out
     }
@@ -1840,6 +1894,44 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             scope = n.scope,
         )
     }
+}
+
+fn memoize_machine(
+    hook: &str,
+    machine: std::ops::Range<usize>,
+    names: &[String],
+    render_locals: &[String],
+    use_state: &str,
+) -> String {
+    let (before, body, after) = (
+        &hook[..machine.start],
+        &hook[machine.clone()],
+        &hook[machine.end..],
+    );
+    if render_locals
+        .iter()
+        .any(|local| !names.contains(local) && references(body, local))
+    {
+        return hook.to_string();
+    }
+    let exported: Vec<&str> = names
+        .iter()
+        .filter(|name| references(after, name))
+        .map(String::as_str)
+        .collect();
+    let exported = exported.join(", ");
+    format!(
+        "{before}const [[{exported}]] = {use_state}(() => {{\n{body}return [{exported}];\n}});\n{after}"
+    )
+}
+
+fn references(code: &str, name: &str) -> bool {
+    let is_identifier = |c: char| c.is_ascii_alphanumeric() || c == '_' || c == '$';
+    code.match_indices(name).any(|(index, _)| {
+        let previous = code[..index].chars().next_back();
+        let next = code[index + name.len()..].chars().next();
+        !previous.is_some_and(|c| is_identifier(c) || c == '.') && !next.is_some_and(is_identifier)
+    })
 }
 
 fn alias(imported: &str, local: &str) -> String {

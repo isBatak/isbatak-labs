@@ -1,6 +1,5 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
-assertion_line: 459
 expression: "hook.code.replace(&src, \"<@isbatak/zag-caliper>/src\")"
 ---
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -61,12 +60,17 @@ export function useZagCaliperMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const contextOverlayProp = props2.overlay;
 	const [contextOverlayState, setContextOverlayState] = useState(() => contextOverlayProp ?? props2.defaultOverlay);
 	const contextOverlay = contextOverlayProp !== undefined ? contextOverlayProp : contextOverlayState;
@@ -91,64 +95,77 @@ export function useZagCaliperMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event);
 		});
 	}, [replaces]);
-	const setContextOverlay = (next2) => {
-		const value = typeof next2 === "function" ? next2(contextOverlayRef.current) : next2;
-		if (propsRef.current.overlay === undefined) setContextOverlayState(value);
-		if (!Object.is(value, contextOverlayRef.current)) (function(overlay) {
-			propsRef.current.onOverlayChange?.({ overlay });
-		})(value, contextOverlayRef.current);
-	};
-	const setContextToggled = (next2) => {
-		const value = typeof next2 === "function" ? next2(contextToggledRef.current) : next2;
-		setContextToggledState(value);
-	};
-	const setOverlay = (event) => {
-		setContextToggled(true);
-		setContextOverlay(event.overlay);
-	};
-	const transition = (event) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event;
-		switch (event.type) {
-			case "OVERLAY.SET": {
-				setOverlay(eventRef.current);
-				return;
+	const trackedRef = useRef(false);
+	const [[setOverlay, transition, startMachine, trackEffect, markTracked]] = useState(() => {
+		const setContextOverlay = (next2) => {
+			const value = typeof next2 === "function" ? next2(contextOverlayRef.current) : next2;
+			if (propsRef.current.overlay === undefined) setContextOverlayState(value);
+			if (!Object.is(value, contextOverlayRef.current)) (function(overlay) {
+				propsRef.current.onOverlayChange?.({ overlay });
+			})(value, contextOverlayRef.current);
+		};
+		const setContextToggled = (next2) => {
+			const value = typeof next2 === "function" ? next2(contextToggledRef.current) : next2;
+			setContextToggledState(value);
+		};
+		const setOverlay = (event) => {
+			setContextToggled(true);
+			setContextOverlay(event.overlay);
+		};
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (event.type) {
+				case "OVERLAY.SET": {
+					setOverlay(eventRef.current);
+					return;
+				}
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			{
+				setContextToggled(true);
+			}
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			setOverlay,
+			transition,
+			startMachine,
+			trackEffect,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextOverlayRef.current = contextOverlay;
 		contextToggledRef.current = contextToggled;
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-		});
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		{
-			setContextToggled(true);
-		}
-	}, [contextOverlay]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [contextOverlay]);
+	useEffect(markTracked, []);
 	const overlay = contextOverlay ?? true;
 	const toggled = contextToggled ?? false;
 	const withFrameMotion = (props) => ({

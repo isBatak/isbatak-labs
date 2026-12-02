@@ -78,6 +78,7 @@ pub struct Targets {
     pub tags: HashMap<String, Vec<String>>,
     pub send: String,
     pub scope: String,
+    pub scope_ref: String,
     pub event_ref: String,
     pub previous_event_ref: String,
     pub flush_sync: String,
@@ -197,6 +198,13 @@ impl<'s> Rewriter<'s> {
         match self.phase {
             Phase::Render => self.targets.props.clone(),
             Phase::Event => format!("{}.current", self.targets.props_ref),
+        }
+    }
+
+    fn scope_access(&self) -> String {
+        match self.phase {
+            Phase::Render => self.targets.scope.clone(),
+            Phase::Event => format!("{}.current", self.targets.scope_ref),
         }
     }
 
@@ -511,7 +519,7 @@ impl<'a> Visit<'a> for Rewriter<'_> {
         };
         let target = match param {
             Param::Send => self.targets.send.clone(),
-            Param::Scope => self.targets.scope.clone(),
+            Param::Scope => self.scope_access(),
             _ => {
                 self.unsupported(
                     format!(
@@ -551,7 +559,7 @@ impl<'a> Visit<'a> for Rewriter<'_> {
             return;
         };
         let rename = match param {
-            Param::Scope => Some(self.targets.scope.clone()),
+            Param::Scope => Some(self.scope_access()),
             Param::Send => Some(self.targets.send.clone()),
             Param::Normalize => Some(self.targets.normalize.clone()),
             Param::Event => None,

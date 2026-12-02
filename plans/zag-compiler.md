@@ -374,10 +374,11 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] toggle-group
 - [x] Measure and fix the tabs micro transition regression from the M1 results (p50 0.092 → 0.115 ms), and cover every
       machine compiled so far in the micro suite. It was the harness, not codegen: see the progress notes.
-- [ ] zag-rc is 7.7 kB gzip bigger than rc, because of React Compiler memo caches over the generated hooks. Measure the
-      cause before changing anything.
-  - Done when zag-rc gzip is no bigger than rc, the compiled micro transition is still no slower than the runtime for
-    every machine in the micro suite, and every differential and React Compiler test still passes.
+- [x] zag-rc is 7.7 kB gzip bigger than rc, because of React Compiler memo caches over the generated hooks. Measure the
+      cause before changing anything. Measured, and the machine functions now sit in one lazy `useState` factory that
+      React Compiler memoises as one closure: zag-rc 124.2 → 121.6 kB gzip. See the progress notes.
+- [ ] zag-rc gzip no bigger than rc (121.6 vs 116.6 kB), with the compiled micro transition still no slower than the
+      runtime for every machine and every differential and React Compiler test passing. Blocked: see the progress notes.
 - [ ] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
       first run; if one is, measure the cause and fix it in the compiler.
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)

@@ -38,12 +38,17 @@ export function useTestMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const contextValueProp = props2.value;
 	const [contextValueState, setContextValueState] = useState(() => contextValueProp ?? null);
 	const contextValue = contextValueProp !== undefined ? contextValueProp : contextValueState;
@@ -66,65 +71,74 @@ export function useTestMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event);
 		});
 	}, [replaces]);
-	const setContextValue = (next) => {
-		const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
-		if (propsRef.current.value === undefined) setContextValueState(value2);
-		if (!Object.is(value2, contextValueRef.current)) ((value) => propsRef.current.onValueChange?.({ value }))(value2, contextValueRef.current);
-	};
-	const select = (event) => {
-		raf(() => setContextValue(getDelay(event.value)));
-	};
-	const transition = (event) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event;
-		switch (machineStateRef.current) {
-			case "idle": {
-				switch (event.type) {
-					case "FOCUS": {
-						flushSync(() => {
-							setMachineState("focused");
-						});
-						return;
+	const [[select, transition, startMachine]] = useState(() => {
+		const setContextValue = (next) => {
+			const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
+			if (propsRef.current.value === undefined) setContextValueState(value2);
+			if (!Object.is(value2, contextValueRef.current)) ((value) => propsRef.current.onValueChange?.({ value }))(value2, contextValueRef.current);
+		};
+		const select = (event) => {
+			raf(() => setContextValue(getDelay(event.value)));
+		};
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (machineStateRef.current) {
+				case "idle": {
+					switch (event.type) {
+						case "FOCUS": {
+							flushSync(() => {
+								setMachineState("focused");
+							});
+							return;
+						}
 					}
+					break;
 				}
-				break;
-			}
-			case "focused": {
-				switch (event.type) {
-					case "BLUR": {
-						flushSync(() => {
-							setMachineState("idle");
-						});
-						return;
+				case "focused": {
+					switch (event.type) {
+						case "BLUR": {
+							flushSync(() => {
+								setMachineState("idle");
+							});
+							return;
+						}
+						case "SELECT": {
+							select(eventRef.current);
+							return;
+						}
 					}
-					case "SELECT": {
-						select(eventRef.current);
-						return;
-					}
+					break;
 				}
-				break;
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		return [
+			select,
+			transition,
+			startMachine
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextValueRef.current = contextValue;
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-		});
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
 	const focused = machineState === "focused";
 	const vertical = props2.orientation === "vertical";
 	return {

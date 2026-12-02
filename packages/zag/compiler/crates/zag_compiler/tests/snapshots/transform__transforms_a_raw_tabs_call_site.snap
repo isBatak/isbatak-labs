@@ -46,12 +46,17 @@ function useTabsMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const contextValueProp = props2.value;
 	const [contextValueState, setContextValueState] = useState(() => contextValueProp ?? props2.defaultValue);
 	const contextValue = contextValueProp !== undefined ? contextValueProp : contextValueState;
@@ -85,284 +90,333 @@ function useTabsMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextValue = (next) => {
-		const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
-		if (propsRef.current.value === undefined) setContextValueState(value2);
-		if (!Object.is(value2, contextValueRef.current)) (function(value) {
-			propsRef.current.onValueChange?.({ value });
-		})(value2, contextValueRef.current);
-	};
-	const setContextFocusedValue = (next) => {
-		flushSync(() => {
-			const value2 = typeof next === "function" ? next(contextFocusedValueRef.current) : next;
-			setContextFocusedValueState(value2);
-			if (!Object.is(value2, contextFocusedValueRef.current)) (function(value) {
-				propsRef.current.onFocusChange?.({ focusedValue: value });
-			})(value2, contextFocusedValueRef.current);
-		});
-	};
-	const setContextSsr = (next) => {
-		const value2 = typeof next === "function" ? next(contextSsrRef.current) : next;
-		setContextSsrState(value2);
-	};
-	const setContextIndicatorRect = (next) => {
-		const value2 = typeof next === "function" ? next(contextIndicatorRectRef.current) : next;
-		setContextIndicatorRectState(value2);
-	};
-	const setContextAnimateIndicator = (next) => {
-		const value2 = typeof next === "function" ? next(contextAnimateIndicatorRef.current) : next;
-		setContextAnimateIndicatorState(value2);
-	};
-	const selectOnFocusGuard = () => propsRef.current.activationMode === "automatic";
-	const selectFocusedTab = () => {
-		raf(() => {
-			const focusedValue = contextFocusedValueRef.current;
+	const trackedRef = useRef(false);
+	const [[setValue, clearValue, syncTabIndex, setIndicatorRect, transition, startMachine, trackEffect, trackEffect2, markTracked]] = useState(() => {
+		const setContextValue = (next) => {
+			const value2 = typeof next === "function" ? next(contextValueRef.current) : next;
+			if (propsRef.current.value === undefined) setContextValueState(value2);
+			if (!Object.is(value2, contextValueRef.current)) (function(value) {
+				propsRef.current.onValueChange?.({ value });
+			})(value2, contextValueRef.current);
+		};
+		const setContextFocusedValue = (next) => {
+			flushSync(() => {
+				const value2 = typeof next === "function" ? next(contextFocusedValueRef.current) : next;
+				setContextFocusedValueState(value2);
+				if (!Object.is(value2, contextFocusedValueRef.current)) (function(value) {
+					propsRef.current.onFocusChange?.({ focusedValue: value });
+				})(value2, contextFocusedValueRef.current);
+			});
+		};
+		const setContextSsr = (next) => {
+			const value2 = typeof next === "function" ? next(contextSsrRef.current) : next;
+			setContextSsrState(value2);
+		};
+		const setContextIndicatorRect = (next) => {
+			const value2 = typeof next === "function" ? next(contextIndicatorRectRef.current) : next;
+			setContextIndicatorRectState(value2);
+		};
+		const setContextAnimateIndicator = (next) => {
+			const value2 = typeof next === "function" ? next(contextAnimateIndicatorRef.current) : next;
+			setContextAnimateIndicatorState(value2);
+		};
+		const selectOnFocusGuard = () => propsRef.current.activationMode === "automatic";
+		const selectFocusedTab = () => {
+			raf(() => {
+				const focusedValue = contextFocusedValueRef.current;
+				if (!focusedValue) return;
+				const nullable = propsRef.current.deselectable && contextValueRef.current === focusedValue;
+				const value = nullable ? null : focusedValue;
+				setContextValue(value);
+			});
+		};
+		const setFocusedValue = (event) => {
+			if (event.value == null) return;
+			queueMicrotask(() => flushSync(() => {
+				setContextFocusedValue(event.value);
+			}));
+		};
+		const clearFocusedValue = () => {
+			setContextFocusedValue(null);
+		};
+		const setValue = (event) => {
+			const nullable = propsRef.current.deselectable && contextValueRef.current === contextFocusedValueRef.current;
+			setContextValue(nullable ? null : event.value);
+		};
+		const clearValue = () => {
+			setContextValue(null);
+		};
+		const focusFirstTab = () => {
+			raf(() => {
+				dom.getFirstTriggerEl(scopeRef.current)?.focus();
+			});
+		};
+		const focusLastTab = () => {
+			raf(() => {
+				dom.getLastTriggerEl(scopeRef.current)?.focus();
+			});
+		};
+		const focusNextTab = (event) => {
+			const focusedValue = event.value ?? contextFocusedValueRef.current;
 			if (!focusedValue) return;
-			const nullable = propsRef.current.deselectable && contextValueRef.current === focusedValue;
-			const value = nullable ? null : focusedValue;
-			setContextValue(value);
-		});
-	};
-	const setFocusedValue = (event) => {
-		if (event.value == null) return;
-		queueMicrotask(() => flushSync(() => {
-			setContextFocusedValue(event.value);
-		}));
-	};
-	const clearFocusedValue = () => {
-		setContextFocusedValue(null);
-	};
-	const setValue = (event) => {
-		const nullable = propsRef.current.deselectable && contextValueRef.current === contextFocusedValueRef.current;
-		setContextValue(nullable ? null : event.value);
-	};
-	const clearValue = () => {
-		setContextValue(null);
-	};
-	const focusFirstTab = () => {
-		raf(() => {
-			dom.getFirstTriggerEl(scope)?.focus();
-		});
-	};
-	const focusLastTab = () => {
-		raf(() => {
-			dom.getLastTriggerEl(scope)?.focus();
-		});
-	};
-	const focusNextTab = (event) => {
-		const focusedValue = event.value ?? contextFocusedValueRef.current;
-		if (!focusedValue) return;
-		const triggerEl = dom.getNextTriggerEl(scope, {
-			value: focusedValue,
-			loopFocus: propsRef.current.loopFocus
-		});
-		raf(() => {
-			if (propsRef.current.virtualFocus) {
-				if (triggerEl?.dataset.value != null) {
-					setContextFocusedValue(triggerEl.dataset.value);
+			const triggerEl = dom.getNextTriggerEl(scopeRef.current, {
+				value: focusedValue,
+				loopFocus: propsRef.current.loopFocus
+			});
+			raf(() => {
+				if (propsRef.current.virtualFocus) {
+					if (triggerEl?.dataset.value != null) {
+						setContextFocusedValue(triggerEl.dataset.value);
+					}
+				} else {
+					triggerEl?.focus();
 				}
-			} else {
-				triggerEl?.focus();
-			}
-		});
-	};
-	const focusPrevTab = (event) => {
-		const focusedValue = event.value ?? contextFocusedValueRef.current;
-		if (!focusedValue) return;
-		const triggerEl = dom.getPrevTriggerEl(scope, {
-			value: focusedValue,
-			loopFocus: propsRef.current.loopFocus
-		});
-		raf(() => {
-			if (propsRef.current.virtualFocus) {
-				if (triggerEl?.dataset.value != null) {
-					setContextFocusedValue(triggerEl.dataset.value);
+			});
+		};
+		const focusPrevTab = (event) => {
+			const focusedValue = event.value ?? contextFocusedValueRef.current;
+			if (!focusedValue) return;
+			const triggerEl = dom.getPrevTriggerEl(scopeRef.current, {
+				value: focusedValue,
+				loopFocus: propsRef.current.loopFocus
+			});
+			raf(() => {
+				if (propsRef.current.virtualFocus) {
+					if (triggerEl?.dataset.value != null) {
+						setContextFocusedValue(triggerEl.dataset.value);
+					}
+				} else {
+					triggerEl?.focus();
 				}
-			} else {
-				triggerEl?.focus();
-			}
-		});
-	};
-	const syncTabIndex = () => {
-		raf(() => {
+			});
+		};
+		const syncTabIndex = () => {
+			raf(() => {
+				const value = contextValueRef.current;
+				if (!value) return;
+				const contentEl = dom.getContentEl(scopeRef.current, value);
+				if (!contentEl) return;
+				const focusables = getFocusables(contentEl);
+				if (focusables.length > 0) {
+					contentEl.removeAttribute("tabindex");
+				} else {
+					contentEl.setAttribute("tabindex", "0");
+				}
+			});
+		};
+		const cleanupObserver = () => {
+			const cleanup = refs.current.indicatorCleanup;
+			if (cleanup) cleanup();
+		};
+		const setIndicatorRect = (event) => {
+			const value = event.id ?? contextValueRef.current;
+			const indicatorEl = dom.getIndicatorEl(scopeRef.current);
+			if (!indicatorEl) return;
+			if (!value) return;
+			const triggerEl = dom.getTriggerEl(scopeRef.current, value);
+			if (!triggerEl) return;
+			setContextIndicatorRect(dom.getRectByValue(scopeRef.current, value));
+		};
+		const syncSsr = () => {
+			setContextSsr(false);
+		};
+		const syncPrevValue = () => {
+			refs.current.prevValue = contextValueRef.current;
+		};
+		const syncIndicatorAnimation = () => {
+			const prevValue = refs.current.prevValue;
+			const nextValue = contextValueRef.current;
+			const animate = prevValue != null && nextValue != null && prevValue !== nextValue;
+			setContextAnimateIndicator(animate);
+			refs.current.prevValue = nextValue;
+		};
+		const clearIndicatorAnimation = () => {
+			setContextAnimateIndicator(false);
+		};
+		const syncIndicatorRect = () => {
+			const cleanup = refs.current.indicatorCleanup;
+			if (cleanup) cleanup();
+			const indicatorEl = dom.getIndicatorEl(scopeRef.current);
+			if (!indicatorEl) return;
+			const exec = () => {
+				const triggerEl = dom.getTriggerEl(scopeRef.current, contextValueRef.current);
+				if (!triggerEl) return;
+				const rect = dom.getOffsetRect(triggerEl);
+				setContextIndicatorRect((prev) => isEqual(prev, rect) ? prev : rect);
+			};
+			exec();
+			const triggerEls = dom.getElements(scopeRef.current);
+			const listEl = dom.getListEl(scopeRef.current);
+			const indicatorCleanup = callAll(...triggerEls.map((el) => resizeObserverBorderBox.observe(el, exec)), ...listEl ? [resizeObserverBorderBox.observe(listEl, exec)] : []);
+			refs.current.indicatorCleanup = indicatorCleanup;
+		};
+		const navigateIfNeeded = () => {
 			const value = contextValueRef.current;
 			if (!value) return;
-			const contentEl = dom.getContentEl(scope, value);
-			if (!contentEl) return;
-			const focusables = getFocusables(contentEl);
-			if (focusables.length > 0) {
-				contentEl.removeAttribute("tabindex");
-			} else {
-				contentEl.setAttribute("tabindex", "0");
+			const triggerEl = dom.getTriggerEl(scopeRef.current, value);
+			if (isAnchorElement(triggerEl)) {
+				propsRef.current.navigate?.({
+					value,
+					node: triggerEl,
+					href: triggerEl.href
+				});
 			}
-		});
-	};
-	const cleanupObserver = () => {
-		const cleanup = refs.current.indicatorCleanup;
-		if (cleanup) cleanup();
-	};
-	const setIndicatorRect = (event) => {
-		const value = event.id ?? contextValueRef.current;
-		const indicatorEl = dom.getIndicatorEl(scope);
-		if (!indicatorEl) return;
-		if (!value) return;
-		const triggerEl = dom.getTriggerEl(scope, value);
-		if (!triggerEl) return;
-		setContextIndicatorRect(dom.getRectByValue(scope, value));
-	};
-	const syncSsr = () => {
-		setContextSsr(false);
-	};
-	const syncPrevValue = () => {
-		refs.current.prevValue = contextValueRef.current;
-	};
-	const syncIndicatorAnimation = () => {
-		const prevValue = refs.current.prevValue;
-		const nextValue = contextValueRef.current;
-		const animate = prevValue != null && nextValue != null && prevValue !== nextValue;
-		setContextAnimateIndicator(animate);
-		refs.current.prevValue = nextValue;
-	};
-	const clearIndicatorAnimation = () => {
-		setContextAnimateIndicator(false);
-	};
-	const syncIndicatorRect = () => {
-		const cleanup = refs.current.indicatorCleanup;
-		if (cleanup) cleanup();
-		const indicatorEl = dom.getIndicatorEl(scope);
-		if (!indicatorEl) return;
-		const exec = () => {
-			const triggerEl = dom.getTriggerEl(scope, contextValueRef.current);
-			if (!triggerEl) return;
-			const rect = dom.getOffsetRect(triggerEl);
-			setContextIndicatorRect((prev) => isEqual(prev, rect) ? prev : rect);
 		};
-		exec();
-		const triggerEls = dom.getElements(scope);
-		const listEl = dom.getListEl(scope);
-		const indicatorCleanup = callAll(...triggerEls.map((el) => resizeObserverBorderBox.observe(el, exec)), ...listEl ? [resizeObserverBorderBox.observe(listEl, exec)] : []);
-		refs.current.indicatorCleanup = indicatorCleanup;
-	};
-	const navigateIfNeeded = () => {
-		const value = contextValueRef.current;
-		if (!value) return;
-		const triggerEl = dom.getTriggerEl(scope, value);
-		if (isAnchorElement(triggerEl)) {
-			propsRef.current.navigate?.({
-				value,
-				node: triggerEl,
-				href: triggerEl.href
-			});
-		}
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (machineStateRef.current) {
-			case "idle": {
-				switch (event2.type) {
-					case "TAB_FOCUS": {
-						flushSync(() => {
-							setMachineState("focused");
-							setFocusedValue(eventRef.current);
-						});
-						return;
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "idle": {
+					switch (event2.type) {
+						case "TAB_FOCUS": {
+							flushSync(() => {
+								setMachineState("focused");
+								setFocusedValue(eventRef.current);
+							});
+							return;
+						}
+						case "TAB_CLICK": {
+							flushSync(() => {
+								setMachineState("focused");
+								setFocusedValue(eventRef.current);
+								setValue(eventRef.current);
+							});
+							return;
+						}
 					}
-					case "TAB_CLICK": {
-						flushSync(() => {
-							setMachineState("focused");
+					break;
+				}
+				case "focused": {
+					switch (event2.type) {
+						case "TAB_CLICK": {
 							setFocusedValue(eventRef.current);
 							setValue(eventRef.current);
-						});
-						return;
-					}
-				}
-				break;
-			}
-			case "focused": {
-				switch (event2.type) {
-					case "TAB_CLICK": {
-						setFocusedValue(eventRef.current);
-						setValue(eventRef.current);
-						return;
-					}
-					case "ARROW_PREV": {
-						if (selectOnFocusGuard()) {
+							return;
+						}
+						case "ARROW_PREV": {
+							if (selectOnFocusGuard()) {
+								focusPrevTab(eventRef.current);
+								selectFocusedTab();
+								return;
+							}
 							focusPrevTab(eventRef.current);
-							selectFocusedTab();
 							return;
 						}
-						focusPrevTab(eventRef.current);
-						return;
-					}
-					case "ARROW_NEXT": {
-						if (selectOnFocusGuard()) {
+						case "ARROW_NEXT": {
+							if (selectOnFocusGuard()) {
+								focusNextTab(eventRef.current);
+								selectFocusedTab();
+								return;
+							}
 							focusNextTab(eventRef.current);
-							selectFocusedTab();
 							return;
 						}
-						focusNextTab(eventRef.current);
-						return;
-					}
-					case "HOME": {
-						if (selectOnFocusGuard()) {
+						case "HOME": {
+							if (selectOnFocusGuard()) {
+								focusFirstTab();
+								selectFocusedTab();
+								return;
+							}
 							focusFirstTab();
-							selectFocusedTab();
 							return;
 						}
-						focusFirstTab();
-						return;
-					}
-					case "END": {
-						if (selectOnFocusGuard()) {
+						case "END": {
+							if (selectOnFocusGuard()) {
+								focusLastTab();
+								selectFocusedTab();
+								return;
+							}
 							focusLastTab();
-							selectFocusedTab();
 							return;
 						}
-						focusLastTab();
-						return;
+						case "TAB_FOCUS": {
+							setFocusedValue(eventRef.current);
+							return;
+						}
+						case "TAB_BLUR": {
+							flushSync(() => {
+								setMachineState("idle");
+								clearFocusedValue();
+							});
+							return;
+						}
 					}
-					case "TAB_FOCUS": {
-						setFocusedValue(eventRef.current);
-						return;
-					}
-					case "TAB_BLUR": {
-						flushSync(() => {
-							setMachineState("idle");
-							clearFocusedValue();
-						});
-						return;
-					}
+					break;
 				}
-				break;
 			}
-		}
-		switch (event2.type) {
-			case "SET_VALUE": {
-				setValue(eventRef.current);
-				return;
+			switch (event2.type) {
+				case "SET_VALUE": {
+					setValue(eventRef.current);
+					return;
+				}
+				case "CLEAR_VALUE": {
+					clearValue();
+					return;
+				}
+				case "SET_INDICATOR_RECT": {
+					setIndicatorRect(eventRef.current);
+					return;
+				}
+				case "SYNC_TAB_INDEX": {
+					syncTabIndex();
+					return;
+				}
+				case "INDICATOR_TRANSITION_END": {
+					clearIndicatorAnimation();
+					return;
+				}
 			}
-			case "CLEAR_VALUE": {
-				clearValue();
-				return;
-			}
-			case "SET_INDICATOR_RECT": {
-				setIndicatorRect(eventRef.current);
-				return;
-			}
-			case "SYNC_TAB_INDEX": {
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				syncPrevValue();
+				syncIndicatorRect();
 				syncTabIndex();
-				return;
-			}
-			case "INDICATOR_TRANSITION_END": {
-				clearIndicatorAnimation();
-				return;
-			}
-		}
-	};
+				syncSsr();
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					cleanupObserver();
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			syncIndicatorAnimation();
+			syncIndicatorRect();
+			syncTabIndex();
+			navigateIfNeeded();
+		};
+		const trackEffect2 = () => {
+			if (!trackedRef.current) return;
+			syncIndicatorRect();
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			setValue,
+			clearValue,
+			syncTabIndex,
+			setIndicatorRect,
+			transition,
+			startMachine,
+			trackEffect,
+			trackEffect2,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextValueRef.current = contextValue;
 		contextFocusedValueRef.current = contextFocusedValue;
 		contextSsrRef.current = contextSsr;
@@ -371,41 +425,10 @@ function useTabsMachine(userProps = {}, normalize) {
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			syncPrevValue();
-			syncIndicatorRect();
-			syncTabIndex();
-			syncSsr();
-		});
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			queueMicrotask(() => {
-				cleanupObserver();
-				statusRef.current = 2;
-			});
-		};
-	}, []);
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		syncIndicatorAnimation();
-		syncIndicatorRect();
-		syncTabIndex();
-		navigateIfNeeded();
-	}, [contextValue]);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		syncIndicatorRect();
-	}, [props2.dir, props2.orientation]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
+	useEffect(trackEffect, [contextValue]);
+	useEffect(trackEffect2, [props2.dir, props2.orientation]);
+	useEffect(markTracked, []);
 	const translations = props2.translations;
 	const focused = machineState === "focused";
 	const isVertical = props2.orientation === "vertical";

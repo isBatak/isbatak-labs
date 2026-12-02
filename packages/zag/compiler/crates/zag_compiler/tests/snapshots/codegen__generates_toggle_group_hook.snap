@@ -41,12 +41,17 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props2 = machineProps({
 		props: compact(userProps),
 		scope
 	});
 	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
 	const contextValueProp = props2.value;
 	const [contextValueState, setContextValueState] = useState(() => contextValueProp ?? props2.defaultValue);
 	const contextValue = contextValueProp !== undefined ? contextValueProp : contextValueState;
@@ -78,205 +83,230 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event2);
 		});
 	}, [replaces]);
-	const setContextValue = (next2) => {
-		const value3 = typeof next2 === "function" ? next2(contextValueRef.current) : next2;
-		if (propsRef.current.value === undefined) setContextValueState(value3);
-		if (!Object.is(value3, contextValueRef.current)) (function(value) {
-			propsRef.current.onValueChange?.({ value });
-		})(value3, contextValueRef.current);
-	};
-	const setContextFocusedValue = (next2) => {
-		const value3 = typeof next2 === "function" ? next2(contextFocusedValueRef.current) : next2;
-		setContextFocusedValueState(value3);
-	};
-	const setContextHasInteracted = (next2) => {
-		const value3 = typeof next2 === "function" ? next2(contextHasInteractedRef.current) : next2;
-		setContextHasInteractedState(value3);
-	};
-	const setContextIsClickFocus = (next2) => {
-		const value3 = typeof next2 === "function" ? next2(contextIsClickFocusRef.current) : next2;
-		setContextIsClickFocusState(value3);
-	};
-	const setContextIsWithinToolbar = (next2) => {
-		const value3 = typeof next2 === "function" ? next2(contextIsWithinToolbarRef.current) : next2;
-		setContextIsWithinToolbarState(value3);
-	};
-	const startEffect = (path, cleanup) => {
-		effectsRef.current.add({
-			path,
-			cleanup: typeof cleanup === "function" ? cleanup : undefined
-		});
-	};
-	const stopEffects = (path) => {
-		for (const record of effectsRef.current) {
-			if (record.path !== path) continue;
-			record.cleanup?.("exit");
-			effectsRef.current.delete(record);
-		}
-	};
-	const computedCurrentLoopFocus = () => propsRef.current.loopFocus && !contextIsWithinToolbarRef.current;
-	const isClickFocusGuard = () => contextIsClickFocusRef.current;
-	const setClickFocus = () => {
-		setContextIsClickFocus(true);
-	};
-	const clearClickFocus = () => {
-		setContextIsClickFocus(false);
-	};
-	const setHasInteracted = () => {
-		setContextHasInteracted(true);
-	};
-	const syncHasInteracted = () => {
-		if (!contextHasInteractedRef.current) return;
-		if (dom.hasFocusableItem(scope)) return;
-		setContextHasInteracted(false);
-		setContextFocusedValue(null);
-	};
-	const checkIfWithinToolbar = () => {
-		const closestToolbar = dom.getRootEl(scope)?.closest("[role=toolbar]");
-		setContextIsWithinToolbar(!!closestToolbar);
-	};
-	const setFocusedValue = (event) => {
-		setContextFocusedValue(event.value);
-	};
-	const setValue = (event) => {
-		ensureProps(event, ["value"]);
-		let next = contextValueRef.current;
-		if (isArray(event.value)) {
-			next = event.value;
-		} else if (propsRef.current.multiple) {
-			next = addOrRemove(next, event.value);
-		} else {
-			const isSelected = isEqual(next, [event.value]);
-			next = isSelected && propsRef.current.deselectable ? [] : [event.value];
-		}
-		setContextValue(next);
-	};
-	const focusNextToggle = () => {
-		raf(() => {
-			const focusedValue = contextFocusedValueRef.current;
-			if (!focusedValue) return;
-			const id = dom.getItemId(scope, focusedValue);
-			dom.getNextEl(scope, id, computedCurrentLoopFocus())?.focus({ preventScroll: true });
-		});
-	};
-	const focusPrevToggle = () => {
-		raf(() => {
-			const focusedValue = contextFocusedValueRef.current;
-			if (!focusedValue) return;
-			const id = dom.getItemId(scope, focusedValue);
-			dom.getPrevEl(scope, id, computedCurrentLoopFocus())?.focus({ preventScroll: true });
-		});
-	};
-	const focusFirstToggle = () => {
-		raf(() => {
-			dom.getFirstEl(scope)?.focus({ preventScroll: true });
-		});
-	};
-	const focusLastToggle = () => {
-		raf(() => {
-			dom.getLastEl(scope)?.focus({ preventScroll: true });
-		});
-	};
-	const trackItemMutationsEffect = () => {
-		const root = dom.getRootEl(scope);
-		if (!root) return;
-		return observeChildren(root, {
-			attributes: true,
-			attributeFilter: ["disabled", "data-disabled"],
-			callback() {
-				send({ type: "ITEMS.CHANGE" });
+	const [[setValue, transition, startMachine]] = useState(() => {
+		const setContextValue = (next2) => {
+			const value3 = typeof next2 === "function" ? next2(contextValueRef.current) : next2;
+			if (propsRef.current.value === undefined) setContextValueState(value3);
+			if (!Object.is(value3, contextValueRef.current)) (function(value) {
+				propsRef.current.onValueChange?.({ value });
+			})(value3, contextValueRef.current);
+		};
+		const setContextFocusedValue = (next2) => {
+			const value3 = typeof next2 === "function" ? next2(contextFocusedValueRef.current) : next2;
+			setContextFocusedValueState(value3);
+		};
+		const setContextHasInteracted = (next2) => {
+			const value3 = typeof next2 === "function" ? next2(contextHasInteractedRef.current) : next2;
+			setContextHasInteractedState(value3);
+		};
+		const setContextIsClickFocus = (next2) => {
+			const value3 = typeof next2 === "function" ? next2(contextIsClickFocusRef.current) : next2;
+			setContextIsClickFocusState(value3);
+		};
+		const setContextIsWithinToolbar = (next2) => {
+			const value3 = typeof next2 === "function" ? next2(contextIsWithinToolbarRef.current) : next2;
+			setContextIsWithinToolbarState(value3);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
 			}
-		});
-	};
-	const transition = (event2) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event2;
-		switch (machineStateRef.current) {
-			case "idle": {
-				switch (event2.type) {
-					case "ROOT.FOCUS": {
-						if (!isClickFocusGuard()) {
+		};
+		const computedCurrentLoopFocus = () => propsRef.current.loopFocus && !contextIsWithinToolbarRef.current;
+		const isClickFocusGuard = () => contextIsClickFocusRef.current;
+		const setClickFocus = () => {
+			setContextIsClickFocus(true);
+		};
+		const clearClickFocus = () => {
+			setContextIsClickFocus(false);
+		};
+		const setHasInteracted = () => {
+			setContextHasInteracted(true);
+		};
+		const syncHasInteracted = () => {
+			if (!contextHasInteractedRef.current) return;
+			if (dom.hasFocusableItem(scopeRef.current)) return;
+			setContextHasInteracted(false);
+			setContextFocusedValue(null);
+		};
+		const checkIfWithinToolbar = () => {
+			const closestToolbar = dom.getRootEl(scopeRef.current)?.closest("[role=toolbar]");
+			setContextIsWithinToolbar(!!closestToolbar);
+		};
+		const setFocusedValue = (event) => {
+			setContextFocusedValue(event.value);
+		};
+		const setValue = (event) => {
+			ensureProps(event, ["value"]);
+			let next = contextValueRef.current;
+			if (isArray(event.value)) {
+				next = event.value;
+			} else if (propsRef.current.multiple) {
+				next = addOrRemove(next, event.value);
+			} else {
+				const isSelected = isEqual(next, [event.value]);
+				next = isSelected && propsRef.current.deselectable ? [] : [event.value];
+			}
+			setContextValue(next);
+		};
+		const focusNextToggle = () => {
+			raf(() => {
+				const focusedValue = contextFocusedValueRef.current;
+				if (!focusedValue) return;
+				const id = dom.getItemId(scopeRef.current, focusedValue);
+				dom.getNextEl(scopeRef.current, id, computedCurrentLoopFocus())?.focus({ preventScroll: true });
+			});
+		};
+		const focusPrevToggle = () => {
+			raf(() => {
+				const focusedValue = contextFocusedValueRef.current;
+				if (!focusedValue) return;
+				const id = dom.getItemId(scopeRef.current, focusedValue);
+				dom.getPrevEl(scopeRef.current, id, computedCurrentLoopFocus())?.focus({ preventScroll: true });
+			});
+		};
+		const focusFirstToggle = () => {
+			raf(() => {
+				dom.getFirstEl(scopeRef.current)?.focus({ preventScroll: true });
+			});
+		};
+		const focusLastToggle = () => {
+			raf(() => {
+				dom.getLastEl(scopeRef.current)?.focus({ preventScroll: true });
+			});
+		};
+		const trackItemMutationsEffect = () => {
+			const root = dom.getRootEl(scopeRef.current);
+			if (!root) return;
+			return observeChildren(root, {
+				attributes: true,
+				attributeFilter: ["disabled", "data-disabled"],
+				callback() {
+					send({ type: "ITEMS.CHANGE" });
+				}
+			});
+		};
+		const transition = (event2) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event2;
+			switch (machineStateRef.current) {
+				case "idle": {
+					switch (event2.type) {
+						case "ROOT.FOCUS": {
+							if (!isClickFocusGuard()) {
+								flushSync(() => {
+									setMachineState("focused");
+									focusFirstToggle();
+									setHasInteracted();
+									clearClickFocus();
+								});
+								return;
+							}
+							return;
+						}
+						case "TOGGLE.FOCUS": {
 							flushSync(() => {
 								setMachineState("focused");
-								focusFirstToggle();
+								setFocusedValue(eventRef.current);
 								setHasInteracted();
-								clearClickFocus();
 							});
 							return;
 						}
-						return;
 					}
-					case "TOGGLE.FOCUS": {
-						flushSync(() => {
-							setMachineState("focused");
-							setFocusedValue(eventRef.current);
-							setHasInteracted();
-						});
-						return;
-					}
+					break;
 				}
-				break;
-			}
-			case "focused": {
-				switch (event2.type) {
-					case "ROOT.FOCUS": {
-						if (!isClickFocusGuard()) {
-							focusFirstToggle();
-							clearClickFocus();
+				case "focused": {
+					switch (event2.type) {
+						case "ROOT.FOCUS": {
+							if (!isClickFocusGuard()) {
+								focusFirstToggle();
+								clearClickFocus();
+								return;
+							}
 							return;
 						}
-						return;
+						case "TOGGLE.FOCUS": {
+							setFocusedValue(eventRef.current);
+							return;
+						}
+						case "TOGGLE.FOCUS_NEXT": {
+							focusNextToggle();
+							return;
+						}
+						case "TOGGLE.FOCUS_PREV": {
+							focusPrevToggle();
+							return;
+						}
+						case "TOGGLE.FOCUS_FIRST": {
+							focusFirstToggle();
+							return;
+						}
+						case "TOGGLE.FOCUS_LAST": {
+							focusLastToggle();
+							return;
+						}
 					}
-					case "TOGGLE.FOCUS": {
-						setFocusedValue(eventRef.current);
-						return;
-					}
-					case "TOGGLE.FOCUS_NEXT": {
-						focusNextToggle();
-						return;
-					}
-					case "TOGGLE.FOCUS_PREV": {
-						focusPrevToggle();
-						return;
-					}
-					case "TOGGLE.FOCUS_FIRST": {
-						focusFirstToggle();
-						return;
-					}
-					case "TOGGLE.FOCUS_LAST": {
-						focusLastToggle();
-						return;
-					}
+					break;
 				}
-				break;
 			}
-		}
-		switch (event2.type) {
-			case "VALUE.SET": {
-				setValue(eventRef.current);
-				return;
+			switch (event2.type) {
+				case "VALUE.SET": {
+					setValue(eventRef.current);
+					return;
+				}
+				case "TOGGLE.CLICK": {
+					setValue(eventRef.current);
+					return;
+				}
+				case "ROOT.MOUSE_DOWN": {
+					setClickFocus();
+					return;
+				}
+				case "ROOT.BLUR": {
+					clearClickFocus();
+					return;
+				}
+				case "ITEMS.CHANGE": {
+					syncHasInteracted();
+					return;
+				}
 			}
-			case "TOGGLE.CLICK": {
-				setValue(eventRef.current);
-				return;
-			}
-			case "ROOT.MOUSE_DOWN": {
-				setClickFocus();
-				return;
-			}
-			case "ROOT.BLUR": {
-				clearClickFocus();
-				return;
-			}
-			case "ITEMS.CHANGE": {
-				syncHasInteracted();
-				return;
-			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				checkIfWithinToolbar();
+				startEffect("__init__", trackItemMutationsEffect());
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		return [
+			setValue,
+			transition,
+			startMachine
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props2;
+		scopeRef.current = scope;
 		contextValueRef.current = contextValue;
 		contextFocusedValueRef.current = contextFocusedValue;
 		contextHasInteractedRef.current = contextHasInteracted;
@@ -285,23 +315,7 @@ export function useToggleGroupMachine(userProps = {}, normalize) {
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-			checkIfWithinToolbar();
-			startEffect("__init__", trackItemMutationsEffect());
-		});
-		const effects = effectsRef.current;
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			effects.forEach((record) => record.cleanup?.("exit"));
-			effectsRef.current = new Set();
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
 	const value = contextValue;
 	const disabled = !!props2.disabled;
 	const multiple = !!props2.multiple;

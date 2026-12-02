@@ -1,6 +1,5 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
-assertion_line: 528
 expression: code
 ---
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -27,9 +26,14 @@ export function useTestMachine(userProps = {}, normalize) {
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	}), [userProps]);
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props = userProps;
 	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
 	const [contextCount, setContextCountState] = useState(() => 0);
 	const contextCountRef = useRef(contextCount);
 	const [machineState, setMachineState] = useState("idle");
@@ -50,59 +54,71 @@ export function useTestMachine(userProps = {}, normalize) {
 			transitionRef.current?.(event);
 		});
 	}, [replaces]);
-	const setContextCount = (next) => {
-		const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
-		setContextCountState(value2);
-	};
-	const computedDouble = () => contextCountRef.current * 2;
-	const computedLabel = () => `${propsRef.current.name}:${computedDouble()}`;
-	const computedUnused = () => contextCountRef.current + 1;
-	const computedLastType = (event) => event.type;
-	const log = () => {
-		console.log(computedLabel(), computedLastType(eventRef.current));
-	};
-	const transition = (event) => {
-		if (statusRef.current !== 1) return;
-		previousEventRef.current = eventRef.current;
-		eventRef.current = event;
-		switch (event.type) {
-			case "DOUBLED": {
-				log();
-				return;
+	const trackedRef = useRef(false);
+	const [[transition, startMachine, trackEffect, markTracked]] = useState(() => {
+		const setContextCount = (next) => {
+			const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
+			setContextCountState(value2);
+		};
+		const computedDouble = () => contextCountRef.current * 2;
+		const computedLabel = () => `${propsRef.current.name}:${computedDouble()}`;
+		const computedUnused = () => contextCountRef.current + 1;
+		const computedLastType = (event) => event.type;
+		const log = () => {
+			console.log(computedLabel(), computedLastType(eventRef.current));
+		};
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (event.type) {
+				case "DOUBLED": {
+					log();
+					return;
+				}
 			}
-		}
-	};
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+			});
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			return send({ type: "DOUBLED" });
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		return [
+			transition,
+			startMachine,
+			trackEffect,
+			markTracked
+		];
+	});
 	useLayoutEffect(() => {
 		propsRef.current = props;
+		scopeRef.current = scope;
 		contextCountRef.current = contextCount;
 		machineStateRef.current = machineState;
 		transitionRef.current = transition;
 	});
-	useLayoutEffect(() => {
-		queueMicrotask(() => {
-			statusRef.current = 1;
-		});
-		return () => {
-			hydratedStateRef.current = machineStateRef.current;
-			statusRef.current = 2;
-			queueMicrotask(() => {
-				statusRef.current = 2;
-			});
-		};
-	}, []);
+	useLayoutEffect(startMachine, []);
 	const renderComputedDouble = () => contextCount * 2;
 	const renderComputedLabel = () => `${props.name}:${renderComputedDouble()}`;
-	const trackedRef = useRef(false);
-	useEffect(() => {
-		if (!trackedRef.current) return;
-		return send({ type: "DOUBLED" });
-	}, [renderComputedDouble()]);
-	useEffect(() => {
-		trackedRef.current = true;
-		return () => {
-			trackedRef.current = false;
-		};
-	}, []);
+	useEffect(trackEffect, [renderComputedDouble()]);
+	useEffect(markTracked, []);
 	return {
 		label: renderComputedLabel(),
 		getRootProps() {

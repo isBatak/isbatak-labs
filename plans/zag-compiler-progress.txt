@@ -1177,3 +1177,54 @@
   only the five zag-bench importer entries were added by hand. `pnpm install --frozen-lockfile` accepts it.
 - Next item: zag-rc gzip size (measure first: which hooks carry the biggest `_c(n)` caches, and whether the
   Event-phase implementations recreated every render are what React Compiler memoises).
+
+## Iteration 38: zag-rc bundle size (done, split; the size target is blocked)
+
+- Measured first. Gzip of the single bench bundle: runtime 114.8 kB, rc 116.6, zag 112.7, zag-rc 124.2. React Compiler
+  only compiles the raw fixtures (its default `sources` skips node_modules, so Ark's generated hooks stay uncompiled).
+  The whole zag-rc − rc gap is RC output on the 3 raw generated hooks (useTabs/Popover/TooltipMachine).
+  - How to isolate it: a throwaway Vite build (`configFile: false`, the variant's plugins inline) with a plugin between
+    zag and react that adds `"use no memo"` to `function use\w+Machine(` in `fixtures/*-raw` ids. That build is the
+    same bundle with the hooks left uncompiled. Per-module bytes come from rolldown's `chunk.modules[id].renderedLength`
+    (pre-minify). `manualChunks` does nothing under rolldown.
+  - Cause 1: RC wraps every closure the hook creates per render (bindable setters, guards, actions, effects, hash fns,
+    startEffect helpers) in its own cache block with a `memo_cache_sentinel` or `scope`/`send` dep check. Tabs had 107
+    cache slots. Those closures only capture refs, state setters, `scope` and `send`.
+  - A `useMemo(() => { ...; return [...] }, [scope])` does NOT help: RC inlines manual `useMemo` callbacks and
+    re-memoises each inner closure separately. A lazy `useState(() => ...)` initializer stays one closure.
+- Codegen change (codegen/mod.rs `memoize_machine`): everything from the bindable setters through `transition`, plus
+  the mount layout effect (`startMachine`), each track callback (`trackEffect`, `trackEffect2`, ...), the tracked-ref
+  effect (`markTracked`) and the watch-effect reconcile effect (`reconcileMachineEffects`), is emitted inside
+  `const [[a, b, ...]] = useState(() => { ...; return [a, b, ...]; })`. It is created once per mount. Only names that
+  the rest of the hook references are returned. The array is positional, so the minifier mangles the names. Render
+  code calls `useLayoutEffect(startMachine, [])` and `useEffect(trackEffect, [deps])` in the same order as before.
+  - To make that legal, Event-phase reads of `scope` now go through a new `scopeRef` (`Targets.scope_ref`), synced in
+    the refs layout effect like `propsRef`. Render-phase reads (connect, machineProps, render computed) still use
+    `scope`. `trackedRef` is declared before the factory.
+  - Safety net: if the factory body references any render local that can change (scope, props, userProps, a bindable's
+    value/prop/state, machineState), `memoize_machine` returns the hook unchanged (plain per-render closures). No
+    machine compiled so far hits it; stable locals like `contextXInitial`, `initialMachineState` and `send` are fine.
+  - `scope`'s `useMemo` deps are now `[userProps.id, userProps.ids, userProps.getRootNode]`, not `[userProps]`.
+    These are the deps RC infers anyway, and scope stays stable across renders without RC.
+- Result: zag-rc 124.2 → 121.6 kB gzip (raw 418.9 → 412.8 kB). zag 112.7 → 112.9 (the scopeRef and array plumbing).
+  Micro p50 runtime → compiled after the change: tabs 0.088 → 0.085, popover 0.038 → 0.037, tooltip 0.168 → 0.164,
+  accordion 0.029 → 0.028, checkbox 0.076 → 0.075, switch 0.075 → 0.074, toggle-group 0.023 → 0.023, collapsible
+  0.013 → 0.012. All 294 zag-compiler tests (differential and React Compiler) and 53 zag-bench tests pass, and every
+  RC build under "all_errors" passes.
+- Why the rest is blocked: RC still adds 6.1 kB gzip to the bundle for those 3 hooks (opted-out build 115.6 kB,
+  under rc).
+  - Standalone (each hook minified with esbuild and gzipped alone), RC adds only 0.8–1.1 kB per hook, about 2.9 kB in
+    all. That is what is left of RC's memoisation of the connect/api object, its getters and the effect deps arrays,
+    about 21 cache blocks per hook.
+  - The other ~3.2 kB is lost gzip back-references. Each raw hook sits next to its near-identical Ark copy in the
+    bundle, and the Ark copy is not RC-compiled. Once RC rewrites the raw copy, gzip can no longer encode it as a
+    repeat of the Ark copy, so any RC output on the raw copy costs about double in the bundle.
+  - Reaching "zag-rc ≤ rc" needs one of these, and each conflicts with the Decisions: opting the generated hooks out of
+    RC (`"use no memo"`, against "emits code React Compiler memoises well" and the no-bailout React Compiler test), or
+    sharing one generated hook module across raw and Ark call sites (against "one specialised React hook per call
+    site", which the M3 literal-prop specialisation needs). Revisit after M3: once Phase 2 inlines prop getters, the
+    api object RC memoises goes away for local `api`s, and the bench fixture mix changes.
+- Next item: re-run `pnpm bench` as the second run. Its bundle-size table will show zag-rc 121.6 vs the first run's
+  124.4 (the first run measured all JS assets with bench/bundle-size.ts; use the same tool).
+- BLOCKED item: "zag-rc gzip no bigger than rc (121.6 vs 116.6 kB) ..." under M2 in plans/zag-compiler.md. Reason above:
+  it can't be done within the Decisions. Skip it until M3 is done.
