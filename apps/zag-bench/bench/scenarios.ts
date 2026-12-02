@@ -129,4 +129,5 @@ export const scenarios: Scenario[] = [
   tooltipScenario("tooltip-raw"),
   tooltipScenario("tooltip-ark"),
   dashboardScenario("dashboard-raw"),
+  dashboardScenario("dashboard-ark"),
 ]

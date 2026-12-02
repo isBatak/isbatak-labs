@@ -41,14 +41,14 @@ test.each(variants)("builds the %s variant with the matching compilers", async (
     Tabs: 3,
     Popover: 3,
     Tooltip: 3,
-    Accordion: 1,
-    Checkbox: 1,
-    Switch: 1,
-    ToggleGroup: 1,
-    Menu: 1,
-    Select: 1,
-    Combobox: 1,
-    Dialog: 1,
+    Accordion: 2,
+    Checkbox: 2,
+    Switch: 2,
+    ToggleGroup: 2,
+    Menu: 2,
+    Select: 2,
+    Combobox: 2,
+    Dialog: 2,
   }
   for (const [machine, count] of Object.entries(machineHooks)) {
     const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []

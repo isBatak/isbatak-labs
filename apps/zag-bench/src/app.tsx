@@ -68,6 +68,9 @@ function Index() {
         <li>
           <a href="?fixture=dashboard-raw">dashboard-raw</a>
         </li>
+        <li>
+          <a href="?fixture=dashboard-ark">dashboard-ark</a>
+        </li>
       </ul>
     </nav>
   )

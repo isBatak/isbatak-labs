@@ -33,6 +33,25 @@ afterAll(async () => {
   if (outRoot) await rm(outRoot, { recursive: true, force: true })
 })
 
+const dashboardEvents = {
+  "select.onOpenChange": 2,
+  "select.onValueChange": 1,
+  "combobox.onInputValueChange": 3,
+  "combobox.onOpenChange": 2,
+  "combobox.onValueChange": 2,
+  "tooltip.onOpenChange": 2,
+  "popover.onOpenChange": 2,
+  "popover.onEscapeKeyDown": 1,
+  "menu.onOpenChange": 2,
+  "menu.onSelect": 1,
+  "dialog.onOpenChange": 1,
+  "tabs.onValueChange": 2,
+  "accordion.onValueChange": 4,
+  "checkbox.onCheckedChange": 1,
+  "switch.onCheckedChange": 1,
+  "toggleGroup.onValueChange": 1,
+}
+
 const expectedEvents: Record<FixtureName, Record<string, number>> = {
   "tabs-raw": { "tabs.onFocusChange": 5, "tabs.onValueChange": 4 },
   "tabs-ark": { "tabs.onFocusChange": 5, "tabs.onValueChange": 4 },
@@ -40,24 +59,8 @@ const expectedEvents: Record<FixtureName, Record<string, number>> = {
   "popover-ark": { "popover.onOpenChange": 2, "popover.onEscapeKeyDown": 1 },
   "tooltip-raw": { "tooltip.onOpenChange": 2 },
   "tooltip-ark": { "tooltip.onOpenChange": 2 },
-  "dashboard-raw": {
-    "select.onOpenChange": 2,
-    "select.onValueChange": 1,
-    "combobox.onInputValueChange": 3,
-    "combobox.onOpenChange": 2,
-    "combobox.onValueChange": 2,
-    "tooltip.onOpenChange": 2,
-    "popover.onOpenChange": 2,
-    "popover.onEscapeKeyDown": 1,
-    "menu.onOpenChange": 2,
-    "menu.onSelect": 1,
-    "dialog.onOpenChange": 1,
-    "tabs.onValueChange": 2,
-    "accordion.onValueChange": 4,
-    "checkbox.onCheckedChange": 1,
-    "switch.onCheckedChange": 1,
-    "toggleGroup.onValueChange": 1,
-  },
+  "dashboard-raw": dashboardEvents,
+  "dashboard-ark": dashboardEvents,
 }
 
 test("records a mount and an interact sample per iteration, fixture and variant", () => {

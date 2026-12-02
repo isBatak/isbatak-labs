@@ -1,5 +1,6 @@
 import type { ComponentType } from "react"
 
+import DashboardArkFixture from "./dashboard-ark.tsx"
 import DashboardRawFixture from "./dashboard-raw.tsx"
 import PopoverArkFixture from "./popover-ark.tsx"
 import PopoverRawFixture from "./popover-raw.tsx"
@@ -18,6 +19,7 @@ export const fixtures = {
   "tooltip-raw": TooltipRawFixture,
   "tooltip-ark": TooltipArkFixture,
   "dashboard-raw": DashboardRawFixture,
+  "dashboard-ark": DashboardArkFixture,
 } satisfies Record<FixtureName, ComponentType<FixtureProps>>
 
 export { isFixtureName, type FixtureName } from "./names.ts"

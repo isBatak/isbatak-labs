@@ -1638,3 +1638,26 @@
 - Next: dashboard fixture, Ark version (`dashboard-ark`, same layout and scenario through Ark parts; the scenario's
   roles/names should match so `dashboardScenario("dashboard-ark")` can reuse it). Expect hook counts to rise to 4 for
   tabs/popover/tooltip and 2 for the rest, and Ark's useMenu to take the expose-service path.
+
+## Iteration 48: dashboard fixture, Ark version (done)
+
+- No compiler change was needed: every Ark hook the dashboard reaches (useTabs, usePopover, useTooltip, useAccordion,
+  useCheckbox, useSwitch, useToggleGroup, useMenu, useSelect, useCombobox, useDialog, usePresence) compiles under
+  panicThreshold "all"; all four variants build with no zag or React Compiler diagnostics.
+- apps/zag-bench/src/fixtures/dashboard-ark.tsx (`?fixture=dashboard-ark&count=N`): the same layout, labels and
+  callbacks as dashboard-raw, through Ark parts (Select/Combobox/Tooltip/Popover/Menu/Dialog content in Ark's Portal,
+  Accordion with Checkbox/Switch/ToggleGroup in the Settings tab). Collections come from `createListCollection` of
+  `@ark-ui/react/select` and `@ark-ui/react/combobox` (never `@ark-ui/react/collection`, see iteration 46); the sort
+  collection is module-level. Ark generates ids, so the fixture passes none. `dashboardScenario("dashboard-ark")`
+  reuses the raw scenario unchanged: roles, accessible names ("Sort by", "Owner", "Clear value", "Actions for Row N",
+  "Quick edit Row N") and data-*-content attributes match.
+- Event counts per round are identical to dashboard-raw in runtime and zag-rc (browser-bench.test.ts shares one
+  `dashboardEvents` map).
+- Hook counts (variants.test.ts): tabs/popover/tooltip stay at 3, because Ark's use-tabs.js etc. are one module shared
+  by tabs-ark and dashboard-ark; the other eight machines go 1 → 2 (dashboard-raw + Ark's hook module). Still one
+  `var layerStack = ` and one tooltip store.
+- Mount renders: zag-rc equals runtime for dashboard-ark (298 at count 2), unlike dashboard-raw where React Compiler
+  lowers them. @vitejs/plugin-react only compiles app code, not Ark's parts in node_modules, so the post-mount
+  setState inside Ark Roots (combobox collection, tabs indicator) re-renders their parts the same way in both. The
+  test keeps `toBeLessThan` for dashboard-raw and `toBe` for every other fixture, dashboard-ark included.
+- Next: run `pnpm bench` and record the numbers under Results (the baseline for M3).

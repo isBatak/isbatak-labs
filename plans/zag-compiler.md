@@ -466,7 +466,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       Menu builds under `panicThreshold: "all"`; differential tests for Ark Menu, nested included
 - [x] combobox (live input, list filtering, positioning)
 - [x] Dashboard fixture, raw Zag version
-- [ ] Dashboard fixture, Ark version
+- [x] Dashboard fixture, Ark version
 - [ ] Run `pnpm bench` and record the numbers here (the baseline for M3)
 
 ### M3: Phase 2 and specialisation, raw Zag and Ark
