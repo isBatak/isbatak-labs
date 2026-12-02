@@ -263,10 +263,14 @@ export function Plain() {
 }
 "#;
 
+const NESTED_MENUS_ESCAPE: &str = "info[api-escape] @zag-js/menu: subApi is passed to api.getTriggerItemProps(), so it escapes and its prop getters stay behind the generated hook (557..563)";
+
+const ARK_USE_TABS_ESCAPE: &str = "info[api-escape] @zag-js/tabs: the connect result is returned from useTabs, so it escapes and its prop getters stay behind the generated hook (629..666)";
+
 #[test]
 fn exposes_the_service_facade_when_the_service_escapes() {
     let output = run(NESTED_MENUS_APP);
-    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_eq!(messages(&output), [NESTED_MENUS_ESCAPE]);
     assert_valid_module(&output.code);
     let code = &output.code;
     assert!(code.contains(
@@ -398,7 +402,7 @@ fn transforms_ark_use_tabs_in_node_modules() {
     let (path, source) = ark_module("tabs/use-tabs.js");
     assert!(path.to_string_lossy().contains("/node_modules/.pnpm/"));
     let output = transform(&source, &path);
-    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_eq!(messages(&output), [ARK_USE_TABS_ESCAPE]);
     assert!(output.changed());
     assert_valid_module(&output.code);
     assert!(output.code.starts_with("\"use client\";\n"));
@@ -648,13 +652,13 @@ fn shares_one_hook_module_per_machine_version_and_service_exposure() {
 
     let (path, source) = ark_module("tabs/use-tabs.js");
     let ark = run_shared_at(&source, &path);
-    assert_eq!(messages(&ark), Vec::<String>::new());
+    assert_eq!(messages(&ark), [ARK_USE_TABS_ESCAPE]);
     assert_valid_module(&ark.code);
     assert_eq!(ark.hooks.len(), 1);
     assert_eq!(ark.hooks[0].id, tabs.hooks[0].id);
 
     let menus = run_shared(NESTED_MENUS_APP);
-    assert!(menus.diagnostics.is_empty(), "{:?}", messages(&menus));
+    assert_eq!(messages(&menus), [NESTED_MENUS_ESCAPE]);
     assert_valid_module(&menus.code);
     assert_eq!(menus.hooks.len(), 1);
     assert!(menus.hooks[0].code.contains("}, machineService];"));

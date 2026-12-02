@@ -2,7 +2,7 @@ import { createRequire } from "node:module"
 
 export type PanicThreshold = "none" | "critical" | "all"
 
-export type Severity = "warning" | "error" | "critical"
+export type Severity = "info" | "warning" | "error" | "critical"
 
 export type HookStrategy = "call-site" | "shared"
 

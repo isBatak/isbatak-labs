@@ -10,6 +10,7 @@ import { build, type Plugin, type Rollup } from "vite"
 import {
   hookModulePrefix,
   transform,
+  type Diagnostic,
   type HookModule,
   type HookStrategy,
   type MemoMode,
@@ -32,6 +33,31 @@ const fixtures = readdirSync(fixturesDir)
   .filter((name) => name.endsWith(".tsx"))
   .map((name) => ({ id: `${fixturesDir}${name}`, name, source: readFileSync(`${fixturesDir}${name}`, "utf8") }))
   .filter((fixture) => fixture.source.includes(`from "@zag-js/`))
+
+const escapeSuffix = ", so it escapes and its prop getters stay behind the generated hook"
+
+const apiEscapes = (diagnostics: Diagnostic[]) =>
+  diagnostics
+    .filter((diagnostic) => diagnostic.code === "api-escape")
+    .map((diagnostic) => `${diagnostic.line}:${diagnostic.column} ${diagnostic.message.replace(escapeSuffix, "")}`)
+
+const notApiEscapes = (diagnostics: Diagnostic[]) =>
+  diagnostics.filter((diagnostic) => diagnostic.code !== "api-escape")
+
+const fixtureApiEscapes: Record<string, string[]> = {
+  "combobox.tsx": ["64:40 @zag-js/combobox: api is passed to <Item> as api"],
+  "menu-nested-mixed.tsx": ["46:48 @zag-js/menu: schoolApi is passed to root.api.getTriggerItemProps()"],
+  "menu-nested.tsx": [
+    "52:43 @zag-js/menu: schoolApi is passed to api.getTriggerItemProps()",
+    "59:49 @zag-js/menu: eraApi is passed to schoolApi.getTriggerItemProps()",
+  ],
+  "select.tsx": [61, 62, 63, 64, 65].map((line) => `${line}:21 @zag-js/select: api is passed to <Item> as api`),
+}
+
+const bundledApiEscapes = (name: string, source: string) =>
+  [name, ...Array.from(source.matchAll(/from "\.\/([\w-]+\.tsx)"/g), (match) => match[1] ?? "")].flatMap((fixture) =>
+    (fixtureApiEscapes[fixture] ?? []).map((escape) => escape.slice(escape.indexOf(" ") + 1)),
+  )
 
 const refBailout = `import { useRef } from "react";
 export function useRenderCount() {
@@ -118,11 +144,14 @@ const functionBody = (code: string, start: string, end: string) => {
 }
 
 describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
-  describe.each(fixtures)("$name", ({ id, source }) => {
+  describe.each(fixtures)("$name", ({ id, name, source }) => {
     test("compiles with no React Compiler bailouts and memoises every component and hook", () => {
       const zag = transform(source, id, { panicThreshold: "all", hookStrategy, memo })
       const optsOut = source.includes(`"use no zag"`)
-      expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
+      expect(
+        notApiEscapes(zag.diagnostics).filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out")),
+      ).toEqual([])
+      expect(apiEscapes(zag.diagnostics)).toEqual(fixtureApiEscapes[name] ?? [])
       expect(zag.hooks.length > 0).toBe(hookStrategy === "shared")
 
       const modules = [{ id, code: zag.code }, ...zag.hooks.map((hook) => ({ id: hookFile(hook), code: hook.code }))]
@@ -193,11 +222,17 @@ const buildWithReactCompiler = async (
 }
 
 describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, memo }) => {
-  describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, source }) => {
-    test("builds with no zag or React Compiler diagnostics", async () => {
+  describe.each(fixtures)("$name in a Vite build with @vitejs/plugin-react compiler: true", ({ id, name, source }) => {
+    test("builds with no zag or React Compiler diagnostics besides api escapes", async () => {
       const { code, logs } = await buildWithReactCompiler(id, source, hookStrategy, memo)
       const optsOut = source.includes(`"use no zag"`)
-      expect(logs.filter((log) => !(optsOut && log.includes("warning[opted-out]")))).toEqual([])
+      const escapes = logs.filter((log) => log.includes("info[api-escape] "))
+      expect(logs.filter((log) => !escapes.includes(log) && !(optsOut && log.includes("warning[opted-out]")))).toEqual(
+        [],
+      )
+      expect(escapes.map((log) => log.slice(log.indexOf("info[api-escape] ") + 17).replace(escapeSuffix, ""))).toEqual(
+        bundledApiEscapes(name, source),
+      )
       expect(code).toMatch(/function use\w+Machine\(/)
       expect(code).toContain("react/compiler-runtime")
       expect(code.includes(`// \\0${hookModulePrefix}`)).toBe(hookStrategy === "shared")
@@ -262,7 +297,12 @@ describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, 
     (component, file, machine, hook) => {
       const id = arkHook(component, file)
       const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all", hookStrategy, memo })
-      expect(zag.diagnostics).toEqual([])
+      expect(notApiEscapes(zag.diagnostics)).toEqual([])
+      expect(zag.diagnostics.map((diagnostic) => diagnostic.message.replace(escapeSuffix, ""))).toEqual([
+        component === "menu"
+          ? "@zag-js/menu: the connect result is stored in an object under api"
+          : `@zag-js/${component}: the connect result is returned from ${hook}`,
+      ])
 
       const result = reactCompile(id, zag.code, ["node_modules"])
       expect(result.errors).toEqual([])
@@ -303,13 +343,18 @@ describe.each(modes)("hookStrategy $hookStrategy, memo $memo", ({ hookStrategy, 
     ["presence", "use-presence.js", "usePresenceMachine", "usePresence"],
     ["collapsible", "use-collapsible.js", "useCollapsibleMachine", "useCollapsible"],
   ])(
-    "Ark's %s hook compiles with no zag diagnostics, and React Compiler only rejects Ark's own ref reads",
+    "Ark's %s hook compiles with no zag bailouts, and React Compiler only rejects Ark's own ref reads",
     (component, file, machine, hook) => {
       const id = arkHook(component, file)
       const source = readFileSync(id, "utf8")
       const zag = transform(source, id, { panicThreshold: "all", hookStrategy, memo })
       const optsOut = source.includes(`"use no zag"`)
-      expect(zag.diagnostics.filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out"))).toEqual([])
+      expect(
+        notApiEscapes(zag.diagnostics).filter((diagnostic) => !(optsOut && diagnostic.code === "opted-out")),
+      ).toEqual([])
+      expect(zag.diagnostics.filter((diagnostic) => diagnostic.code === "api-escape").map((d) => d.message)).toEqual(
+        component === "collapsible" ? [`@zag-js/collapsible: api is spread into another value${escapeSuffix}`] : [],
+      )
 
       const original = reactCompileLenient(id, source)
       expect(original.errors.length).toBeGreaterThan(0)

@@ -140,6 +140,25 @@ test("never throws on opt-out warnings", () => {
   expect(result.diagnostics.map((diagnostic) => diagnostic.severity)).toEqual(["warning"])
 })
 
+test("reports an escaping api as an info diagnostic that never panics", () => {
+  const source = tabsApp.replace("return <div {...api.getRootProps()} />;", "return api;")
+  const result = transform(source, id, { panicThreshold: "all" })
+  expect(result.code).toContain("function useTabsMachine(")
+  const start = source.indexOf("api;")
+  expect(result.diagnostics).toEqual([
+    {
+      code: "api-escape",
+      severity: "info",
+      message:
+        "@zag-js/tabs: api is returned from Tabs, so it escapes and its prop getters stay behind the generated hook",
+      start,
+      end: start + 3,
+      line: 7,
+      column: 9,
+    },
+  ])
+})
+
 test("rejects an unknown panic threshold", () => {
   expect(() => transform(tabsApp, id, { panicThreshold: "sometimes" as "all" })).toThrow(
     expect.objectContaining({ code: "InvalidArg" }),

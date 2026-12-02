@@ -1,3 +1,4 @@
+mod escape;
 mod inline;
 mod shared;
 mod sourcemap;
@@ -20,6 +21,7 @@ use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::node::NodeId;
 use oxc_syntax::symbol::SymbolId;
 
+use self::escape::{ApiEscapes, Escape};
 use self::inline::{Inliner, import_kind};
 use self::shared::SharedHooks;
 pub use self::shared::{HOOK_MODULE_PREFIX, hook_module_id};
@@ -182,6 +184,7 @@ pub fn transform_with_options(
         scoping,
         nodes,
         bindings: &bindings,
+        source,
     };
     let opted_out = module_opts_out(program);
     let mut sites = Vec::new();
@@ -238,6 +241,7 @@ pub fn transform_with_options(
         });
         if let Some(name) = hook {
             edits.extend(site.edits(name, escaping.contains(&site.package)));
+            diagnostics.extend(site.api_escapes());
         }
     }
     if edits.is_empty() {
@@ -423,6 +427,7 @@ struct PairSite {
     api: String,
     escapes: bool,
     normalize: String,
+    api_escapes: Vec<Escape>,
 }
 
 enum PrimitiveSite {
@@ -431,6 +436,25 @@ enum PrimitiveSite {
 }
 
 impl Site {
+    fn api_escapes(&self) -> Vec<Diagnostic> {
+        let SiteKind::Pair(pair) = &self.kind else {
+            return Vec::new();
+        };
+        pair.api_escapes
+            .iter()
+            .map(|escape| {
+                Diagnostic::new(
+                    DiagnosticCode::ApiEscape,
+                    format!(
+                        "{}: {} {}, so it escapes and its prop getters stay behind the generated hook",
+                        self.package, escape.subject, escape.reason
+                    ),
+                    escape.span,
+                )
+            })
+            .collect()
+    }
+
     fn edits(&self, hook: &str, expose_service: bool) -> Vec<Edit> {
         match &self.kind {
             SiteKind::Pair(pair) => pair.edits(self.span, hook, expose_service),
@@ -499,6 +523,7 @@ struct SiteFinder<'s, 'a> {
     scoping: &'s Scoping,
     nodes: &'s AstNodes<'a>,
     bindings: &'s Bindings,
+    source: &'a str,
 }
 
 impl<'s, 'a> SiteFinder<'s, 'a> {
@@ -653,6 +678,12 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 api: self.fresh(&format!("{}Api", service.name)),
                 escapes: references.len() > 1,
                 normalize: normalize.name.to_string(),
+                api_escapes: ApiEscapes {
+                    scoping: self.scoping,
+                    nodes: self.nodes,
+                    source: self.source,
+                }
+                .of_connect(connect.node),
             }),
         })
     }

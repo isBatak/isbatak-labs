@@ -30,6 +30,16 @@ const bailoutApp = app(`let service = useMachine(tabs.machine, { id: "t" });
 
 const optedOutApp = `"use no zag";\n${tabsApp}`
 
+const escapingApp = `import * as tabs from "@zag-js/tabs";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function useTabsApi() {
+  const service = useMachine(tabs.machine, { id: "t", defaultValue: "a" });
+  const api = tabs.connect(service, normalizeProps);
+  return api;
+}
+`
+
 const entry = (source: string): Plugin => ({
   name: "entry",
   enforce: "pre",
@@ -44,6 +54,7 @@ const run = async (
   plugins: PluginOption[] = [],
 ) => {
   const warnings: string[] = []
+  const infos: string[] = []
   const output = (await build({
     configFile: false,
     mode: "production",
@@ -61,9 +72,11 @@ const run = async (
           !source.startsWith(".") &&
           !source.startsWith("zag:hook/") &&
           !bundled.some((name) => source.startsWith(name)),
-        onLog: (_level, log) => {
-          if (log.plugin === "zag-compiler")
-            warnings.push(`${log.loc?.file}:${log.loc?.line}:${log.loc?.column} ${log.message}`)
+        onLog: (level, log) => {
+          if (log.plugin !== "zag-compiler") return
+          const line = `${log.loc?.file}:${log.loc?.line}:${log.loc?.column} ${log.message}`
+          if (level === "info") infos.push(line)
+          else warnings.push(line)
         },
       },
     },
@@ -72,7 +85,7 @@ const run = async (
   expect(code.includes("// \\0zag:hook/")).toBe(
     options?.hookStrategy === "shared" && /function use\w+Machine(?:\$\d+)?\(/.test(code),
   )
-  return { code, warnings }
+  return { code, warnings, infos }
 }
 
 test("is a pre plugin named zag-compiler, followed by the React Compiler memo check", () => {
@@ -130,6 +143,22 @@ test.for(hookStrategies)(
     expect(warnings[0]).toContain("warning[opted-out]")
   },
 )
+
+test.for(hookStrategies)(
+  "logs api escapes as info without failing the build under hookStrategy %s",
+  async (hookStrategy) => {
+    const { code, warnings, infos } = await run(escapingApp, { panicThreshold: "all", hookStrategy })
+    expect(code).toContain("useTabsMachine")
+    expect(warnings).toEqual([])
+    expect(infos).toEqual([
+      `${id}:7:9 info[api-escape] @zag-js/tabs: api is returned from useTabsApi, so it escapes and its prop getters stay behind the generated hook`,
+    ])
+  },
+)
+
+test("logs no api escapes for a component that keeps api local", async () => {
+  expect((await run(tabsApp, { panicThreshold: "all" })).infos).toEqual([])
+})
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url))
 

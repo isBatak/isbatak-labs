@@ -733,7 +733,7 @@ literal-prop specialisation becomes part of the virtual module's key.
 - [x] Run `pnpm bench` and record "M3, strategy comparison" under Results: every metric for both strategies and both
       memo modes against the M2 baseline, plus where each one wins. Retry the blocked zag-rc size target under
       `"shared"` and tick it if zag-shared-rc gzip is no bigger than rc
-- [ ] Escape analysis for `api` in one component, with diagnostics on escape
+- [x] Escape analysis for `api` in one component, with diagnostics on escape
 - [ ] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
 - [ ] Literal-prop specialisation: fold guards, remove dead branches, events and handlers
 - [ ] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`

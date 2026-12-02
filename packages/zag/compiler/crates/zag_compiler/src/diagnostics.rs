@@ -5,6 +5,7 @@ use oxc_span::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Severity {
+    Info,
     Warning,
     Error,
     Critical,
@@ -13,6 +14,7 @@ pub enum Severity {
 impl Severity {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Info => "info",
             Self::Warning => "warning",
             Self::Error => "error",
             Self::Critical => "critical",
@@ -33,6 +35,7 @@ pub enum DiagnosticCode {
     UnsupportedConstruct,
     UnresolvedMachine,
     OptedOut,
+    ApiEscape,
     Invariant,
 }
 
@@ -44,12 +47,14 @@ impl DiagnosticCode {
             Self::UnsupportedConstruct => "unsupported-construct",
             Self::UnresolvedMachine => "unresolved-machine",
             Self::OptedOut => "opted-out",
+            Self::ApiEscape => "api-escape",
             Self::Invariant => "invariant",
         }
     }
 
     pub fn default_severity(self) -> Severity {
         match self {
+            Self::ApiEscape => Severity::Info,
             Self::OptedOut => Severity::Warning,
             Self::UnsupportedCoreVersion | Self::UnsupportedConstruct | Self::UnresolvedMachine => {
                 Severity::Error

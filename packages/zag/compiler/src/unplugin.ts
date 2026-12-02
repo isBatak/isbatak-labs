@@ -56,7 +56,7 @@ export const handledPackages = (root: string): string[] => [
 ]
 
 const panics = (severity: Severity, threshold: PanicThreshold): boolean => {
-  if (threshold === "all") return severity !== "warning"
+  if (threshold === "all") return severity === "error" || severity === "critical"
   if (threshold === "critical") return severity === "critical"
   return false
 }
@@ -84,6 +84,10 @@ export const memoisedByReactCompiler = (code: string, name: string): boolean => 
   if (!cache) return false
   const head = `function ${escapeRegExp(name)}\\([^)]*\\)\\s*\\{\\s*const \\$ = ${escapeRegExp(cache)}\\(\\d+\\);`
   return new RegExp(head).test(code)
+}
+
+interface InfoContext {
+  info?: (log: ReturnType<typeof message>) => void
 }
 
 interface ViteEnvironmentContext {
@@ -127,7 +131,9 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, true>(
         if (memo === "compiler" && result.hookFunctions.length > 0) generatedHooks.set(id, result.hookFunctions)
         const panic = result.diagnostics.find((diagnostic) => panics(diagnostic.severity, threshold))
         for (const diagnostic of result.diagnostics) {
-          if (diagnostic !== panic) this.warn(message(id, diagnostic))
+          if (diagnostic === panic) continue
+          if (diagnostic.severity !== "info") this.warn(message(id, diagnostic))
+          else if (!id.includes("/node_modules/")) (this as unknown as InfoContext).info?.(message(id, diagnostic))
         }
         if (panic) this.error(message(id, panic))
         if (result.map === undefined) return null

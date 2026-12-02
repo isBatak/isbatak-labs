@@ -1939,3 +1939,53 @@
   Probably dashboard script timing (tooltip delays, pointer intent); check if it repeats in the next bench run.
 - tabs-ark runtime/zag/shared render counts are 8449 this run (8424 in M2): the known tabs harness noise.
 - Next item: "Escape analysis for `api` in one component, with diagnostics on escape".
+
+## Iteration 56: escape analysis for `api` (done)
+
+- New core module crates/zag_compiler/src/transform/escape.rs (`ApiEscapes { scoping, nodes, source }.of_connect(
+  connect_node)`). SiteFinder now carries `source`, and every PairSite stores `api_escapes: Vec<Escape>` (span,
+  subject, reason), computed per site from the `x.connect(service, normalizeProps)` call node. Phase 2 (prop-getter
+  inlining) should read "api is local" as `pair.api_escapes.is_empty()`.
+- Rules. The connect result must be a `const` identifier binding; otherwise it escapes ("is destructured", "is bound
+  with let or var", or whatever the call's parent is: Ark's `return tabs.connect(...)` gives "the connect result is
+  returned from useTabs"; Ark's useMenu gives "stored in an object under api"). For a const `api`, each value
+  reference (type-only references skipped via `reference.is_value()`) is classified after walking up transparent
+  wrappers (parens, `as`, `satisfies`, `!`, `<T>x`, instantiation):
+  - local: the object of a static member expression (`api.x`, `api?.x`, `api.getXProps(...)`, `(api as T).x`,
+    `api!.x`), anywhere: JSX, handlers, effect callbacks, `useMemo` bodies, deps arrays of `api.value`. Passing a
+    member value on (`<Child value={api.value} onSelect={api.setValue} />`) is local; the api object does not escape.
+  - escape: `ReferenceFlags::is_member_write_target()` ("is mutated", covers `api.x = 1`, `delete api.x`, `++api.x`),
+    computed key, call argument (`passed to useFoo()`, also `api.getTriggerItemProps(subApi)` for nested menus), JSX
+    attribute (`passed to <Child> as api`; `value` on a tag ending in Provider or Context reads "provided through
+    context <X>"), JSX spread, JSX child, spread element, return / concise arrow body, alias, destructuring,
+    assignment, object property, array element (`listed in an array passed to useMemo()` for deps), anything else
+    "is used as a value".
+- OXC 0.152 notes: there is no `AstKind::Argument` (call arguments' parent is the CallExpression), no
+  SimpleAssignmentTarget kind, and an arrow's concise body expression has the ArrowFunctionExpression as its direct
+  parent (`ArrowFunctionBody` is an enum: `arrow.get_expression()`; there is no `expression` bool field anymore).
+  `AstNodes::ancestors(id)` starts at the parent, not the node itself.
+- Diagnostics: new `Severity::Info` (lowest; never panics under any threshold, in Rust, napi and the plugin's own
+  `panics`, which now only panics "all" on error/critical) and `DiagnosticCode::ApiEscape` ("api-escape"), one per
+  escaping reference, emitted only for sites that actually got a generated hook (opted-out or bailed sites report
+  none). Message: `<package>: <api|the connect result> <reason>, so it escapes and its prop getters stay behind the
+  generated hook`. napi/TS `Severity` gains "info".
+- Vite plugin: info diagnostics go to `this.info` (Vite 8 plugin context has it; unplugin's type does not, hence the
+  `InfoContext` cast), and only for ids outside node_modules, since library hooks (every Ark hook returns its api)
+  get Phase 2 through the manifest, not through user changes. Warnings and errors are unchanged.
+- Tests: Rust tests/escape.rs (local uses, 15 escape kinds, non-const bindings, one diagnostic per reference, no
+  escapes for opted-out sites; every case checked under both strategies and both memo modes). Existing tests now
+  assert the exact escapes instead of "no diagnostics": transform.rs (nested menus, Ark useTabs), react-compiler.test.ts
+  (`fixtureApiEscapes` per fixture, with Vite builds also counting fixtures they import; per Ark hook; collapsible's
+  `api` spread), vite.test.ts (`run` now splits `warnings` and `infos` by log level), apps/zag-bench variants.test.ts
+  (every zag variant logs the one dashboard-raw escape: `api` passed to `<OwnerItem>`).
+- Escapes in the current fixtures, useful for the Phase 2 items: combobox.tsx and select.tsx pass `api` to an `<Item>`
+  child, nested menu fixtures pass a child api to `getTriggerItemProps`, dashboard-raw passes the combobox api to
+  `<OwnerItem>`. Those components keep the Phase 1 hook; every other raw fixture keeps `api` local.
+- Generated code is unchanged by this item (every insta snapshot of hook and module output is untouched).
+- Flakes under the root `pnpm test` load, both in memo "compiler" browser projects, each in a different run: ark-menu
+  "checkbox and radio items fire their callbacks" (one duplicated onHighlightChange, once on the runtime side, once
+  on the compiled side; the iteration 50/52/53 family) and menu-nested "hovering a sibling closes the submenu and a
+  click outside closes every level" (focus after "force click Outside" was the trigger button instead of body; new).
+  The package's own full run passed 1981/1981, and both files passed 3/3 alone under all four browser projects
+  (164/164). If the menu-nested focus one recurs, capture the diff before assuming codegen.
+- Next item: "Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine".

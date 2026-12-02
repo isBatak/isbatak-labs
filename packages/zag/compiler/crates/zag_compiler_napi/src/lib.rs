@@ -43,7 +43,7 @@ pub struct JsHookModule {
 #[napi(object, js_name = "Diagnostic")]
 pub struct JsDiagnostic {
     pub code: String,
-    #[napi(ts_type = "\"warning\" | \"error\" | \"critical\"")]
+    #[napi(ts_type = "\"info\" | \"warning\" | \"error\" | \"critical\"")]
     pub severity: String,
     pub message: String,
     pub start: u32,
