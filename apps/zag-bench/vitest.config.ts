@@ -1,5 +1,5 @@
 import { defineConfig } from "vitest/config"
 
 export default defineConfig({
-  test: { globals: true, include: ["tests/**/*.test.ts"], testTimeout: 60_000 },
+  test: { globals: true, include: ["tests/**/*.test.{ts,tsx}"], testTimeout: 60_000 },
 })

@@ -266,7 +266,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 #### Benchmark
 
 - [x] `apps/zag-bench` Vite app with 4 build variants (runtime, RC only, zag only, zag + RC) selected by mode
-- [ ] Fixtures: tabs, popover and tooltip, each raw and Ark, plus unrelated parent re-renders
+- [x] Fixtures: tabs, popover and tooltip, each raw and Ark, plus unrelated parent re-renders
 - [ ] Playwright runner: mount and interaction scripts, scripting time, React Profiler commit durations, render counts,
       heap, N iterations per scenario
 - [ ] Vitest micro bench for pure transition cost, runtime vs compiled

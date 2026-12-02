@@ -1,19 +1,68 @@
-import { normalizeProps, useMachine } from "@zag-js/react"
-import * as tabs from "@zag-js/tabs"
+import { useState } from "react"
 
-export function App() {
-  const service = useMachine(tabs.machine, { id: "tabs", defaultValue: "a" })
-  const api = tabs.connect(service, normalizeProps)
+import { fixtures, isFixtureName, type FixtureName } from "./fixtures/index.ts"
+
+export const eventCounts: Record<string, number> = {}
+
+const recordEvent = (name: string) => {
+  eventCounts[name] = (eventCounts[name] ?? 0) + 1
+}
+
+interface ShellProps {
+  fixture: FixtureName
+  count: number
+}
+
+function Shell({ fixture, count }: ShellProps) {
+  const [renders, setRenders] = useState(0)
+  const Fixture = fixtures[fixture]
   return (
-    <div {...api.getRootProps()}>
-      <div {...api.getListProps()}>
-        <button {...api.getTriggerProps({ value: "a" })}>A</button>
-        <button {...api.getTriggerProps({ value: "b" })}>B</button>
-        <button {...api.getTriggerProps({ value: "c" })}>C</button>
-      </div>
-      <div {...api.getContentProps({ value: "a" })}>Panel A</div>
-      <div {...api.getContentProps({ value: "b" })}>Panel B</div>
-      <div {...api.getContentProps({ value: "c" })}>Panel C</div>
-    </div>
+    <main>
+      <header>
+        <button type="button" data-testid="rerender-parent" onClick={() => setRenders((value) => value + 1)}>
+          Re-render parent
+        </button>
+        <output data-testid="parent-renders">{renders}</output>
+      </header>
+      <Fixture count={count} onEvent={(name) => recordEvent(name)} />
+    </main>
   )
+}
+
+function Index() {
+  return (
+    <nav>
+      <h1>zag-bench fixtures</h1>
+      <ul>
+        <li>
+          <a href="?fixture=tabs-raw">tabs-raw</a>
+        </li>
+        <li>
+          <a href="?fixture=tabs-ark">tabs-ark</a>
+        </li>
+        <li>
+          <a href="?fixture=popover-raw">popover-raw</a>
+        </li>
+        <li>
+          <a href="?fixture=popover-ark">popover-ark</a>
+        </li>
+        <li>
+          <a href="?fixture=tooltip-raw">tooltip-raw</a>
+        </li>
+        <li>
+          <a href="?fixture=tooltip-ark">tooltip-ark</a>
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+export function App({ search }: { search: string }) {
+  const params = new URLSearchParams(search)
+  const fixture = params.get("fixture")
+  if (fixture === null) return <Index />
+  if (!isFixtureName(fixture)) throw new Error(`Unknown zag-bench fixture "${fixture}"`)
+  const count = Number(params.get("count") ?? "1")
+  if (!Number.isInteger(count) || count < 1) throw new Error(`Invalid zag-bench count "${params.get("count")}"`)
+  return <Shell fixture={fixture} count={count} />
 }

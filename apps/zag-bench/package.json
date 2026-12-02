@@ -10,8 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ark-ui/react": "catalog:",
+    "@zag-js/popover": "catalog:",
     "@zag-js/react": "catalog:",
     "@zag-js/tabs": "catalog:",
+    "@zag-js/tooltip": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

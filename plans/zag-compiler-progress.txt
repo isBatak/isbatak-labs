@@ -876,3 +876,30 @@
 - First sizes (raw tabs only, default minified build): runtime 244K, rc 244K, zag 232K, zag-rc 236K (raw JS,
   not gzip; the bundle-size item measures gzip properly).
 - README `## Map` has an `apps/zag-bench` line.
+
+## Iteration 28: zag-bench fixtures for tabs, popover and tooltip, raw and Ark (done)
+
+- No compiler change was needed. apps/zag-bench/src/fixtures has tabs-raw/-ark, popover-raw/-ark and
+  tooltip-raw/-ark; `fixtures/index.ts` maps the names to components (`FixtureProps = { count, onEvent }`). Each
+  fixture renders `count` instances (`Array.from({ length: count })`): tabs with 4 triggers (one disabled) + indicator
+  + 4 panels; popover with trigger + indicator, portalled positioner/arrow/content (title, description, input, close);
+  tooltips as "Row n" triggers in a flex row after an "Outside" button. Raw instances take ids from `useId()`, Ark
+  ones from Ark's own useId. Callbacks go to `onEvent("tabs.onValueChange")` etc.
+- Selection: `?fixture=<name>&count=<n>` (count defaults to 1); no `fixture` param renders a link index; an unknown
+  fixture or a bad count throws. `App` takes `search` as a prop so it can be rendered in Node tests.
+- Unrelated parent re-renders: `Shell` holds a `renders` counter bumped by `[data-testid=rerender-parent]` and passes
+  an inline `onEvent` arrow to the fixture, so without React Compiler every click re-renders every instance with a new
+  callback identity; with RC the arrow is memoised. `[data-testid=parent-renders]` shows the counter.
+- `window.zagBench.eventCounts` (set in main.tsx) counts fired callbacks by name, for the runner to check that a
+  scenario really interacted (and that variants agree).
+- Tests: tests/app.test.tsx (renderToString each fixture with count=3; index; errors; vitest include is now
+  `tests/**/*.test.{ts,tsx}`). tests/variants.test.ts now asserts, per zag variant, two `use<Tabs|Popover|Tooltip>Machine`
+  functions (raw and Ark each get their own copy; rolldown renames the second to `$1`), `usePresenceMachine`, and
+  exactly one `= createStore(` (one shared tooltip store) in every variant.
+- Smoke-checked dist/<variant> with Playwright (throwaway script, not committed): every fixture in every variant
+  mounts with no page or console errors, and clicking a tab + ArrowRight, opening a popover, hovering a tooltip 600ms
+  and then clicking rerender-parent gives the same eventCounts and open/selected counts in all 4 variants.
+  Note for the runner: clicking rerender-parent while a popover is open is an outside click; it closes the popover.
+- For the Playwright runner: serve each dist/<variant> (vite preview or a tiny static server), assert
+  `document.documentElement.dataset.variant`, and wrap the fixture in a React `<Profiler>` for commit durations (not
+  added yet; add it in Shell so all fixtures get it). Tooltip open delay is 400ms (real timers there).

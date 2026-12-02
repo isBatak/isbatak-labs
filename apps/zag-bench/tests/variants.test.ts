@@ -37,8 +37,13 @@ test.each(variants)("builds the %s variant with the matching compilers", async (
   const { code, diagnostics } = await buildVariant(variant)
   expect(diagnostics).toEqual([])
   expect(code).toContain(`dataset.variant = ${JSON.stringify(variant)}`)
-  expect(/function useTabsMachine\(/.test(code)).toBe(expected[variant].zag)
+  for (const machine of ["Tabs", "Popover", "Tooltip"]) {
+    const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []
+    expect(hooks.length, `use${machine}Machine for the raw and Ark fixtures`).toBe(expected[variant].zag ? 2 : 0)
+  }
+  expect(/function usePresenceMachine\(/.test(code)).toBe(expected[variant].zag)
   expect(/function useMachine\(/.test(code)).toBe(!expected[variant].zag)
+  expect(code.match(/= createStore\(/g), "one shared tooltip store").toHaveLength(1)
   expect(code.includes("import_compiler_runtime.c)(")).toBe(expected[variant].reactCompiler)
 })
 

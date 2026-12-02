@@ -35,7 +35,7 @@ A widget with its own machine spans three packages under one name: Caliper is `z
 - `apps/compositions`: per-framework demos for the design system and the Ark and Zag packages, rendered in the www docs.
 - `apps/promos`: Remotion promo videos, one folder per promo in `src/`.
 - `apps/zag-bench`: benchmark for the Zag compiler (`packages/zag/compiler`); `pnpm build` builds the `runtime`, `rc`,
-  `zag` and `zag-rc` variants into `dist/<variant>`.
+  `zag` and `zag-rc` variants into `dist/<variant>`; `?fixture=<name>&count=<n>` picks a fixture from `src/fixtures`.
 - `apps/storybook-<framework>`: one Storybook per framework; `apps/storybook` combines them.
 
 ### Agent tooling
