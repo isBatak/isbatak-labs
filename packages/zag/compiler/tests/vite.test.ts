@@ -420,6 +420,78 @@ test("shares one tooltip store and focus-visible state between compiled and runt
   }
 })
 
+const checkboxApp = `import * as checkbox from "@zag-js/checkbox";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function Checkbox() {
+  const service = useMachine(checkbox.machine, { id: "c" });
+  const api = checkbox.connect(service, normalizeProps);
+  return (
+    <label {...api.getRootProps()}>
+      <div {...api.getControlProps()} />
+      <span {...api.getLabelProps()}>Label</span>
+      <input {...api.getHiddenInputProps()} />
+    </label>
+  );
+}
+`
+
+test("compiles a raw checkbox call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(checkboxApp, { panicThreshold: "all" }, ["@zag-js/checkbox"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useCheckboxMachine(")
+  expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
+})
+
+const arkCheckboxApp = `import { Checkbox } from "@ark-ui/react/checkbox";
+
+export function App() {
+  return (
+    <Checkbox.Root>
+      <Checkbox.Control>
+        <Checkbox.Indicator>✓</Checkbox.Indicator>
+      </Checkbox.Control>
+      <Checkbox.Label>Label</Checkbox.Label>
+      <Checkbox.HiddenInput />
+    </Checkbox.Root>
+  );
+}
+`
+
+test("compiles Ark's useCheckbox in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkCheckboxApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useCheckboxMachine(")
+  expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
+  expect(code.match(/var listenerMap = /g)).toHaveLength(1)
+})
+
+test("shares one @zag-js/focus-visible instance between compiled and pre-bundled checkbox code on the dev server", async () => {
+  const server = await createServer({
+    configFile: false,
+    root: packageRoot,
+    logLevel: "silent",
+    oxc: { jsx: { runtime: "automatic" } },
+    plugins: [entry(checkboxApp), zagCompiler({ panicThreshold: "all" })],
+    server: { middlewareMode: true, ws: false },
+    optimizeDeps: { noDiscovery: true, include: ["@zag-js/checkbox"] },
+  })
+  try {
+    const focusVisible = (code: string | undefined) =>
+      code?.match(/"([^"]*\/@zag-js\/focus-visible\/dist\/index\.mjs[^"]*)"/)?.[1]
+    const compiled = await server.transformRequest(id)
+    expect(compiled?.code).toContain("function useCheckboxMachine(")
+    const runtimeUrl = compiled?.code.match(/"(\/node_modules\/\.vite\/deps\/@zag-js_checkbox\.js[^"]*)"/)?.[1]
+    expect(runtimeUrl).toBeDefined()
+    const runtime = await server.transformRequest(runtimeUrl!)
+    expect(runtime?.code).not.toContain("listenerMap")
+    expect(focusVisible(runtime?.code)).toMatch(/^\/@fs\//)
+    expect(focusVisible(runtime?.code)).toBe(focusVisible(compiled?.code))
+  } finally {
+    await server.close()
+  }
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

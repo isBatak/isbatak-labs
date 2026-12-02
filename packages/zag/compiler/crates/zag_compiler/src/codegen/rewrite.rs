@@ -56,6 +56,7 @@ pub struct BindableNames {
     pub reference: String,
     pub setter: String,
     pub hash: String,
+    pub initial: String,
 }
 
 #[derive(Debug, Clone)]
@@ -82,6 +83,7 @@ pub struct Targets {
     pub flush_sync: String,
     pub normalize: String,
     pub computed: HashMap<String, ComputedName>,
+    pub set_context: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,6 +99,8 @@ pub struct Rewrite {
     pub module_refs: Vec<(Span, SymbolId)>,
     pub hashes: Vec<(Span, String)>,
     pub computed: Vec<(Span, String)>,
+    pub initials: Vec<(Span, String)>,
+    pub dynamic_sets: Vec<Span>,
 }
 
 impl Rewrite {
@@ -355,6 +359,33 @@ impl<'s> Rewriter<'s> {
                         Phase::Event => format!("{}.current", names.reference),
                     };
                     self.edit(call.span.start, call.span.end, text);
+                }
+                true
+            }
+            (Param::Context, "set")
+                if !matches!(call.arguments.first(), Some(Argument::StringLiteral(_))) =>
+            {
+                match call.arguments.as_slice() {
+                    [key, value] if !key.is_spread() && !value.is_spread() => {
+                        let set_context = self.targets.set_context.clone();
+                        self.edit(call.span.start, key.span().start, format!("{set_context}("));
+                        self.out.dynamic_sets.push(call.span);
+                        self.visit_argument(key);
+                        self.visit_argument(value);
+                    }
+                    _ => self.unsupported("context.set() without a key and a value", call.span),
+                }
+                true
+            }
+            (Param::Context, "initial") => {
+                if call.arguments.len() == 1
+                    && let Some(key) = self.single_key(call, "context.initial()")
+                    && let Some(names) = self.bindable(&key, call.span)
+                {
+                    self.edit(call.span.start, call.span.end, names.initial);
+                    self.out.initials.push((call.span, key));
+                } else if call.arguments.len() != 1 {
+                    self.unsupported("context.initial() without exactly one key", call.span);
                 }
                 true
             }

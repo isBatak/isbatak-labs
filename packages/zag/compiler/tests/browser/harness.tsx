@@ -57,7 +57,12 @@ const serializeElement = (element: Element, depth: number): string => {
   const attributes = Array.from(element.attributes)
     .map((attribute) => `${attribute.name}="${attribute.value}"`)
     .sort()
-  if (element instanceof HTMLInputElement) attributes.push(`.value="${element.value}"`, `.checked=${element.checked}`)
+  if (element instanceof HTMLInputElement)
+    attributes.push(
+      `.value="${element.value}"`,
+      `.checked=${element.checked}`,
+      `.indeterminate=${element.indeterminate}`,
+    )
   const open = [element.localName, ...attributes].join(" ")
   const children = Array.from(element.childNodes).flatMap((child) => {
     if (child instanceof Element) return [serializeElement(child, depth + 1)]

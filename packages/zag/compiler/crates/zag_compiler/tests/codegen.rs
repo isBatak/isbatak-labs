@@ -548,3 +548,8 @@ fn reports_computed_reading_the_event_during_render() {
 fn generates_collapsible_hook() {
     insta::assert_snapshot!(generate("@zag-js/collapsible"));
 }
+
+#[test]
+fn generates_checkbox_hook() {
+    insta::assert_snapshot!(generate("@zag-js/checkbox"));
+}

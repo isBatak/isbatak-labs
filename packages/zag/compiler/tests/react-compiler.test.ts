@@ -46,6 +46,8 @@ test("finds the differential fixtures that use Zag", () => {
   expect(fixtures.map((fixture) => fixture.name)).toEqual([
     "accordion-controlled.tsx",
     "accordion.tsx",
+    "checkbox-controlled.tsx",
+    "checkbox.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
     "tabs-controlled.tsx",
@@ -206,6 +208,21 @@ test("Ark's useAccordion compiles with no React Compiler bailouts and memoises b
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
   const useAccordion = result.code.slice(result.code.indexOf("var useAccordion = "))
   expect(useAccordion.slice(0, useAccordion.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
+test("Ark's useCheckbox compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("checkbox", "use-checkbox.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useCheckboxMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useCheckboxMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useCheckbox = result.code.slice(result.code.indexOf("var useCheckbox = "))
+  expect(useCheckbox.slice(0, useCheckbox.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
 const reactCompileLenient = (id: string, code: string) => {

@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { copyFileSync } from "node:fs"
+import { copyFileSync, rmSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
@@ -21,5 +21,6 @@ const library = libraryNames[process.platform]
 if (!library) throw new Error(`Unsupported platform: ${process.platform}`)
 
 const output = `zag-compiler.${process.platform}-${process.arch}.node`
+rmSync(`${root}${output}`, { force: true })
 copyFileSync(`${root}target/${profile}/${library}`, `${root}${output}`)
 console.log(`Wrote ${output}`)

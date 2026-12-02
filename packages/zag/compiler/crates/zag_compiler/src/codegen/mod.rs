@@ -258,6 +258,7 @@ struct HookNames {
     tag: String,
     token: String,
     normalize: String,
+    set_context: String,
     react: ReactNames,
 }
 
@@ -447,6 +448,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             tag: names.fresh("tag"),
             token: names.fresh("token"),
             normalize: names.fresh("normalize"),
+            set_context: names.fresh("setContextKey"),
         };
 
         let bindables: Vec<(String, BindableLocal)> = ir
@@ -463,6 +465,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                             reference: names.fresh(&format!("context{base}Ref")),
                             setter: names.fresh(&format!("setContext{base}")),
                             hash: names.fresh(&format!("context{base}Hash")),
+                            initial: names.fresh(&format!("context{base}Initial")),
                         },
                         state: names.fresh(&format!("context{base}State")),
                         set_state: names.fresh(&format!("setContext{base}State")),
@@ -537,6 +540,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             flush_sync: n.react.flush_sync.clone(),
             normalize: n.normalize.clone(),
             computed: computed.clone(),
+            set_context: n.set_context.clone(),
         };
         let rewrite = |phase| {
             let mut rewriter = Rewriter::new(scoping, &params, &targets, phase);
@@ -960,9 +964,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                         None => local.prop.clone(),
                     };
                     let _ = writeln!(hook, "const {} = {value_text};", local.prop);
+                    let initial = self.initial_state(&mut hook, &bindable.key, local, initial);
                     let _ = writeln!(
                         hook,
-                        "const [{}, {}] = {use_state}(() => {initial});",
+                        "const [{}, {}] = {use_state}({initial});",
                         local.state, local.set_state
                     );
                     let _ = writeln!(
@@ -973,9 +978,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 }
                 None => {
                     let initial = default.unwrap_or_else(|| "undefined".to_string());
+                    let initial = self.initial_state(&mut hook, &bindable.key, local, initial);
                     let _ = writeln!(
                         hook,
-                        "const [{}, {}] = {use_state}(() => {initial});",
+                        "const [{}, {}] = {use_state}({initial});",
                         local.names.value, local.set_state
                     );
                 }
@@ -1112,6 +1118,28 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             send = self.n.send
         );
         hook.push_str(&setters);
+        if self.uses_dynamic_set() {
+            let cases: String = bindables
+                .iter()
+                .filter_map(|bindable| {
+                    self.bindables
+                        .iter()
+                        .find(|(key, _)| *key == bindable.key)
+                        .map(|(key, local)| {
+                            format!(
+                                "case {}: {}({n_value}); break;\n",
+                                js_string(key),
+                                local.names.setter
+                            )
+                        })
+                })
+                .collect();
+            let _ = writeln!(
+                hook,
+                "const {} = ({n_key}, {n_value}) => {{\nswitch ({n_key}) {{\n{cases}}}\n}};",
+                self.n.set_context
+            );
+        }
         let mut hashed: Vec<String> = self
             .render
             .hashes
@@ -1695,6 +1723,39 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             sends: Vec::new(),
             timers: Vec::new(),
         }
+    }
+
+    fn reads_initial(&self, key: &str) -> bool {
+        self.render
+            .initials
+            .iter()
+            .chain(self.event.initials.iter())
+            .chain(self.connect_rewrite.initials.iter())
+            .any(|(_, read)| read == key)
+    }
+
+    fn uses_dynamic_set(&self) -> bool {
+        !self.render.dynamic_sets.is_empty()
+            || !self.event.dynamic_sets.is_empty()
+            || !self.connect_rewrite.dynamic_sets.is_empty()
+    }
+
+    fn initial_state(
+        &self,
+        hook: &mut String,
+        key: &str,
+        local: &BindableLocal,
+        initial: String,
+    ) -> String {
+        if !self.reads_initial(key) {
+            return format!("() => {initial}");
+        }
+        let _ = writeln!(
+            hook,
+            "const [{}] = {}(() => {initial});",
+            local.names.initial, self.n.react.use_state
+        );
+        local.names.initial.clone()
     }
 
     fn in_spliced(&self, span: Span) -> bool {

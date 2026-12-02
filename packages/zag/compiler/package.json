@@ -45,6 +45,7 @@
     "@vitejs/plugin-react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "@zag-js/accordion": "catalog:",
+    "@zag-js/checkbox": "catalog:",
     "@zag-js/collapsible": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/popover": "catalog:",

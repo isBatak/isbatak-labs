@@ -83,8 +83,9 @@ export default defineConfig({
             "@zag-js/popover",
             "@zag-js/accordion",
             "@zag-js/collapsible",
+            "@zag-js/checkbox",
           ],
-          exclude: ["@ark-ui/react", "@zag-js/tooltip"],
+          exclude: ["@ark-ui/react", "@zag-js/tooltip", "@zag-js/focus-visible"],
         },
         test: {
           name: "browser",

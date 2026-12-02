@@ -1046,3 +1046,39 @@
   to be enabled, so click them with `{ force: true }` (clickDisabled step). Zag fires `onFocusChange {value:null}` on
   blur before the next trigger's focus (TRIGGER.BLUR → idle), also when force-clicking a disabled trigger.
 - Shell gotcha: zsh does not word-split `$FILES`; pass file lists to oxlint/oxfmt through xargs.
+
+## Iteration 34: checkbox (done)
+
+- Two compiler gaps, both in the rewriter (codegen/rewrite.rs) plus emission in codegen/mod.rs:
+  - `context.initial("k")`: @zag-js/react's bindable returns `initial`, the first-render `value ?? defaultValue`
+    captured by `useState`. Each bindable has a new `BindableNames.initial` (`contextXInitial`). When any rewrite
+    (render, event or connect) records a read in `Rewrite.initials`, the bindable emits
+    `const [contextXInitial] = useState(() => prop ?? default)` and its state starts from it
+    (`useState(contextXInitial)`); otherwise output is unchanged. Checkbox uses it in trackFormControl's onFormReset.
+  - `context.set(key, value)` with a non-literal key (checkbox's `setContext` action loops over `event.context`):
+    rewritten to `setContextKey(key, value)`, a generated `switch` over every bindable's setter, emitted after the
+    setters only when `Rewrite.dynamic_sets` is non-empty. Unknown keys do nothing (the runtime throws a TypeError on
+    `contextRef.current[key].set`); no machine relies on that.
+  - Gotcha: `self.spliced` is empty while bindables are emitted (functions are spliced later), so `in_spliced` can't
+    filter these "used?" checks at that point. Same as `hashes`: any rewrite hit counts.
+  - HookNames are allocated before machine implementations, so a hook-level name steals the plain name from a machine
+    action of the same name (it becomes `setContext2`). Hence the dispatcher is `setContextKey`.
+- Ark's useCheckbox compiled with no further change (checkbox group context and field context are plain hooks around
+  the pair). Ark Checkbox.Group is not a machine (`useCheckboxGroup` is useControllableState).
+- focus-visible is now pinned by a test: vite.test.ts dev-server test pre-bundles @zag-js/checkbox and asserts the
+  deps chunk imports /@fs/.../focus-visible/dist/index.mjs (no `listenerMap` copy) and the compiled hook imports the
+  same URL. Ark build test asserts one `var listenerMap = `. Browser project: @zag-js/checkbox in optimizeDeps.include,
+  @zag-js/focus-visible in exclude (like the real plugin's sharedPackages).
+- Harness: input serialisation now includes `.indeterminate`, so syncInputElement is compared too.
+- Tests: snapshot codegen__generates_checkbox_hook; vite.test.ts raw + Ark builds under "all" and the dev-server test;
+  react-compiler.test.ts pins checkbox(-controlled).tsx and checks Ark's use-checkbox.js strictly (both hooks `_c(`);
+  catalog test. Browser: checkbox.test.tsx (12) and ark-checkbox.test.tsx (15, incl. Checkbox.Group with
+  maxSelectedValues and disabled) all matched the runtime on the first run. Callback order pinned: a label click logs
+  the form `change` event before `onCheckedChange` (state updates go through send's microtask).
+- Fixture gotchas: the hidden input is labelled via aria-labelledby; click the label text (`getByText("Accept")`), and
+  force-click it when disabled. Form `onChange` target typing: read `event.nativeEvent.target` with an instanceof
+  check (strict TS rejects casting a form target to HTMLInputElement).
+- Root `pnpm test` gotcha, now fixed: `build:native` copied over the existing `.node` file in place, and macOS then
+  SIGKILLs (exit 137, "Killed: 9") any process that loads it, because the code-signature cache still holds the old
+  inode. It killed vitest in both zag-compiler and zag-bench. scripts/build-native.ts now `rmSync`s the old file before
+  copying. If you see exit 137 loading the binary, that's the cause.

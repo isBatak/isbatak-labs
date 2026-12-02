@@ -366,7 +366,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 Each machine item covers IR and codegen gaps, an insta snapshot, and differential tests for both raw and Ark.
 
 - [x] accordion
-- [ ] checkbox
+- [x] checkbox
 - [ ] switch
 - [ ] toggle-group
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
