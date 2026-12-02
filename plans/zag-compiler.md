@@ -369,6 +369,17 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] checkbox
 - [x] switch
 - [x] toggle-group
+- [ ] Fix the two codegen regressions from the M1 results before more machines use the same codegen. Measure the cause
+      before changing anything.
+  - Tabs micro transition is 25% slower compiled (p50 0.092 → 0.115 ms). Suspects: `flushSync` in the focused-value
+    setter, setters and actions recreated every render, and the `useMemo` scope keyed on `userProps` identity.
+  - zag-rc is 7.7 kB gzip bigger than rc alone, because of React Compiler memo caches over the generated hooks.
+  - Done when:
+    - the compiled micro transition is no slower than the runtime for every machine compiled so far;
+    - zag-rc gzip is no bigger than rc;
+    - no browser metric is worse than the first run;
+    - every differential and React Compiler test still passes.
+  - Re-run `pnpm bench` and add the numbers under Results as a second run.
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [ ] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)
