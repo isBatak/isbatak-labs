@@ -163,6 +163,84 @@ Modelled on the React Compiler playground.
 - Turbopack and Next.js integration.
 - Solid, Vue, Svelte, Preact and Lit adapters.
 
+## Results
+
+### M1, first run (2026-12-02)
+
+`pnpm bench` defaults: 10 iterations, 20 instances per fixture, 10 interaction rounds. Apple M5, macOS 25.5, Node 26.3,
+Chromium 158. Full output in `apps/zag-bench/results/` (gitignored). Browser cells are the median with the 95% CI of the
+median in brackets; heap is MB of JS heap used after a forced GC.
+
+Bundle size, gzip, all fixtures in one bundle:
+
+| Variant | JS raw   | JS gzip  |
+| ------- | -------- | -------- |
+| runtime | 373.9 kB | 114.8 kB |
+| rc      | 378.8 kB | 116.7 kB |
+| zag     | 398.8 kB | 112.7 kB |
+| zag-rc  | 418.9 kB | 124.4 kB |
+
+Interaction scripting time, ms:
+
+| Fixture     | runtime             | rc                  | zag                 | zag-rc              |
+| ----------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| tabs-raw    | 41.7 [40.4–44.3]    | 34.0 [27.1–38.3]    | 38.1 [33.1–44.1]    | 31.5 [28.6–36.7]    |
+| tabs-ark    | 87.8 [86.1–89.8]    | 56.7 [55.5–58.3]    | 74.0 [73.1–76.4]    | 51.6 [48.1–52.4]    |
+| popover-raw | 35.0 [31.3–38.1]    | 25.4 [23.1–27.2]    | 32.6 [30.7–35.8]    | 23.8 [20.5–26.3]    |
+| popover-ark | 53.2 [49.9–56.4]    | 36.6 [25.6–40.2]    | 51.5 [49.2–52.7]    | 35.9 [32.6–39.5]    |
+| tooltip-raw | 116.8 [110.6–123.8] | 102.1 [99.5–106.8]  | 105.5 [91.5–108.2]  | 92.7 [86.2–95.3]    |
+| tooltip-ark | 181.2 [172.1–187.9] | 144.7 [140.2–148.8] | 163.8 [156.4–167.0] | 133.6 [127.0–137.5] |
+
+Interaction React commit time (Profiler `actualDuration` sum), ms:
+
+| Fixture     | runtime          | rc               | zag              | zag-rc           |
+| ----------- | ---------------- | ---------------- | ---------------- | ---------------- |
+| tabs-raw    | 10.2 [9.3–11.9]  | 4.8 [2.7–5.4]    | 7.1 [6.3–8.0]    | 3.7 [2.8–4.3]    |
+| tabs-ark    | 39.0 [37.4–40.9] | 18.3 [17.3–19.2] | 29.0 [28.3–30.5] | 15.2 [13.1–16.2] |
+| popover-raw | 11.0 [9.0–11.5]  | 3.1 [2.8–3.6]    | 8.4 [6.8–9.3]    | 2.4 [2.3–2.9]    |
+| popover-ark | 20.2 [19.5–22.6] | 8.8 [6.5–9.4]    | 18.9 [17.3–19.5] | 7.9 [6.8–8.9]    |
+| tooltip-raw | 21.6 [20.5–23.1] | 10.7 [9.5–11.3]  | 16.4 [13.0–16.8] | 6.8 [5.8–7.4]    |
+| tooltip-ark | 55.2 [53.0–58.2] | 28.9 [27.3–31.3] | 43.8 [39.7–45.9] | 25.1 [24.0–26.1] |
+
+Mount scripting time, ms, and heap after interaction, MB:
+
+| Fixture     | mount runtime | mount zag | mount zag-rc | heap runtime | heap rc | heap zag | heap zag-rc |
+| ----------- | ------------- | --------- | ------------ | ------------ | ------- | -------- | ----------- |
+| tabs-raw    | 17.8          | 16.1      | 16.7         | 4.01         | 3.91    | 3.70     | 3.67        |
+| tabs-ark    | 25.5          | 23.0      | 23.1         | 5.94         | 5.73    | 5.14     | 5.06        |
+| popover-raw | 14.6          | 14.1      | 14.5         | 4.00         | 3.73    | 3.74     | 3.57        |
+| popover-ark | 18.4          | 17.2      | 17.2         | 4.91         | 4.54    | 4.54     | 4.23        |
+| tooltip-raw | 14.0          | 13.2      | 13.7         | 4.25         | 4.07    | 3.99     | 3.84        |
+| tooltip-ark | 16.7          | 15.6      | 15.9         | 5.00         | 4.71    | 4.61     | 4.38        |
+
+Render counts per interaction run (untimed pass; mount counts are equal in every variant):
+
+| Fixture     | runtime | rc   | zag  | zag-rc |
+| ----------- | ------- | ---- | ---- | ------ |
+| tabs-raw    | 311     | 100  | 310  | 100    |
+| tabs-ark    | 8424    | 3014 | 8449 | 3014   |
+| popover-raw | 480     | 70   | 480  | 70     |
+| popover-ark | 4860    | 1050 | 4860 | 1050   |
+| tooltip-raw | 260     | 50   | 260  | 50     |
+| tooltip-ark | 3580    | 970  | 3580 | 970    |
+
+Micro suite (jsdom, production React), one transition, runtime → compiled: p50 latency tabs 0.092 → 0.115 ms, popover
+0.063 → 0.063 ms, tooltip 0.188 → 0.124 ms; mean throughput tabs 10580 → 8546 ops/s, popover 22537 → 22997, tooltip
+17540 → 18483.
+
+Takeaways for M2 and M3:
+
+- zag alone beats runtime everywhere in the browser: interaction scripting −3% to −16%, commit time −6% to −30%, mount
+  −3% to −10%, heap −6% to −14%. zag-rc is the fastest variant in every fixture, 7% to 9% below rc on interaction
+  scripting for tabs and tooltip, and within the CI of rc on popover.
+- Render counts don't move with zag alone (Phase 1 keeps the `api` shape and re-renders), so the wins are per-render
+  cost. tabs-ark with zag renders 25 more times than runtime (8449 vs 8424) while tabs-raw renders one fewer; find out
+  which components and why in M3.
+- zag-rc is 7.7 kB gzip bigger than rc and 11.6 kB bigger than zag: React Compiler's memo caches over the large
+  generated hooks. zag alone is 2.1 kB smaller than runtime.
+- The tabs micro transition is 25% slower compiled. Suspects: `flushSync` in the focused-value setter, setters and
+  actions recreated every render, the `useMemo` scope keyed on `userProps` identity.
+
 ## Checks
 
 Run these after every todo item, and fix everything they report before ticking the item.
@@ -272,7 +350,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] Vitest micro bench for pure transition cost, runtime vs compiled
 - [x] Gzip bundle size per variant; `pnpm bench` writes JSON plus a static HTML report (median, p95, confidence
       intervals, charts)
-- [ ] Run `pnpm bench` and record the first numbers in this file
+- [x] Run `pnpm bench` and record the first numbers in this file
 
 #### Playground
 

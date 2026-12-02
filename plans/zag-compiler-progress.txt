@@ -993,3 +993,18 @@
 - First smoke sizes (gzip, all fixtures): runtime 112.1 kB, rc 113.9, zag 110.1, zag-rc 121.4. zag-rc is ~11 kB
   bigger than zag: React Compiler's memo caches on our larger generated hooks. Worth a look in M3. The next item runs
   the full `pnpm bench` and records numbers in plans/zag-compiler.md.
+
+## Iteration 32: first full `pnpm bench` run (done)
+
+- No code change. Ran `pnpm build:native` first, then `pnpm bench` in apps/zag-bench with the defaults (10 iterations,
+  count 20, rounds 10). It takes ~19 minutes wall time on an M5 (the tooltip 400ms real delays dominate), so run it in
+  the background with a timeout of at least 30 minutes; a 10-minute tool timeout kills it around iteration 4.
+- Numbers are in the new `## Results` section of plans/zag-compiler.md (outside Decisions). Later bench items should add
+  a sibling `### M2 ...`/`### M3 ...` subsection with the same tables so runs compare row by row.
+- To pull the tables out of results/bench.json, read `report.browser` (fixture/phase/variant/metric → summary with
+  median, p95, ci95), `report.renderCounts`, `report.micro` and `report.bundles`. The micro `ci95` is tinybench mean ±
+  moe, not a CI of the median; tooltip runtime p50 (0.188ms) sits far above its mean (~0.12ms), so that distribution is
+  bimodal and p50 is noisy there.
+- Findings worth M3 work: zag alone beats runtime on every browser metric but leaves render counts unchanged; tabs-ark
+  with zag renders 25 more times than runtime per interaction run (8449 vs 8424) while tabs-raw renders one fewer;
+  zag-rc is 7.7 kB gzip over rc; the tabs micro transition is still ~25% slower compiled.
