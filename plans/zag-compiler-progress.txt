@@ -1100,3 +1100,32 @@
   ark-switch.test.tsx (12) all matched the runtime on the first run.
 - Fixture naming: `import * as switch` is a reserved word; the fixtures use `zagSwitch` like Ark does.
 - Next item: toggle-group.
+
+## Iteration 36: toggle-group (done)
+
+- No compiler change was needed. `@zag-js/toggle-group` uses machine-level `entry` (checkIfWithinToolbar) and
+  machine-level `effects` (trackItemMutations, an `observeChildren` MutationObserver on the root that sends
+  ITEMS.CHANGE when an item's `disabled`/`data-disabled` changes). Both land in the init layout effect's microtask, in
+  that order, like the runtime. `computed("currentLoopFocus")` is read only inside actions (Event phase), so no
+  render computed is emitted. The connect's own `setValue(value2)` method and the machine action `setValue` don't
+  clash: the method is an object property.
+- Behaviour worth knowing for fixtures: the root has tabIndex 0 until the first focus (`hasInteracted`); Tab into it
+  sends ROOT.FOCUS, which focuses the first enabled item in a raf. When every item becomes disabled, the mutation
+  observer's ITEMS.CHANGE (syncHasInteracted) resets hasInteracted/focusedValue, so the root becomes a tab stop again.
+  Inside `[role=toolbar]` the root has no tabIndex and Home/End are ignored (isWithinToolbar also turns loopFocus off).
+- Ark's useToggleGroup (env, locale, useId) compiled unchanged and has no module state, so nothing joins
+  `sharedPackages`. Ark ToggleGroup has no nested machine (Item is a plain context reader).
+- Tests: snapshot codegen__generates_toggle_group_hook; vite.test.ts raw + Ark builds under "all";
+  react-compiler.test.ts pins toggle-group(-controlled).tsx and checks Ark's use-toggle-group.js strictly; catalog
+  test; @zag-js/toggle-group in the browser project's optimizeDeps.include and the package's devDependencies.
+  Browser: toggle-group.test.tsx (12) and ark-toggle-group.test.tsx (10) matched the runtime on the first run
+  (single/multiple/deselectable, roving focus with arrows/Home/End and loop, vertical, rtl, rovingFocus false, toolbar,
+  mutation-observer reset, disabled group, controlled follow/ignore).
+- Check step lists actually move focus: expectParity passes trivially when keys go to `body`. A throwaway probe that
+  asserts `snapshots.map(s => s.focus)` against a dummy value prints the focus trail in the diff (console.log from
+  browser tests does not show up). With the raw fixture, Clear → Tab lands on "Disable items", the second Tab enters
+  the group.
+- Lockfile gotcha: `pnpm add` in this worktree also rewrote unrelated `@pandacss/*` peer suffixes (dropping
+  `@emnapi/*`). I reverted the lockfile and kept only the two toggle-group entries (catalog + importer);
+  `pnpm install --frozen-lockfile` accepts it.
+- Next item: dialog.

@@ -85,6 +85,7 @@ export default defineConfig({
             "@zag-js/collapsible",
             "@zag-js/checkbox",
             "@zag-js/switch",
+            "@zag-js/toggle-group",
           ],
           exclude: ["@ark-ui/react", "@zag-js/tooltip", "@zag-js/focus-visible"],
         },

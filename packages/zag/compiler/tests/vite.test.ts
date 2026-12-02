@@ -540,6 +540,47 @@ test("compiles Ark's useSwitch in a Vite build under panicThreshold all", async 
   expect(code.match(/var listenerMap = /g)).toHaveLength(1)
 })
 
+const toggleGroupApp = `import * as toggleGroup from "@zag-js/toggle-group";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function ToggleGroup() {
+  const service = useMachine(toggleGroup.machine, { id: "t" });
+  const api = toggleGroup.connect(service, normalizeProps);
+  return (
+    <div {...api.getRootProps()}>
+      <button {...api.getItemProps({ value: "bold" })}>B</button>
+      <button {...api.getItemProps({ value: "italic" })}>I</button>
+    </div>
+  );
+}
+`
+
+test("compiles a raw toggle-group call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(toggleGroupApp, { panicThreshold: "all" }, ["@zag-js/toggle-group"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useToggleGroupMachine(")
+  expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
+})
+
+const arkToggleGroupApp = `import { ToggleGroup } from "@ark-ui/react/toggle-group";
+
+export function App() {
+  return (
+    <ToggleGroup.Root>
+      <ToggleGroup.Item value="bold">B</ToggleGroup.Item>
+      <ToggleGroup.Item value="italic">I</ToggleGroup.Item>
+    </ToggleGroup.Root>
+  );
+}
+`
+
+test("compiles Ark's useToggleGroup in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkToggleGroupApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useToggleGroupMachine(")
+  expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

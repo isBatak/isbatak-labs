@@ -558,3 +558,8 @@ fn generates_checkbox_hook() {
 fn generates_switch_hook() {
     insta::assert_snapshot!(generate("@zag-js/switch"));
 }
+
+#[test]
+fn generates_toggle_group_hook() {
+    insta::assert_snapshot!(generate("@zag-js/toggle-group"));
+}

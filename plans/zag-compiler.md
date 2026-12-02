@@ -368,7 +368,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] accordion
 - [x] checkbox
 - [x] switch
-- [ ] toggle-group
+- [x] toggle-group
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [ ] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)

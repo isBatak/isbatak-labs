@@ -54,6 +54,8 @@ test("finds the differential fixtures that use Zag", () => {
     "switch.tsx",
     "tabs-controlled.tsx",
     "tabs.tsx",
+    "toggle-group-controlled.tsx",
+    "toggle-group.tsx",
     "tooltip-controlled.tsx",
     "tooltip.tsx",
   ])
@@ -240,6 +242,21 @@ test("Ark's useSwitch compiles with no React Compiler bailouts and memoises both
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
   const useSwitch = result.code.slice(result.code.indexOf("var useSwitch = "))
   expect(useSwitch.slice(0, useSwitch.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
+test("Ark's useToggleGroup compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("toggle-group", "use-toggle-group.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useToggleGroupMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useToggleGroupMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useToggleGroup = result.code.slice(result.code.indexOf("var useToggleGroup = "))
+  expect(useToggleGroup.slice(0, useToggleGroup.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
 const reactCompileLenient = (id: string, code: string) => {
