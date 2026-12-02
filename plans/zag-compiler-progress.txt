@@ -971,3 +971,25 @@
   popover 0.062 → 0.063, tooltip 0.191 → 0.189. Throughput mean ops/s: tabs 10491 → 8597, popover 22153 → 22827,
   tooltip 17643 → 18693. The tabs regression is worth investigating in M3 (suspects: `setContextFocusedValue` wraps in
   flushSync, setters and actions are re-created every render, `useMemo` scope keyed on `userProps` identity).
+
+## Iteration 31: gzip bundle size and `pnpm bench` report (done)
+
+- No compiler change was needed. `pnpm bench` in apps/zag-bench = `node scripts/bench.ts`: builds every variant
+  (bench/build.ts `buildVariants`, shared with `pnpm build`), measures gzip sizes, runs the browser suite, runs
+  `pnpm bench:micro` (clears results/micro first, then reads its tinybench JSON), and writes `results/bench.json`
+  (`{ report, samples }`, raw browser samples kept) and `results/report.html`. Flags: the bench:browser ones
+  (`--iterations/--count/--rounds/--variant/--fixture`, now shared in bench/cli.ts) plus `--out <dir>` (default
+  results), `--skip-build`, `--skip-browser`, `--skip-micro`. Defaults are 10 iterations, count 20, rounds 10.
+- bench/bundle-size.ts `measureBundle(outDir)`: every .js/.mjs/.css under dist/<variant>, raw bytes and gzip level 9,
+  split into js/css/total. Throws when nothing is built.
+- bench/stats.ts `summarize(values)`: n, mean, median, p95 (linear interpolation), min, max, and a distribution-free
+  95% CI for the median from order statistics (ranks n/2 ± 1.96·√n/2), so tiny samples get [min, max].
+- bench/report.ts: `buildReport` (browser samples → per fixture/phase/variant/metric summaries; micro → median, p99,
+  mean ± tinybench moe as its 95% CI, ops/s; tinybench has no p95), `renderReport` (one static HTML file, inline SVG
+  horizontal grouped bars with CI whiskers and native <title> tooltips, legend, light and dark via
+  prefers-color-scheme, tables for every chart; the long all-metrics table is in <details>). Variant colours are the
+  dataviz reference palette slots 1–4 (validated light and dark; light slots 2–4 are under 3:1, so the tables must
+  stay). Micro charts colour runtime as runtime and compiled as zag.
+- First smoke sizes (gzip, all fixtures): runtime 112.1 kB, rc 113.9, zag 110.1, zag-rc 121.4. zag-rc is ~11 kB
+  bigger than zag: React Compiler's memo caches on our larger generated hooks. Worth a look in M3. The next item runs
+  the full `pnpm bench` and records numbers in plans/zag-compiler.md.

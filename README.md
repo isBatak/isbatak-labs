@@ -37,6 +37,8 @@ A widget with its own machine spans three packages under one name: Caliper is `z
 - `apps/zag-bench`: benchmark for the Zag compiler (`packages/zag/compiler`); `pnpm build` builds the `runtime`, `rc`,
   `zag` and `zag-rc` variants into `dist/<variant>`; `?fixture=<name>&count=<n>` picks a fixture from `src/fixtures`;
   `pnpm bench:micro` runs the Node transition bench in `bench/micro` (runtime vs `?zag=compiled`) into `results/micro`.
+  `pnpm bench` builds every variant, measures gzip bundle sizes, runs the browser and micro suites, and writes
+  `results/bench.json` plus `results/report.html`.
 - `apps/storybook-<framework>`: one Storybook per framework; `apps/storybook` combines them.
 
 ### Agent tooling

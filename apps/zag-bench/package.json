@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "bench": "node scripts/bench.ts",
     "bench:browser": "node scripts/bench-browser.ts",
     "bench:micro": "vitest bench --run --project \"micro (bench)\""
   },

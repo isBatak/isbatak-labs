@@ -6,6 +6,7 @@ import { preview, type PreviewServer } from "vite"
 import type { Commit } from "../src/app.tsx"
 import type { FixtureName } from "../src/fixtures/names.ts"
 import { variants as allVariants, type Variant } from "../src/variants.ts"
+import { defaultOutDir } from "./build.ts"
 import { installRenderCounter, type RenderCounter } from "./render-counter.ts"
 import { scenarios as allScenarios, type Scenario, type ScenarioOptions } from "./scenarios.ts"
 
@@ -52,8 +53,6 @@ interface BenchGlobal {
   zagBench: { eventCounts: Record<string, number>; commits: Commit[] }
   zagBenchRenderCounter: RenderCounter
 }
-
-const defaultOutDir = (variant: Variant) => `dist/${variant}`
 
 const startServer = async (variant: Variant, outDir: string) => {
   const server = await preview({
