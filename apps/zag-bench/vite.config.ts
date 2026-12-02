@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   if (!isVariant(variant)) throw new Error(`Unknown zag-bench variant "${mode}"; use one of ${variants.join(", ")}`)
   return {
     plugins: variantPlugins(variant),
+    resolve: { alias: [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] },
     define: { __VARIANT__: JSON.stringify(variant) },
     build: { outDir: `dist/${variant}`, emptyOutDir: true },
   }

@@ -1,8 +1,19 @@
-import { useState } from "react"
+import { Profiler, useState, type ProfilerOnRenderCallback } from "react"
 
 import { fixtures, isFixtureName, type FixtureName } from "./fixtures/index.ts"
 
 export const eventCounts: Record<string, number> = {}
+
+export interface Commit {
+  phase: "mount" | "update" | "nested-update"
+  actualDuration: number
+}
+
+export const commits: Commit[] = []
+
+const recordCommit: ProfilerOnRenderCallback = (_id, phase, actualDuration) => {
+  commits.push({ phase, actualDuration })
+}
 
 const recordEvent = (name: string) => {
   eventCounts[name] = (eventCounts[name] ?? 0) + 1
@@ -24,7 +35,9 @@ function Shell({ fixture, count }: ShellProps) {
         </button>
         <output data-testid="parent-renders">{renders}</output>
       </header>
-      <Fixture count={count} onEvent={(name) => recordEvent(name)} />
+      <Profiler id="fixture" onRender={recordCommit}>
+        <Fixture count={count} onEvent={(name) => recordEvent(name)} />
+      </Profiler>
     </main>
   )
 }

@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["scripts", "src", "tests", "vite.config.ts", "vitest.config.ts"],
+  "include": ["bench", "scripts", "src", "tests", "vite.config.ts", "vitest.config.ts"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "allowImportingTsExtensions": true,

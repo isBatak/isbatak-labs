@@ -6,6 +6,7 @@ import TabsArkFixture from "./tabs-ark.tsx"
 import TabsRawFixture from "./tabs-raw.tsx"
 import TooltipArkFixture from "./tooltip-ark.tsx"
 import TooltipRawFixture from "./tooltip-raw.tsx"
+import type { FixtureName } from "./names.ts"
 import type { FixtureProps } from "./types.ts"
 
 export const fixtures = {
@@ -15,8 +16,6 @@ export const fixtures = {
   "popover-ark": PopoverArkFixture,
   "tooltip-raw": TooltipRawFixture,
   "tooltip-ark": TooltipArkFixture,
-} satisfies Record<string, ComponentType<FixtureProps>>
+} satisfies Record<FixtureName, ComponentType<FixtureProps>>
 
-export type FixtureName = keyof typeof fixtures
-
-export const isFixtureName = (name: string): name is FixtureName => Object.hasOwn(fixtures, name)
+export { isFixtureName, type FixtureName } from "./names.ts"

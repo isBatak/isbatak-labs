@@ -903,3 +903,40 @@
 - For the Playwright runner: serve each dist/<variant> (vite preview or a tiny static server), assert
   `document.documentElement.dataset.variant`, and wrap the fixture in a React `<Profiler>` for commit durations (not
   added yet; add it in Shell so all fixtures get it). Tooltip open delay is 400ms (real timers there).
+
+## Iteration 29: zag-bench Playwright runner (done)
+
+- No compiler change was needed. `pnpm bench:browser` in apps/zag-bench = `node scripts/bench-browser.ts`
+  (`--iterations 10 --count 20 --rounds 10`, repeatable `--variant`/`--fixture`, `--out results/browser.json`;
+  `results/` is gitignored). It needs `pnpm build` first; it serves each `dist/<variant>` with Vite's `preview()`
+  (`mode: variant`, port 0) and asserts `document.documentElement.dataset.variant`.
+- bench/browser.ts `runBrowserBench(options)` returns `{ options, browserVersion, samples, renderCounts }`. One Chromium
+  (`playwright` devDependency), a fresh context per iteration, variant order rotated per iteration. Each Sample is
+  `{ variant, fixture, phase: "mount" | "interact", iteration, scriptingMs, taskMs, commitCount, commitMs, heapBytes }`:
+  scripting/task time from CDP `Performance.getMetrics` (ScriptDuration/TaskDuration, seconds → ms; mount = cumulative
+  since navigation, interact = delta around the script), heap = JSHeapUsedSize after `HeapProfiler.collectGarbage`.
+  Page errors and console errors fail the run. The next item (report) only needs to aggregate `samples` and
+  `renderCounts`; `pnpm bench` should build, run this, then write the HTML report.
+- Commit durations: Shell wraps the fixture in `<Profiler id="fixture">` that pushes `{ phase, actualDuration }` to
+  `window.zagBench.commits`. Production React never calls onRender, so vite.config.ts aliases `react-dom/client` to
+  `react-dom/profiling` (React 19.3's profiling entry exports createRoot) in every variant.
+- Render counts come from a separate, untimed run per scenario (bench/render-counter.ts as a Playwright init script),
+  so the counting cost never shows in the timings. It installs a minimal `__REACT_DEVTOOLS_GLOBAL_HOOK__`
+  (`supportsFiber`, `inject`, `onCommitFiberRoot`, ...); React's production and profiling builds inject into it. On each
+  commit it walks `root.current` and counts class/function/forwardRef/simple-memo fibers (tags 1, 0, 11, 15) that are
+  new (`alternate === null`) or have PerformedWork (`flags & 1`), and does not descend where
+  `fiber.child === fiber.alternate.child` (bailed-out subtree, whose fibers keep stale flags). Counts are deterministic:
+  with count=3, rounds=2 tabs-raw interact is 28 renders without React Compiler and 20 with it (rc and zag-rc skip the
+  fixture on rerender-parent); zag alone matches runtime on render counts.
+- Scenario scripts (bench/scenarios.ts), per round on instance `round % count`: tabs = click "Settings", ArrowLeft,
+  End, Home (archive is disabled, so End lands on settings), then rerender-parent → 5 onFocusChange, 4 onValueChange;
+  popover = click "Edit", wait open, Escape, wait closed, rerender-parent → 2 onOpenChange, 1 onEscapeKeyDown;
+  tooltip = hover "Row n", wait open (400ms real delay), hover "Outside", wait closed, rerender-parent → 2 onOpenChange.
+- Zag 2 parts are `data-<scope>-<part>` attributes (e.g. `data-popover-content`, `data-tooltip-content`), NOT
+  `data-part="content"`. Select with `[data-popover-content][data-state="open"]`.
+- The runner imports fixture names from the new src/fixtures/names.ts: plain node can't load the `.tsx` fixtures, so
+  scripts must never import src/fixtures/index.ts or app.tsx at runtime (type-only imports are fine).
+- tests/browser-bench.test.ts builds runtime and zag-rc into a temp dir and runs 2 iterations (~20s): sample count and
+  positive metrics, exact event counts per fixture in both variants, equal mount renders, fewer interact renders with RC.
+- Smoke numbers (count 3, rounds 2, one iteration; noise, not results): tabs-ark interact scripting runtime 14.0ms,
+  rc 12.8, zag 11.3, zag-rc 10.8.
