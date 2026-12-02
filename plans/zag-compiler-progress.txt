@@ -1082,3 +1082,21 @@
   SIGKILLs (exit 137, "Killed: 9") any process that loads it, because the code-signature cache still holds the old
   inode. It killed vitest in both zag-compiler and zag-bench. scripts/build-native.ts now `rmSync`s the old file before
   copying. If you see exit 137 loading the binary, that's the cause.
+
+## Iteration 35: switch (done)
+
+- No compiler change was needed. `@zag-js/switch` is checkbox without indeterminate: the same context.initial in
+  trackFormControl's onFormReset, the same dynamic-key `setContext` action (so `setContextKey` is emitted), the same
+  watch tracks (`prop("disabled")`, `context.get("checked")`) and init effects. The generated hook differs from
+  checkbox's only in machineProps defaults (`label: "switch"`), no isIndeterminate/isChecked, and the root onClick's
+  Safari `isSafari()` focus. The bindable's onChange here is `(value) => ...` rather than a destructured param, which
+  the setter inlines as `(function(value) {...})(value2, prev)`; the setter's own local is renamed to `value2`.
+- Ark's useSwitch (field context, env, locale, useId) compiled unchanged; it has no module state, so nothing joins
+  `sharedPackages`. Ark's Switch.Root has no extra machine (unlike Accordion.Item → collapsible).
+- Tests: snapshot codegen__generates_switch_hook; vite.test.ts raw + Ark builds under "all" (Ark one also asserts one
+  `var listenerMap = `); react-compiler.test.ts pins switch(-controlled).tsx and checks Ark's use-switch.js strictly;
+  catalog test; @zag-js/switch in the browser project's optimizeDeps.include and the package's devDependencies.
+  Browser: switch.test.tsx (11, incl. Space keydown/keyup separately so data-active from trackPress is compared) and
+  ark-switch.test.tsx (12) all matched the runtime on the first run.
+- Fixture naming: `import * as switch` is a reserved word; the fixtures use `zagSwitch` like Ark does.
+- Next item: toggle-group.

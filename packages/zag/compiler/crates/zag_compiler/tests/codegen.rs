@@ -553,3 +553,8 @@ fn generates_collapsible_hook() {
 fn generates_checkbox_hook() {
     insta::assert_snapshot!(generate("@zag-js/checkbox"));
 }
+
+#[test]
+fn generates_switch_hook() {
+    insta::assert_snapshot!(generate("@zag-js/switch"));
+}

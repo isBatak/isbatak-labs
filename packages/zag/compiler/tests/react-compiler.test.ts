@@ -50,6 +50,8 @@ test("finds the differential fixtures that use Zag", () => {
     "checkbox.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
+    "switch-controlled.tsx",
+    "switch.tsx",
     "tabs-controlled.tsx",
     "tabs.tsx",
     "tooltip-controlled.tsx",
@@ -223,6 +225,21 @@ test("Ark's useCheckbox compiles with no React Compiler bailouts and memoises bo
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
   const useCheckbox = result.code.slice(result.code.indexOf("var useCheckbox = "))
   expect(useCheckbox.slice(0, useCheckbox.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
+test("Ark's useSwitch compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("switch", "use-switch.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useSwitchMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useSwitchMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useSwitch = result.code.slice(result.code.indexOf("var useSwitch = "))
+  expect(useSwitch.slice(0, useSwitch.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
 const reactCompileLenient = (id: string, code: string) => {

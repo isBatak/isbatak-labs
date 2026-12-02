@@ -492,6 +492,54 @@ test("shares one @zag-js/focus-visible instance between compiled and pre-bundled
   }
 })
 
+const switchApp = `import * as zagSwitch from "@zag-js/switch";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function Switch() {
+  const service = useMachine(zagSwitch.machine, { id: "s" });
+  const api = zagSwitch.connect(service, normalizeProps);
+  return (
+    <label {...api.getRootProps()}>
+      <span {...api.getControlProps()}>
+        <span {...api.getThumbProps()} />
+      </span>
+      <span {...api.getLabelProps()}>Label</span>
+      <input {...api.getHiddenInputProps()} />
+    </label>
+  );
+}
+`
+
+test("compiles a raw switch call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(switchApp, { panicThreshold: "all" }, ["@zag-js/switch"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSwitchMachine(")
+  expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
+})
+
+const arkSwitchApp = `import { Switch } from "@ark-ui/react/switch";
+
+export function App() {
+  return (
+    <Switch.Root>
+      <Switch.Control>
+        <Switch.Thumb />
+      </Switch.Control>
+      <Switch.Label>Label</Switch.Label>
+      <Switch.HiddenInput />
+    </Switch.Root>
+  );
+}
+`
+
+test("compiles Ark's useSwitch in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkSwitchApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSwitchMachine(")
+  expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
+  expect(code.match(/var listenerMap = /g)).toHaveLength(1)
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

@@ -123,6 +123,9 @@ catalogs:
     '@zag-js/svelte':
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
+    '@zag-js/switch':
+      specifier: 2.0.0-next.3
+      version: 2.0.0-next.3
     '@zag-js/tabs':
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
@@ -1868,6 +1871,9 @@ importers:
       '@zag-js/react':
         specifier: 'catalog:'
         version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@zag-js/switch':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
       '@zag-js/tabs':
         specifier: 'catalog:'
         version: 2.0.0-next.3

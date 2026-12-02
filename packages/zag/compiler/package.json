@@ -51,6 +51,7 @@
     "@zag-js/popover": "catalog:",
     "@zag-js/presence": "catalog:",
     "@zag-js/react": "catalog:",
+    "@zag-js/switch": "catalog:",
     "@zag-js/tabs": "catalog:",
     "@zag-js/tooltip": "catalog:",
     "oxc-transform-react": "catalog:",
