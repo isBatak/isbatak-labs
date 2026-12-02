@@ -1661,3 +1661,32 @@
   setState inside Ark Roots (combobox collection, tabs indicator) re-renders their parts the same way in both. The
   test keeps `toBeLessThan` for dashboard-raw and `toBe` for every other fixture, dashboard-ark included.
 - Next: run `pnpm bench` and record the numbers under Results (the baseline for M3).
+
+## Iteration 49: `pnpm bench`, M2 baseline for M3 (done)
+
+- No code change. `pnpm build:native` (already up to date), then `pnpm bench` in apps/zag-bench with the defaults
+  (10 iterations, count 20, rounds 10), now including dashboard-raw and dashboard-ark. Wall time ~38 minutes on the M5
+  (about 3.7 min per iteration; the dashboards' 10 rounds take ~1 s of scripting each per variant). Run it in the
+  background with a timeout of at least 90 minutes and tail the log; `<fixture> <phase> <variant> #<i>` lines show
+  progress, and `dashboard-ark interact zag-rc #<i>` is the last line of each iteration.
+- Numbers are in plans/zag-compiler.md under "M2, baseline for M3". The tables came from a throwaway script reading
+  results/bench.json (`report.browser`, `report.renderCounts`, `report.micro`, `report.bundles`); results/ is not
+  committed.
+- Bundle attribution (how to measure it again): a scratch script calling vite `build({ root, mode, build: { outDir:
+  <scratch> }, plugins: [{ generateBundle(_, bundle) { ...chunk.modules[id].renderedLength } }] })` per variant (the
+  extra plugin merges with vite.config.ts). Import vite by absolute path to apps/zag-bench/node_modules/vite when the
+  script lives in the scratchpad. Pre-minify, zag vs runtime: @ark-ui/react 124 → 490 kB, dashboard-raw.tsx 19 → 359
+  kB, tabs/popover/tooltip-raw 5 → 77 kB, @zag-js machines + core + react ~300 kB → ~45 kB (helpers like utils and
+  dom-query stay). zag-rc adds ~95 kB more pre-minify on dashboard-raw (React Compiler over 8 generated hooks).
+  So the cost is one generated hook per pairing module (each machine 2 copies, tabs/popover/tooltip 3), and each
+  generated hook is bigger than machine + connect. M3's Phase 2 inlining and literal-prop specialisation are the
+  in-Decisions levers; record the bundle size again in the M3 bench item.
+- dashboard-ark mount scripting is the only zag-worse-than-runtime metric with disjoint CIs (36.5 vs 35.5 ms). Not
+  investigated; plausible cause is parse/compile of the bigger generated hook modules on first mount. Worth checking in
+  M3 with a CDP profile of mount.
+- Heap in the single-machine fixtures rose ~0.3–0.4 MB versus the second run in all variants, runtime included: the
+  page bundle includes the dashboards now, and heapBytes counts bytecode. Compare heap only within one run.
+- micro suite covers 8 machines; dialog, select, menu and combobox have no micro case. Add them when M3 touches
+  transitions, if wanted.
+- Next item: M3 "Escape analysis for `api` in one component, with diagnostics on escape". The zag-rc ≤ rc size item
+  under M2 stays blocked (iteration 38) and now has a much larger gap (48.2 kB) because of the dashboards.

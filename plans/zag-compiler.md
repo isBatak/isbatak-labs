@@ -317,6 +317,95 @@ Takeaways:
   timing noise in the harness, not codegen. tabs-ark zag now matches runtime's first-run count (8424).
 - Interaction and commit medians are within the first run's CIs; tabs-ark zag-rc commit time dropped 15.2 → 13.9 ms.
 
+### M2, baseline for M3 (2026-12-02)
+
+Same defaults, machine and browser as the second run, now with the dashboard fixtures (`count` 20 = data rows, 10 rounds
+of the full dashboard scenario). Every M2 machine is compiled. This is the baseline M3 compares against.
+
+Bundle size, gzip, all fixtures in one bundle:
+
+| Variant | JS raw   | JS gzip  |
+| ------- | -------- | -------- |
+| runtime | 554.2 kB | 158.9 kB |
+| rc      | 575.9 kB | 165.3 kB |
+| zag     | 725.2 kB | 187.2 kB |
+| zag-rc  | 783.1 kB | 213.5 kB |
+
+Interaction scripting time, ms:
+
+| Fixture       | runtime                | rc                  | zag                    | zag-rc              |
+| ------------- | ---------------------- | ------------------- | ---------------------- | ------------------- |
+| tabs-raw      | 42.2 [36.9–44.6]       | 35.3 [27.3–39.6]    | 36.6 [32.0–38.5]       | 32.8 [28.7–34.0]    |
+| tabs-ark      | 88.5 [86.9–91.7]       | 57.1 [52.8–58.5]    | 74.0 [68.9–77.1]       | 50.9 [48.8–52.9]    |
+| popover-raw   | 34.9 [27.2–38.5]       | 25.6 [22.3–27.0]    | 31.9 [28.0–35.0]       | 23.9 [19.1–26.4]    |
+| popover-ark   | 54.7 [51.2–56.5]       | 37.1 [32.8–40.3]    | 49.0 [41.3–50.8]       | 34.6 [31.0–35.9]    |
+| tooltip-raw   | 115.8 [109.7–120.6]    | 104.8 [100.1–108.6] | 105.6 [104.0–112.5]    | 92.3 [90.5–95.3]    |
+| tooltip-ark   | 183.2 [175.7–189.7]    | 145.2 [137.7–153.6] | 164.5 [161.1–169.5]    | 131.6 [128.4–135.2] |
+| dashboard-raw | 945.7 [917.8–955.3]    | 525.0 [509.0–544.5] | 821.1 [777.8–843.0]    | 477.9 [410.0–491.8] |
+| dashboard-ark | 1335.9 [1316.2–1353.4] | 842.9 [823.0–874.3] | 1226.9 [1185.9–1249.3] | 814.8 [766.2–839.1] |
+
+Interaction React commit time (Profiler `actualDuration` sum), ms:
+
+| Fixture       | runtime             | rc                  | zag                 | zag-rc              |
+| ------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| tabs-raw      | 10.3 [8.2–12.2]     | 4.9 [3.6–6.5]       | 6.4 [5.2–7.3]       | 3.5 [2.9–4.1]       |
+| tabs-ark      | 39.3 [38.1–40.2]    | 17.7 [16.5–19.2]    | 28.3 [25.1–30.0]    | 13.4 [12.4–16.1]    |
+| popover-raw   | 10.6 [8.4–11.4]     | 3.3 [2.9–4.0]       | 7.5 [6.5–9.2]       | 2.5 [1.8–2.9]       |
+| popover-ark   | 21.2 [20.5–23.0]    | 9.3 [7.9–9.7]       | 16.1 [13.2–18.4]    | 7.5 [6.6–7.8]       |
+| tooltip-raw   | 21.3 [19.1–22.3]    | 10.6 [9.3–11.4]     | 15.4 [14.0–17.6]    | 6.0 [5.3–7.3]       |
+| tooltip-ark   | 55.2 [52.1–58.7]    | 29.1 [27.5–31.3]    | 42.2 [40.6–44.2]    | 24.2 [23.0–25.0]    |
+| dashboard-raw | 378.1 [358.9–383.2] | 93.5 [87.8–99.4]    | 255.0 [235.4–266.7] | 68.7 [59.8–72.3]    |
+| dashboard-ark | 534.6 [523.6–547.4] | 197.3 [191.8–208.2] | 439.9 [425.1–456.9] | 175.4 [160.7–183.1] |
+
+Mount scripting time, ms, and heap after interaction, MB:
+
+| Fixture       | mount runtime | mount zag | mount zag-rc | heap runtime | heap rc | heap zag | heap zag-rc |
+| ------------- | ------------- | --------- | ------------ | ------------ | ------- | -------- | ----------- |
+| tabs-raw      | 19.7          | 18.4      | 18.7         | 4.35         | 4.25    | 3.84     | 3.86        |
+| tabs-ark      | 27.3          | 25.4      | 25.8         | 6.27         | 6.06    | 5.13     | 5.05        |
+| popover-raw   | 17.1          | 16.6      | 17.4         | 4.33         | 4.06    | 3.89     | 3.76        |
+| popover-ark   | 20.3          | 20.1      | 20.3         | 5.25         | 4.88    | 4.65     | 4.40        |
+| tooltip-raw   | 16.7          | 16.0      | 16.7         | 4.60         | 4.40    | 4.12     | 4.02        |
+| tooltip-ark   | 18.8          | 18.5      | 19.2         | 5.34         | 5.04    | 4.70     | 4.54        |
+| dashboard-raw | 29.1          | 29.1      | 27.5         | 8.56         | 7.78    | 7.94     | 7.76        |
+| dashboard-ark | 35.5          | 36.5      | 36.1         | 11.62        | 10.10   | 10.56    | 9.51        |
+
+Render counts per interaction run (mount renders are equal in all variants except dashboard-raw: 314 runtime and zag,
+159 rc and zag-rc):
+
+| Fixture       | runtime | rc    | zag    | zag-rc |
+| ------------- | ------- | ----- | ------ | ------ |
+| tabs-raw      | 310     | 101   | 310    | 100    |
+| tabs-ark      | 8424    | 3014  | 8424   | 3039   |
+| popover-raw   | 480     | 70    | 480    | 70     |
+| popover-ark   | 4860    | 1050  | 4860   | 1050   |
+| tooltip-raw   | 260     | 50    | 260    | 50     |
+| tooltip-ark   | 3580    | 970   | 3580   | 970    |
+| dashboard-raw | 32515   | 2443  | 32523  | 2413   |
+| dashboard-ark | 109637  | 19319 | 109588 | 19319  |
+
+Micro suite p50 runtime → compiled, ms: tabs 0.085 → 0.082, popover 0.037 → 0.035, tooltip 0.162 → 0.160, accordion
+0.028 → 0.027, checkbox 0.076 → 0.073, switch 0.074 → 0.073, toggle-group 0.023 → 0.021, collapsible 0.013 → 0.010.
+dialog, select, menu and combobox have no micro case yet.
+
+Takeaways:
+
+- On the dashboards, zag alone cuts interaction scripting by 13% (raw) and 8% (Ark), and commit time by 33% and 18%.
+  zag-rc is the fastest variant on every interaction metric.
+- Bundle size is now the main cost: zag is 28.3 kB gzip over runtime, and zag-rc 48.2 kB over rc. Pre-minify module
+  sizes (rolldown `renderedLength`, zag vs runtime): Ark's modules grow 124 → 490 kB, dashboard-raw.tsx 19 → 359 kB, the
+  three single-machine raw fixtures together 5 → 77 kB, while `@zag-js/*` machines, core and react drop about 300 kB.
+  Each module that pairs a machine gets its own generated hook, and each hook is bigger than the machine and `connect`
+  it replaces, so every machine ships 2 copies (tabs, popover and tooltip ship 3). Phase 2 inlining and literal-prop
+  specialisation should cut this; a shared hook per machine would conflict with the Decisions.
+- dashboard-ark mount scripting is 1 ms slower compiled (zag 36.5 [36.1–37.3] vs runtime 35.5 [35.2–35.7] ms), the only
+  metric where zag is worse than runtime with disjoint CIs. Ark's parts stay uncompiled, so likely more parse and
+  compile of the bigger hook modules on first use.
+- Heap after interaction is 0.3–0.4 MB higher than the second run in every variant, runtime included, on the six
+  single-machine fixtures: `JSHeapUsedSize` counts the bigger bundle's bytecode. Compare heap only within one run.
+- Render counts for the single-machine fixtures match the second run, except tabs-ark zag-rc (3014 → 3039), the known
+  tabs harness noise.
+
 ## Checks
 
 Run these after every todo item, and fix everything they report before ticking the item.
@@ -467,7 +556,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] combobox (live input, list filtering, positioning)
 - [x] Dashboard fixture, raw Zag version
 - [x] Dashboard fixture, Ark version
-- [ ] Run `pnpm bench` and record the numbers here (the baseline for M3)
+- [x] Run `pnpm bench` and record the numbers here (the baseline for M3)
 
 ### M3: Phase 2 and specialisation, raw Zag and Ark
 
