@@ -770,6 +770,40 @@ test("compiles Ark's useSelect in a Vite build under panicThreshold all", async 
   expect(code.match(/var layerStack = /g)).toHaveLength(1)
 })
 
+const arkMenuApp = `import { Menu } from "@ark-ui/react/menu";
+
+export function App() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger>Paintings</Menu.Trigger>
+      <Menu.Positioner>
+        <Menu.Content>
+          <Menu.Item value="bosch">Bosch</Menu.Item>
+          <Menu.Root>
+            <Menu.TriggerItem>Schools</Menu.TriggerItem>
+            <Menu.Positioner>
+              <Menu.Content>
+                <Menu.Item value="baroque">Baroque</Menu.Item>
+              </Menu.Content>
+            </Menu.Positioner>
+          </Menu.Root>
+        </Menu.Content>
+      </Menu.Positioner>
+    </Menu.Root>
+  );
+}
+`
+
+test("compiles Ark's useMenu, nested included, in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkMenuApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code).toMatch(/, machineService\]/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
 export function App() {

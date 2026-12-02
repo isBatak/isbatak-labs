@@ -1504,3 +1504,35 @@
   escapes the hook through its return object, so the useMenu site will take the expose path automatically; check that
   `{ api, service }` (shorthand property) is handled — the binding stays named `service`, so shorthand works.
   useMenubarContext stays runtime.
+
+## Iteration 44: menu, Ark (done)
+
+- No compiler change was needed. Ark 6.0.0-next.0 `use-menu.js` returns `{ api: menu.connect(service, ...), service }`;
+  the shorthand `service` is a reference outside connect, so iteration 43's expose path takes it as is:
+  `const [serviceApi, service] = useMenuMachine(machineProps, normalizeProps); return { api: serviceApi, service }`.
+  MenuRoot's `MenuMachineProvider value={service}`, `parentApi.setChild(service)`, `api.setParent(parentMachine)` and
+  `parentApi.getTriggerItemProps(api)` all run against the facade. `useMenubarContext` stays runtime (it is only read).
+- Zag/Ark runtime finding: under StrictMode, Ark nested menus never link, in the runtime too. React runs a new tree's
+  layout and passive effects in one synchronous flush there; @zag-js/react starts the service in a `queueMicrotask`
+  from its layout effect, so the child's `useEffectOnce` (setChild/setParent) sends PARENT.SET/CHILD.SET while
+  `statusRef` is still NotStarted and `transition` drops them; the once-guard never resends. ArrowRight/hover on a
+  trigger item then does nothing. The compiled hook reproduces this exactly (same status gate). Raw nested fixtures
+  use a plain `useEffect`, which StrictMode re-runs after the start, so they link.
+- harness.tsx: `runVariant`/`compareVariants`/`expectParity` take an optional `{ strict?: boolean }` (default true,
+  StrictMode as before; false renders under a Fragment). The Ark nested tests run with `strict: false`, as production
+  does; one test keeps StrictMode and pins "submenus never link" in both variants.
+- Test gotchas:
+  - React's client `useId` counter is page-global, so the compiled run (always second) gets later `_r_N_` ids than the
+    runtime run. Any useId value that reaches the DOM from an Ark part the compiler does not touch (Menu.ItemGroup,
+    Menu.RadioItemGroup) diverges; the fixture passes explicit `id`s to those parts. Hooks the compiler rewrites keep
+    Ark's own `useId()` call, and the Roots get explicit ids anyway.
+  - In Ark, focus after a pointer click on an item ends on body (runtime and compiled), unlike the raw menu fixture.
+- Tests: browser ark-menu.test.tsx (27: compiled-module marker = use-menu + use-presence; click/hover/keyboard,
+  loopFocus, typeahead, Escape, outside click, Tab, closeOnSelect, disabled, checkbox + RadioItemGroup, Menu.Context api
+  methods, context trigger, defaultOpen/defaultHighlightedValue, placement, portal, rtl via LocaleProvider,
+  lazyMount/unmountOnExit; controlled follow/ignore; nested three levels by keyboard, ArrowLeft/Escape per level,
+  intent polygon, sibling hover, outside click, click trigger item + typeahead, loopFocus, portalled submenus, and the
+  StrictMode case), all matching the runtime. vite.test.ts: Ark nested Menu builds under "all" (one useMenuMachine,
+  one layerStack, `, machineService]`). react-compiler.test.ts: Ark useMenu compiles with no bailouts and both hooks
+  memoise. All 473 package tests pass; zag-bench builds all 4 variants.
+- Next: combobox.

@@ -462,7 +462,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] menu, nested raw menus: the compiled hook exposes its service facade so `api.setParent(service)`,
       `api.setChild(service)` and `api.getTriggerItemProps(childApi)` work between compiled menus (and against a runtime
       service), plus pointer intent across the submenu polygon. Differential tests for nested raw menus
-- [ ] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark
+- [x] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark
       Menu builds under `panicThreshold: "all"`; differential tests for Ark Menu, nested included
 - [ ] combobox (live input, list filtering, positioning)
 - [ ] Dashboard fixture, raw Zag version

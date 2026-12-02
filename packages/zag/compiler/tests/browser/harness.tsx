@@ -1,5 +1,5 @@
 import { expect } from "vitest"
-import { StrictMode, type ComponentType } from "react"
+import { Fragment, StrictMode, type ComponentType } from "react"
 import { createRoot } from "react-dom/client"
 
 export type Log = (name: string, details?: unknown) => void
@@ -11,6 +11,10 @@ export interface FixtureProps {
 export interface Step {
   name: string
   run: () => Promise<unknown> | unknown
+}
+
+export interface RunOptions {
+  strict?: boolean
 }
 
 export interface Snapshot {
@@ -119,6 +123,7 @@ export const runVariant = async <P extends FixtureProps>(
   Component: ComponentType<P>,
   props: Omit<P, "log">,
   steps: Step[],
+  { strict = true }: RunOptions = {},
 ): Promise<Snapshot[]> => {
   const calls: string[] = []
   const log: Log = (name, details) => {
@@ -132,11 +137,12 @@ export const runVariant = async <P extends FixtureProps>(
   const record = (step: string) => {
     snapshots.push({ step, dom: serializeBody(), focus: describeFocus(), calls: calls.splice(0) })
   }
+  const Mode = strict ? StrictMode : Fragment
   try {
     root.render(
-      <StrictMode>
+      <Mode>
         <Component {...({ ...props, log } as P)} />
-      </StrictMode>,
+      </Mode>,
     )
     await settle()
     record("mount")
@@ -163,9 +169,10 @@ export const compareVariants = async <P extends FixtureProps>(
   variants: Variants<P>,
   props: Omit<P, "log">,
   steps: Step[],
+  options?: RunOptions,
 ) => {
-  const runtime = await runVariant(variants.runtime, props, steps)
-  const compiled = await runVariant(variants.compiled, props, steps)
+  const runtime = await runVariant(variants.runtime, props, steps, options)
+  const compiled = await runVariant(variants.compiled, props, steps, options)
   return { runtime, compiled }
 }
 
@@ -173,8 +180,9 @@ export const expectParity = async <P extends FixtureProps>(
   variants: Variants<P>,
   props: Omit<P, "log">,
   steps: Step[],
+  options?: RunOptions,
 ) => {
-  const { runtime, compiled } = await compareVariants(variants, props, steps)
+  const { runtime, compiled } = await compareVariants(variants, props, steps, options)
   expect(compiled).toEqual(runtime)
   return runtime
 }

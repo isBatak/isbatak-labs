@@ -299,6 +299,22 @@ test("Ark's useSelect compiles with no React Compiler bailouts and memoises both
   expect(useSelect.slice(0, useSelect.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
+test("Ark's useMenu compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("menu", "use-menu.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useMenuMachine(")
+  expect(zag.code).toContain("const [serviceApi, service] = useMenuMachine(machineProps, normalizeProps)")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useMenuMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useMenu = result.code.slice(result.code.indexOf("var useMenu = "))
+  expect(useMenu.slice(0, useMenu.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
 const reactCompileLenient = (id: string, code: string) => {
   const result = transformSync(id, code, {
     reactCompiler: { panicThreshold: "none", reportDiagnostics: true, sources: ["node_modules"] },
