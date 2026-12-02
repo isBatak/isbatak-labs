@@ -1,0 +1,21 @@
+---
+source: crates/zag_compiler/tests/transform.rs
+expression: output.code
+---
+import * as tabs from "@zag-js/tabs";
+import { normalizeProps, useMachine } from "@zag-js/react";
+import { useId } from "react";
+import { useTabsMachine } from "zag:hook/tabs.js?spec=9a45614ca49a9dcd";
+
+
+export function Tabs({ onValueChange }: { onValueChange?: (value: string) => void }) {
+  const service = useTabsMachine({ id: useId(), defaultValue: "a", onValueChange }, normalizeProps);
+  const api = service;
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getListProps()}>
+        <button {...api.getTriggerProps({ value: "a" })}>A</button>
+      </div>
+    </div>
+  );
+}

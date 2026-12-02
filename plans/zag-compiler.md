@@ -587,7 +587,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 Every M3 item must work, and be tested, under both `hookStrategy` values and both `memo` modes. Under `"shared"`,
 literal-prop specialisation becomes part of the virtual module's key.
 
-- [ ] `hookStrategy` option (`"call-site" | "shared"`, default `"call-site"`) in core, the napi binding and the Vite
+- [x] `hookStrategy` option (`"call-site" | "shared"`, default `"call-site"`) in core, the napi binding and the Vite
       plugin. `"shared"` emits each generated hook once per machine and specialisation key as a virtual module (Vite
       `resolveId`/`load`), with source maps, and every matching call site imports it. Insta snapshots for both
 - [ ] Differential tests, Vite build tests and the React Compiler test run under both strategies for every machine, raw

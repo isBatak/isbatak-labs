@@ -4,8 +4,11 @@ export type PanicThreshold = "none" | "critical" | "all"
 
 export type Severity = "warning" | "error" | "critical"
 
+export type HookStrategy = "call-site" | "shared"
+
 export interface TransformOptions {
   panicThreshold?: PanicThreshold
+  hookStrategy?: HookStrategy
 }
 
 export interface Diagnostic {
@@ -18,11 +21,20 @@ export interface Diagnostic {
   column: number
 }
 
+export interface HookModule {
+  id: string
+  code: string
+  map: string
+}
+
 export interface TransformResult {
   code: string
   map?: string
   diagnostics: Diagnostic[]
+  hooks: HookModule[]
 }
+
+export const hookModulePrefix = "zag:hook/"
 
 interface Binding {
   version(): string

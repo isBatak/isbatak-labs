@@ -5,7 +5,10 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_sourcemap::SourceMap;
 use oxc_span::SourceType;
-use zag_compiler::{DiagnosticCode, Severity, TransformOutput, transform};
+use zag_compiler::{
+    DiagnosticCode, HOOK_MODULE_PREFIX, HookStrategy, MachineLoader, Severity, TransformOptions,
+    TransformOutput, transform, transform_with_options,
+};
 
 fn package_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -20,6 +23,21 @@ fn app_path() -> PathBuf {
 
 fn run(source: &str) -> TransformOutput {
     transform(source, &app_path())
+}
+
+fn run_shared_at(source: &str, path: &Path) -> TransformOutput {
+    transform_with_options(
+        &MachineLoader::new(),
+        source,
+        path,
+        &TransformOptions {
+            hook_strategy: HookStrategy::Shared,
+        },
+    )
+}
+
+fn run_shared(source: &str) -> TransformOutput {
+    run_shared_at(source, &app_path())
 }
 
 fn normalize_paths(code: &str) -> String {
@@ -502,4 +520,169 @@ fn respects_use_no_zag_for_primitives() {
     );
     assert!(!output.changed());
     assert_eq!(output.diagnostics[0].code, DiagnosticCode::OptedOut);
+}
+
+#[test]
+fn parses_hook_strategies() {
+    assert_eq!(HookStrategy::default(), HookStrategy::CallSite);
+    assert_eq!("call-site".parse(), Ok(HookStrategy::CallSite));
+    assert_eq!("shared".parse(), Ok(HookStrategy::Shared));
+    let error = "inline".parse::<HookStrategy>().unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "invalid hookStrategy \"inline\", expected \"call-site\" or \"shared\""
+    );
+    assert!(run(TABS_APP).hooks.is_empty());
+}
+
+#[test]
+fn imports_a_shared_hook_module_for_a_raw_tabs_call_site() {
+    let output = run_shared(TABS_APP);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert!(output.changed());
+    assert_valid_module(&output.code);
+    assert_eq!(output.hooks.len(), 1);
+    let hook = &output.hooks[0];
+    assert!(
+        hook.id
+            .starts_with(&format!("{HOOK_MODULE_PREFIX}tabs.js?spec="))
+    );
+    assert!(output.code.contains(&format!(
+        "import {{ useTabsMachine }} from \"{}\";",
+        hook.id
+    )));
+    assert!(!output.code.contains("function useTabsMachine("));
+    insta::assert_snapshot!(output.code);
+}
+
+#[test]
+fn emits_the_shared_tabs_hook_as_a_module_with_a_source_map() {
+    let output = run_shared(TABS_APP);
+    let hook = &output.hooks[0];
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, &hook.code, SourceType::mjs()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
+    assert!(hook.code.contains("export function useTabsMachine("));
+    assert!(!hook.code.contains("from \"@zag-js/"));
+    let map = SourceMap::from_json_string(&hook.map).unwrap();
+    assert_eq!(map.get_sources().count(), 1);
+    assert!(
+        map.get_sources()
+            .next()
+            .unwrap()
+            .ends_with("zag:hook/tabs.js")
+    );
+    let (line, column) = position(&hook.code, "export function useTabsMachine(");
+    let lookup = map.generate_lookup_table();
+    let token = map.lookup_token(&lookup, line, column).unwrap();
+    let original = map.get_source_content(0).unwrap();
+    let (original_line, original_column) = position(original, "export function useTabsMachine(");
+    assert_eq!(
+        (token.get_src_line(), token.get_src_col()),
+        (original_line, original_column)
+    );
+    insta::assert_snapshot!(normalize_paths(&hook.code));
+}
+
+#[test]
+fn shares_one_hook_module_per_machine_version_and_service_exposure() {
+    let tabs = run_shared(TABS_APP);
+    let other = run_shared_at(TABS_APP, &package_root().join("Other.tsx"));
+    assert_eq!(tabs.hooks[0].id, other.hooks[0].id);
+    assert_eq!(tabs.hooks[0].code, other.hooks[0].code);
+
+    let (path, source) = ark_module("tabs/use-tabs.js");
+    let ark = run_shared_at(&source, &path);
+    assert_eq!(messages(&ark), Vec::<String>::new());
+    assert_valid_module(&ark.code);
+    assert_eq!(ark.hooks.len(), 1);
+    assert_eq!(ark.hooks[0].id, tabs.hooks[0].id);
+
+    let menus = run_shared(NESTED_MENUS_APP);
+    assert!(menus.diagnostics.is_empty(), "{:?}", messages(&menus));
+    assert_valid_module(&menus.code);
+    assert_eq!(menus.hooks.len(), 1);
+    assert!(menus.hooks[0].code.contains("}, machineService];"));
+    assert!(menus.code.contains(
+        "const [subServiceApi, subService] = useMenuMachine({ id: \"sub\" }, normalizeProps);"
+    ));
+    let plain = NESTED_MENUS_APP
+        .split("export function Plain")
+        .nth(1)
+        .map(|plain| format!("import * as menu from \"@zag-js/menu\";\nimport {{ normalizeProps, useMachine }} from \"@zag-js/react\";\n\nexport function Plain{plain}"))
+        .unwrap();
+    let plain = run_shared(&plain);
+    assert_eq!(plain.hooks.len(), 1);
+    assert!(!plain.hooks[0].code.contains("machineService]"));
+    assert_ne!(plain.hooks[0].id, menus.hooks[0].id);
+}
+
+#[test]
+fn renames_the_shared_hook_import_when_the_module_takes_its_name() {
+    let source = TABS_APP.replace(
+        "export function Tabs(",
+        "const useTabsMachine = () => null;\n\nexport function Tabs(",
+    );
+    let output = run_shared(&source);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_valid_module(&output.code);
+    assert!(output.code.contains(&format!(
+        "import {{ useTabsMachine as useTabsMachine2 }} from \"{}\";",
+        output.hooks[0].id
+    )));
+    assert!(output.code.contains("const service = useTabsMachine2("));
+}
+
+#[test]
+fn imports_shared_hook_modules_for_several_machines() {
+    let source = r#"import * as tabs from "@zag-js/tabs";
+import * as popover from "@zag-js/popover";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function A() {
+  const service = useMachine(tabs.machine, { id: "a" });
+  const api = tabs.connect(service, normalizeProps);
+  const popoverService = useMachine(popover.machine, { id: "b" });
+  const popoverApi = popover.connect(popoverService, normalizeProps);
+  return <div {...api.getRootProps()} {...popoverApi.getTriggerProps()} />;
+}
+
+export function B() {
+  const service = useMachine(tabs.machine, { id: "c" });
+  const api = tabs.connect(service, normalizeProps);
+  return <div {...api.getRootProps()} />;
+}
+"#;
+    let output = run_shared(source);
+    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
+    assert_valid_module(&output.code);
+    let ids: Vec<&str> = output.hooks.iter().map(|hook| hook.id.as_str()).collect();
+    assert_eq!(ids.len(), 2);
+    assert!(ids[0].starts_with("zag:hook/tabs.js?spec="));
+    assert!(ids[1].starts_with("zag:hook/popover.js?spec="));
+    assert_eq!(output.code.matches("useTabsMachine(").count(), 2);
+    assert_eq!(output.code.matches("from \"zag:hook/").count(), 2);
+}
+
+#[test]
+fn imports_a_shared_hook_module_for_ark_kit_define_primitive() {
+    let path = ark_caliper_path();
+    let source = std::fs::read_to_string(&path).unwrap();
+    let output = run_shared_at(&source, &path);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_valid_module(&output.code);
+    assert_eq!(output.hooks.len(), 1);
+    assert!(
+        output.hooks[0]
+            .id
+            .starts_with("zag:hook/zag-caliper.js?spec=")
+    );
+    assert!(
+        output
+            .code
+            .contains("useCompiledMachine: useZagCaliperMachine")
+    );
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, &output.hooks[0].code, SourceType::mjs()).parse();
+    assert!(parsed.diagnostics.is_empty(), "{:?}", parsed.diagnostics);
 }

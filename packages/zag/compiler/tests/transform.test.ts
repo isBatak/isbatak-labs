@@ -33,6 +33,32 @@ test("rewrites a raw tabs call site to the generated hook with a source map", ()
   expect(map.sourcesContent).toEqual([tabsApp])
 })
 
+test("returns no hook modules under the default call-site strategy", () => {
+  expect(transform(tabsApp, id).hooks).toEqual([])
+  expect(transform(tabsApp, id, { hookStrategy: "call-site" }).hooks).toEqual([])
+})
+
+test("imports a shared hook module with its own source map under hookStrategy shared", () => {
+  const result = transform(tabsApp, id, { hookStrategy: "shared" })
+  expect(result.diagnostics).toEqual([])
+  expect(result.hooks).toHaveLength(1)
+  const [hook] = result.hooks
+  expect(hook.id).toMatch(/^zag:hook\/tabs\.js\?spec=[0-9a-f]{16}$/)
+  expect(result.code).toContain(`import { useTabsMachine } from "${hook.id}";`)
+  expect(result.code).not.toContain("function useTabsMachine(")
+  expect(hook.code).toContain("export function useTabsMachine(")
+  const map = JSON.parse(hook.map) as { sources: string[]; sourcesContent: string[] }
+  expect(map.sources).toEqual(["zag:hook/tabs.js"])
+  expect(map.sourcesContent[0]).toContain("export function useTabsMachine(")
+  expect(transform(tabsApp, `${id}?v=2`, { hookStrategy: "shared" }).hooks[0].id).toBe(hook.id)
+})
+
+test("rejects an unknown hook strategy", () => {
+  expect(() => transform(tabsApp, id, { hookStrategy: "inline" as "shared" })).toThrow(
+    expect.objectContaining({ code: "InvalidArg" }),
+  )
+})
+
 test("strips the query from the module id", () => {
   const result = transform(tabsApp, `${id}?v=1`)
   expect(result.diagnostics).toEqual([])

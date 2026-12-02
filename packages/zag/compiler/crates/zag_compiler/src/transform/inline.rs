@@ -108,7 +108,8 @@ impl<'l> Inliner<'l> {
                         span: with_newline(&hook.code, declaration.span),
                         text: String::new(),
                     });
-                    let source = self.import_source(&declaration.source.value, machine_dir)?;
+                    let source =
+                        resolve_import(self.loader, &declaration.source.value, machine_dir)?;
                     for specifier in declaration.specifiers.iter().flatten() {
                         let local = specifier.local();
                         let kind = import_kind(specifier);
@@ -206,29 +207,33 @@ impl<'l> Inliner<'l> {
         }
         block
     }
+}
 
-    fn import_source(&self, source: &str, machine_dir: &Path) -> Result<String, Diagnostic> {
-        if Path::new(source).is_file() || is_react(source) {
-            return Ok(source.to_string());
-        }
-        self.loader
-            .resolve(machine_dir, source)
-            .or_else(|| {
-                let core = self.loader.resolve(machine_dir, ZAG_CORE)?;
-                self.loader.resolve(core.parent()?, source)
-            })
-            .map(|path| path.to_string_lossy().into_owned())
-            .ok_or_else(|| {
-                Diagnostic::new(
-                    DiagnosticCode::UnresolvedMachine,
-                    format!(
-                        "cannot resolve \"{source}\", imported by the generated hook, from {}",
-                        machine_dir.display()
-                    ),
-                    Span::default(),
-                )
-            })
+pub fn resolve_import(
+    loader: &MachineLoader,
+    source: &str,
+    machine_dir: &Path,
+) -> Result<String, Diagnostic> {
+    if Path::new(source).is_file() || is_react(source) {
+        return Ok(source.to_string());
     }
+    loader
+        .resolve(machine_dir, source)
+        .or_else(|| {
+            let core = loader.resolve(machine_dir, ZAG_CORE)?;
+            loader.resolve(core.parent()?, source)
+        })
+        .map(|path| path.to_string_lossy().into_owned())
+        .ok_or_else(|| {
+            Diagnostic::new(
+                DiagnosticCode::UnresolvedMachine,
+                format!(
+                    "cannot resolve \"{source}\", imported by the generated hook, from {}",
+                    machine_dir.display()
+                ),
+                Span::default(),
+            )
+        })
 }
 
 fn is_react(source: &str) -> bool {
@@ -280,6 +285,6 @@ fn with_newline(code: &str, span: Span) -> Span {
     }
 }
 
-fn invariant(message: impl Into<String>) -> Diagnostic {
+pub fn invariant(message: impl Into<String>) -> Diagnostic {
     Diagnostic::new(DiagnosticCode::Invariant, message, Span::default())
 }

@@ -1,7 +1,7 @@
 mod connect;
 pub(crate) mod module;
 pub(crate) mod names;
-mod rewrite;
+pub(crate) mod rewrite;
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;

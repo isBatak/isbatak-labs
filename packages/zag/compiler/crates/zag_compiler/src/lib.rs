@@ -25,7 +25,10 @@ pub use machine_loader::{
     LoadedMachine, MachineLoader, SUPPORTED_CORE_VERSION, SourceModule, ZAG_CORE,
 };
 
-pub use transform::{TransformOutput, ZAG_REACT, transform, transform_with};
+pub use transform::{
+    HOOK_MODULE_PREFIX, HookModule, HookStrategy, InvalidHookStrategy, TransformOptions,
+    TransformOutput, ZAG_REACT, hook_module_id, transform, transform_with, transform_with_options,
+};
 
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;

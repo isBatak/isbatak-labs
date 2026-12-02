@@ -3,7 +3,7 @@ use std::sync::LazyLock;
 
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use zag_compiler::{Location, MachineLoader, PanicThreshold};
+use zag_compiler::{HookStrategy, Location, MachineLoader, PanicThreshold};
 
 static LOADER: LazyLock<MachineLoader> = LazyLock::new(MachineLoader::new);
 
@@ -17,6 +17,8 @@ pub fn version() -> &'static str {
 pub struct TransformOptions {
     #[napi(ts_type = "\"none\" | \"critical\" | \"all\"")]
     pub panic_threshold: Option<String>,
+    #[napi(ts_type = "\"call-site\" | \"shared\"")]
+    pub hook_strategy: Option<String>,
 }
 
 #[napi(object)]
@@ -24,6 +26,14 @@ pub struct TransformResult {
     pub code: String,
     pub map: Option<String>,
     pub diagnostics: Vec<JsDiagnostic>,
+    pub hooks: Vec<JsHookModule>,
+}
+
+#[napi(object, js_name = "HookModule")]
+pub struct JsHookModule {
+    pub id: String,
+    pub code: String,
+    pub map: String,
 }
 
 #[napi(object, js_name = "Diagnostic")]
@@ -51,8 +61,19 @@ pub fn transform(
             Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
         })?,
     };
+    let hook_strategy = match options.hook_strategy.as_deref() {
+        None => HookStrategy::default(),
+        Some(value) => value.parse::<HookStrategy>().map_err(|error| {
+            Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
+        })?,
+    };
     let path = Path::new(id.split(['?', '#']).next().unwrap_or(&id));
-    let output = zag_compiler::transform_with(&LOADER, &code, path);
+    let output = zag_compiler::transform_with_options(
+        &LOADER,
+        &code,
+        path,
+        &zag_compiler::TransformOptions { hook_strategy },
+    );
     let diagnostics: Vec<JsDiagnostic> = output
         .diagnostics
         .iter()
@@ -93,5 +114,14 @@ pub fn transform(
         code: output.code,
         map: output.map,
         diagnostics,
+        hooks: output
+            .hooks
+            .into_iter()
+            .map(|hook| JsHookModule {
+                id: hook.id,
+                code: hook.code,
+                map: hook.map,
+            })
+            .collect(),
     })
 }
