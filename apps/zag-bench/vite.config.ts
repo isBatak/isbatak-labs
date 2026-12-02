@@ -9,6 +9,6 @@ export default defineConfig(({ mode }) => {
     plugins: variantPlugins(variant),
     resolve: { alias: [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] },
     define: { __VARIANT__: JSON.stringify(variant) },
-    build: { outDir: `dist/${variant}`, emptyOutDir: true },
+    build: { outDir: `dist/${variant}`, emptyOutDir: true, chunkSizeWarningLimit: 1000 },
   }
 })

@@ -14,7 +14,7 @@ export interface Scenario {
 
 const rerenderParent = (page: Page) => page.getByTestId("rerender-parent").click()
 
-const openContent = (page: Page, scope: "popover" | "tooltip") =>
+const openContent = (page: Page, scope: "popover" | "tooltip" | "select" | "combobox" | "menu" | "dialog") =>
   page.locator(`[data-${scope}-content][data-state="open"]`)
 
 const tabsScenario = (fixture: FixtureName): Scenario => ({
@@ -62,6 +62,65 @@ const tooltipScenario = (fixture: FixtureName): Scenario => ({
   },
 })
 
+const toggleOpen = async (page: Page, scope: Parameters<typeof openContent>[1], open: () => Promise<void>) => {
+  await open()
+  await openContent(page, scope).waitFor()
+}
+
+const waitFocused = (page: Page, part: "select-list" | "menu-content") => page.locator(`[data-${part}]:focus`).waitFor()
+
+const nextFrames = (page: Page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+
+const waitClosed = async (page: Page, scope: Parameters<typeof openContent>[1]) => {
+  await openContent(page, scope).waitFor({ state: "detached" })
+  await nextFrames(page)
+}
+
+const dashboardScenario = (fixture: FixtureName): Scenario => ({
+  fixture,
+  interact: async (page, { count, rounds }) => {
+    const click = (role: "button" | "tab" | "combobox", name: string) =>
+      page.getByRole(role, { name, exact: true }).click()
+    for (let round = 0; round < rounds; round++) {
+      const row = `Row ${(round % count) + 1}`
+      await toggleOpen(page, "select", () => click("combobox", "Sort by"))
+      await waitFocused(page, "select-list")
+      await page.keyboard.press("ArrowDown")
+      await page.keyboard.press("Enter")
+      await waitClosed(page, "select")
+      await toggleOpen(page, "combobox", () => page.getByRole("combobox", { name: "Owner", exact: true }).fill("go"))
+      await page.keyboard.press("ArrowDown")
+      await page.keyboard.press("Enter")
+      await waitClosed(page, "combobox")
+      await click("button", "Clear value")
+      await toggleOpen(page, "tooltip", () => page.getByRole("button", { name: row, exact: true }).hover())
+      await page.getByRole("button", { name: "Outside" }).hover()
+      await waitClosed(page, "tooltip")
+      await toggleOpen(page, "popover", () => click("button", `Quick edit ${row}`))
+      await page.keyboard.press("Escape")
+      await waitClosed(page, "popover")
+      await toggleOpen(page, "menu", () => click("button", `Actions for ${row}`))
+      await waitFocused(page, "menu-content")
+      await page.keyboard.press("ArrowDown")
+      await page.keyboard.press("Enter")
+      await openContent(page, "dialog").waitFor()
+      await page.keyboard.press("Escape")
+      await waitClosed(page, "dialog")
+      await click("tab", "Settings")
+      await click("button", "Columns")
+      await page.getByText("Status column", { exact: true }).click()
+      await click("button", "Display")
+      await page.getByText("Highlight rows", { exact: true }).click()
+      await click("button", round % 2 === 0 ? "Compact" : "Comfortable")
+      await click("button", "Columns")
+      await click("button", "Display")
+      await click("tab", "Rows")
+      await rerenderParent(page)
+    }
+  },
+})
+
 export const scenarios: Scenario[] = [
   tabsScenario("tabs-raw"),
   tabsScenario("tabs-ark"),
@@ -69,4 +128,5 @@ export const scenarios: Scenario[] = [
   popoverScenario("popover-ark"),
   tooltipScenario("tooltip-raw"),
   tooltipScenario("tooltip-ark"),
+  dashboardScenario("dashboard-raw"),
 ]

@@ -465,7 +465,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark
       Menu builds under `panicThreshold: "all"`; differential tests for Ark Menu, nested included
 - [x] combobox (live input, list filtering, positioning)
-- [ ] Dashboard fixture, raw Zag version
+- [x] Dashboard fixture, raw Zag version
 - [ ] Dashboard fixture, Ark version
 - [ ] Run `pnpm bench` and record the numbers here (the baseline for M3)
 

@@ -37,10 +37,24 @@ test.each(variants)("builds the %s variant with the matching compilers", async (
   const { code, diagnostics } = await buildVariant(variant)
   expect(diagnostics).toEqual([])
   expect(code).toContain(`dataset.variant = ${JSON.stringify(variant)}`)
-  for (const machine of ["Tabs", "Popover", "Tooltip"]) {
-    const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []
-    expect(hooks.length, `use${machine}Machine for the raw and Ark fixtures`).toBe(expected[variant].zag ? 2 : 0)
+  const machineHooks = {
+    Tabs: 3,
+    Popover: 3,
+    Tooltip: 3,
+    Accordion: 1,
+    Checkbox: 1,
+    Switch: 1,
+    ToggleGroup: 1,
+    Menu: 1,
+    Select: 1,
+    Combobox: 1,
+    Dialog: 1,
   }
+  for (const [machine, count] of Object.entries(machineHooks)) {
+    const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []
+    expect(hooks.length, `use${machine}Machine, one per fixture module`).toBe(expected[variant].zag ? count : 0)
+  }
+  expect(code.match(/var layerStack = /g), "one shared dismissable layer stack").toHaveLength(1)
   expect(/function usePresenceMachine\(/.test(code)).toBe(expected[variant].zag)
   expect(/function useMachine\(/.test(code)).toBe(!expected[variant].zag)
   expect(code.match(/= createStore\(/g), "one shared tooltip store").toHaveLength(1)

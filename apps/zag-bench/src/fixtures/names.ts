@@ -5,6 +5,7 @@ export const fixtureNames = [
   "popover-ark",
   "tooltip-raw",
   "tooltip-ark",
+  "dashboard-raw",
 ] as const
 
 export type FixtureName = (typeof fixtureNames)[number]

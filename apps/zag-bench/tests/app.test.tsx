@@ -13,6 +13,7 @@ test.each([
   ["popover-ark", /aria-haspopup="dialog"/g],
   ["tooltip-raw", />Row (?:<!-- -->)?\d/g],
   ["tooltip-ark", />Row (?:<!-- -->)?\d/g],
+  ["dashboard-raw", /aria-label="Actions for Row \d"/g],
 ])("renders %s count times inside the re-render shell", (fixture, trigger) => {
   const html = renderToString(<App search={`?fixture=${fixture}&count=3`} />)
   expect(html).toContain(`data-fixture="${fixture}"`)

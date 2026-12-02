@@ -1600,3 +1600,41 @@
   - The open positioner covers buttons below the control; click api buttons before opening.
   - Every step waits 15 rafs (`settle`), for the same modality-gated pointer handlers as select and menu.
 - Next: dashboard fixture, raw Zag version.
+
+## Iteration 47: dashboard fixture, raw Zag version (done)
+
+- No compiler change was needed: every machine compiles under panicThreshold "all" in a single module, and all four
+  variants build (zag and React Compiler both with no diagnostics).
+- apps/zag-bench/src/fixtures/dashboard-raw.tsx (`?fixture=dashboard-raw&count=N`, N = data rows). Layout: a toolbar
+  ("Filters") with a sort select (portalled, static items) and an owner combobox filter (live filtering of its own
+  items; the chosen owner sets `hidden` on non-matching rows, so row instances stay mounted); tabs "Rows" / "Settings";
+  the Rows panel lists N rows, each with a tooltip on its label (open/close delay 100ms), a "Quick edit" popover and
+  an "Actions" menu whose "Edit in dialog" item opens one dashboard-level controlled dialog; the Settings panel is a
+  multiple accordion with checkboxes (owner/status columns), a switch (highlight rows) and a toggle-group (density),
+  all lifted into dashboard state that re-renders the rows. Each machine sits in its own small component, one
+  `useMachine` + `connect` pair each, ids from `useId()`.
+- package.json gains @zag-js/combobox, dialog, menu and select (lockfile: importer entries only). vite.config.ts sets
+  `chunkSizeWarningLimit: 1000`: the single bundle passed 500 kB raw with the dashboard and the bench wants one chunk.
+- bench/scenarios.ts dashboardScenario, per round on row `round % count`: select (click trigger, wait for the
+  LIST to take focus, ArrowDown, Enter), combobox (fill "go", ArrowDown, Enter, then the clear trigger), row tooltip
+  hover, popover open + Escape, menu (wait for content focus, ArrowDown, Enter on "Edit in dialog") → dialog open +
+  Escape, Settings tab → toggle both accordion items, checkbox, switch and a density item, collapse both, back to Rows,
+  then rerender-parent. Events per round are identical in all four variants (see browser-bench.test.ts).
+- Scenario gotchas:
+  - Select v2 focuses `[data-select-list]` (getListProps) on open, not the content; with no list element focus stays
+    on the trigger and ArrowDown/Enter do nothing useful. Combobox and select need getListProps inside the content.
+  - The clear trigger's accessible name is "Clear value" (aria-label), whatever its text.
+  - Focus race: select/popover/menu restore focus to their trigger in a raf AFTER the content detaches. A `fill` on the
+    combobox right after the select closed was sometimes blurred by that raf and the combobox closed again (flaky
+    timeout waiting for open, only in some runs). `waitClosed` now waits two rafs after detach.
+- Render counts (count 3, rounds 3): mount runtime 76 / rc 40 / zag 76 / zag-rc 40; interact 2636 / 486 / 2640 / 471.
+  Unlike the single-machine fixtures, React Compiler lowers MOUNT renders here (effects that set state after mount,
+  e.g. the combobox collection, the tabs indicator, re-render memoised children without RC), so the browser-bench test
+  expects zag-rc mount < runtime mount for the dashboard and keeps equality for the others. zag vs runtime differs by
+  a few interact renders (2640 vs 2636), the same timing noise as tabs (iteration 39).
+- tests: app.test.tsx renders dashboard-raw with count 3 (3 row menus); variants.test.ts now counts every machine's
+  hook per variant (tabs/popover/tooltip 3 copies: raw, Ark, dashboard; the other eight 1) and asserts one
+  `var layerStack = ` (one shared dismissable stack); browser-bench.test.ts exact event counts for dashboard-raw.
+- Next: dashboard fixture, Ark version (`dashboard-ark`, same layout and scenario through Ark parts; the scenario's
+  roles/names should match so `dashboardScenario("dashboard-ark")` can reuse it). Expect hook counts to rise to 4 for
+  tabs/popover/tooltip and 2 for the rest, and Ark's useMenu to take the expose-service path.

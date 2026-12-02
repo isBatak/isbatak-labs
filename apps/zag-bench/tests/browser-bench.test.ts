@@ -40,6 +40,24 @@ const expectedEvents: Record<FixtureName, Record<string, number>> = {
   "popover-ark": { "popover.onOpenChange": 2, "popover.onEscapeKeyDown": 1 },
   "tooltip-raw": { "tooltip.onOpenChange": 2 },
   "tooltip-ark": { "tooltip.onOpenChange": 2 },
+  "dashboard-raw": {
+    "select.onOpenChange": 2,
+    "select.onValueChange": 1,
+    "combobox.onInputValueChange": 3,
+    "combobox.onOpenChange": 2,
+    "combobox.onValueChange": 2,
+    "tooltip.onOpenChange": 2,
+    "popover.onOpenChange": 2,
+    "popover.onEscapeKeyDown": 1,
+    "menu.onOpenChange": 2,
+    "menu.onSelect": 1,
+    "dialog.onOpenChange": 1,
+    "tabs.onValueChange": 2,
+    "accordion.onValueChange": 4,
+    "checkbox.onCheckedChange": 1,
+    "switch.onCheckedChange": 1,
+    "toggleGroup.onValueChange": 1,
+  },
 }
 
 test("records a mount and an interact sample per iteration, fixture and variant", () => {
@@ -66,6 +84,10 @@ test.each(fixtureNames)("counts renders for %s, with React Compiler skipping the
     result.renderCounts.find((count) => count.fixture === fixture && count.variant === variant && count.phase === phase)
       ?.renders ?? 0
   expect(renders("runtime", "mount")).toBeGreaterThan(0)
-  expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount"))
+  if (fixture === "dashboard-raw") {
+    expect(renders("zag-rc", "mount")).toBeLessThan(renders("runtime", "mount"))
+  } else {
+    expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount"))
+  }
   expect(renders("zag-rc", "interact")).toBeLessThan(renders("runtime", "interact"))
 })
