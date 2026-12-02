@@ -597,7 +597,7 @@ literal-prop specialisation becomes part of the virtual module's key.
       meaning. A React Compiler bailout in this mode is always an error. Insta snapshots for both modes
 - [x] Differential tests run the `memo: "compiler"` output after React Compiler, for every machine, raw and Ark, under
       both strategies
-- [ ] `apps/zag-bench`: add the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo variants; bundle size,
+- [x] `apps/zag-bench`: add the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo variants; bundle size,
       browser and micro suites cover all 8
 - [ ] Run `pnpm bench` and record "M3, strategy comparison" under Results: every metric for both strategies and both
       memo modes against the M2 baseline, plus where each one wins. Retry the blocked zag-rc size target under

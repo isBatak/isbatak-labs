@@ -1,4 +1,5 @@
-import { machineNames, mount, type Mounted, type Variant } from "./harness.ts"
+import { variants, type Variant } from "../../src/variants.ts"
+import { machineNames, mount, type Mounted } from "./harness.ts"
 
 const measured = (machine: (typeof machineNames)[number], variant: Variant) => {
   let mounted: Mounted | undefined
@@ -23,11 +24,11 @@ const measured = (machine: (typeof machineNames)[number], variant: Variant) => {
 
 describe.each(machineNames)("%s", (machine) => {
   test("send, transition and commit", async ({ bench }) => {
-    const runtime = measured(machine, "runtime")
-    const compiled = measured(machine, "compiled")
     await bench.compare(
-      bench("runtime", runtime.options, runtime.transition),
-      bench("compiled", compiled.options, compiled.transition),
+      ...variants.map((variant) => {
+        const { options, transition } = measured(machine, variant)
+        return bench(variant, options, transition)
+      }),
     )
   })
 })

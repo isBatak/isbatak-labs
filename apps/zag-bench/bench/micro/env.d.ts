@@ -1,4 +1,4 @@
-declare module "*?zag=compiled" {
+declare module "*&micro" {
   const machines: unknown
   export default machines
 }

@@ -102,10 +102,16 @@ test("summarizeBrowser groups samples by fixture, phase and variant for every me
 
 test("readMicroResults reads the tinybench JSON per machine and variant", async () => {
   await writeFile(join(dir, "tabs-runtime.json"), JSON.stringify(stats(0.1)))
+  await writeFile(join(dir, "tabs-zag-rc.json"), JSON.stringify(stats(0.2)))
+  await writeFile(join(dir, "toggle-group-zag-shared-rc-nomemo.json"), JSON.stringify(stats(0.3)))
   await writeFile(join(dir, "tabs-compiled.json"), JSON.stringify(stats(0.2)))
   await writeFile(join(dir, "notes.txt"), "ignored")
   const results = await readMicroResults(dir)
-  expect(results.map(({ machine, variant }) => `${machine}-${variant}`)).toEqual(["tabs-compiled", "tabs-runtime"])
+  expect(results.map(({ machine, variant }) => [machine, variant])).toEqual([
+    ["tabs", "runtime"],
+    ["tabs", "zag-rc"],
+    ["toggle-group", "zag-shared-rc-nomemo"],
+  ])
 })
 
 test("renderReport writes every section with charts, tables and escaped labels", () => {

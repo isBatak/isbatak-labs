@@ -5,11 +5,7 @@ import type { BrowserBenchResult, Phase, RenderCount, Sample } from "./browser.t
 import type { BundleSize } from "./bundle-size.ts"
 import { summarize, type Summary } from "./stats.ts"
 import type { FixtureName } from "../src/fixtures/names.ts"
-import type { Variant } from "../src/variants.ts"
-
-export const microVariants = ["runtime", "compiled"] as const
-
-export type MicroVariant = (typeof microVariants)[number]
+import { variants, type Variant } from "../src/variants.ts"
 
 export interface TinybenchStats {
   latency: { p50: number; p99: number; mean: number; moe: number; samplesCount: number }
@@ -18,11 +14,11 @@ export interface TinybenchStats {
 
 export interface MicroResult {
   machine: string
-  variant: MicroVariant
+  variant: Variant
   stats: TinybenchStats
 }
 
-const microFile = /^(.+)-(runtime|compiled)\.json$/
+const microFile = new RegExp(`^(.+?)-(${variants.join("|")})\\.json$`)
 
 export async function readMicroResults(dir: string): Promise<MicroResult[]> {
   const names = (await readdir(dir)).sort()
@@ -31,7 +27,7 @@ export async function readMicroResults(dir: string): Promise<MicroResult[]> {
       const match = microFile.exec(name)
       if (!match?.[1] || !match[2]) return []
       const stats = JSON.parse(await readFile(join(dir, name), "utf8")) as TinybenchStats
-      return [{ machine: match[1], variant: match[2] as MicroVariant, stats }]
+      return [{ machine: match[1], variant: match[2] as Variant, stats }]
     }),
   )
   return results.flat()
@@ -59,7 +55,7 @@ export interface BrowserSummary {
 
 export interface MicroSummary {
   machine: string
-  variant: MicroVariant
+  variant: Variant
   medianMs: number
   p99Ms: number
   meanMs: number
@@ -149,11 +145,10 @@ const variantSeries: Series[] = [
   { key: "rc", label: "React Compiler", color: "var(--series-2)" },
   { key: "zag", label: "zag", color: "var(--series-3)" },
   { key: "zag-rc", label: "zag + React Compiler", color: "var(--series-4)" },
-]
-
-const microSeries: Series[] = [
-  { key: "runtime", label: "runtime", color: "var(--series-1)" },
-  { key: "compiled", label: "compiled (zag)", color: "var(--series-3)" },
+  { key: "zag-shared", label: "zag shared", color: "var(--series-5)" },
+  { key: "zag-shared-rc", label: "zag shared + React Compiler", color: "var(--series-6)" },
+  { key: "zag-rc-nomemo", label: "zag no memo + React Compiler", color: "var(--series-7)" },
+  { key: "zag-shared-rc-nomemo", label: "zag shared, no memo + React Compiler", color: "var(--series-8)" },
 ]
 
 const niceStep = (max: number) => {
@@ -382,7 +377,7 @@ const microSection = (report: BenchReport) => {
     title: "Transition latency",
     description:
       "One send, transition and React commit in jsdom on production React. Bars are the mean; whiskers its 95% confidence interval. Shorter is better.",
-    series: microSeries,
+    series: variantSeries,
     groups: machines.map((machine) => ({
       label: machine,
       bars: report.micro
@@ -401,7 +396,7 @@ const microSection = (report: BenchReport) => {
     ["Machine", "Variant", "Median", "Mean", "95% CI", "p99", "ops/s", "Samples"],
     report.micro.map((row) => [
       row.machine,
-      row.variant,
+      variantLabel(row.variant),
       formatMs(row.medianMs),
       formatMs(row.meanMs),
       `${formatMs(row.ci95.low)}–${formatMs(row.ci95.high)}`,
@@ -423,6 +418,10 @@ const styles = `
   --series-2: #f47230;
   --series-3: #00b894;
   --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
 }
 @media (prefers-color-scheme: dark) {
   .viz-root {
@@ -435,6 +434,10 @@ const styles = `
     --series-2: #e76624;
     --series-3: #00a888;
     --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #0aac23;
+    --series-7: #9887ef;
+    --series-8: #eb6263;
   }
 }
 body { margin: 0; }

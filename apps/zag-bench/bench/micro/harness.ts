@@ -9,11 +9,8 @@ import type * as tooltip from "@zag-js/tooltip"
 import { createElement, type FunctionComponent } from "react"
 import { createRoot } from "react-dom/client"
 
+import type { Variant } from "../../src/variants.ts"
 import type * as Machines from "./machines.tsx"
-
-export const variants = ["runtime", "compiled"] as const
-
-export type Variant = (typeof variants)[number]
 
 export const machineNames = [
   "tabs",
@@ -28,10 +25,18 @@ export const machineNames = [
 
 export type MachineName = (typeof machineNames)[number]
 
-const loadMachines = async (variant: Variant): Promise<typeof Machines> =>
-  variant === "compiled"
-    ? ((await import("./machines.tsx?zag=compiled")) as unknown as typeof Machines)
-    : await import("./machines.tsx")
+const loaders: Record<Variant, () => Promise<unknown>> = {
+  runtime: () => import("./machines.tsx"),
+  rc: () => import("./machines.tsx?variant=rc&micro"),
+  zag: () => import("./machines.tsx?variant=zag&micro"),
+  "zag-rc": () => import("./machines.tsx?variant=zag-rc&micro"),
+  "zag-shared": () => import("./machines.tsx?variant=zag-shared&micro"),
+  "zag-shared-rc": () => import("./machines.tsx?variant=zag-shared-rc&micro"),
+  "zag-rc-nomemo": () => import("./machines.tsx?variant=zag-rc-nomemo&micro"),
+  "zag-shared-rc-nomemo": () => import("./machines.tsx?variant=zag-shared-rc-nomemo&micro"),
+}
+
+export const loadMachines = async (variant: Variant) => (await loaders[variant]()) as typeof Machines
 
 const maxTurns = 100
 

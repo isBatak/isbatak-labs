@@ -10,7 +10,7 @@ import { fixtureNames, type FixtureName } from "../src/fixtures/names.ts"
 import type { Variant } from "../src/variants.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
-const variants: Variant[] = ["runtime", "zag-rc"]
+const variants: Variant[] = ["runtime", "zag-rc", "zag-rc-nomemo", "zag-shared-rc-nomemo"]
 
 let outRoot = ""
 let result: BrowserBenchResult
@@ -27,7 +27,7 @@ beforeAll(async () => {
     variants,
     outDir: (variant) => join(outRoot, variant),
   })
-}, 240_000)
+}, 480_000)
 
 afterAll(async () => {
   if (outRoot) await rm(outRoot, { recursive: true, force: true })
