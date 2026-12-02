@@ -269,7 +269,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] Fixtures: tabs, popover and tooltip, each raw and Ark, plus unrelated parent re-renders
 - [x] Playwright runner: mount and interaction scripts, scripting time, React Profiler commit durations, render counts,
       heap, N iterations per scenario
-- [ ] Vitest micro bench for pure transition cost, runtime vs compiled
+- [x] Vitest micro bench for pure transition cost, runtime vs compiled
 - [ ] Gzip bundle size per variant; `pnpm bench` writes JSON plus a static HTML report (median, p95, confidence
       intervals, charts)
 - [ ] Run `pnpm bench` and record the first numbers in this file

@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "bench:browser": "node scripts/bench-browser.ts"
+    "bench:browser": "node scripts/bench-browser.ts",
+    "bench:micro": "vitest bench --run --project \"micro (bench)\""
   },
   "dependencies": {
     "@ark-ui/react": "catalog:",
@@ -25,6 +26,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "jsdom": "catalog:",
     "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "vite": "catalog:",

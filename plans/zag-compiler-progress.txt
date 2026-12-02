@@ -940,3 +940,34 @@
   positive metrics, exact event counts per fixture in both variants, equal mount renders, fewer interact renders with RC.
 - Smoke numbers (count 3, rounds 2, one iteration; noise, not results): tabs-ark interact scripting runtime 14.0ms,
   rc 12.8, zag 11.3, zag-rc 10.8.
+
+## Iteration 30: Vitest micro bench for transition cost (done)
+
+- No compiler change was needed. `pnpm bench:micro` in apps/zag-bench = `vitest bench --run --project "micro (bench)"`
+  (~8s). It writes tinybench stats per bench to `results/micro/<machine>-<runtime|compiled>.json` through
+  `bench(name, { writeResult }, fn)` (`{ latency: { p50, p99, mean, moe, ... }, throughput, period, totalTime }`), which
+  the report item can read directly.
+- Vitest 5 benchmark API (NOT the old top-level `bench`): `test("...", async ({ bench }) => { await bench.compare(
+  bench("a", fn), bench("b", fn)) })`, in files matched by `benchmark.include`. `vitest bench` (CLI benchmarkOnly)
+  clones every project into "<name> (bench)" with only `benchmark.include` files; `--benchmark` is not a flag on
+  `vitest run`. Do not set `benchmark.enabled: true` in config or plain `vitest run`/`pnpm test` runs the benches too.
+- vitest.config.ts now has two projects: `unit` (tests/**, as before) and `micro` (jsdom with `pretendToBeVisual` for
+  rAF, `bench/micro/setup.ts` stubs ResizeObserver for tabs' indicator and floating-ui autoUpdate, include
+  `bench/micro/**/*.test.ts`, benchmark include `bench/micro/**/*.bench.ts`). A `zag-bench:compiled-variant` plugin runs
+  the zag transform only on ids with `?zag=compiled` and errors when nothing was rewritten, so the compiled variant can
+  never silently be the runtime.
+- The micro project runs production React: `env: { NODE_ENV: "production" }` (React is externalised, so Node's require
+  picks `cjs/*.production.js`) plus `oxc: { jsx: { development: false } }` (otherwise "jsxDEV is not a function"
+  against production react/jsx-dev-runtime). A test checks `React.act` is undefined; note the CJS interop namespace
+  still lists an `act` key, so check the value, not `"act" in React`.
+- bench/micro/machines.tsx: raw Tabs/Popover/Tooltip with `useMachine` + `connect`, reporting `api` through
+  `useLayoutEffect(() => onApi(api))`. harness.ts imports it as `./machines.tsx` (runtime) or
+  `./machines.tsx?zag=compiled`; `mount(machine, variant)` renders with createRoot into a jsdom container and
+  `transition()` toggles (tabs `setValue` activity/overview, popover and tooltip `setOpen`), then waits on
+  `setImmediate` turns (React's scheduler uses setImmediate in Node) until the latest api reports the target state.
+  A transition = send → microtask → transition → React commit → layout effect. transitions.test.ts checks each variant
+  toggles 6 times with 6 change callbacks.
+- First numbers (M-series laptop, one run, p50 latency ms runtime → compiled): tabs 0.094 → 0.116 (compiled SLOWER),
+  popover 0.062 → 0.063, tooltip 0.191 → 0.189. Throughput mean ops/s: tabs 10491 → 8597, popover 22153 → 22827,
+  tooltip 17643 → 18693. The tabs regression is worth investigating in M3 (suspects: `setContextFocusedValue` wraps in
+  flushSync, setters and actions are re-created every render, `useMemo` scope keyed on `userProps` identity).
