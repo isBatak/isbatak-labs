@@ -28,6 +28,111 @@ impl MachineIr {
         self.states.iter().find(|state| state.name == name)
     }
 
+    pub fn has_compound_states(&self) -> bool {
+        self.states.iter().any(|state| state.initial.is_some())
+    }
+
+    pub fn leaves(&self) -> impl Iterator<Item = &StateIr> {
+        self.states.iter().filter(|state| state.initial.is_none())
+    }
+
+    pub fn chain(&self, path: &str) -> Vec<&StateIr> {
+        let mut chain = Vec::new();
+        let mut current = String::new();
+        for segment in path.split('.') {
+            if !current.is_empty() {
+                current.push('.');
+            }
+            current.push_str(segment);
+            match self.state(&current) {
+                Some(state) => chain.push(state),
+                None => break,
+            }
+        }
+        chain
+    }
+
+    pub fn exit_enter(
+        &self,
+        from: &str,
+        to: &str,
+        reenter: bool,
+    ) -> (Vec<&StateIr>, Vec<&StateIr>) {
+        let previous = self.chain(from);
+        let next = self.chain(to);
+        let common = if reenter && from == to {
+            0
+        } else {
+            previous
+                .iter()
+                .zip(&next)
+                .take_while(|(a, b)| a.name == b.name)
+                .count()
+        };
+        let exiting = previous[common..].iter().rev().copied().collect();
+        let entering = next[common..].to_vec();
+        (exiting, entering)
+    }
+
+    pub fn matching_leaves(&self, value: &str) -> Vec<&str> {
+        let prefix = format!("{value}.");
+        self.leaves()
+            .filter(|state| state.name == value || state.name.starts_with(&prefix))
+            .map(|state| state.name.as_str())
+            .collect()
+    }
+
+    pub fn leaves_with_tag(&self, tag: &str) -> Vec<&str> {
+        self.leaves()
+            .filter(|leaf| {
+                self.chain(&leaf.name)
+                    .iter()
+                    .any(|state| state.tags.iter().any(|candidate| candidate == tag))
+            })
+            .map(|state| state.name.as_str())
+            .collect()
+    }
+
+    pub fn tags(&self) -> Vec<&str> {
+        let mut tags: Vec<&str> = Vec::new();
+        for state in &self.states {
+            for tag in &state.tags {
+                if !tags.contains(&tag.as_str()) {
+                    tags.push(tag);
+                }
+            }
+        }
+        tags
+    }
+
+    pub fn resolve_initial(&self, path: &str) -> Option<String> {
+        let mut resolved = path.to_string();
+        let mut state = self.state(&resolved)?;
+        while let Some(initial) = &state.initial {
+            resolved = format!("{resolved}.{initial}");
+            state = self.state(&resolved)?;
+        }
+        Some(resolved)
+    }
+
+    pub fn resolve_target(&self, source: Option<&str>, target: &str) -> Option<String> {
+        if let Some(child) = target.strip_prefix('.') {
+            return self.resolve_initial(&format!("{}.{child}", source?));
+        }
+        if !target.contains('.')
+            && let Some(source) = source
+        {
+            let segments: Vec<&str> = source.split('.').collect();
+            for index in (1..segments.len()).rev() {
+                let candidate = format!("{}.{target}", segments[..index].join("."));
+                if self.state(&candidate).is_some() {
+                    return self.resolve_initial(&candidate);
+                }
+            }
+        }
+        self.resolve_initial(target)
+    }
+
     pub fn computed(&self, name: &str) -> Option<&NamedFunctionIr> {
         self.computed.iter().find(|computed| computed.name == name)
     }
@@ -210,6 +315,7 @@ pub struct ContextIr {
 pub struct BindableIr {
     pub key: String,
     pub span: Span,
+    pub prelude: Vec<Span>,
     pub default_value: Option<Span>,
     pub value: Option<Span>,
     pub controlled_by: Option<String>,
@@ -314,6 +420,7 @@ pub struct ChooseBranchIr {
 pub struct StateIr {
     pub name: String,
     pub span: Span,
+    pub initial: Option<String>,
     pub on: Vec<EventIr>,
     pub tags: Vec<String>,
     pub entry: ActionsIr,

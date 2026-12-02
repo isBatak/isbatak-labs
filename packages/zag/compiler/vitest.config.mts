@@ -89,6 +89,7 @@ export default defineConfig({
             "@zag-js/dialog",
             "@zag-js/select",
             "@zag-js/menu",
+            "@zag-js/combobox",
           ],
           exclude: ["@ark-ui/react", ...sharedPackages],
         },

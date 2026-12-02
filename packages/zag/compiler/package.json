@@ -47,6 +47,7 @@
     "@zag-js/accordion": "catalog:",
     "@zag-js/checkbox": "catalog:",
     "@zag-js/collapsible": "catalog:",
+    "@zag-js/combobox": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/dialog": "catalog:",
     "@zag-js/menu": "catalog:",

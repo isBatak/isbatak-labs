@@ -48,6 +48,8 @@ test("finds the differential fixtures that use Zag", () => {
     "accordion.tsx",
     "checkbox-controlled.tsx",
     "checkbox.tsx",
+    "combobox-controlled.tsx",
+    "combobox.tsx",
     "dialog-controlled.tsx",
     "dialog.tsx",
     "menu-controlled.tsx",
@@ -297,6 +299,21 @@ test("Ark's useSelect compiles with no React Compiler bailouts and memoises both
   expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
   const useSelect = result.code.slice(result.code.indexOf("var useSelect = "))
   expect(useSelect.slice(0, useSelect.indexOf("\n};\n"))).toContain(" = _c(")
+})
+
+test("Ark's useCombobox compiles with no React Compiler bailouts and memoises both hooks", () => {
+  const id = arkHook("combobox", "use-combobox.js")
+  const zag = transform(readFileSync(id, "utf8"), id, { panicThreshold: "all" })
+  expect(zag.diagnostics).toEqual([])
+  expect(zag.code).toContain("function useComboboxMachine(")
+
+  const result = reactCompile(id, zag.code, ["node_modules"])
+  expect(result.errors).toEqual([])
+  expect(result.fatal).toBe(false)
+  const hookMachine = result.code.slice(result.code.indexOf("function useComboboxMachine("))
+  expect(hookMachine.slice(0, hookMachine.indexOf("\n}\n"))).toContain(" = _c(")
+  const useCombobox = result.code.slice(result.code.indexOf("var useCombobox = "))
+  expect(useCombobox.slice(0, useCombobox.indexOf("\n};\n"))).toContain(" = _c(")
 })
 
 test("Ark's useMenu compiles with no React Compiler bailouts and memoises both hooks", () => {

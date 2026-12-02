@@ -230,3 +230,45 @@ fn reports_transition_constants_used_elsewhere() {
         ]
     );
 }
+
+#[test]
+fn reports_unsupported_compound_states_bindable_factories_and_params_objects() {
+    assert_eq!(
+        messages(
+            r#"{
+  initialState: () => "a",
+  context: ({ bindable }) => ({
+    count: bindable(() => {
+      const start = 1;
+      return { defaultValue: start, onChange: () => start };
+    }),
+    empty: bindable(() => {
+      const start = 1;
+      return { value: undefined };
+    }),
+  }),
+  states: {
+    a: { states: { x: {} }, on: { GO: { target: "a.y" } } },
+    b: { initial: "z", states: { x: {} } },
+    "c.d": {},
+  },
+  implementations: {
+    actions: {
+      log(params) {
+        console.log(params);
+      },
+    },
+  },
+}"#
+        ),
+        [
+            "unsupported construct: bindable \"count\" factory local \"start\" read outside defaultValue",
+            "unsupported construct: statements in bindable \"empty\" factory without a defaultValue",
+            "unsupported construct: child states in \"a\" without an initial",
+            "unsupported construct: initial \"z\" that is not a child state",
+            "unsupported construct: state name \"c.d\"",
+            "unsupported construct: use of action \"log\" parameter \"params\" other than const { ... } = params",
+            "unsupported construct: target \"a.y\" that is not a state",
+        ]
+    );
+}

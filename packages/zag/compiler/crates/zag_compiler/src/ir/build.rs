@@ -5,8 +5,9 @@ use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression,
     BindingPattern, CallExpression, Class, Expression, FormalParameters, Function, FunctionBody,
-    IdentifierReference, ObjectExpression, ObjectProperty, ObjectPropertyKind, PropertyKind,
-    ReturnStatement, Statement, Super, ThisExpression,
+    IdentifierReference, ObjectExpression, ObjectPattern, ObjectProperty, ObjectPropertyKind,
+    PropertyKind, ReturnStatement, Statement, Super, ThisExpression, VariableDeclaration,
+    VariableDeclarationKind,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
@@ -221,7 +222,7 @@ impl Builder {
                 "initialState" => initial_state = self.initial_state(&property.value),
                 "context" => context = self.context(&property.value),
                 "on" => on = self.transition_map(&property.value),
-                "states" => states = self.states(&property.value),
+                "states" => states = self.states(&property.value, None),
                 "computed" => {
                     computed = self.named_functions(&property.value, "computed", COMPUTED_PARAMS);
                 }
@@ -242,7 +243,7 @@ impl Builder {
             return None;
         };
 
-        let ir = MachineIr {
+        let mut ir = MachineIr {
             config,
             props,
             initial_state,
@@ -257,35 +258,64 @@ impl Builder {
             effects,
             implementations,
         };
-        self.check_targets(&ir);
+        self.resolve_targets(&mut ir);
         self.check_implementations(&ir);
         Some(ir)
     }
 
-    fn check_targets(&mut self, ir: &MachineIr) {
-        let known = |name: &str| ir.states.iter().any(|state| state.name == name);
+    fn resolve_targets(&mut self, ir: &mut MachineIr) {
         let mut unknown = Vec::new();
-        if let InitialState::Static { state, function } = &ir.initial_state
-            && !known(state)
+        let initial = match &ir.initial_state {
+            InitialState::Static { state, function } => match ir.resolve_initial(state) {
+                Some(resolved) => Some(resolved),
+                None => {
+                    unknown.push((state.clone(), function.span));
+                    None
+                }
+            },
+            InitialState::Dynamic { .. } => None,
+        };
+        if let (Some(resolved), InitialState::Static { state, .. }) =
+            (initial, &mut ir.initial_state)
         {
-            unknown.push((state.clone(), function.span));
+            *state = resolved;
         }
+        let mut resolved = Vec::new();
+        let sources = std::iter::once((None, &ir.on)).chain(
+            ir.states
+                .iter()
+                .map(|state| (Some(state.name.as_str()), &state.on)),
+        );
+        for (source, events) in sources {
+            for event in events {
+                for transition in &event.transitions {
+                    let Some(target) = &transition.target else {
+                        resolved.push(None);
+                        continue;
+                    };
+                    match ir.resolve_target(source, target) {
+                        Some(path) => resolved.push(Some(path)),
+                        None => {
+                            unknown.push((target.clone(), transition.span));
+                            resolved.push(transition.target.clone());
+                        }
+                    }
+                }
+            }
+        }
+        let mut resolved = resolved.into_iter();
         let events = ir
             .on
-            .iter()
-            .chain(ir.states.iter().flat_map(|state| state.on.iter()));
+            .iter_mut()
+            .chain(ir.states.iter_mut().flat_map(|state| state.on.iter_mut()));
         for event in events {
-            for transition in &event.transitions {
-                if let Some(target) = &transition.target
-                    && !known(target)
-                {
-                    unknown.push((target.clone(), transition.span));
-                }
+            for transition in &mut event.transitions {
+                transition.target = resolved.next().flatten();
             }
         }
         for (target, span) in unknown {
             self.diagnostics.push(Diagnostic::unsupported_construct(
-                &format!("target \"{target}\" that is not a top-level state"),
+                &format!("target \"{target}\" that is not a state"),
                 span,
             ));
         }
@@ -422,10 +452,11 @@ impl Builder {
 
     fn params(
         &mut self,
-        params: &FormalParameters<'_>,
+        parts: &FunctionParts<'_, '_>,
         what: &str,
         allowed: &[&str],
     ) -> Vec<String> {
+        let params = parts.params;
         let mut names = Vec::new();
         if params.rest.is_some() || params.items.len() > 1 {
             self.unsupported(format!("{what} with more than one parameter"), params.span);
@@ -440,36 +471,58 @@ impl Builder {
                 initializer.span(),
             );
         }
-        let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
-            self.unsupported(
-                format!("{what} parameter that is not destructured"),
-                param.span,
-            );
-            return names;
-        };
-        if let Some(rest) = &pattern.rest {
-            self.unsupported(format!("rest element in {what} parameters"), rest.span);
-        }
-        for property in &pattern.properties {
-            let key = (!property.computed)
-                .then(|| property.key.static_name())
-                .flatten();
-            match (key, &property.value) {
-                (Some(key), BindingPattern::BindingIdentifier(id))
-                    if id.name == key.as_ref() && !allowed.contains(&key.as_ref()) =>
-                {
+        let patterns = match (&param.pattern, &parts.body) {
+            (BindingPattern::ObjectPattern(pattern), _) => vec![PatternIr::new(pattern)],
+            (BindingPattern::BindingIdentifier(id), Body::Block(body)) => {
+                let mut finder = ParamsObjectFinder {
+                    name: id.name.as_str(),
+                    patterns: Vec::new(),
+                    other: Vec::new(),
+                };
+                finder.visit_function_body(body);
+                for span in finder.other {
                     self.unsupported(
-                        format!("parameter \"{key}\" in {what}, which the runtime does not pass"),
-                        property.span,
+                        format!(
+                            "use of {what} parameter \"{}\" other than const {{ ... }} = {}",
+                            id.name, id.name
+                        ),
+                        span,
                     );
                 }
-                (Some(key), BindingPattern::BindingIdentifier(id)) if id.name == key.as_ref() => {
-                    names.push(key.to_string());
+                finder.patterns
+            }
+            _ => {
+                self.unsupported(
+                    format!("{what} parameter that is not destructured"),
+                    param.span,
+                );
+                return names;
+            }
+        };
+        for pattern in patterns {
+            if let Some(rest) = pattern.rest {
+                self.unsupported(format!("rest element in {what} parameters"), rest);
+            }
+            for property in pattern.properties {
+                match property.key {
+                    Some(key) if property.same_name && !allowed.contains(&key.as_str()) => {
+                        self.unsupported(
+                            format!(
+                                "parameter \"{key}\" in {what}, which the runtime does not pass"
+                            ),
+                            property.span,
+                        );
+                    }
+                    Some(key) if property.same_name => {
+                        if !names.contains(&key) {
+                            names.push(key);
+                        }
+                    }
+                    _ => self.unsupported(
+                        format!("renamed or nested parameter in {what}"),
+                        property.span,
+                    ),
                 }
-                _ => self.unsupported(
-                    format!("renamed or nested parameter in {what}"),
-                    property.span,
-                ),
             }
         }
         names
@@ -495,7 +548,7 @@ impl Builder {
         };
         FunctionIr {
             span: self.abs(parts.span),
-            params: self.params(parts.params, what, allowed),
+            params: self.params(parts, what, allowed),
             body: self.abs(body),
             concise,
             sends: calls
@@ -999,11 +1052,32 @@ impl Builder {
             );
         }
         let returned = self.returned(&factory_parts, "bindable factory")?;
-        if let Some(first) = returned.prelude.first() {
-            self.diagnostics.push(Diagnostic::unsupported_construct(
-                &format!("statements in bindable \"{key}\" factory"),
-                *first,
-            ));
+        let mut locals = Vec::new();
+        if let Body::Block(body) = factory_parts.body {
+            for statement in &body.statements[..body.statements.len().saturating_sub(1)] {
+                match statement {
+                    Statement::VariableDeclaration(declaration) => {
+                        for declarator in &declaration.declarations {
+                            match &declarator.id {
+                                BindingPattern::BindingIdentifier(id) => {
+                                    locals.push(id.name.to_string());
+                                }
+                                pattern => self.unsupported(
+                                    format!("destructuring in bindable \"{key}\" factory"),
+                                    pattern.span(),
+                                ),
+                            }
+                        }
+                    }
+                    Statement::ExpressionStatement(_)
+                    | Statement::IfStatement(_)
+                    | Statement::BlockStatement(_) => {}
+                    statement => self.unsupported(
+                        format!("statement in bindable \"{key}\" factory"),
+                        statement.span(),
+                    ),
+                }
+            }
         }
         let Expression::ObjectExpression(params) = returned.value else {
             self.unsupported(
@@ -1016,6 +1090,7 @@ impl Builder {
         let mut bindable = BindableIr {
             key,
             span: self.abs(property.span),
+            prelude: returned.prelude,
             default_value: None,
             value: None,
             controlled_by: None,
@@ -1025,6 +1100,22 @@ impl Builder {
             sync: false,
         };
         for (name, param) in self.properties(params, "bindable params") {
+            if name != "defaultValue" {
+                let mut references = NameFinder {
+                    names: &locals,
+                    found: Vec::new(),
+                };
+                references.visit_expression(&param.value);
+                for (local, span) in references.found {
+                    self.unsupported(
+                        format!(
+                            "bindable \"{}\" factory local \"{local}\" read outside defaultValue",
+                            bindable.key
+                        ),
+                        span,
+                    );
+                }
+            }
             let span = Some(self.abs(param.value.span()));
             match name.as_str() {
                 "defaultValue" => bindable.default_value = span,
@@ -1044,10 +1135,21 @@ impl Builder {
                 other => self.unsupported(format!("bindable param \"{other}\""), param.span),
             }
         }
+        if bindable.default_value.is_none()
+            && let Some(first) = bindable.prelude.first()
+        {
+            self.diagnostics.push(Diagnostic::unsupported_construct(
+                &format!(
+                    "statements in bindable \"{}\" factory without a defaultValue",
+                    bindable.key
+                ),
+                *first,
+            ));
+        }
         Some(bindable)
     }
 
-    fn states(&mut self, expression: &Expression<'_>) -> Vec<StateIr> {
+    fn states(&mut self, expression: &Expression<'_>, parent: Option<&str>) -> Vec<StateIr> {
         let Expression::ObjectExpression(object) = expression.without_parentheses() else {
             self.unsupported("states that are not an object literal", expression.span());
             return Vec::new();
@@ -1061,15 +1163,25 @@ impl Builder {
                 );
                 continue;
             };
+            if name.contains('.') || name.starts_with('#') {
+                self.unsupported(format!("state name \"{name}\""), property.span);
+                continue;
+            }
+            let path = match parent {
+                Some(parent) => format!("{parent}.{name}"),
+                None => name,
+            };
             let mut state = StateIr {
-                name,
+                name: path.clone(),
                 span: self.abs(property.span),
+                initial: None,
                 on: Vec::new(),
                 tags: Vec::new(),
                 entry: ActionsIr::default(),
                 exit: ActionsIr::default(),
                 effects: Vec::new(),
             };
+            let mut children = None;
             for (key, entry) in self.properties(node, "state") {
                 match key.as_str() {
                     "on" => state.on = self.transition_map(&entry.value),
@@ -1079,14 +1191,50 @@ impl Builder {
                     "effects" => {
                         state.effects = self.name_list(entry.value.without_parentheses(), "effect");
                     }
-                    "states" | "initial" | "id" => {
-                        self.unsupported(format!("nested state key \"{key}\""), entry.span);
+                    "initial" => match string_literal(&entry.value) {
+                        Some(initial) => state.initial = Some(initial),
+                        None => self.unsupported(
+                            "initial that is not a string literal",
+                            entry.value.span(),
+                        ),
+                    },
+                    "states" => {
+                        children = Some((self.states(&entry.value, Some(&path)), entry.span))
                     }
                     "after" | "every" => self.unsupported(timer_key(&key), entry.span),
                     key => self.unsupported(format!("state key \"{key}\""), entry.span),
                 }
             }
-            states.push(state);
+            match (&state.initial, children) {
+                (Some(initial), Some((children, span))) => {
+                    let child = format!("{path}.{initial}");
+                    if !children.iter().any(|candidate| candidate.name == child) {
+                        self.unsupported(
+                            format!("initial \"{initial}\" that is not a child state"),
+                            span,
+                        );
+                    }
+                    states.push(state);
+                    states.extend(children);
+                }
+                (None, Some((children, span))) => {
+                    self.unsupported(
+                        format!("child states in \"{path}\" without an initial"),
+                        span,
+                    );
+                    states.push(state);
+                    states.extend(children);
+                }
+                (Some(_), None) => {
+                    self.unsupported(
+                        format!("initial in \"{path}\" without child states"),
+                        state.span,
+                    );
+                    state.initial = None;
+                    states.push(state);
+                }
+                (None, None) => states.push(state),
+            }
         }
         states
     }
@@ -1337,6 +1485,86 @@ impl Builder {
                 self.unsupported("guard that is not a name or function", expression.span());
                 None
             }
+        }
+    }
+}
+
+struct PatternProperty {
+    key: Option<String>,
+    same_name: bool,
+    span: Span,
+}
+
+struct PatternIr {
+    properties: Vec<PatternProperty>,
+    rest: Option<Span>,
+}
+
+impl PatternIr {
+    fn new(pattern: &ObjectPattern<'_>) -> Self {
+        Self {
+            properties: pattern
+                .properties
+                .iter()
+                .map(|property| {
+                    let key = (!property.computed)
+                        .then(|| property.key.static_name())
+                        .flatten()
+                        .map(|key| key.to_string());
+                    let same_name = matches!(
+                        (&key, &property.value),
+                        (Some(key), BindingPattern::BindingIdentifier(id)) if id.name == key.as_str()
+                    );
+                    PatternProperty {
+                        key,
+                        same_name,
+                        span: property.span,
+                    }
+                })
+                .collect(),
+            rest: pattern.rest.as_ref().map(|rest| rest.span),
+        }
+    }
+}
+
+struct ParamsObjectFinder<'n> {
+    name: &'n str,
+    patterns: Vec<PatternIr>,
+    other: Vec<Span>,
+}
+
+impl<'a> Visit<'a> for ParamsObjectFinder<'_> {
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        if declaration.kind == VariableDeclarationKind::Const
+            && let [declarator] = declaration.declarations.as_slice()
+            && let BindingPattern::ObjectPattern(pattern) = &declarator.id
+            && matches!(
+                declarator.init.as_ref().map(Expression::without_parentheses),
+                Some(Expression::Identifier(id)) if id.name == self.name
+            )
+        {
+            self.patterns.push(PatternIr::new(pattern));
+            return;
+        }
+        walk::walk_variable_declaration(self, declaration);
+    }
+
+    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+        if id.name == self.name {
+            self.other.push(id.span);
+        }
+    }
+}
+
+struct NameFinder<'n> {
+    names: &'n [String],
+    found: Vec<(String, Span)>,
+}
+
+impl<'a> Visit<'a> for NameFinder<'_> {
+    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+        if self.names.iter().any(|name| name == id.name.as_str()) {
+            self.found.push((id.name.to_string(), id.span));
         }
     }
 }

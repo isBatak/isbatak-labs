@@ -1536,3 +1536,67 @@
   one layerStack, `, machineService]`). react-compiler.test.ts: Ark useMenu compiles with no bailouts and both hooks
   memoise. All 473 package tests pass; zag-bench builds all 4 variants.
 - Next: combobox.
+
+## Iteration 46: combobox (done)
+
+- An earlier attempt hit a usage limit after the setup (catalog, lockfile, devDependencies, catalog.test.ts,
+  vitest.config.mts optimizeDeps, codegen.rs stub); this iteration finished on top of it.
+- Compiler gaps:
+  - Compound (nested) states. combobox has `closed.{idle,focused}` and `open.{interacting,suggesting}`, with tags,
+    entry and effects on the parents. `StateIr.name` is now the full path ("open.typing") and `StateIr.initial` is
+    set on compound states; `ir.states` lists every state in preorder (parent before children). New MachineIr
+    helpers mirror @zag-js/core state.mjs: `leaves()`, `chain(path)`, `exit_enter(from, to, reenter)` (common-prefix
+    diff, full chains for a reenter on the same leaf), `matching_leaves`, `leaves_with_tag`, `tags()`,
+    `resolve_initial` (descends `initial`) and `resolve_target(source, target)` (".child" under the source, a bare
+    name tried against each ancestor of the source, deepest first, then top level, then a dotted absolute path).
+    ir/build.rs `resolve_targets` (was check_targets) stores RESOLVED leaf paths in every `TransitionIr.target` and
+    in `InitialState::Static`, with the source being the state that owns the `on`; the message for a bad target is
+    now "target X that is not a state". `#id` targets and state `id` stay unsupported ("state key \"id\"").
+  - Codegen for compound states, all compile time: the transition switch has one case per leaf, with the events of
+    every state in its chain merged leaf-first (the deepest state that has the event wins, and its failing guards
+    do not fall through to an ancestor or the root, as in core `findTransition`). transition_body uses
+    `chain_lifecycle`: stop effects for every exiting state (deepest first), exit actions, transition actions, start
+    effects for every entering state (outermost first), entry actions; effect paths are the full state paths, as in
+    the runtime. enterState/exitState/startStateEffects helpers switch over leaves and run the whole chain (used for
+    the initial state). Root `on` transitions with a target, or a reenter, in a machine with compound states become a
+    per-leaf switch (`per_leaf`) so the exit/enter sets stay static. A dynamic initialState is wrapped to map a
+    compound result to its initial leaf. `state.matches("open")` expands to its leaves; hasTag and the tags map use
+    leaves whose chain carries the tag; the service facade's `matches` uses prefix semantics only when the machine
+    has compound states. Flat machines generate byte-identical output: no existing snapshot changed.
+  - Bindable factories with statements before the return (`inputValue`, `highlightedItem`). `BindableIr.prelude`;
+    the default becomes `(() => { <statements> return <default>; })()`, which lands inside the lazy useState
+    initializer, so it runs once on mount (the runtime runs it every render, but only the initial value is read).
+    A factory local read by any other bindable param (value, onChange, ...) reports, as does a prelude with no
+    defaultValue.
+  - Action params that are not destructured (`selectItem(params) { const { context, event, flush, prop } = params;
+    ... }`, also inside a queueMicrotask callback in syncSelectedItems). IR: every reference to the param must be the
+    init of `const { ... } = params`; codegen: `Param::ParamsObject` on the param symbol, `destructured()` collects the
+    bindings from those declarations (FunctionNode now keeps the body), and the rewriter deletes them.
+  - `const event = getEvent()` in a bindable onChange. New `Param::GetEvent`, aliased to `Param::Event`; the
+    declaration stays and its init becomes `eventRef.current`, so property reads and `event.current()` work.
+  - Pre-existing rewriter bug fixed: a renamed identifier in a shorthand property (`{ service }` in connect) now
+    becomes `service: machineService` instead of changing the key.
+- Zag combobox internals: the list filters through the user's `collection` prop; a `track` on
+  `prop("collection").toString()` sends CHILDREN_CHANGE. The `open` parent owns the five layer effects, so moving
+  between interacting and suggesting keeps them running. toggleVisibility re-sends with `previousEvent`, which the
+  `isChangeEvent`/`restoreFocus` guards read.
+- Tests: snapshots codegen__generates_combobox_hook and codegen__compiles_compound_states_bindable_factories_and_
+  params_objects (hand-written machine: relative, child and absolute targets, root transition with a target, root
+  and state reenter, parent effects, dynamic compound initial, bindable prelude, params object, getEvent alias,
+  shorthand service); unsupported.rs reports_unsupported_compound_states_bindable_factories_and_params_objects;
+  ir.rs expectation updated ("initial in \"a\" without child states"). vite.test.ts raw and Ark combobox builds
+  under "all" (one `var layerStack = `); react-compiler.test.ts pins combobox(-controlled).tsx and checks Ark's
+  use-combobox.js strictly. Browser: combobox.test.tsx (28: typing + filtering, trigger, hover, keyboard, loopFocus,
+  empty list, Escape revert, allowCustomValue, outside click, Tab, openOnClick, openOnChange false, autohighlight,
+  autocomplete, multiple, selectionBehavior, closeOnSelect, clear trigger + api methods, defaults, disabled,
+  readOnly, placement, portal, autoFocus, controlled follow/ignore) and ark-combobox.test.tsx (18, incl. Empty,
+  lazyMount/unmountOnExit, rtl via LocaleProvider) all match the runtime.
+- Test gotchas:
+  - Import `createListCollection` from `@ark-ui/react/combobox`, not `@ark-ui/react/collection`: the latter pulls in
+    `useAsyncList`, whose `connect(service)` with one argument is (correctly) unsupported, and the compiled variant
+    runs under panicThreshold "all".
+  - Selecting with the default selectionBehavior "replace" writes the label into the input, which the filtering
+    fixture turns into a one-item list; use `filter: false` when a test selects twice.
+  - The open positioner covers buttons below the control; click api buttons before opening.
+  - Every step waits 15 rafs (`settle`), for the same modality-gated pointer handlers as select and menu.
+- Next: dashboard fixture, raw Zag version.

@@ -9,7 +9,7 @@ use std::path::Path;
 
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
-use oxc_ast::ast::{BindingPattern, FormalParameters, Program};
+use oxc_ast::ast::{ArrowFunctionBody, BindingPattern, FormalParameters, FunctionBody, Program};
 use oxc_codegen::Codegen;
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
@@ -25,7 +25,8 @@ use self::rewrite::{
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::ir::{
-    ActionsIr, CleanupIr, EffectIr, FunctionIr, GuardIr, InitialState, MachineIr, TransitionIr,
+    ActionsIr, CleanupIr, EffectIr, EventIr, FunctionIr, GuardIr, InitialState, MachineIr,
+    TransitionIr,
 };
 use crate::machine_loader::LoadedMachine;
 
@@ -185,6 +186,7 @@ fn format_module(code: &str) -> Result<String, Vec<Diagnostic>> {
 
 struct FunctionNode<'a> {
     params: &'a FormalParameters<'a>,
+    body: Option<&'a FunctionBody<'a>>,
     method: bool,
 }
 
@@ -206,6 +208,7 @@ impl<'a> FunctionIndex<'a> {
                         function.span,
                         FunctionNode {
                             params: &function.params,
+                            body: function.body.as_deref(),
                             method,
                         },
                     );
@@ -215,6 +218,10 @@ impl<'a> FunctionIndex<'a> {
                         arrow.span,
                         FunctionNode {
                             params: &arrow.params,
+                            body: match &arrow.body {
+                                ArrowFunctionBody::FunctionBody(body) => Some(&**body),
+                                _ => None,
+                            },
                             method: false,
                         },
                     );
@@ -348,7 +355,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 ));
                 continue;
             };
-            for (key, symbol) in destructured(node.params) {
+            if let Some(symbol) = params_object(node) {
+                params.insert(symbol, Param::ParamsObject);
+            }
+            for (key, symbol) in destructured(node, scoping) {
                 let param = Param::from_name(&key);
                 if param == Param::Event {
                     takes_event.insert(function.span);
@@ -359,7 +369,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         for span in inline_guard_spans(ir) {
             match functions.by_span.get(&span) {
                 Some(node) => {
-                    for (key, symbol) in destructured(node.params) {
+                    if let Some(symbol) = params_object(node) {
+                        params.insert(symbol, Param::ParamsObject);
+                    }
+                    for (key, symbol) in destructured(node, scoping) {
                         let param = Param::from_name(&key);
                         if param == Param::Event {
                             takes_event.insert(span);
@@ -545,14 +558,19 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             })
             .collect::<HashMap<_, _>>();
 
-        let mut tags: HashMap<String, Vec<String>> = HashMap::new();
-        for state in &ir.states {
-            for tag in &state.tags {
-                tags.entry(tag.clone())
-                    .or_default()
-                    .push(state.name.clone());
-            }
-        }
+        let tags: HashMap<String, Vec<String>> = ir
+            .tags()
+            .into_iter()
+            .map(|tag| {
+                (
+                    tag.to_string(),
+                    ir.leaves_with_tag(tag)
+                        .into_iter()
+                        .map(ToString::to_string)
+                        .collect(),
+                )
+            })
+            .collect();
         let targets = Targets {
             props: n.props.clone(),
             props_ref: n.props_ref.clone(),
@@ -563,7 +581,19 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             refs: n.refs.clone(),
             state: n.state.clone(),
             state_ref: n.state_ref.clone(),
-            states: ir.states.iter().map(|state| state.name.clone()).collect(),
+            states: ir
+                .states
+                .iter()
+                .map(|state| {
+                    (
+                        state.name.clone(),
+                        ir.matching_leaves(&state.name)
+                            .into_iter()
+                            .map(ToString::to_string)
+                            .collect(),
+                    )
+                })
+                .collect(),
             tags,
             send: n.send.clone(),
             scope: n.scope.clone(),
@@ -857,15 +887,52 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         }
     }
 
+    fn chain_lifecycle(&mut self, from: &str, to: &str, reenter: bool) -> [String; 4] {
+        let (exiting, entering) = self.ir.exit_enter(from, to, reenter);
+        let exiting: Vec<String> = exiting.iter().map(|state| state.name.clone()).collect();
+        let entering: Vec<String> = entering.iter().map(|state| state.name.clone()).collect();
+        let stop = exiting
+            .iter()
+            .map(|state| self.state_effects(state, false))
+            .collect();
+        let exit = exiting
+            .iter()
+            .map(|state| self.state_actions(state, true))
+            .collect();
+        let start = entering
+            .iter()
+            .map(|state| self.state_effects(state, true))
+            .collect();
+        let entry = entering
+            .iter()
+            .map(|state| self.state_actions(state, false))
+            .collect();
+        [stop, exit, start, entry]
+    }
+
+    fn per_leaf(&mut self, transition: &TransitionIr) -> String {
+        let leaves: Vec<String> = self.ir.leaves().map(|leaf| leaf.name.clone()).collect();
+        let mut out = format!("switch ({}.current) {{\n", self.n.state_ref);
+        for leaf in leaves {
+            let body = self.transition_body(Some(&leaf), transition);
+            let _ = writeln!(out, "case {}: {{\n{body}break;\n}}", js_string(&leaf));
+        }
+        out.push_str("}\n");
+        out
+    }
+
     fn transition_body(&mut self, from: Option<&str>, transition: &TransitionIr) -> String {
+        if from.is_none()
+            && (transition.target.is_some() || transition.reenter)
+            && self.ir.has_compound_states()
+        {
+            return self.per_leaf(transition);
+        }
         let actions = self.actions(&transition.actions);
         let n_state_ref = self.n.state_ref.clone();
         match (from, transition.target.as_deref()) {
             (Some(from), Some(target)) if target != from => {
-                let stop = self.state_effects(from, false);
-                let exit = self.state_actions(from, true);
-                let start = self.state_effects(target, true);
-                let entry = self.state_actions(target, false);
+                let [stop, exit, start, entry] = self.chain_lifecycle(from, target, false);
                 format!(
                     "{}(() => {{\n{}({});\n{stop}{exit}{actions}{start}{entry}}});\n",
                     self.n.react.flush_sync,
@@ -874,10 +941,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 )
             }
             (Some(from), _) if transition.reenter => {
-                let stop = self.state_effects(from, false);
-                let exit = self.state_actions(from, true);
-                let start = self.state_effects(from, true);
-                let entry = self.state_actions(from, false);
+                let [stop, exit, start, entry] = self.chain_lifecycle(from, from, true);
                 format!("{stop}{exit}{actions}{start}{entry}")
             }
             (Some(_), _) => actions,
@@ -1034,9 +1098,21 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     prop: local.prop.clone(),
                 })
                 .expect("bindable names allocated");
-            let default = bindable
-                .default_value
-                .map(|span| self.expression(span, Phase::Render));
+            let default = bindable.default_value.map(|span| {
+                let value = self.expression(span, Phase::Render);
+                if bindable.prelude.is_empty() {
+                    return value;
+                }
+                let statements: Vec<String> = bindable
+                    .prelude
+                    .iter()
+                    .map(|statement| self.splice(*statement, Phase::Render))
+                    .collect();
+                format!(
+                    "(() => {{\n{}\nreturn {value};\n}})()",
+                    statements.join("\n")
+                )
+            });
             match bindable.value {
                 Some(value) => {
                     let value_text = self.expression(value, Phase::Render);
@@ -1135,6 +1211,32 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             }
             InitialState::Dynamic { function } => {
                 let arrow = self.arrow(function, Phase::Render);
+                let compound: Vec<(String, String)> = ir
+                    .states
+                    .iter()
+                    .filter(|state| state.initial.is_some())
+                    .filter_map(|state| {
+                        ir.resolve_initial(&state.name)
+                            .map(|leaf| (state.name.clone(), leaf))
+                    })
+                    .collect();
+                let arrow = if compound.is_empty() {
+                    arrow
+                } else {
+                    let value = &self.n.value;
+                    let resolved =
+                        compound
+                            .iter()
+                            .rev()
+                            .fold(value.clone(), |rest, (state, leaf)| {
+                                format!(
+                                    "{value} === {} ? {} : {rest}",
+                                    js_string(state),
+                                    js_string(leaf)
+                                )
+                            });
+                    format!("() => {{\nconst {value} = ({arrow})();\nreturn {resolved};\n}}")
+                };
                 let _ = writeln!(
                     hook,
                     "const [{}] = {use_state}({arrow});",
@@ -1342,21 +1444,31 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             "const {} = ({n_event}) => {{\nif ({n_status_ref}.current !== {STARTED}) return;\n{}.current = {n_event_ref}.current;\n{n_event_ref}.current = {n_event};",
             self.n.transition, self.n.previous_event_ref
         );
-        let states_with_on: Vec<_> = ir
-            .states
-            .iter()
-            .filter(|state| !state.on.is_empty())
+        let leaf_events: Vec<(&str, Vec<&EventIr>)> = ir
+            .leaves()
+            .map(|leaf| {
+                let mut events: Vec<&EventIr> = Vec::new();
+                for state in ir.chain(&leaf.name).into_iter().rev() {
+                    for event in &state.on {
+                        if !events.iter().any(|seen| seen.event == event.event) {
+                            events.push(event);
+                        }
+                    }
+                }
+                (leaf.name.as_str(), events)
+            })
+            .filter(|(_, events)| !events.is_empty())
             .collect();
-        if !states_with_on.is_empty() {
+        if !leaf_events.is_empty() {
             let _ = writeln!(transition, "switch ({n_state_ref}.current) {{");
-            for state in states_with_on {
+            for (leaf, events) in leaf_events {
                 let _ = writeln!(
                     transition,
                     "case {}: {{\nswitch ({n_event}.type) {{",
-                    js_string(&state.name)
+                    js_string(leaf)
                 );
-                for event in &state.on {
-                    let body = self.transitions(Some(&state.name), &event.transitions);
+                for event in events {
+                    let body = self.transitions(Some(leaf), &event.transitions);
                     let _ = writeln!(transition, "case {}: {{\n{body}}}", js_string(&event.event));
                 }
                 transition.push_str("}\nbreak;\n}\n");
@@ -1396,14 +1508,25 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                     continue;
                 }
                 let mut cases = String::new();
-                let states: Vec<String> =
-                    ir.states.iter().map(|state| state.name.clone()).collect();
-                for state in states {
-                    let body = match kind {
-                        0 => self.state_actions(&state, true),
-                        1 => self.state_actions(&state, false),
-                        _ => self.state_effects(&state, true),
-                    };
+                let leaves: Vec<String> = ir.leaves().map(|leaf| leaf.name.clone()).collect();
+                for leaf in leaves {
+                    let mut chain: Vec<String> = ir
+                        .chain(&leaf)
+                        .iter()
+                        .map(|state| state.name.clone())
+                        .collect();
+                    if kind == 0 {
+                        chain.reverse();
+                    }
+                    let body: String = chain
+                        .iter()
+                        .map(|state| match kind {
+                            0 => self.state_actions(state, true),
+                            1 => self.state_actions(state, false),
+                            _ => self.state_effects(state, true),
+                        })
+                        .collect();
+                    let state = leaf;
                     if !body.is_empty() {
                         let _ = writeln!(cases, "case {}: {{\n{body}break;\n}}", js_string(&state));
                     }
@@ -1919,7 +2042,11 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             .functions
             .by_span
             .get(&function.span)
-            .and_then(|node| destructured(node.params).first().map(|(_, symbol)| *symbol))
+            .and_then(|node| {
+                destructured(node, self.scoping)
+                    .first()
+                    .map(|(_, symbol)| *symbol)
+            })
             .map(|symbol| self.scoping.symbol_scope_id(symbol))
         else {
             return Vec::new();
@@ -2013,9 +2140,9 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         }
         let state = format!("{}.current", n.state_ref);
         let has_tag = self.has_tag(&state);
+        let matches = self.matches(&state);
         format!(
-            "{{\nstate: {{\nget: () => {state},\nmatches: (...{values}) => {values}.includes({state}),\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nrefs: {{\nget: ({key}) => {refs}.current[{key}],\nset: ({key}, {value}) => {{\n{refs}.current[{key}] = {value};\n}}\n}},\ncomputed: ({key}) => {{\nswitch ({key}) {{\n{computed_get}}}\n}},\nprop: ({key}) => {props_ref}.current[{key}]\n}}",
-            values = n.values,
+            "{{\nstate: {{\nget: () => {state},\nmatches: {matches},\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nrefs: {{\nget: ({key}) => {refs}.current[{key}],\nset: ({key}, {value}) => {{\n{refs}.current[{key}] = {value};\n}}\n}},\ncomputed: ({key}) => {{\nswitch ({key}) {{\n{computed_get}}}\n}},\nprop: ({key}) => {props_ref}.current[{key}]\n}}",
             send = n.send,
             key = n.key,
             value = n.value,
@@ -2026,32 +2153,42 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
 
     fn has_tag(&self, state: &str) -> String {
         let n = &self.n;
-        if self.ir.states.iter().all(|state| state.tags.is_empty()) {
+        let tags = self.ir.tags();
+        if tags.is_empty() {
             return "() => false".to_string();
         }
-        let mut by_tag: Vec<(String, Vec<String>)> = Vec::new();
-        for machine_state in &self.ir.states {
-            for tag in &machine_state.tags {
-                match by_tag.iter_mut().find(|(name, _)| name == tag) {
-                    Some((_, states)) => states.push(machine_state.name.clone()),
-                    None => by_tag.push((tag.clone(), vec![machine_state.name.clone()])),
-                }
-            }
-        }
-        let cases: String = by_tag
+        let cases: String = tags
             .iter()
-            .map(|(tag, states)| {
-                let checks: Vec<String> = states
+            .map(|tag| {
+                let checks: Vec<String> = self
+                    .ir
+                    .leaves_with_tag(tag)
                     .iter()
                     .map(|name| format!("{state} === {}", js_string(name)))
                     .collect();
-                format!("case {}: return {};\n", js_string(tag), checks.join(" || "))
+                let checks = if checks.is_empty() {
+                    "false".to_string()
+                } else {
+                    checks.join(" || ")
+                };
+                format!("case {}: return {checks};\n", js_string(tag))
             })
             .collect();
         format!(
             "({}) => {{\nswitch ({}) {{\n{cases}default: return false;\n}}\n}}",
             n.tag, n.tag
         )
+    }
+
+    fn matches(&self, state: &str) -> String {
+        let values = &self.n.values;
+        if self.ir.has_compound_states() {
+            format!(
+                "(...{values}) => {values}.some((value) => {state} === value || {state}.startsWith(`${{value}}.`))"
+            )
+        } else {
+            format!("(...{values}) => {values}.includes({state})")
+        }
     }
 
     fn service(&self) -> String {
@@ -2074,10 +2211,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             );
         }
         let has_tag = self.has_tag(&n.state);
+        let matches = self.matches(&n.state);
         format!(
-            "{{\nstate: {{\nget: () => {state},\nmatches: (...{values}) => {values}.includes({state}),\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nprop: ({key}) => {props}[{key}],\nscope: {scope}\n}}",
+            "{{\nstate: {{\nget: () => {state},\nmatches: {matches},\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nprop: ({key}) => {props}[{key}],\nscope: {scope}\n}}",
             state = n.state,
-            values = n.values,
             send = n.send,
             key = n.key,
             value = n.value,
@@ -2203,24 +2340,33 @@ fn alias(imported: &str, local: &str) -> String {
     }
 }
 
-fn destructured(params: &FormalParameters<'_>) -> Vec<(String, SymbolId)> {
-    let Some(param) = params.items.first() else {
+fn params_object(node: &FunctionNode<'_>) -> Option<SymbolId> {
+    match &node.params.items.first()?.pattern {
+        BindingPattern::BindingIdentifier(id) => Some(id.symbol_id()),
+        _ => None,
+    }
+}
+
+fn destructured(node: &FunctionNode<'_>, scoping: &Scoping) -> Vec<(String, SymbolId)> {
+    let Some(param) = node.params.items.first() else {
         return Vec::new();
     };
-    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
-        return Vec::new();
-    };
-    pattern
-        .properties
-        .iter()
-        .filter_map(|property| {
-            let key = property.key.static_name()?;
-            let BindingPattern::BindingIdentifier(id) = &property.value else {
-                return None;
+    match &param.pattern {
+        BindingPattern::ObjectPattern(pattern) => rewrite::object_pattern_bindings(pattern),
+        BindingPattern::BindingIdentifier(id) => {
+            let Some(body) = node.body else {
+                return Vec::new();
             };
-            Some((key.to_string(), id.symbol_id()))
-        })
-        .collect()
+            let mut finder = rewrite::ParamsObjectFinder::new(scoping, id.symbol_id());
+            oxc_ast_visit::Visit::visit_function_body(&mut finder, body);
+            finder
+                .patterns
+                .into_iter()
+                .flat_map(|pattern| pattern.into_iter())
+                .collect()
+        }
+        _ => Vec::new(),
+    }
 }
 
 fn spliced_functions(ir: &MachineIr) -> Vec<&FunctionIr> {

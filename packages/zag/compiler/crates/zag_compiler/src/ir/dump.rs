@@ -112,6 +112,9 @@ impl MachineIr {
             }
             for bindable in &context.bindables {
                 let _ = writeln!(out, "  {}:", bindable.key);
+                for statement in &bindable.prelude {
+                    let _ = writeln!(out, "    prelude: {}", text(*statement));
+                }
                 let fields = [
                     ("defaultValue", bindable.default_value),
                     ("value", bindable.value),
@@ -176,6 +179,9 @@ impl MachineIr {
         let _ = writeln!(out, "states:");
         for state in &self.states {
             let _ = writeln!(out, "  {}:", state.name);
+            if let Some(initial) = &state.initial {
+                let _ = writeln!(out, "    initial: {initial}");
+            }
             if !state.tags.is_empty() {
                 let _ = writeln!(out, "    tags: [{}]", state.tags.join(", "));
             }

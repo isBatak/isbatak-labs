@@ -778,3 +778,108 @@ fn reports_bare_returns_in_a_connect_whose_service_escapes() {
     );
     assert!(generate_machine_with_connect_exposing(MENU_SHAPED_MACHINE, connect, false).is_ok());
 }
+
+#[test]
+fn generates_combobox_hook() {
+    insta::assert_snapshot!(generate("@zag-js/combobox"));
+}
+
+const COMPOUND_MACHINE: &str = r#"{
+  initialState({ prop }) {
+    return prop("open") ? "open" : "closed";
+  },
+  context({ prop, bindable, getEvent }) {
+    return {
+      query: bindable(() => {
+        let query = prop("defaultQuery") || "";
+        if (!query.trim()) query = "none";
+        return {
+          defaultValue: query,
+          onChange(value) {
+            const event = getEvent();
+            prop("onQueryChange")?.({ value, src: event.src, type: event.current().type });
+          },
+        };
+      }),
+    };
+  },
+  on: {
+    RESET: { target: "closed", actions: ["clear"] },
+    RESTART: { reenter: true },
+  },
+  states: {
+    closed: {
+      tags: ["closed"],
+      initial: "idle",
+      entry: ["enterClosed"],
+      exit: ["exitClosed"],
+      on: { OPEN: { target: "open.typing" } },
+      states: {
+        idle: { on: { FOCUS: { target: "focused" } } },
+        focused: { entry: ["focusInput"], on: { BLUR: { target: "idle" } } },
+      },
+    },
+    open: {
+      tags: ["open"],
+      initial: "browsing",
+      effects: ["trackLayer"],
+      on: { CLOSE: { target: "closed.focused", actions: ["clear"] }, SEARCH: { target: ".typing" } },
+      states: {
+        browsing: { tags: ["browsing"], on: { TYPE: { target: "typing" } } },
+        typing: {
+          effects: ["trackInput"],
+          on: { STOP: { target: "browsing" }, TYPE: { actions: ["type"] }, REFRESH: { target: "typing", reenter: true } },
+        },
+      },
+    },
+  },
+  implementations: {
+    actions: {
+      clear(params) {
+        const { context } = params;
+        queueMicrotask(() => {
+          const { prop } = params;
+          context.set("query", prop("defaultQuery") ?? "");
+        });
+      },
+      type({ context, event }) {
+        context.set("query", event.value);
+      },
+      enterClosed() {},
+      exitClosed() {},
+      focusInput() {},
+    },
+    effects: {
+      trackLayer() {
+        return () => {};
+      },
+      trackInput() {
+        return () => {};
+      },
+    },
+  },
+}"#;
+
+#[test]
+fn compiles_compound_states_bindable_factories_and_params_objects() {
+    let code = generate_machine_with_connect(
+        COMPOUND_MACHINE,
+        r#"function connect(service, normalize) {
+  const { state, send } = service;
+  const open = state.matches("open");
+  const typing = state.matches("open.typing", "closed.idle");
+  const browsing = state.hasTag("browsing");
+  return {
+    open,
+    typing,
+    browsing,
+    service,
+    getRootProps() {
+      return normalize.element({ "data-closed": state.hasTag("closed"), onClick: () => send({ type: "OPEN" }) });
+    },
+  };
+}"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}

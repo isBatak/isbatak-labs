@@ -1,0 +1,405 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: code
+---
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+export function useTestMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
+	const props = userProps;
+	const propsRef = useRef(props);
+	const scopeRef = useRef(scope);
+	const [contextQuery, setContextQueryState] = useState(() => (() => {
+		let query = props.defaultQuery || "";
+		if (!query.trim()) query = "none";
+		return query;
+	})());
+	const contextQueryRef = useRef(contextQuery);
+	const [initialMachineState] = useState(() => {
+		const value2 = (() => {
+			return props.open ? "open" : "closed";
+		})();
+		return value2 === "closed" ? "closed.idle" : value2 === "open" ? "open.browsing" : value2;
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const [[send, type, startMachine, machineServiceBase]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {} };
+		const effectsRef = { current: new Set() };
+		const replaces = new Map();
+		const send = (event) => {
+			const key = event.replaces;
+			const token = key ? Symbol(key) : undefined;
+			if (key) replaces.set(key, token);
+			queueMicrotask(() => {
+				if (key && token && replaces.get(key) !== token) return;
+				transition(event);
+			});
+		};
+		const setContextQuery = (next) => {
+			const value2 = typeof next === "function" ? next(contextQueryRef.current) : next;
+			setContextQueryState(value2);
+			if (!Object.is(value2, contextQueryRef.current)) (function(value) {
+				const event = eventRef.current;
+				propsRef.current.onQueryChange?.({
+					value,
+					src: event.src,
+					type: eventRef.current.type
+				});
+			})(value2, contextQueryRef.current);
+		};
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const clear = () => {
+			queueMicrotask(() => {
+				setContextQuery(propsRef.current.defaultQuery ?? "");
+			});
+		};
+		const type = (event) => {
+			setContextQuery(event.value);
+		};
+		const enterClosed = () => {};
+		const exitClosed = () => {};
+		const focusInput = () => {};
+		const trackLayerEffect = () => {
+			return () => {};
+		};
+		const trackInputEffect = () => {
+			return () => {};
+		};
+		const enterState = (machineStateName) => {
+			switch (machineStateName) {
+				case "closed.idle": {
+					enterClosed();
+					break;
+				}
+				case "closed.focused": {
+					enterClosed();
+					focusInput();
+					break;
+				}
+			}
+		};
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "open.browsing": {
+					startEffect("open", trackLayerEffect());
+					break;
+				}
+				case "open.typing": {
+					startEffect("open", trackLayerEffect());
+					startEffect("open.typing", trackInputEffect());
+					break;
+				}
+			}
+		};
+		const transition = (event) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event;
+			switch (machineStateRef.current) {
+				case "closed.idle": {
+					switch (event.type) {
+						case "FOCUS": {
+							flushSync(() => {
+								setMachineState("closed.focused");
+								focusInput();
+							});
+							return;
+						}
+						case "OPEN": {
+							flushSync(() => {
+								setMachineState("open.typing");
+								exitClosed();
+								startEffect("open", trackLayerEffect());
+								startEffect("open.typing", trackInputEffect());
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "closed.focused": {
+					switch (event.type) {
+						case "BLUR": {
+							flushSync(() => {
+								setMachineState("closed.idle");
+							});
+							return;
+						}
+						case "OPEN": {
+							flushSync(() => {
+								setMachineState("open.typing");
+								exitClosed();
+								startEffect("open", trackLayerEffect());
+								startEffect("open.typing", trackInputEffect());
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "open.browsing": {
+					switch (event.type) {
+						case "TYPE": {
+							flushSync(() => {
+								setMachineState("open.typing");
+								startEffect("open.typing", trackInputEffect());
+							});
+							return;
+						}
+						case "CLOSE": {
+							flushSync(() => {
+								setMachineState("closed.focused");
+								stopEffects("open");
+								clear();
+								enterClosed();
+								focusInput();
+							});
+							return;
+						}
+						case "SEARCH": {
+							flushSync(() => {
+								setMachineState("open.typing");
+								startEffect("open.typing", trackInputEffect());
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "open.typing": {
+					switch (event.type) {
+						case "STOP": {
+							flushSync(() => {
+								setMachineState("open.browsing");
+								stopEffects("open.typing");
+							});
+							return;
+						}
+						case "TYPE": {
+							type(eventRef.current);
+							return;
+						}
+						case "REFRESH": {
+							stopEffects("open.typing");
+							stopEffects("open");
+							startEffect("open", trackLayerEffect());
+							startEffect("open.typing", trackInputEffect());
+							return;
+						}
+						case "CLOSE": {
+							flushSync(() => {
+								setMachineState("closed.focused");
+								stopEffects("open.typing");
+								stopEffects("open");
+								clear();
+								enterClosed();
+								focusInput();
+							});
+							return;
+						}
+						case "SEARCH": {
+							return;
+						}
+					}
+					break;
+				}
+			}
+			switch (event.type) {
+				case "RESET": {
+					switch (machineStateRef.current) {
+						case "closed.idle": {
+							clear();
+							break;
+						}
+						case "closed.focused": {
+							flushSync(() => {
+								setMachineState("closed.idle");
+								clear();
+							});
+							break;
+						}
+						case "open.browsing": {
+							flushSync(() => {
+								setMachineState("closed.idle");
+								stopEffects("open");
+								clear();
+								enterClosed();
+							});
+							break;
+						}
+						case "open.typing": {
+							flushSync(() => {
+								setMachineState("closed.idle");
+								stopEffects("open.typing");
+								stopEffects("open");
+								clear();
+								enterClosed();
+							});
+							break;
+						}
+					}
+					return;
+				}
+				case "RESTART": {
+					switch (machineStateRef.current) {
+						case "closed.idle": {
+							exitClosed();
+							enterClosed();
+							break;
+						}
+						case "closed.focused": {
+							exitClosed();
+							enterClosed();
+							focusInput();
+							break;
+						}
+						case "open.browsing": {
+							stopEffects("open");
+							startEffect("open", trackLayerEffect());
+							break;
+						}
+						case "open.typing": {
+							stopEffects("open.typing");
+							stopEffects("open");
+							startEffect("open", trackLayerEffect());
+							startEffect("open.typing", trackInputEffect());
+							break;
+						}
+					}
+					return;
+				}
+			}
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+				enterState(initial);
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const machineServiceBase = {
+			state: {
+				get: () => machineStateRef.current,
+				matches: (...values) => values.some((value) => machineStateRef.current === value || machineStateRef.current.startsWith(`${value}.`)),
+				hasTag: (tag) => {
+					switch (tag) {
+						case "closed": return machineStateRef.current === "closed.idle" || machineStateRef.current === "closed.focused";
+						case "open": return machineStateRef.current === "open.browsing" || machineStateRef.current === "open.typing";
+						case "browsing": return machineStateRef.current === "open.browsing";
+						default: return false;
+					}
+				}
+			},
+			send,
+			context: {
+				get: (key) => {
+					switch (key) {
+						case "query": return contextQueryRef.current;
+					}
+				},
+				set: (key, value2) => {
+					switch (key) {
+						case "query":
+							setContextQuery(value2);
+							return;
+					}
+				}
+			},
+			refs: {
+				get: (key) => refs.current[key],
+				set: (key, value2) => {
+					refs.current[key] = value2;
+				}
+			},
+			computed: (key) => {
+				switch (key) {}
+			},
+			prop: (key) => propsRef.current[key]
+		};
+		return [
+			send,
+			type,
+			startMachine,
+			machineServiceBase
+		];
+	});
+	const machineService = {
+		...machineServiceBase,
+		scope
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props;
+		scopeRef.current = scope;
+		contextQueryRef.current = contextQuery;
+		machineStateRef.current = machineState;
+	});
+	useLayoutEffect(startMachine, []);
+	const open = machineState === "open.browsing" || machineState === "open.typing";
+	const typing = machineState === "open.typing" || machineState === "closed.idle";
+	const browsing = machineState === "open.browsing";
+	return {
+		open,
+		typing,
+		browsing,
+		service: machineService,
+		getRootProps() {
+			return normalize.element({
+				"data-closed": machineState === "closed.idle" || machineState === "closed.focused",
+				onClick: () => send({ type: "OPEN" })
+			});
+		}
+	};
+}

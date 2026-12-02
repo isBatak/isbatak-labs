@@ -770,6 +770,70 @@ test("compiles Ark's useSelect in a Vite build under panicThreshold all", async 
   expect(code.match(/var layerStack = /g)).toHaveLength(1)
 })
 
+const comboboxApp = `import * as combobox from "@zag-js/combobox";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+const collection = combobox.collection({ items: ["Bosch", "Goya"] });
+
+export function Combobox() {
+  const service = useMachine(combobox.machine, { id: "c", collection });
+  const api = combobox.connect(service, normalizeProps);
+  return (
+    <div {...api.getRootProps()}>
+      <div {...api.getControlProps()}>
+        <input {...api.getInputProps()} />
+        <button {...api.getTriggerProps()}>Open</button>
+      </div>
+      <div {...api.getPositionerProps()}>
+        <ul {...api.getContentProps()}>
+          <li {...api.getItemProps({ item: "Bosch" })}>Bosch</li>
+          <li {...api.getItemProps({ item: "Goya" })}>Goya</li>
+        </ul>
+      </div>
+    </div>
+  );
+}
+`
+
+test("compiles a raw combobox call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(comboboxApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useComboboxMachine(")
+  expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
+const arkComboboxApp = `import { Combobox, createListCollection } from "@ark-ui/react/combobox";
+
+const collection = createListCollection({ items: ["Bosch", "Goya"] });
+
+export function App() {
+  return (
+    <Combobox.Root collection={collection}>
+      <Combobox.Control>
+        <Combobox.Input />
+        <Combobox.Trigger>Open</Combobox.Trigger>
+      </Combobox.Control>
+      <Combobox.Positioner>
+        <Combobox.Content>
+          <Combobox.Item item="Bosch">Bosch</Combobox.Item>
+          <Combobox.Item item="Goya">Goya</Combobox.Item>
+        </Combobox.Content>
+      </Combobox.Positioner>
+    </Combobox.Root>
+  );
+}
+`
+
+test("compiles Ark's useCombobox in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkComboboxApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useComboboxMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
 const arkMenuApp = `import { Menu } from "@ark-ui/react/menu";
 
 export function App() {

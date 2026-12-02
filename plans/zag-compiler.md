@@ -464,7 +464,7 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       service), plus pointer intent across the submenu polygon. Differential tests for nested raw menus
 - [x] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark
       Menu builds under `panicThreshold: "all"`; differential tests for Ark Menu, nested included
-- [ ] combobox (live input, list filtering, positioning)
+- [x] combobox (live input, list filtering, positioning)
 - [ ] Dashboard fixture, raw Zag version
 - [ ] Dashboard fixture, Ark version
 - [ ] Run `pnpm bench` and record the numbers here (the baseline for M3)

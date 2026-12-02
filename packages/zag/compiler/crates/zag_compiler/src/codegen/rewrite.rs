@@ -3,8 +3,9 @@ use std::collections::HashMap;
 use oxc_ast::ast::{
     Argument, ArrayExpressionElement, BindingPattern, CallExpression, Expression,
     ExpressionStatement, ForStatement, ForStatementInit, ForStatementLeft, IdentifierReference,
-    Program, SimpleAssignmentTarget, StaticMemberExpression, UpdateExpression, UpdateOperator,
-    VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
+    ObjectPattern, ObjectProperty, Program, SimpleAssignmentTarget, StaticMemberExpression,
+    UpdateExpression, UpdateOperator, VariableDeclaration, VariableDeclarationKind,
+    VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -35,7 +36,9 @@ pub enum Param {
     GetContext,
     GetComputed,
     GetRefs,
+    GetEvent,
     Action,
+    ParamsObject,
     Other,
 }
 
@@ -54,6 +57,7 @@ impl Param {
             "getContext" => Self::GetContext,
             "getComputed" => Self::GetComputed,
             "getRefs" => Self::GetRefs,
+            "getEvent" => Self::GetEvent,
             "action" => Self::Action,
             _ => Self::Other,
         }
@@ -84,7 +88,7 @@ pub struct Targets {
     pub refs: String,
     pub state: String,
     pub state_ref: String,
-    pub states: Vec<String>,
+    pub states: HashMap<String, Vec<String>>,
     pub tags: HashMap<String, Vec<String>>,
     pub send: String,
     pub scope: String,
@@ -141,6 +145,7 @@ pub struct Rewriter<'s> {
     phase: Phase,
     statement_call: Option<Span>,
     statement_update: Option<Span>,
+    shorthand: Option<Span>,
     in_for_head: bool,
     out: Rewrite,
 }
@@ -159,6 +164,7 @@ impl<'s> Rewriter<'s> {
             phase,
             statement_call: None,
             statement_update: None,
+            shorthand: None,
             in_for_head: false,
             out: Rewrite::default(),
         }
@@ -234,18 +240,24 @@ impl<'s> Rewriter<'s> {
 
     fn state_check(&mut self, states: &[String], span: Span) -> String {
         let access = self.state_access();
-        let checks: Vec<String> = states
-            .iter()
-            .map(|state| {
-                if !self.targets.states.contains(state) {
+        let mut checks: Vec<String> = Vec::new();
+        for state in states {
+            let leaves = match self.targets.states.get(state) {
+                Some(leaves) => leaves.clone(),
+                None => {
                     self.unsupported(
                         format!("state.matches(\"{state}\") of an unknown state"),
                         span,
                     );
+                    vec![state.clone()]
                 }
-                format!("{access} === {}", js_string(state))
-            })
-            .collect();
+            };
+            checks.extend(
+                leaves
+                    .iter()
+                    .map(|leaf| format!("{access} === {}", js_string(leaf))),
+            );
+        }
         if checks.is_empty() {
             "false".to_string()
         } else {
@@ -559,8 +571,17 @@ impl<'s> Rewriter<'s> {
             }
             (Param::State, "hasTag") => {
                 if let Some(tag) = self.single_key(call, "state.hasTag()") {
-                    let states = self.targets.tags.get(&tag).cloned().unwrap_or_default();
-                    let text = self.state_check(&states, call.span);
+                    let leaves = self.targets.tags.get(&tag).cloned().unwrap_or_default();
+                    let access = self.state_access();
+                    let checks: Vec<String> = leaves
+                        .iter()
+                        .map(|leaf| format!("{access} === {}", js_string(leaf)))
+                        .collect();
+                    let text = if checks.is_empty() {
+                        "false".to_string()
+                    } else {
+                        format!("({})", checks.join(" || "))
+                    };
                     self.edit(call.span.start, call.span.end, text);
                 }
                 true
@@ -592,7 +613,18 @@ impl<'s> Rewriter<'s> {
 impl<'a> Visit<'a> for Rewriter<'_> {
     fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
         if let [declarator] = declaration.declarations.as_slice()
-            && getter_alias(self.scoping, self.params, declarator).is_some()
+            && let Some((_, Param::Event)) = getter_alias(self.scoping, self.params, declarator)
+            && let Some(init) = &declarator.init
+        {
+            let text = format!("{}.current", self.targets.event_ref);
+            self.edit(init.span().start, init.span().end, text);
+            return;
+        }
+        if let [declarator] = declaration.declarations.as_slice()
+            && (getter_alias(self.scoping, self.params, declarator).is_some()
+                || params_object_pattern(self.scoping, declaration).is_some_and(|(symbol, _)| {
+                    self.params.get(&symbol) == Some(&Param::ParamsObject)
+                }))
         {
             self.edit(declaration.span.start, declaration.span.end, "");
             return;
@@ -650,6 +682,16 @@ impl<'a> Visit<'a> for Rewriter<'_> {
             }
         };
         self.edit(member.span.start, member.span.end, target);
+    }
+
+    fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
+        if property.shorthand {
+            let outer = self.shorthand.replace(property.value.span());
+            walk::walk_object_property(self, property);
+            self.shorthand = outer;
+            return;
+        }
+        walk::walk_object_property(self, property);
     }
 
     fn visit_expression_statement(&mut self, statement: &ExpressionStatement<'a>) {
@@ -739,7 +781,12 @@ impl<'a> Visit<'a> for Rewriter<'_> {
         if let Some(name) = rename
             && name != id.name.as_str()
         {
-            self.edit(id.span.start, id.span.end, name);
+            let text = if self.shorthand == Some(id.span) {
+                format!("{}: {name}", id.name)
+            } else {
+                name
+            };
+            self.edit(id.span.start, id.span.end, text);
         }
     }
 }
@@ -766,6 +813,72 @@ fn reads_symbol(scoping: &Scoping, expression: &Expression<'_>, symbol: SymbolId
     finder.found
 }
 
+fn params_object_pattern<'b, 'a>(
+    scoping: &Scoping,
+    declaration: &'b VariableDeclaration<'a>,
+) -> Option<(SymbolId, &'b ObjectPattern<'a>)> {
+    if declaration.kind != VariableDeclarationKind::Const {
+        return None;
+    }
+    let [declarator] = declaration.declarations.as_slice() else {
+        return None;
+    };
+    let BindingPattern::ObjectPattern(pattern) = &declarator.id else {
+        return None;
+    };
+    let Some(Expression::Identifier(id)) = declarator
+        .init
+        .as_ref()
+        .map(Expression::without_parentheses)
+    else {
+        return None;
+    };
+    let symbol = scoping.get_reference(id.reference_id()).symbol_id()?;
+    Some((symbol, pattern))
+}
+
+pub fn object_pattern_bindings(pattern: &ObjectPattern<'_>) -> Vec<(String, SymbolId)> {
+    pattern
+        .properties
+        .iter()
+        .filter_map(|property| {
+            let key = property.key.static_name()?;
+            let BindingPattern::BindingIdentifier(id) = &property.value else {
+                return None;
+            };
+            Some((key.to_string(), id.symbol_id()))
+        })
+        .collect()
+}
+
+pub struct ParamsObjectFinder<'s> {
+    scoping: &'s Scoping,
+    symbol: SymbolId,
+    pub patterns: Vec<Vec<(String, SymbolId)>>,
+}
+
+impl<'s> ParamsObjectFinder<'s> {
+    pub fn new(scoping: &'s Scoping, symbol: SymbolId) -> Self {
+        Self {
+            scoping,
+            symbol,
+            patterns: Vec::new(),
+        }
+    }
+}
+
+impl<'a> Visit<'a> for ParamsObjectFinder<'_> {
+    fn visit_variable_declaration(&mut self, declaration: &VariableDeclaration<'a>) {
+        if let Some((symbol, pattern)) = params_object_pattern(self.scoping, declaration)
+            && symbol == self.symbol
+        {
+            self.patterns.push(object_pattern_bindings(pattern));
+            return;
+        }
+        walk::walk_variable_declaration(self, declaration);
+    }
+}
+
 fn getter_alias(
     scoping: &Scoping,
     params: &HashMap<SymbolId, Param>,
@@ -788,6 +901,7 @@ fn getter_alias(
         Param::GetContext => Param::Context,
         Param::GetComputed => Param::Computed,
         Param::GetRefs => Param::Refs,
+        Param::GetEvent => Param::Event,
         _ => return None,
     };
     Some((id.symbol_id(), target))
@@ -836,7 +950,9 @@ fn param_name(param: Param) -> &'static str {
         Param::GetContext => "getContext",
         Param::GetComputed => "getComputed",
         Param::GetRefs => "getRefs",
+        Param::GetEvent => "getEvent",
         Param::Action => "action",
+        Param::ParamsObject => "params",
         Param::Other => "parameter",
     }
 }

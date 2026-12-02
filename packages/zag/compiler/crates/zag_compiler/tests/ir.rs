@@ -123,8 +123,8 @@ fn reports_unknown_targets() {
             r#"{ initialState() { return "a"; }, states: { b: { on: { GO: { target: "c" } } } } }"#
         ),
         [
-            "unsupported construct: target \"a\" that is not a top-level state",
-            "unsupported construct: target \"c\" that is not a top-level state",
+            "unsupported construct: target \"a\" that is not a state",
+            "unsupported construct: target \"c\" that is not a state",
         ]
     );
 }
@@ -143,8 +143,8 @@ fn reports_unsupported_shapes_without_panicking() {
         [
             "unsupported construct: context \"plain\" that is not a bindable(() => ({ ... })) call",
             "unsupported construct: bindable param \"extra\"",
-            "unsupported construct: nested state key \"initial\"",
             "unsupported construct: action that is not a string literal",
+            "unsupported construct: initial in \"a\" without child states",
             "unsupported construct: machine config key \"unknown\"",
         ]
     );
