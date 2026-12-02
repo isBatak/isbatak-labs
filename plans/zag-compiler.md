@@ -240,6 +240,9 @@ Takeaways for M2 and M3:
   generated hooks. zag alone is 2.1 kB smaller than runtime.
 - The tabs micro transition is 25% slower compiled. Suspects: `flushSync` in the focused-value setter, setters and
   actions recreated every render, the `useMemo` scope keyed on `userProps` identity.
+- Correction after measuring: the tabs micro gap was the harness. Both variants were mounted in one jsdom document and
+  the second one's `querySelector` calls walked past the first tree. With each variant mounted alone, compiled tabs is
+  no slower than runtime.
 
 ## Checks
 
@@ -369,17 +372,14 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] checkbox
 - [x] switch
 - [x] toggle-group
-- [ ] Fix the two codegen regressions from the M1 results before more machines use the same codegen. Measure the cause
-      before changing anything.
-  - Tabs micro transition is 25% slower compiled (p50 0.092 → 0.115 ms). Suspects: `flushSync` in the focused-value
-    setter, setters and actions recreated every render, and the `useMemo` scope keyed on `userProps` identity.
-  - zag-rc is 7.7 kB gzip bigger than rc alone, because of React Compiler memo caches over the generated hooks.
-  - Done when:
-    - the compiled micro transition is no slower than the runtime for every machine compiled so far;
-    - zag-rc gzip is no bigger than rc;
-    - no browser metric is worse than the first run;
-    - every differential and React Compiler test still passes.
-  - Re-run `pnpm bench` and add the numbers under Results as a second run.
+- [x] Measure and fix the tabs micro transition regression from the M1 results (p50 0.092 → 0.115 ms), and cover every
+      machine compiled so far in the micro suite. It was the harness, not codegen: see the progress notes.
+- [ ] zag-rc is 7.7 kB gzip bigger than rc, because of React Compiler memo caches over the generated hooks. Measure the
+      cause before changing anything.
+  - Done when zag-rc gzip is no bigger than rc, the compiled micro transition is still no slower than the runtime for
+    every machine in the micro suite, and every differential and React Compiler test still passes.
+- [ ] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
+      first run; if one is, measure the cause and fix it in the compiler.
 - [ ] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [ ] select (typeahead, positioning, hidden native select)
 - [ ] menu (nested menus, typeahead, pointer intent)

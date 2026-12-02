@@ -1129,3 +1129,51 @@
   `@emnapi/*`). I reverted the lockfile and kept only the two toggle-group entries (catalog + importer);
   `pnpm install --frozen-lockfile` accepts it.
 - Next item: dialog.
+
+## Iteration 37: tabs micro transition regression (done, split)
+
+- No compiler change was needed: the regression was in the micro bench harness. The item was split. This part (micro
+  transition) is ticked. Two new unticked items follow it: the zag-rc bundle size, then the second `pnpm bench` run.
+- How it was measured: a throwaway vitest test in bench/micro wrote CPU profiles with `node:inspector/promises`
+  (`Session` → `Profiler.start/stop`, 50 µs sampling). Then a small script diffed inclusive sample counts per function
+  between runtime and compiled. `vitest --execArgv=--cpu-prof` wrote no files, so use the inspector Session instead.
+  - Tabs: almost all the time is jsdom selector matching (`querySelector` from syncIndicatorRect, navigateIfNeeded,
+    getFocusables). The compiled run had +1044 samples in `findNodeWalker`. The bench mounted runtime first and compiled
+    second in the same document, so every compiled `document.querySelector` walked past the runtime tree first.
+    Swapping mount order swapped the gap (whichever variant was second was ~25% slower). On equal footing compiled tabs
+    was ~4% faster. None of the plan's suspects (`flushSync` in the focused-value setter, setters recreated every
+    render, the `useMemo` scope) showed up in the profile. The runtime keys its scope `useMemo` on `[userProps]` too.
+  - Fix 1: transitions.bench.ts mounts each variant in tinybench's `beforeAll` and unmounts it in `afterAll`, so only
+    one tree is in the document while a variant is measured. `async: true` is required: tinybench otherwise calls the
+    fn once to see whether it returns a promise, and that call happens before `beforeAll`.
+- The micro suite now covers every machine compiled so far: tabs, popover, tooltip, accordion, checkbox, switch,
+  toggle-group and collapsible (new fixtures in machines.tsx, toggles in harness.ts, five `@zag-js/*` deps in
+  zag-bench). Presence is left out: it is driven by the `present` prop, not by an api method.
+  - Checkbox/switch: `api.setChecked` sends CHECKED.SET with `isTrusted: false`. That runs dispatchChangeEvent, which
+    clicks the hidden input with the stale `computed("checked")`, so the value flips back in the same batch (runtime
+    too). The harness clicks the hidden input instead. "Reached" also waits for `input.checked` to match, because
+    `syncInputElement` runs in a passive track effect. A fast next click otherwise reads a stale `checked` and sends
+    the same value, so nothing changes.
+- With fix 1 in place, accordion and toggle-group were 45–60% slower compiled. The profiles showed less CPU work
+  compiled but more `(idle)`. Each compiled transition took 2 macrotask turns, against 1 for the runtime.
+  - Cause: React's scheduler calls `setImmediate` only when its message loop is idle. The runtime always leaves passive
+    effects queued (`useEffectSync`, `useTrack`), so the scheduler loop is still running. The next render then rides an
+    immediate that is already queued ahead of the harness's polling immediate. The compiled accordion/toggle-group hooks
+    have no passive effects, so React queues a new immediate behind the poll, and polling costs a whole extra turn. This
+    is quantisation in how the harness polls, not compiled cost.
+  - Fix 2: `createSettler` in harness.ts resolves `settle` from `onApi` (the fixture's layout effect, so at commit) as
+    soon as the target is reached. Polling with setImmediate stays as the fallback (checkbox's input sync, the ready
+    check) and as the 100-turn limit.
+- Results after both fixes (`pnpm bench:micro`, two runs, p50 ms runtime → compiled): tabs 0.086 → 0.084, popover
+  0.038 → 0.037, tooltip 0.167 → 0.165, accordion 0.028 → 0.028, checkbox 0.076 → 0.074/0.075, switch 0.074 → 0.074,
+  toggle-group 0.023 → 0.023, collapsible 0.013 → 0.012. Compiled is never slower on p50, and switch is at parity.
+  Popover and tooltip numbers also dropped versus M1 (they had the same polling artifact), so do not compare these
+  micro numbers with the M1 row. The second `pnpm bench` run supplies the new baseline.
+- Seen on the way, not investigated: on the first two setOpen toggles after mount, compiled collapsible commits more
+  renders than the runtime (3–4 vs 2, then 2 vs 1). After that the counts are equal. The differential tests compare DOM
+  and callbacks, not render counts, so they don't see it. Worth a look in the bundle-size or re-run item if render
+  counts move.
+- Lockfile: `pnpm add` again rewrote unrelated `@pandacss/*`/`@emnapi` peer suffixes. The lockfile was reverted, and
+  only the five zag-bench importer entries were added by hand. `pnpm install --frozen-lockfile` accepts it.
+- Next item: zag-rc gzip size (measure first: which hooks carry the biggest `_c(n)` caches, and whether the
+  Event-phase implementations recreated every render are what React Compiler memoises).

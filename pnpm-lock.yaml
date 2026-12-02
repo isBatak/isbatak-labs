@@ -967,13 +967,28 @@ importers:
       '@ark-ui/react':
         specifier: 'catalog:'
         version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@zag-js/accordion':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/checkbox':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/collapsible':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
       '@zag-js/popover':
         specifier: 'catalog:'
         version: 2.0.0-next.3
       '@zag-js/react':
         specifier: 'catalog:'
         version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@zag-js/switch':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
       '@zag-js/tabs':
+        specifier: 'catalog:'
+        version: 2.0.0-next.3
+      '@zag-js/toggle-group':
         specifier: 'catalog:'
         version: 2.0.0-next.3
       '@zag-js/tooltip':
