@@ -1,9 +1,10 @@
 use std::collections::HashMap;
 
 use oxc_ast::ast::{
-    Argument, BindingPattern, CallExpression, Expression, ExpressionStatement, ForStatement,
-    IdentifierReference, Program, SimpleAssignmentTarget, StaticMemberExpression, UpdateExpression,
-    UpdateOperator, VariableDeclaration, VariableDeclarator,
+    Argument, ArrayExpressionElement, BindingPattern, CallExpression, Expression,
+    ExpressionStatement, ForStatement, ForStatementInit, ForStatementLeft, IdentifierReference,
+    Program, SimpleAssignmentTarget, StaticMemberExpression, UpdateExpression, UpdateOperator,
+    VariableDeclaration, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
@@ -34,6 +35,7 @@ pub enum Param {
     GetContext,
     GetComputed,
     GetRefs,
+    Action,
     Other,
 }
 
@@ -52,6 +54,7 @@ impl Param {
             "getContext" => Self::GetContext,
             "getComputed" => Self::GetComputed,
             "getRefs" => Self::GetRefs,
+            "action" => Self::Action,
             _ => Self::Other,
         }
     }
@@ -92,6 +95,8 @@ pub struct Targets {
     pub normalize: String,
     pub computed: HashMap<String, ComputedName>,
     pub set_context: String,
+    pub actions: HashMap<String, String>,
+    pub service: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +114,7 @@ pub struct Rewrite {
     pub computed: Vec<(Span, String)>,
     pub initials: Vec<(Span, String)>,
     pub dynamic_sets: Vec<Span>,
+    pub services: Vec<Span>,
 }
 
 impl Rewrite {
@@ -135,6 +141,7 @@ pub struct Rewriter<'s> {
     phase: Phase,
     statement_call: Option<Span>,
     statement_update: Option<Span>,
+    in_for_head: bool,
     out: Rewrite,
 }
 
@@ -152,6 +159,7 @@ impl<'s> Rewriter<'s> {
             phase,
             statement_call: None,
             statement_update: None,
+            in_for_head: false,
             out: Rewrite::default(),
         }
     }
@@ -184,7 +192,7 @@ impl<'s> Rewriter<'s> {
             return None;
         }
         match Param::from_name(member.property.name.as_str()) {
-            Param::Event | Param::Flush | Param::Other => None,
+            Param::Event | Param::Flush | Param::Action | Param::Other => None,
             param => Some(param),
         }
     }
@@ -321,6 +329,45 @@ impl<'s> Rewriter<'s> {
                     }
                     _ => self.unsupported("flush() without exactly one callback", call.span),
                 }
+                true
+            }
+            Param::Action => {
+                let names = match call.arguments.as_slice() {
+                    [Argument::ArrayExpression(array)] => array
+                        .elements
+                        .iter()
+                        .map(|element| match element {
+                            ArrayExpressionElement::StringLiteral(literal) => {
+                                Some(literal.value.to_string())
+                            }
+                            _ => None,
+                        })
+                        .collect::<Option<Vec<String>>>(),
+                    _ => None,
+                };
+                let Some(names) = names else {
+                    self.unsupported(
+                        "action() without an array literal of action names",
+                        call.span,
+                    );
+                    return true;
+                };
+                let mut calls = Vec::new();
+                for name in names {
+                    match self.targets.actions.get(&name) {
+                        Some(text) => calls.push(text.clone()),
+                        None => self.unsupported(
+                            format!("action \"{name}\" without an implementation"),
+                            call.span,
+                        ),
+                    }
+                }
+                let text = match calls.as_slice() {
+                    [] => "void 0".to_string(),
+                    [single] => single.clone(),
+                    calls => format!("({})", calls.join(", ")),
+                };
+                self.edit(call.span.start, call.span.end, text);
                 true
             }
             Param::Computed => {
@@ -550,7 +597,37 @@ impl<'a> Visit<'a> for Rewriter<'_> {
             self.edit(declaration.span.start, declaration.span.end, "");
             return;
         }
+        if declaration.kind == VariableDeclarationKind::Const
+            && !self.in_for_head
+            && let [declarator] = declaration.declarations.as_slice()
+            && let BindingPattern::BindingIdentifier(id) = &declarator.id
+            && let Some(init) = &declarator.init
+            && !matches!(
+                init.without_parentheses(),
+                Expression::ArrowFunctionExpression(_) | Expression::FunctionExpression(_)
+            )
+            && reads_symbol(self.scoping, init, id.symbol_id())
+        {
+            let name = id.name.as_str();
+            self.edit(
+                declaration.span.start,
+                init.span().start,
+                format!("let {name};\n{name} = "),
+            );
+        }
         walk::walk_variable_declaration(self, declaration);
+    }
+
+    fn visit_for_statement_init(&mut self, init: &ForStatementInit<'a>) {
+        let outer = std::mem::replace(&mut self.in_for_head, true);
+        walk::walk_for_statement_init(self, init);
+        self.in_for_head = outer;
+    }
+
+    fn visit_for_statement_left(&mut self, left: &ForStatementLeft<'a>) {
+        let outer = std::mem::replace(&mut self.in_for_head, true);
+        walk::walk_for_statement_left(self, left);
+        self.in_for_head = outer;
     }
 
     fn visit_static_member_expression(&mut self, member: &StaticMemberExpression<'a>) {
@@ -646,6 +723,10 @@ impl<'a> Visit<'a> for Rewriter<'_> {
             Param::Scope => Some(self.scope_access()),
             Param::Send => Some(self.targets.send.clone()),
             Param::Normalize => Some(self.targets.normalize.clone()),
+            Param::Service => {
+                self.out.services.push(id.span);
+                Some(self.targets.service.clone())
+            }
             Param::Event => None,
             _ => {
                 self.unsupported(
@@ -661,6 +742,28 @@ impl<'a> Visit<'a> for Rewriter<'_> {
             self.edit(id.span.start, id.span.end, name);
         }
     }
+}
+
+fn reads_symbol(scoping: &Scoping, expression: &Expression<'_>, symbol: SymbolId) -> bool {
+    struct Finder<'s> {
+        scoping: &'s Scoping,
+        symbol: SymbolId,
+        found: bool,
+    }
+    impl<'a> Visit<'a> for Finder<'_> {
+        fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+            if self.scoping.get_reference(id.reference_id()).symbol_id() == Some(self.symbol) {
+                self.found = true;
+            }
+        }
+    }
+    let mut finder = Finder {
+        scoping,
+        symbol,
+        found: false,
+    };
+    finder.visit_expression(expression);
+    finder.found
 }
 
 fn getter_alias(
@@ -733,6 +836,7 @@ fn param_name(param: Param) -> &'static str {
         Param::GetContext => "getContext",
         Param::GetComputed => "getComputed",
         Param::GetRefs => "getRefs",
+        Param::Action => "action",
         Param::Other => "parameter",
     }
 }

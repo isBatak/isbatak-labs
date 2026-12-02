@@ -1,4 +1,7 @@
+use std::collections::HashMap;
+
 use oxc_allocator::Allocator;
+use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, ArrowFunctionBody, ArrowFunctionExpression,
     BindingPattern, CallExpression, Class, Expression, FormalParameters, Function, FunctionBody,
@@ -7,6 +10,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
+use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::scope::ScopeFlags;
 
@@ -18,7 +22,7 @@ use super::{
     WatchEffectIr, WatchIr,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
-use crate::machine_loader::{LoadedMachine, SUPPORTED_CORE_VERSION};
+use crate::machine_loader::{LoadedMachine, SUPPORTED_CORE_VERSION, top_level_variables};
 
 const PARAMS: &[&str] = &[
     "state", "context", "event", "prop", "send", "action", "guard", "track", "refs", "computed",
@@ -81,7 +85,9 @@ pub fn build_machine_ir_from_source(
         })?;
     let mut builder = Builder {
         base: config.start,
+        source: source.to_string(),
         helpers: Helpers::from_module(source),
+        transition_constants: transition_constants(source, config),
         diagnostics: Vec::new(),
     };
     let ir = builder.machine(&expression, config);
@@ -99,8 +105,56 @@ pub fn build_machine_ir_from_source(
 
 struct Builder {
     base: u32,
+    source: String,
     helpers: Helpers,
+    transition_constants: HashMap<String, Span>,
     diagnostics: Vec<Diagnostic>,
+}
+
+fn transition_constants(source: &str, config: Span) -> HashMap<String, Span> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, source, SourceType::mjs()).parse();
+    let semantic = SemanticBuilder::new()
+        .with_build_nodes(true)
+        .build(&parsed.program)
+        .semantic;
+    let scoping = semantic.scoping();
+    let nodes = semantic.nodes();
+    let mut constants = HashMap::new();
+    for declaration in top_level_variables(&parsed.program) {
+        for declarator in declaration.declarations.iter() {
+            let (BindingPattern::BindingIdentifier(id), Some(init)) =
+                (&declarator.id, &declarator.init)
+            else {
+                continue;
+            };
+            if !matches!(
+                init,
+                Expression::ArrayExpression(_) | Expression::ObjectExpression(_)
+            ) {
+                continue;
+            }
+            let read_as_on_value =
+                scoping
+                    .get_resolved_references(id.symbol_id())
+                    .all(|reference| {
+                        let node = reference.node_id();
+                        let span = nodes.get_node(node).span();
+                        reference.is_read()
+                            && !reference.is_write()
+                            && config.start <= span.start
+                            && span.end <= config.end
+                            && matches!(
+                                nodes.parent_kind(node),
+                                AstKind::ObjectProperty(property) if property.value.span() == span
+                            )
+                    });
+            if read_as_on_value {
+                constants.insert(id.name.to_string(), init.span());
+            }
+        }
+    }
+    constants
 }
 
 enum Body<'b, 'a> {
@@ -1045,26 +1099,59 @@ impl Builder {
         let mut events = Vec::new();
         for (event, property) in self.properties(object, "on") {
             let transitions = match property.value.without_parentheses() {
-                Expression::ArrayExpression(array) => array
-                    .elements
-                    .iter()
-                    .filter_map(|element| match element {
-                        ArrayExpressionElement::SpreadElement(spread) => {
-                            self.unsupported("spread in transitions", spread.span);
-                            None
-                        }
-                        ArrayExpressionElement::Elision(elision) => {
-                            self.unsupported("hole in transitions", elision.span);
-                            None
-                        }
-                        element => self.transition(element.to_expression()),
-                    })
-                    .collect(),
-                value => self.transition(value).into_iter().collect(),
+                Expression::Identifier(id)
+                    if self.transition_constants.contains_key(id.name.as_str()) =>
+                {
+                    self.constant_transitions(self.transition_constants[id.name.as_str()])
+                }
+                value => self.transitions(value),
             };
             events.push(EventIr { event, transitions });
         }
         events
+    }
+
+    fn constant_transitions(&mut self, span: Span) -> Vec<TransitionIr> {
+        let allocator = Allocator::default();
+        let source = self.source.clone();
+        let slice = &source[span.start as usize..span.end as usize];
+        let expression = match Parser::new(&allocator, slice, SourceType::mjs()).parse_expression()
+        {
+            Ok(expression) => expression,
+            Err(_) => {
+                self.diagnostics.push(Diagnostic::new(
+                    DiagnosticCode::ParseError,
+                    "module-level transitions that do not parse as an expression",
+                    span,
+                ));
+                return Vec::new();
+            }
+        };
+        let base = std::mem::replace(&mut self.base, span.start);
+        let transitions = self.transitions(&expression);
+        self.base = base;
+        transitions
+    }
+
+    fn transitions(&mut self, value: &Expression<'_>) -> Vec<TransitionIr> {
+        match value.without_parentheses() {
+            Expression::ArrayExpression(array) => array
+                .elements
+                .iter()
+                .filter_map(|element| match element {
+                    ArrayExpressionElement::SpreadElement(spread) => {
+                        self.unsupported("spread in transitions", spread.span);
+                        None
+                    }
+                    ArrayExpressionElement::Elision(elision) => {
+                        self.unsupported("hole in transitions", elision.span);
+                        None
+                    }
+                    element => self.transition(element.to_expression()),
+                })
+                .collect(),
+            value => self.transition(value).into_iter().collect(),
+        }
     }
 
     fn transition(&mut self, expression: &Expression<'_>) -> Option<TransitionIr> {

@@ -671,6 +671,35 @@ test("compiles a raw select call site in a Vite build under panicThreshold all",
   expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
 })
 
+const menuApp = `import * as menu from "@zag-js/menu";
+import { normalizeProps, useMachine } from "@zag-js/react";
+
+export function Menu() {
+  const service = useMachine(menu.machine, { id: "m" });
+  const api = menu.connect(service, normalizeProps);
+  return (
+    <div>
+      <button {...api.getTriggerProps()}>Paintings</button>
+      <div {...api.getPositionerProps()}>
+        <div {...api.getContentProps()}>
+          <div {...api.getItemProps({ value: "bosch" })}>Bosch</div>
+          <div {...api.getItemProps({ value: "goya" })}>Goya</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+`
+
+test("compiles a raw menu call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(menuApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useMenuMachine(")
+  expect(code).toContain("const machineService = {")
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
+
 const arkSelectApp = `import { Select, createListCollection } from "@ark-ui/react/select";
 
 const collection = createListCollection({ items: ["Bosch", "Goya"] });

@@ -457,7 +457,13 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
       and machine-only refs into the machine factory. See the progress notes.
 - [x] dialog (focus trap, scroll lock, `aria-hidden` outside)
 - [x] select (typeahead, positioning, hidden native select)
-- [ ] menu (nested menus, typeahead, pointer intent)
+- [x] menu, raw, one level (typeahead, context trigger, option items). Split: nesting and Ark below. See the progress
+      notes.
+- [ ] menu, nested raw menus: the compiled hook exposes its service facade so `api.setParent(service)`,
+      `api.setChild(service)` and `api.getTriggerItemProps(childApi)` work between compiled menus (and against a runtime
+      service), plus pointer intent across the submenu polygon. Differential tests for nested raw menus
+- [ ] menu, Ark: `useMenu` returns `service` next to `api`, and `Menu.Root` passes it to its parent through context. Ark
+      Menu builds under `panicThreshold: "all"`; differential tests for Ark Menu, nested included
 - [ ] combobox (live input, list filtering, positioning)
 - [ ] Dashboard fixture, raw Zag version
 - [ ] Dashboard fixture, Ark version

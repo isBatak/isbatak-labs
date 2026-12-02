@@ -50,6 +50,8 @@ test("finds the differential fixtures that use Zag", () => {
     "checkbox.tsx",
     "dialog-controlled.tsx",
     "dialog.tsx",
+    "menu-controlled.tsx",
+    "menu.tsx",
     "popover-controlled.tsx",
     "popover.tsx",
     "select-controlled.tsx",

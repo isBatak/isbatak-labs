@@ -419,7 +419,31 @@ fn generates_presence_hook() {
 }
 
 #[test]
-fn reports_action_calls_inside_free_form_track_callbacks() {
+fn compiles_action_calls_inside_free_form_track_callbacks() {
+    let code = generate_source(
+        SETUP,
+        r#"{
+  initialState() {
+    return "idle";
+  },
+  watch({ track, prop, action }) {
+    track([() => prop("open")], () => {
+      if (prop("open")) return;
+      action(["log", "note"]);
+    });
+  },
+  states: { idle: {} },
+  implementations: { actions: { log() {}, note({ event }) {} } },
+}"#,
+    )
+    .unwrap();
+    assert!(
+        code.contains("if (propsRef.current.open) return;\n\t\t\t\tlog(), note(eventRef.current);")
+    );
+}
+
+#[test]
+fn reports_action_calls_without_literal_names() {
     let messages = generate_source(
         SETUP,
         r#"{
@@ -429,7 +453,7 @@ fn reports_action_calls_inside_free_form_track_callbacks() {
   watch({ track, prop, action }) {
     track([() => prop("open")], () => {
       if (prop("open")) return;
-      action(["log"]);
+      action(prop("names"));
     });
   },
   states: { idle: {} },
@@ -437,12 +461,7 @@ fn reports_action_calls_inside_free_form_track_callbacks() {
 }"#,
     )
     .unwrap_err();
-    assert_eq!(
-        messages,
-        vec![
-            "unsupported construct: use of \"action\" other than a supported call in generated code"
-        ]
-    );
+    assert!(messages.contains(&"unsupported construct: action() without an array literal of action names in generated code".to_string()), "{messages:?}");
 }
 
 #[test]
@@ -637,6 +656,60 @@ fn compiles_context_prelude_get_context_dynamic_refs_and_updates() {
         onClick() {
           refs.set("mode", "pointer");
           send({ type: "STEP" });
+        },
+      });
+    },
+  };
+}"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn generates_menu_hook() {
+    insta::assert_snapshot!(generate("@zag-js/menu"));
+}
+
+const MENU_SHAPED_MACHINE: &str = r#"{
+  context({ bindable }) {
+    return { level: bindable(() => ({ defaultValue: 0 })) };
+  },
+  refs() {
+    return { parent: null };
+  },
+  computed: {
+    nested: ({ refs }) => refs.get("parent") != null,
+  },
+  initialState() {
+    return "idle";
+  },
+  states: { idle: { tags: ["closed"] }, open: { tags: ["open"] } },
+}"#;
+
+#[test]
+fn compiles_a_service_facade_and_self_referencing_consts() {
+    let code = generate_machine_with_connect(
+        MENU_SHAPED_MACHINE,
+        r#"function walk(service) {
+  return service.context.get("level");
+}
+function connect(service, normalize) {
+  const { send } = service;
+  return {
+    getRootProps() {
+      return normalize.element({
+        onKeyDown(event) {
+          const keyMap = {
+            Enter() {
+              send({ type: "ENTER", level: walk(service) });
+            },
+            Space() {
+              keyMap.Enter();
+            },
+          };
+          for (const key of ["Enter"]) keyMap[key]?.();
+          keyMap[event.key]?.();
         },
       });
     },

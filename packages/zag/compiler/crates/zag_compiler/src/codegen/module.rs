@@ -11,6 +11,8 @@ use super::rewrite::js_string;
 use crate::diagnostics::Diagnostic;
 use crate::machine_loader::ZAG_CORE;
 
+const PURE_CORE_HELPERS: &[&str] = &["mergeProps"];
+
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum ImportKind {
     Namespace,
@@ -159,7 +161,12 @@ pub fn module_parts(
             if !needed.contains(&local.symbol_id()) {
                 continue;
             }
-            if source_value == ZAG_CORE {
+            let pure_core_helper = matches!(
+                specifier,
+                ImportDeclarationSpecifier::ImportSpecifier(specifier)
+                    if PURE_CORE_HELPERS.contains(&specifier.imported.name().as_str())
+            );
+            if source_value == ZAG_CORE && !pure_core_helper {
                 diagnostics.push(Diagnostic::unsupported_construct(
                     &format!(
                         "import of \"{}\" from {ZAG_CORE} used by an implementation",

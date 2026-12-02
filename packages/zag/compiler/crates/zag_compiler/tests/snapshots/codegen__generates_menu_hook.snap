@@ -1,0 +1,2446 @@
+---
+source: crates/zag_compiler/tests/codegen.rs
+expression: "generate(\"@zag-js/menu\")"
+---
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
+import { compact } from "@zag-js/utils";
+import { trackDismissableElement, getDismissableLayerAttrs, getDismissableLayerStyle } from "@zag-js/dismissable";
+import { addDomEvent, clickIfLink, contains, getByTypeahead, getEventTarget, getInitialFocus, isAnchorElement, isEditableElement, observeAttributes, raf, scrollIntoView, ariaAttr, dataAttr, getEventKey, getEventPoint, isContextMenuEvent, isDownloadingEvent, isModifierKey, isOpeningInNewTab, isPrintableKey, isValidTabEvent } from "@zag-js/dom-query";
+import { getInteractionModality, setInteractionModality, trackFocusVisible } from "@zag-js/focus-visible";
+import { getPlacement, getPlacementSide, getPlacementStyles } from "@zag-js/popper";
+import { getElementPolygon, isPointInPolygon } from "@zag-js/rect-utils";
+import { isEqual, cast, hasProp } from "@zag-js/utils";
+import { parts } from "<@zag-js/menu>/dist/menu.anatomy.mjs";
+import * as dom from "<@zag-js/menu>/dist/menu.dom.mjs";
+import { closeRootMenu, isWithinPolygon, resolveItemId, setParentRoutingLock, unlockParentAfterChildClose, unlockParentOnSubmenuClose, getTreeMenubar } from "<@zag-js/menu>/dist/menu.utils.mjs";
+import { mergeProps } from "@zag-js/core";
+function createScope(props) {
+	const getRootNode = () => props.getRootNode?.() ?? document;
+	const getDoc = () => getDocument(getRootNode());
+	return {
+		...props,
+		getRootNode,
+		getDoc,
+		getWin: () => getDoc().defaultView ?? window,
+		getActiveElement: () => getActiveElement(getRootNode()),
+		isActiveElement,
+		getById: (id) => getRootNode().getElementById(id),
+		query: (selector) => getRootNode().querySelector(selector) ?? null,
+		queryAll: (selector) => Array.from(getRootNode().querySelectorAll(selector)),
+		selector: (part) => `[${part.attr}="${props.id}"]`
+	};
+}
+function machineProps({ props }) {
+	return {
+		closeOnSelect: true,
+		typeahead: true,
+		composite: true,
+		loopFocus: false,
+		navigate(details) {
+			clickIfLink(details.node);
+		},
+		...props,
+		positioning: {
+			placement: "bottom-start",
+			gutter: 8,
+			...props.positioning
+		}
+	};
+}
+export function useMenuMachine(userProps = {}, normalize) {
+	const scope = useMemo(() => createScope({
+		id: userProps.id,
+		ids: userProps.ids,
+		getRootNode: userProps.getRootNode
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
+	const props2 = machineProps({
+		props: compact(userProps),
+		scope
+	});
+	const propsRef = useRef(props2);
+	const scopeRef = useRef(scope);
+	const [contextLayer, setContextLayerState] = useState(() => null);
+	const contextLayerRef = useRef(contextLayer);
+	const contextHighlightedValueProp = props2.highlightedValue;
+	const [contextHighlightedValueState, setContextHighlightedValueState] = useState(() => contextHighlightedValueProp ?? (props2.defaultHighlightedValue || null));
+	const contextHighlightedValue = contextHighlightedValueProp !== undefined ? contextHighlightedValueProp : contextHighlightedValueState;
+	const contextHighlightedValueRef = useRef(contextHighlightedValue);
+	const [contextLastHighlightedValue, setContextLastHighlightedValueState] = useState(() => null);
+	const contextLastHighlightedValueRef = useRef(contextLastHighlightedValue);
+	const [contextCurrentPlacement, setContextCurrentPlacementState] = useState(() => void 0);
+	const contextCurrentPlacementRef = useRef(contextCurrentPlacement);
+	const [contextIntentPolygon, setContextIntentPolygonState] = useState(() => null);
+	const contextIntentPolygonRef = useRef(contextIntentPolygon);
+	const [contextAnchorPoint, setContextAnchorPointState] = useState(() => null);
+	const contextAnchorPointRef = useRef(contextAnchorPoint);
+	const [contextIsSubmenu, setContextIsSubmenuState] = useState(() => false);
+	const contextIsSubmenuRef = useRef(contextIsSubmenu);
+	const contextTriggerValueProp = props2.triggerValue;
+	const [contextTriggerValueState, setContextTriggerValueState] = useState(() => contextTriggerValueProp ?? props2.defaultTriggerValue ?? null);
+	const contextTriggerValue = contextTriggerValueProp !== undefined ? contextTriggerValueProp : contextTriggerValueState;
+	const contextTriggerValueRef = useRef(contextTriggerValue);
+	const [contextPointerRoutingMode, setContextPointerRoutingModeState] = useState(() => "interactive");
+	const contextPointerRoutingModeRef = useRef(contextPointerRoutingMode);
+	const [contextInstant, setContextInstantState] = useState(() => false);
+	const contextInstantRef = useRef(contextInstant);
+	const [initialMachineState] = useState(() => {
+		const open = props2.open || props2.defaultOpen;
+		return open ? "open" : "idle";
+	});
+	const [machineState, setMachineState] = useState(initialMachineState);
+	const machineStateRef = useRef(machineState);
+	const [[send, contextAnchorPointHash, reposition, setTriggerValue, startMachine, trackEffect, trackEffect2, trackEffect3, markTracked, machineServiceBase, refs]] = useState(() => {
+		const statusRef = { current: 0 };
+		const hydratedStateRef = { current: undefined };
+		const eventRef = { current: { type: "" } };
+		const previousEventRef = { current: null };
+		const refs = { current: {
+			"parent": null,
+			"children": {},
+			"pointerRoutingLocked": false,
+			"typeaheadState": { ...getByTypeahead.defaultOptions },
+			"positioningOverride": {},
+			"menubarCloseReason": null
+		} };
+		const effectsRef = { current: new Set() };
+		const trackedRef = { current: false };
+		const replaces = new Map();
+		const send = (event3) => {
+			const key2 = event3.replaces;
+			const token = key2 ? Symbol(key2) : undefined;
+			if (key2) replaces.set(key2, token);
+			queueMicrotask(() => {
+				if (key2 && token && replaces.get(key2) !== token) return;
+				transition(event3);
+			});
+		};
+		const setContextLayer = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextLayerRef.current) : next2;
+			setContextLayerState(value2);
+		};
+		const setContextHighlightedValue = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextHighlightedValueRef.current) : next2;
+			if (propsRef.current.highlightedValue === undefined) setContextHighlightedValueState(value2);
+			if (!Object.is(value2, contextHighlightedValueRef.current)) (function(value) {
+				propsRef.current.onHighlightChange?.({ highlightedValue: value });
+			})(value2, contextHighlightedValueRef.current);
+		};
+		const setContextLastHighlightedValue = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextLastHighlightedValueRef.current) : next2;
+			setContextLastHighlightedValueState(value2);
+		};
+		const setContextCurrentPlacement = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextCurrentPlacementRef.current) : next2;
+			setContextCurrentPlacementState(value2);
+		};
+		const setContextIntentPolygon = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextIntentPolygonRef.current) : next2;
+			setContextIntentPolygonState(value2);
+		};
+		const setContextAnchorPoint = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextAnchorPointRef.current) : next2;
+			setContextAnchorPointState(value2);
+		};
+		const setContextIsSubmenu = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextIsSubmenuRef.current) : next2;
+			setContextIsSubmenuState(value2);
+		};
+		const setContextTriggerValue = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextTriggerValueRef.current) : next2;
+			if (propsRef.current.triggerValue === undefined) setContextTriggerValueState(value2);
+			if (!Object.is(value2, contextTriggerValueRef.current)) (function(value) {
+				const onTriggerValueChange = propsRef.current.onTriggerValueChange;
+				if (!onTriggerValueChange) return;
+				const triggerElement = dom.getActiveTriggerEl(scopeRef.current, value);
+				onTriggerValueChange({
+					value,
+					triggerElement
+				});
+			})(value2, contextTriggerValueRef.current);
+		};
+		const setContextPointerRoutingMode = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextPointerRoutingModeRef.current) : next2;
+			setContextPointerRoutingModeState(value2);
+		};
+		const setContextInstant = (next2) => {
+			const value2 = typeof next2 === "function" ? next2(contextInstantRef.current) : next2;
+			setContextInstantState(value2);
+		};
+		const contextAnchorPointHash = (value2) => (function(value) {
+			return `x: ${value?.x}, y: ${value?.y}`;
+		})(value2) ?? String(value2);
+		const startEffect = (path, cleanup) => {
+			effectsRef.current.add({
+				path,
+				cleanup: typeof cleanup === "function" ? cleanup : undefined
+			});
+		};
+		const stopEffects = (path) => {
+			for (const record of effectsRef.current) {
+				if (record.path !== path) continue;
+				record.cleanup?.("exit");
+				effectsRef.current.delete(record);
+			}
+		};
+		const computedIsRtl = () => propsRef.current.dir === "rtl";
+		const computedIsTypingAhead = () => refs.current.typeaheadState.keysSoFar !== "";
+		const computedHighlightedId = () => resolveItemId(refs.current.children, contextHighlightedValueRef.current, scopeRef.current);
+		const computedIsInMenubar = () => propsRef.current.menubar != null;
+		const computedMenubarDisabled = () => propsRef.current.menubar?.disabled ?? false;
+		const closeOnSelectGuard = (event) => !!(event?.closeOnSelect ?? propsRef.current.closeOnSelect);
+		const isTriggerItemGuard = (event) => !computedIsInMenubar() && dom.isTriggerItem(event.target);
+		const isTriggerItemHighlightedGuard = (event) => {
+			const target = event.target ?? scopeRef.current.getById(computedHighlightedId());
+			return !!target?.hasAttribute("data-controls");
+		};
+		const isSubmenuGuard = () => contextIsSubmenuRef.current;
+		const isPointerRoutingLockedGuard = () => refs.current.pointerRoutingLocked;
+		const isHighlightedItemEditableGuard = () => isEditableElement(scopeRef.current.getById(computedHighlightedId()));
+		const isOpenControlledGuard = () => propsRef.current.open !== void 0;
+		const isArrowLeftEventGuard = (event) => event.previousEvent?.type === "ARROW_LEFT";
+		const isArrowUpEventGuard = (event) => event.previousEvent?.type === "ARROW_UP";
+		const isArrowDownEventGuard = (event) => event.previousEvent?.type === "ARROW_DOWN";
+		const isOpenAutoFocusEventGuard = (event) => event.previousEvent?.type === "OPEN_AUTOFOCUS";
+		const dispatchMenubarOpen = () => {
+			const menubarEl = dom.getMenubarEl(scopeRef.current, propsRef.current.menubar?.rootId);
+			if (!menubarEl) return;
+			const detail = {
+				menuId: scopeRef.current.id,
+				triggerId: dom.getTriggerEl(scopeRef.current)?.id
+			};
+			dom.dispatchMenubarEvent(menubarEl, "menu:open", detail);
+		};
+		const dispatchMenubarClose = () => {
+			const menubarEl = dom.getMenubarEl(scopeRef.current, propsRef.current.menubar?.rootId);
+			if (!menubarEl) return;
+			const reason = refs.current.menubarCloseReason ?? "close";
+			refs.current.menubarCloseReason = null;
+			dom.dispatchMenubarEvent(menubarEl, "menu:close", {
+				menuId: scopeRef.current.id,
+				reason
+			});
+		};
+		const setAnchorPoint = (event) => {
+			setContextAnchorPoint((prev) => isEqual(prev, event.point) ? prev : event.point);
+		};
+		const setSubmenuPlacement = () => {
+			if (!contextIsSubmenuRef.current) return;
+			const placement = computedIsRtl() ? "left-start" : "right-start";
+			refs.current.positioningOverride = {
+				placement,
+				gutter: 0
+			};
+		};
+		const reposition = (event) => {
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const anchorPoint = event.point ?? contextAnchorPointRef.current;
+			const getAnchorRect = anchorPoint ? () => ({
+				width: 0,
+				height: 0,
+				...anchorPoint
+			}) : void 0;
+			const positioning = {
+				...propsRef.current.positioning,
+				...refs.current.positioningOverride
+			};
+			const triggerValue = event.value ?? contextTriggerValueRef.current;
+			const getTriggerEl2 = () => dom.getActiveTriggerEl(scopeRef.current, triggerValue);
+			getPlacement(getTriggerEl2, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...positioning,
+				defer: true,
+				getAnchorRect,
+				...event.options ?? {},
+				listeners: false,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
+			});
+		};
+		const setOptionState = (event) => {
+			if (!event.option) return;
+			const { checked, onCheckedChange, type } = event.option;
+			if (type === "radio") {
+				onCheckedChange?.(true);
+			} else if (type === "checkbox") {
+				onCheckedChange?.(!checked);
+			}
+		};
+		const clickHighlightedItem = () => {
+			const itemEl = scopeRef.current.getById(computedHighlightedId());
+			if (!itemEl || itemEl.dataset.disabled) return;
+			const highlightedValue = contextHighlightedValueRef.current;
+			if (isAnchorElement(itemEl)) {
+				propsRef.current.navigate?.({
+					value: highlightedValue,
+					node: itemEl,
+					href: itemEl.href
+				});
+			} else {
+				queueMicrotask(() => itemEl.click());
+			}
+		};
+		const setIntentPolygon = (event) => {
+			const menu = dom.getContentEl(scopeRef.current);
+			const placement = contextCurrentPlacementRef.current;
+			if (!menu || !placement) return;
+			const rect = menu.getBoundingClientRect();
+			const polygon = getElementPolygon(rect, placement);
+			if (!polygon) return;
+			const rightSide = getPlacementSide(placement) === "right";
+			const bleed = rightSide ? -5 : 5;
+			setContextIntentPolygon([{
+				...event.point,
+				x: event.point.x + bleed
+			}, ...polygon]);
+		};
+		const clearIntentPolygon = () => {
+			setContextIntentPolygon(null);
+		};
+		const clearAnchorPoint = () => {
+			setContextAnchorPoint(null);
+		};
+		const unlockParentOnOpen = () => {
+			const parent = refs.current.parent;
+			if (contextIsSubmenuRef.current) {
+				const value = dom.getTriggerId(scopeRef.current);
+				parent?.send({
+					type: "HIGHLIGHTED.SUGGEST",
+					value
+				});
+			}
+			setParentRoutingLock(parent, false);
+		};
+		const unlockParentOnClose = () => {
+			unlockParentAfterChildClose(refs.current.parent, contextIsSubmenuRef.current);
+		};
+		const setHighlightedItem = (event) => {
+			const value = event.value || dom.getItemValue(event.target);
+			setContextHighlightedValue(value);
+		};
+		const clearHighlightedItem = () => {
+			setContextHighlightedValue(null);
+		};
+		const focusMenu = () => {
+			raf(() => {
+				const contentEl = dom.getContentEl(scopeRef.current);
+				const initialFocusEl = getInitialFocus({
+					root: contentEl,
+					enabled: !contains(contentEl, scopeRef.current.getActiveElement()),
+					filter(node) {
+						return !node.role?.startsWith("menuitem");
+					}
+				});
+				initialFocusEl?.focus({ preventScroll: true });
+			});
+		};
+		const highlightFirstItem = () => {
+			const fn = dom.getContentEl(scopeRef.current) ? queueMicrotask : raf;
+			fn(() => {
+				const first = dom.getFirstEl(scopeRef.current);
+				if (!first) return;
+				setContextHighlightedValue(dom.getItemValue(first));
+			});
+		};
+		const highlightLastItem = () => {
+			const fn = dom.getContentEl(scopeRef.current) ? queueMicrotask : raf;
+			fn(() => {
+				const last = dom.getLastEl(scopeRef.current);
+				if (!last) return;
+				setContextHighlightedValue(dom.getItemValue(last));
+			});
+		};
+		const highlightNextItem = (event) => {
+			const next = dom.getNextEl(scopeRef.current, {
+				loop: event.loop,
+				value: contextHighlightedValueRef.current,
+				loopFocus: propsRef.current.loopFocus
+			});
+			setContextHighlightedValue(dom.getItemValue(next));
+		};
+		const highlightPrevItem = (event) => {
+			const prev = dom.getPrevEl(scopeRef.current, {
+				loop: event.loop,
+				value: contextHighlightedValueRef.current,
+				loopFocus: propsRef.current.loopFocus
+			});
+			setContextHighlightedValue(dom.getItemValue(prev));
+		};
+		const invokeOnSelect = (event) => {
+			const value = event.value || dom.getItemValue(event.target) || contextHighlightedValueRef.current;
+			if (value == null) return;
+			const node = dom.getItemEl(scopeRef.current, value);
+			dom.dispatchSelectionEvent(node, value);
+			propsRef.current.onSelect?.({ value });
+		};
+		const focusTrigger = (event) => {
+			if (contextIsSubmenuRef.current || contextAnchorPointRef.current || event.restoreFocus === false) return;
+			queueMicrotask(() => {
+				const triggerEl = dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+				triggerEl?.focus({ preventScroll: true });
+			});
+		};
+		const highlightMatchedItem = (event) => {
+			const node = dom.getElemByKey(scopeRef.current, {
+				key: event.key,
+				value: contextHighlightedValueRef.current,
+				typeaheadState: refs.current.typeaheadState
+			});
+			if (!node) return;
+			setContextHighlightedValue(dom.getItemValue(node));
+		};
+		const setParentMenu = (event) => {
+			refs.current.parent = event.value;
+			setContextIsSubmenu(true);
+		};
+		const setChildMenu = (event) => {
+			const children = refs.current.children;
+			children[event.id] = event.value;
+			refs.current.children = children;
+		};
+		const closeSiblingMenus = (event) => {
+			const target = event.target;
+			if (!dom.isTriggerItem(target)) return;
+			const hoveredChildId = target?.getAttribute(parts.triggerItem.attr);
+			const children = refs.current.children;
+			for (const id in children) {
+				if (id === hoveredChildId) continue;
+				const child = children[id];
+				const intentPolygon = child.context.get("intentPolygon");
+				if (intentPolygon && event.point && isPointInPolygon(intentPolygon, event.point)) {
+					continue;
+				}
+				dom.getContentEl(scopeRef.current)?.focus({ preventScroll: true });
+				child.send({ type: "CLOSE" });
+			}
+		};
+		const closeRootMenu2 = () => {
+			closeRootMenu({ parent: refs.current.parent });
+		};
+		const openSubmenu = () => {
+			const item = scopeRef.current.getById(computedHighlightedId());
+			const id = item?.getAttribute(parts.triggerItem.attr);
+			const children = refs.current.children;
+			const child = id ? children[id] : null;
+			child?.send({ type: "OPEN_AUTOFOCUS" });
+		};
+		const focusParentMenu = () => {
+			refs.current.parent?.send({ type: "FOCUS_MENU" });
+		};
+		const setLastHighlightedItem = (event) => {
+			setContextLastHighlightedValue(dom.getItemValue(event.target));
+		};
+		const suggestHighlightedItem = (event) => {
+			const value = event.value;
+			if (!value) return;
+			if (contextHighlightedValueRef.current != null) {
+				setContextLastHighlightedValue(value);
+				return;
+			}
+			setContextHighlightedValue(value);
+		};
+		const restoreHighlightedItem = () => {
+			const last = contextLastHighlightedValueRef.current;
+			setContextLastHighlightedValue(null);
+			if (!last) return;
+			setContextHighlightedValue(last);
+		};
+		const restoreParentHighlightedItem = () => {
+			refs.current.parent?.send({ type: "HIGHLIGHTED.RESTORE" });
+		};
+		const invokeOnOpen = () => {
+			propsRef.current.onOpenChange?.({ open: true });
+		};
+		const invokeOnClose = () => {
+			propsRef.current.onOpenChange?.({ open: false });
+		};
+		const releaseParentRoutingLock = () => {
+			if (!contextIsSubmenuRef.current) return;
+			unlockParentOnSubmenuClose(refs.current.parent);
+		};
+		const toggleVisibility = (event) => {
+			send({
+				type: propsRef.current.open ? "CONTROLLED.OPEN" : "CONTROLLED.CLOSE",
+				previousEvent: event
+			});
+		};
+		const setTriggerValue = (event) => {
+			if (event.value === void 0) return;
+			setContextTriggerValue(event.value);
+		};
+		const setInstant = (event) => {
+			setContextInstant(!!event.instant);
+		};
+		const trackMenubarOpenRequestEffect = () => {
+			const menubarEl = dom.getMenubarEl(scopeRef.current, propsRef.current.menubar?.rootId);
+			if (!menubarEl) return;
+			const triggerId = dom.getTriggerId(scopeRef.current);
+			return addDomEvent(menubarEl, "menubar:open-request", (event) => {
+				if (event.detail?.triggerId === triggerId) send({
+					type: "OPEN",
+					instant: true
+				});
+			});
+		};
+		const trackMenubarSiblingsEffect = () => {
+			const menubarEl = dom.getMenubarEl(scopeRef.current, propsRef.current.menubar?.rootId);
+			if (!menubarEl) return;
+			return addDomEvent(menubarEl, "menu:open", (event) => {
+				if (event.detail?.menuId === scopeRef.current.id) return;
+				refs.current.menubarCloseReason = "sibling-open";
+				send({
+					type: "CLOSE",
+					src: "menubar-sibling-open",
+					restoreFocus: false,
+					instant: true
+				});
+			});
+		};
+		const waitForOpenDelayEffect = () => {
+			const timer = setTimeout(() => {
+				send({ type: "DELAY.OPEN" });
+			}, 200);
+			return () => clearTimeout(timer);
+		};
+		const waitForCloseDelayEffect = () => {
+			const timer = setTimeout(() => {
+				send({ type: "DELAY.CLOSE" });
+			}, 100);
+			return () => clearTimeout(timer);
+		};
+		const waitForLongPressEffect = () => {
+			const timer = setTimeout(() => {
+				send({ type: "LONG_PRESS.OPEN" });
+			}, 700);
+			return () => clearTimeout(timer);
+		};
+		const trackFocusVisibleEffect = () => {
+			return trackFocusVisible({ root: scopeRef.current.getRootNode?.() });
+		};
+		const trackPositioningEffect = () => {
+			const hasContextTrigger = dom.getContextTriggerEl(scopeRef.current) || dom.getContextTriggerEls(scopeRef.current).length > 0;
+			if (hasContextTrigger) return;
+			const positioning = {
+				...propsRef.current.positioning,
+				...refs.current.positioningOverride
+			};
+			setContextCurrentPlacement(positioning.placement);
+			const getPositionerEl2 = () => dom.getPositionerEl(scopeRef.current);
+			const getTriggerEl2 = () => dom.getActiveTriggerEl(scopeRef.current, contextTriggerValueRef.current);
+			return getPlacement(getTriggerEl2, getPositionerEl2, {
+				getArrowElement: () => dom.getArrowEl(scopeRef.current),
+				...positioning,
+				defer: true,
+				onComplete(data) {
+					setContextCurrentPlacement(data.placement);
+				}
+			});
+		};
+		const trackInteractOutsideEffect = () => {
+			const getContentEl2 = () => dom.getContentEl(scopeRef.current);
+			let restoreFocus = true;
+			const isWithinAnyContextTrigger = (target) => {
+				return dom.getContextTriggerEls(scopeRef.current).some((el) => contains(el, target));
+			};
+			return trackDismissableElement(getContentEl2, {
+				type: "menu",
+				// menubar menus open while a sibling is still registered, so group them to avoid nesting
+				group: propsRef.current.menubar?.rootId,
+				onLayerChange(layer) {
+					setContextLayer(layer);
+				},
+				defer: true,
+				exclude: [dom.getTriggerEl(scopeRef.current), ...dom.getTriggerEls(scopeRef.current)].filter(Boolean),
+				onInteractOutside: propsRef.current.onInteractOutside,
+				onRequestDismiss: propsRef.current.onRequestDismiss,
+				onFocusOutside(event) {
+					propsRef.current.onFocusOutside?.(event);
+					const target = getEventTarget(event.detail.originalEvent);
+					if (isWithinAnyContextTrigger(target)) {
+						event.preventDefault();
+						return;
+					}
+					if (dom.isTargetWithinMenuTree(target, refs.current.children)) {
+						event.preventDefault();
+						return;
+					}
+				},
+				onEscapeKeyDown(event) {
+					propsRef.current.onEscapeKeyDown?.(event);
+					if (contextIsSubmenuRef.current) event.preventDefault();
+					closeRootMenu({ parent: refs.current.parent });
+				},
+				onPointerDownOutside(event) {
+					propsRef.current.onPointerDownOutside?.(event);
+					const target = getEventTarget(event.detail.originalEvent);
+					if (isWithinAnyContextTrigger(target) && event.detail.contextmenu) {
+						event.preventDefault();
+						return;
+					}
+					restoreFocus = !event.detail.focusable;
+				},
+				onDismiss() {
+					send({
+						type: "CLOSE",
+						src: "interact-outside",
+						restoreFocus
+					});
+				}
+			});
+		};
+		const trackPointerMoveEffect = () => {
+			const parent = refs.current.parent;
+			if (!parent) return;
+			setParentRoutingLock(parent, true);
+			const doc = scopeRef.current.getDoc();
+			return addDomEvent(doc, "pointermove", (e) => {
+				const isMovingToSubmenu = isWithinPolygon(contextIntentPolygonRef.current, {
+					x: e.clientX,
+					y: e.clientY
+				});
+				if (!isMovingToSubmenu) {
+					send({ type: "POINTER_MOVED_AWAY_FROM_SUBMENU" });
+					setParentRoutingLock(parent, false);
+				}
+			});
+		};
+		const scrollToHighlightedItemEffect = () => {
+			const exec = () => {
+				const modality = getInteractionModality();
+				if (modality === "pointer") return;
+				const itemEl = scopeRef.current.getById(computedHighlightedId());
+				const contentEl2 = dom.getContentEl(scopeRef.current);
+				scrollIntoView(itemEl, {
+					rootEl: contentEl2,
+					block: "nearest"
+				});
+			};
+			raf(() => {
+				setInteractionModality("virtual");
+				exec();
+			});
+			const contentEl = () => dom.getContentEl(scopeRef.current);
+			return observeAttributes(contentEl, {
+				defer: true,
+				attributes: ["aria-activedescendant"],
+				callback: exec
+			});
+		};
+		const enterState = (machineStateName) => {
+			switch (machineStateName) {
+				case "closed": {
+					setInstant(eventRef.current);
+					clearHighlightedItem();
+					unlockParentOnClose();
+					clearAnchorPoint();
+					dispatchMenubarClose();
+					break;
+				}
+				case "open": {
+					setInstant(eventRef.current);
+					focusMenu();
+					unlockParentOnOpen();
+					dispatchMenubarOpen();
+					break;
+				}
+			}
+		};
+		const startStateEffects = (machineStateName) => {
+			switch (machineStateName) {
+				case "opening:contextmenu": {
+					startEffect("opening:contextmenu", waitForLongPressEffect());
+					break;
+				}
+				case "opening": {
+					startEffect("opening", waitForOpenDelayEffect());
+					break;
+				}
+				case "closing": {
+					startEffect("closing", trackPointerMoveEffect());
+					startEffect("closing", trackInteractOutsideEffect());
+					startEffect("closing", waitForCloseDelayEffect());
+					break;
+				}
+				case "open": {
+					startEffect("open", trackInteractOutsideEffect());
+					startEffect("open", trackFocusVisibleEffect());
+					startEffect("open", trackPositioningEffect());
+					startEffect("open", scrollToHighlightedItemEffect());
+					startEffect("open", trackMenubarSiblingsEffect());
+					break;
+				}
+			}
+		};
+		const transition = (event3) => {
+			if (statusRef.current !== 1) return;
+			previousEventRef.current = eventRef.current;
+			eventRef.current = event3;
+			switch (machineStateRef.current) {
+				case "idle": {
+					switch (event3.type) {
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTEXT_MENU_START": {
+							flushSync(() => {
+								setMachineState("opening:contextmenu");
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								startEffect("opening:contextmenu", waitForLongPressEffect());
+							});
+							return;
+						}
+						case "CONTEXT_MENU": {
+							if (isOpenControlledGuard()) {
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "TRIGGER_CLICK": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "TRIGGER_FOCUS": {
+							if (!isSubmenuGuard()) {
+								flushSync(() => {
+									setMachineState("closed");
+									setInstant(eventRef.current);
+									clearHighlightedItem();
+									unlockParentOnClose();
+									clearAnchorPoint();
+									dispatchMenubarClose();
+								});
+								return;
+							}
+							return;
+						}
+						case "TRIGGER_POINTERMOVE": {
+							if (isSubmenuGuard()) {
+								flushSync(() => {
+									setMachineState("opening");
+									startEffect("opening", waitForOpenDelayEffect());
+								});
+								return;
+							}
+							return;
+						}
+					}
+					break;
+				}
+				case "opening:contextmenu": {
+					switch (event3.type) {
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening:contextmenu");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening:contextmenu");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening:contextmenu");
+								reposition(eventRef.current);
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening:contextmenu");
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "CONTEXT_MENU_CANCEL": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening:contextmenu");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "LONG_PRESS.OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening:contextmenu");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								reposition(eventRef.current);
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "opening": {
+					switch (event3.type) {
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "BLUR": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "TRIGGER_POINTERLEAVE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("opening");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "DELAY.OPEN": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("opening");
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "closing": {
+					switch (event3.type) {
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "CONTROLLED.OPEN": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								focusParentMenu();
+								restoreParentHighlightedItem();
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "MENU_POINTERENTER": {
+							flushSync(() => {
+								setMachineState("open");
+								stopEffects("closing");
+								clearIntentPolygon();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "POINTER_MOVED_AWAY_FROM_SUBMENU": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								focusParentMenu();
+								restoreParentHighlightedItem();
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "DELAY.CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("closing");
+								focusParentMenu();
+								restoreParentHighlightedItem();
+								invokeOnClose();
+								releaseParentRoutingLock();
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "closed": {
+					switch (event3.type) {
+						case "OPEN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTROLLED.OPEN": {
+							if (isOpenAutoFocusEventGuard(eventRef.current) || isArrowDownEventGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("open");
+									highlightFirstItem();
+									startEffect("open", trackInteractOutsideEffect());
+									startEffect("open", trackFocusVisibleEffect());
+									startEffect("open", trackPositioningEffect());
+									startEffect("open", scrollToHighlightedItemEffect());
+									startEffect("open", trackMenubarSiblingsEffect());
+									setInstant(eventRef.current);
+									focusMenu();
+									unlockParentOnOpen();
+									dispatchMenubarOpen();
+								});
+								return;
+							}
+							if (isArrowUpEventGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("open");
+									highlightLastItem();
+									startEffect("open", trackInteractOutsideEffect());
+									startEffect("open", trackFocusVisibleEffect());
+									startEffect("open", trackPositioningEffect());
+									startEffect("open", scrollToHighlightedItemEffect());
+									startEffect("open", trackMenubarSiblingsEffect());
+									setInstant(eventRef.current);
+									focusMenu();
+									unlockParentOnOpen();
+									dispatchMenubarOpen();
+								});
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "CONTEXT_MENU_START": {
+							flushSync(() => {
+								setMachineState("opening:contextmenu");
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								startEffect("opening:contextmenu", waitForLongPressEffect());
+							});
+							return;
+						}
+						case "CONTEXT_MENU": {
+							if (isOpenControlledGuard()) {
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setAnchorPoint(eventRef.current);
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "TRIGGER_CLICK": {
+							if (isOpenControlledGuard()) {
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								invokeOnOpen();
+								setTriggerValue(eventRef.current);
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "TRIGGER_POINTERMOVE": {
+							if (isTriggerItemGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("opening");
+									startEffect("opening", waitForOpenDelayEffect());
+								});
+								return;
+							}
+							return;
+						}
+						case "TRIGGER_BLUR": {
+							flushSync(() => {
+								setMachineState("idle");
+							});
+							return;
+						}
+						case "ARROW_DOWN": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setTriggerValue(eventRef.current);
+								highlightFirstItem();
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+						case "ARROW_UP": {
+							if (isOpenControlledGuard()) {
+								setTriggerValue(eventRef.current);
+								invokeOnOpen();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("open");
+								setTriggerValue(eventRef.current);
+								highlightLastItem();
+								invokeOnOpen();
+								startEffect("open", trackInteractOutsideEffect());
+								startEffect("open", trackFocusVisibleEffect());
+								startEffect("open", trackPositioningEffect());
+								startEffect("open", scrollToHighlightedItemEffect());
+								startEffect("open", trackMenubarSiblingsEffect());
+								setInstant(eventRef.current);
+								focusMenu();
+								unlockParentOnOpen();
+								dispatchMenubarOpen();
+							});
+							return;
+						}
+					}
+					break;
+				}
+				case "open": {
+					switch (event3.type) {
+						case "CLOSE": {
+							if (isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								invokeOnClose();
+								releaseParentRoutingLock();
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "CONTROLLED.CLOSE": {
+							if (isArrowLeftEventGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("closed");
+									stopEffects("open");
+									focusParentMenu();
+									setInstant(eventRef.current);
+									clearHighlightedItem();
+									unlockParentOnClose();
+									clearAnchorPoint();
+									dispatchMenubarClose();
+								});
+								return;
+							}
+							flushSync(() => {
+								setMachineState("closed");
+								stopEffects("open");
+								focusTrigger(eventRef.current);
+								setInstant(eventRef.current);
+								clearHighlightedItem();
+								unlockParentOnClose();
+								clearAnchorPoint();
+								dispatchMenubarClose();
+							});
+							return;
+						}
+						case "TRIGGER_CLICK": {
+							if (!isTriggerItemGuard(eventRef.current) && isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							if (!isTriggerItemGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("closed");
+									stopEffects("open");
+									invokeOnClose();
+									releaseParentRoutingLock();
+									focusTrigger(eventRef.current);
+									setInstant(eventRef.current);
+									clearHighlightedItem();
+									unlockParentOnClose();
+									clearAnchorPoint();
+									dispatchMenubarClose();
+								});
+								return;
+							}
+							return;
+						}
+						case "CONTEXT_MENU": {
+							setAnchorPoint(eventRef.current);
+							setTriggerValue(eventRef.current);
+							focusMenu();
+							return;
+						}
+						case "ARROW_UP": {
+							highlightPrevItem(eventRef.current);
+							focusMenu();
+							return;
+						}
+						case "ARROW_DOWN": {
+							highlightNextItem(eventRef.current);
+							focusMenu();
+							return;
+						}
+						case "ARROW_LEFT": {
+							if (isSubmenuGuard() && isOpenControlledGuard()) {
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							if (isSubmenuGuard()) {
+								flushSync(() => {
+									setMachineState("closed");
+									stopEffects("open");
+									focusParentMenu();
+									invokeOnClose();
+									releaseParentRoutingLock();
+									setInstant(eventRef.current);
+									clearHighlightedItem();
+									unlockParentOnClose();
+									clearAnchorPoint();
+									dispatchMenubarClose();
+								});
+								return;
+							}
+							return;
+						}
+						case "HOME": {
+							highlightFirstItem();
+							focusMenu();
+							return;
+						}
+						case "END": {
+							highlightLastItem();
+							focusMenu();
+							return;
+						}
+						case "ARROW_RIGHT": {
+							if (isTriggerItemHighlightedGuard(eventRef.current)) {
+								openSubmenu();
+								return;
+							}
+							return;
+						}
+						case "ENTER": {
+							if (isTriggerItemHighlightedGuard(eventRef.current)) {
+								openSubmenu();
+								return;
+							}
+							clickHighlightedItem();
+							return;
+						}
+						case "ITEM_POINTERMOVE": {
+							if (!isPointerRoutingLockedGuard()) {
+								setHighlightedItem(eventRef.current);
+								focusMenu();
+								closeSiblingMenus(eventRef.current);
+								return;
+							}
+							setLastHighlightedItem(eventRef.current);
+							closeSiblingMenus(eventRef.current);
+							return;
+						}
+						case "ITEM_POINTERLEAVE": {
+							if (!isPointerRoutingLockedGuard() && !isTriggerItemGuard(eventRef.current)) {
+								clearHighlightedItem();
+								return;
+							}
+							return;
+						}
+						case "ITEM_CLICK": {
+							if (!isTriggerItemHighlightedGuard(eventRef.current) && !isHighlightedItemEditableGuard() && closeOnSelectGuard(eventRef.current) && isOpenControlledGuard()) {
+								invokeOnSelect(eventRef.current);
+								setOptionState(eventRef.current);
+								closeRootMenu2();
+								invokeOnClose();
+								releaseParentRoutingLock();
+								return;
+							}
+							if (!isTriggerItemHighlightedGuard(eventRef.current) && !isHighlightedItemEditableGuard() && closeOnSelectGuard(eventRef.current)) {
+								flushSync(() => {
+									setMachineState("closed");
+									stopEffects("open");
+									invokeOnSelect(eventRef.current);
+									setOptionState(eventRef.current);
+									closeRootMenu2();
+									invokeOnClose();
+									releaseParentRoutingLock();
+									focusTrigger(eventRef.current);
+									setInstant(eventRef.current);
+									clearHighlightedItem();
+									unlockParentOnClose();
+									clearAnchorPoint();
+									dispatchMenubarClose();
+								});
+								return;
+							}
+							if (!isTriggerItemHighlightedGuard(eventRef.current) && !isHighlightedItemEditableGuard()) {
+								invokeOnSelect(eventRef.current);
+								setOptionState(eventRef.current);
+								return;
+							}
+							setHighlightedItem(eventRef.current);
+							return;
+						}
+						case "TRIGGER_POINTERMOVE": {
+							if (isTriggerItemGuard(eventRef.current)) {
+								setIntentPolygon(eventRef.current);
+								return;
+							}
+							return;
+						}
+						case "TRIGGER_POINTERLEAVE": {
+							flushSync(() => {
+								setMachineState("closing");
+								stopEffects("open");
+								setIntentPolygon(eventRef.current);
+								startEffect("closing", trackPointerMoveEffect());
+								startEffect("closing", trackInteractOutsideEffect());
+								startEffect("closing", waitForCloseDelayEffect());
+							});
+							return;
+						}
+						case "ITEM_POINTERDOWN": {
+							setHighlightedItem(eventRef.current);
+							return;
+						}
+						case "TYPEAHEAD": {
+							highlightMatchedItem(eventRef.current);
+							return;
+						}
+						case "FOCUS_MENU": {
+							focusMenu();
+							return;
+						}
+						case "POSITIONING.SET": {
+							reposition(eventRef.current);
+							return;
+						}
+					}
+					break;
+				}
+			}
+			switch (event3.type) {
+				case "TRIGGER_VALUE.SET": {
+					setTriggerValue(eventRef.current);
+					setAnchorPoint(eventRef.current);
+					reposition(eventRef.current);
+					focusMenu();
+					return;
+				}
+				case "PARENT.SET": {
+					setParentMenu(eventRef.current);
+					return;
+				}
+				case "CHILD.SET": {
+					setChildMenu(eventRef.current);
+					return;
+				}
+				case "OPEN_AUTOFOCUS": {
+					if (isOpenControlledGuard()) {
+						setTriggerValue(eventRef.current);
+						invokeOnOpen();
+						return;
+					}
+					if (machineStateRef.current !== "open") {
+						const previous = machineStateRef.current;
+						flushSync(() => {
+							setMachineState("open");
+							stopEffects(previous);
+							setTriggerValue(eventRef.current);
+							highlightFirstItem();
+							invokeOnOpen();
+							startEffect("open", trackInteractOutsideEffect());
+							startEffect("open", trackFocusVisibleEffect());
+							startEffect("open", trackPositioningEffect());
+							startEffect("open", scrollToHighlightedItemEffect());
+							startEffect("open", trackMenubarSiblingsEffect());
+							setInstant(eventRef.current);
+							focusMenu();
+							unlockParentOnOpen();
+							dispatchMenubarOpen();
+						});
+					} else {
+						setTriggerValue(eventRef.current);
+						highlightFirstItem();
+						invokeOnOpen();
+					}
+					return;
+				}
+				case "HIGHLIGHTED.RESTORE": {
+					restoreHighlightedItem();
+					return;
+				}
+				case "HIGHLIGHTED.SET": {
+					setHighlightedItem(eventRef.current);
+					return;
+				}
+				case "HIGHLIGHTED.SUGGEST": {
+					suggestHighlightedItem(eventRef.current);
+					return;
+				}
+			}
+		};
+		const startMachine = () => {
+			queueMicrotask(() => {
+				statusRef.current = 1;
+				const initial = hydratedStateRef.current ?? initialMachineState;
+				startStateEffects(initial);
+				startEffect("__init__", trackMenubarOpenRequestEffect());
+				enterState(initial);
+			});
+			const effects = effectsRef.current;
+			return () => {
+				hydratedStateRef.current = machineStateRef.current;
+				statusRef.current = 2;
+				effects.forEach((record) => record.cleanup?.("exit"));
+				effectsRef.current = new Set();
+				queueMicrotask(() => {
+					statusRef.current = 2;
+				});
+			};
+		};
+		const trackEffect = () => {
+			if (!trackedRef.current) return;
+			setSubmenuPlacement();
+		};
+		const trackEffect2 = () => {
+			if (!trackedRef.current) return;
+			{
+				if (!contextAnchorPointRef.current) return;
+				reposition(eventRef.current);
+			}
+		};
+		const trackEffect3 = () => {
+			if (!trackedRef.current) return;
+			toggleVisibility(eventRef.current);
+		};
+		const markTracked = () => {
+			trackedRef.current = true;
+			return () => {
+				trackedRef.current = false;
+			};
+		};
+		const machineServiceBase = {
+			state: {
+				get: () => machineStateRef.current,
+				matches: (...values) => values.includes(machineStateRef.current),
+				hasTag: (tag) => {
+					switch (tag) {
+						case "closed": return machineStateRef.current === "idle" || machineStateRef.current === "opening:contextmenu" || machineStateRef.current === "opening" || machineStateRef.current === "closed";
+						case "open": return machineStateRef.current === "closing" || machineStateRef.current === "open";
+						default: return false;
+					}
+				}
+			},
+			send,
+			context: {
+				get: (key2) => {
+					switch (key2) {
+						case "layer": return contextLayerRef.current;
+						case "highlightedValue": return contextHighlightedValueRef.current;
+						case "lastHighlightedValue": return contextLastHighlightedValueRef.current;
+						case "currentPlacement": return contextCurrentPlacementRef.current;
+						case "intentPolygon": return contextIntentPolygonRef.current;
+						case "anchorPoint": return contextAnchorPointRef.current;
+						case "isSubmenu": return contextIsSubmenuRef.current;
+						case "triggerValue": return contextTriggerValueRef.current;
+						case "pointerRoutingMode": return contextPointerRoutingModeRef.current;
+						case "instant": return contextInstantRef.current;
+					}
+				},
+				set: (key2, value2) => {
+					switch (key2) {
+						case "layer":
+							setContextLayer(value2);
+							return;
+						case "highlightedValue":
+							setContextHighlightedValue(value2);
+							return;
+						case "lastHighlightedValue":
+							setContextLastHighlightedValue(value2);
+							return;
+						case "currentPlacement":
+							setContextCurrentPlacement(value2);
+							return;
+						case "intentPolygon":
+							setContextIntentPolygon(value2);
+							return;
+						case "anchorPoint":
+							setContextAnchorPoint(value2);
+							return;
+						case "isSubmenu":
+							setContextIsSubmenu(value2);
+							return;
+						case "triggerValue":
+							setContextTriggerValue(value2);
+							return;
+						case "pointerRoutingMode":
+							setContextPointerRoutingMode(value2);
+							return;
+						case "instant":
+							setContextInstant(value2);
+							return;
+					}
+				}
+			},
+			refs: {
+				get: (key2) => refs.current[key2],
+				set: (key2, value2) => {
+					refs.current[key2] = value2;
+				}
+			},
+			computed: (key2) => {
+				switch (key2) {
+					case "isRtl": return computedIsRtl();
+					case "isTypingAhead": return computedIsTypingAhead();
+					case "highlightedId": return computedHighlightedId();
+					case "isInMenubar": return computedIsInMenubar();
+					case "menubarDisabled": return computedMenubarDisabled();
+				}
+			},
+			prop: (key2) => propsRef.current[key2]
+		};
+		return [
+			send,
+			contextAnchorPointHash,
+			reposition,
+			setTriggerValue,
+			startMachine,
+			trackEffect,
+			trackEffect2,
+			trackEffect3,
+			markTracked,
+			machineServiceBase,
+			refs
+		];
+	});
+	const machineService = {
+		...machineServiceBase,
+		scope
+	};
+	useLayoutEffect(() => {
+		propsRef.current = props2;
+		scopeRef.current = scope;
+		contextLayerRef.current = contextLayer;
+		contextHighlightedValueRef.current = contextHighlightedValue;
+		contextLastHighlightedValueRef.current = contextLastHighlightedValue;
+		contextCurrentPlacementRef.current = contextCurrentPlacement;
+		contextIntentPolygonRef.current = contextIntentPolygon;
+		contextAnchorPointRef.current = contextAnchorPoint;
+		contextIsSubmenuRef.current = contextIsSubmenu;
+		contextTriggerValueRef.current = contextTriggerValue;
+		contextPointerRoutingModeRef.current = contextPointerRoutingMode;
+		contextInstantRef.current = contextInstant;
+		machineStateRef.current = machineState;
+	});
+	useLayoutEffect(startMachine, []);
+	const renderComputedIsTypingAhead = () => refs.current.typeaheadState.keysSoFar !== "";
+	const renderComputedHighlightedId = () => resolveItemId(refs.current.children, contextHighlightedValue, scope);
+	const renderComputedIsInMenubar = () => props2.menubar != null;
+	const renderComputedMenubarDisabled = () => props2.menubar?.disabled ?? false;
+	useEffect(trackEffect, [contextIsSubmenu]);
+	useEffect(trackEffect2, [contextAnchorPointHash(contextAnchorPoint)]);
+	useEffect(trackEffect3, [props2.open]);
+	useEffect(markTracked, []);
+	const layer = contextLayer;
+	const open = machineState === "closing" || machineState === "open";
+	const isSubmenu = contextIsSubmenu;
+	const isInMenubar = renderComputedIsInMenubar();
+	const instant = contextInstant;
+	const menubarDisabled = renderComputedMenubarDisabled();
+	const menubarActiveId = props2.menubar?.activeId;
+	const menubarRootId = props2.menubar?.rootId;
+	const isVerticalMenubar = isInMenubar && props2.menubar?.orientation === "vertical";
+	const isTypingAhead = renderComputedIsTypingAhead();
+	const composite = props2.composite;
+	const currentPlacement = contextCurrentPlacement;
+	const currentPlacementSide = currentPlacement ? getPlacementSide(currentPlacement) : void 0;
+	const anchorPoint = contextAnchorPoint;
+	const highlightedValue = contextHighlightedValue;
+	const triggerValue = contextTriggerValue;
+	const popperStyles = getPlacementStyles({
+		...props2.positioning,
+		placement: currentPlacement
+	});
+	function getItemState(props) {
+		return {
+			id: dom.getItemId(scope, props.value),
+			disabled: !!props.disabled,
+			highlighted: highlightedValue === props.value
+		};
+	}
+	function getTriggerState(props = {}) {
+		const { value } = props;
+		const current = value == null ? false : triggerValue === value;
+		return {
+			value,
+			current,
+			open: value == null ? open : open && current,
+			disabled: !!menubarDisabled
+		};
+	}
+	function getPositionerState() {
+		return {
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested
+		};
+	}
+	function getContentState() {
+		return {
+			open,
+			nested: !!layer?.nested,
+			hasNested: !!layer?.hasNested,
+			placement: currentPlacement,
+			side: currentPlacementSide
+		};
+	}
+	function getOptionItemProps(props) {
+		const valueText = props.valueText ?? props.value;
+		return {
+			...props,
+			id: props.value,
+			valueText
+		};
+	}
+	function getOptionItemState(props) {
+		const itemState = getItemState(getOptionItemProps(props));
+		return {
+			...itemState,
+			checked: !!props.checked
+		};
+	}
+	function getItemProps(props) {
+		const { closeOnSelect, valueText, value } = props;
+		const itemState = getItemState(props);
+		const id = dom.getItemId(scope, value);
+		return normalize.element({
+			...parts.item.attrs(scope.id),
+			id,
+			role: "menuitem",
+			"aria-disabled": ariaAttr(itemState.disabled),
+			"data-disabled": dataAttr(itemState.disabled),
+			"data-highlighted": dataAttr(itemState.highlighted),
+			"data-value": value,
+			"data-valuetext": valueText,
+			onDragStart(event) {
+				const isLink = event.currentTarget.matches("a[href]");
+				if (isLink) event.preventDefault();
+			},
+			onPointerMove(event) {
+				if (itemState.disabled) return;
+				if (event.pointerType !== "mouse") return;
+				if (getInteractionModality() !== "pointer") return;
+				const target = event.currentTarget;
+				if (itemState.highlighted) return;
+				const point = getEventPoint(event);
+				send({
+					type: "ITEM_POINTERMOVE",
+					id,
+					target,
+					closeOnSelect,
+					point
+				});
+			},
+			onPointerLeave(event) {
+				if (itemState.disabled) return;
+				if (event.pointerType !== "mouse") return;
+				if (getInteractionModality() !== "pointer") return;
+				const target = event.currentTarget;
+				send({
+					type: "ITEM_POINTERLEAVE",
+					id,
+					target,
+					closeOnSelect
+				});
+			},
+			onPointerDown(event) {
+				if (itemState.disabled) return;
+				const target = event.currentTarget;
+				send({
+					type: "ITEM_POINTERDOWN",
+					target,
+					id,
+					closeOnSelect
+				});
+			},
+			onClick(event) {
+				if (isDownloadingEvent(event)) return;
+				if (isOpeningInNewTab(event)) return;
+				if (itemState.disabled) return;
+				const target = event.currentTarget;
+				send({
+					type: "ITEM_CLICK",
+					target,
+					id,
+					value,
+					closeOnSelect
+				});
+			}
+		});
+	}
+	return {
+		highlightedValue,
+		open,
+		setOpen(nextOpen) {
+			send({
+				type: nextOpen ? "OPEN" : "CLOSE",
+				replaces: "open"
+			});
+		},
+		triggerValue,
+		setTriggerValue(value) {
+			send({
+				type: "TRIGGER_VALUE.SET",
+				value
+			});
+		},
+		setHighlightedValue(value) {
+			send({
+				type: "HIGHLIGHTED.SET",
+				value
+			});
+		},
+		setParent(parent) {
+			send({
+				type: "PARENT.SET",
+				value: parent,
+				id: parent.prop("id")
+			});
+		},
+		setChild(child) {
+			send({
+				type: "CHILD.SET",
+				value: child,
+				id: child.prop("id")
+			});
+		},
+		reposition(options = {}) {
+			send({
+				type: "POSITIONING.SET",
+				options
+			});
+		},
+		addItemListener(props) {
+			const node = scope.getById(props.id);
+			if (!node) return;
+			const listener = () => props.onSelect?.();
+			node.addEventListener(dom.itemSelectEvent, listener);
+			return () => node.removeEventListener(dom.itemSelectEvent, listener);
+		},
+		getContextTriggerProps(props = {}) {
+			const { value } = props;
+			const current = value == null ? false : triggerValue === value;
+			const contextTriggerId = dom.getContextTriggerId(scope, value);
+			return normalize.element({
+				...parts.contextTrigger.attrs(scope.id),
+				dir: props2.dir,
+				id: contextTriggerId,
+				"data-value": value,
+				"data-current": dataAttr(current),
+				"data-state": open ? "open" : "closed",
+				onPointerDown(event) {
+					if (event.pointerType === "mouse") return;
+					const point = getEventPoint(event);
+					send({
+						type: "CONTEXT_MENU_START",
+						point,
+						value
+					});
+				},
+				onPointerCancel(event) {
+					if (event.pointerType === "mouse") return;
+					send({ type: "CONTEXT_MENU_CANCEL" });
+				},
+				onPointerMove(event) {
+					if (event.pointerType === "mouse") return;
+					send({ type: "CONTEXT_MENU_CANCEL" });
+				},
+				onPointerUp(event) {
+					if (event.pointerType === "mouse") return;
+					send({ type: "CONTEXT_MENU_CANCEL" });
+				},
+				onContextMenu(event) {
+					const point = getEventPoint(event);
+					const shouldSwitch = open && value != null && !current;
+					send({
+						type: shouldSwitch ? "TRIGGER_VALUE.SET" : "CONTEXT_MENU",
+						point,
+						value
+					});
+					event.preventDefault();
+				},
+				style: {
+					WebkitTouchCallout: "none",
+					WebkitUserSelect: "none",
+					userSelect: "none"
+				}
+			});
+		},
+		getTriggerItemProps(childApi) {
+			const triggerProps = childApi.getTriggerProps();
+			return mergeProps(getItemProps({ value: triggerProps.id }), triggerProps);
+		},
+		getTriggerState,
+		getTriggerProps(props = {}) {
+			const { value } = props;
+			const triggerState = getTriggerState(props);
+			const { current } = triggerState;
+			const triggerId = dom.getTriggerId(scope, value);
+			return normalize.button({
+				...isSubmenu ? parts.triggerItem.attrs(scope.id) : parts.trigger.attrs(scope.id),
+				// Inside a menubar, the trigger owns its tabIndex from the menubar's active id.
+				role: isInMenubar ? "menuitem" : void 0,
+				tabIndex: isInMenubar ? menubarActiveId === triggerId ? 0 : -1 : void 0,
+				disabled: triggerState.disabled || void 0,
+				"aria-disabled": triggerState.disabled || void 0,
+				"data-disabled": triggerState.disabled ? "" : void 0,
+				"data-placement": currentPlacement,
+				"data-side": currentPlacementSide,
+				type: "button",
+				dir: props2.dir,
+				id: triggerId,
+				// Multi-trigger attributes - only included when value is provided
+				...value != null && {
+					"data-value": value,
+					"data-current": dataAttr(current)
+				},
+				"aria-haspopup": composite ? "menu" : "dialog",
+				"aria-controls": dom.getContentId(scope),
+				"data-controls": dom.getContentId(scope),
+				"aria-expanded": triggerState.open,
+				"data-state": open ? "open" : "closed",
+				onPointerMove(event) {
+					if (event.pointerType !== "mouse") return;
+					const disabled = dom.isTargetDisabled(event.currentTarget);
+					if (disabled || !isSubmenu) return;
+					const point = getEventPoint(event);
+					send({
+						type: "TRIGGER_POINTERMOVE",
+						target: event.currentTarget,
+						point
+					});
+				},
+				onPointerLeave(event) {
+					if (dom.isTargetDisabled(event.currentTarget)) return;
+					if (event.pointerType !== "mouse") return;
+					if (!isSubmenu) return;
+					setParentRoutingLock(refs.current.parent, true);
+					const point = getEventPoint(event);
+					send({
+						type: "TRIGGER_POINTERLEAVE",
+						target: event.currentTarget,
+						point
+					});
+				},
+				onPointerDown(event) {
+					if (dom.isTargetDisabled(event.currentTarget)) return;
+					if (isContextMenuEvent(event)) return;
+					event.preventDefault();
+				},
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					if (dom.isTargetDisabled(event.currentTarget)) return;
+					const shouldSwitch = open && value != null && !current;
+					send({
+						type: shouldSwitch ? "TRIGGER_VALUE.SET" : "TRIGGER_CLICK",
+						target: event.currentTarget,
+						value
+					});
+				},
+				onPointerEnter(event) {
+					if (event.pointerType !== "mouse") return;
+					if (!isInMenubar || open) return;
+					if (dom.isTargetDisabled(event.currentTarget)) return;
+					if (dom.getMenubarEl(scope, menubarRootId)?.dataset.hasOpenMenu === "true") {
+						send({
+							type: "OPEN",
+							instant: true
+						});
+					}
+				},
+				onBlur() {
+					send({ type: "TRIGGER_BLUR" });
+				},
+				onFocus() {
+					send({ type: "TRIGGER_FOCUS" });
+				},
+				onKeyDown(event) {
+					if (event.defaultPrevented) return;
+					const keyMap = {
+						Enter() {
+							send({
+								type: "ARROW_DOWN",
+								src: "enter",
+								value
+							});
+						},
+						Space() {
+							send({
+								type: "ARROW_DOWN",
+								src: "space",
+								value
+							});
+						}
+					};
+					if (isVerticalMenubar) {
+						keyMap.ArrowRight = () => send({
+							type: "ARROW_DOWN",
+							value
+						});
+					} else {
+						keyMap.ArrowDown = () => send({
+							type: "ARROW_DOWN",
+							value
+						});
+						keyMap.ArrowUp = () => send({
+							type: "ARROW_UP",
+							value
+						});
+					}
+					const key = getEventKey(event, {
+						orientation: isVerticalMenubar ? "horizontal" : "vertical",
+						dir: props2.dir
+					});
+					const exec = keyMap[key];
+					if (exec) {
+						event.preventDefault();
+						exec(event);
+					}
+				}
+			});
+		},
+		getIndicatorProps() {
+			return normalize.element({
+				...parts.indicator.attrs(scope.id),
+				dir: props2.dir,
+				"data-state": open ? "open" : "closed"
+			});
+		},
+		getPositionerState,
+		getPositionerProps() {
+			return normalize.element({
+				...parts.positioner.attrs(scope.id),
+				dir: props2.dir,
+				"data-instant": dataAttr(instant),
+				...getDismissableLayerAttrs(layer),
+				style: {
+					...popperStyles.floating,
+					...getDismissableLayerStyle(layer, { zIndex: true })
+				}
+			});
+		},
+		getArrowProps() {
+			return normalize.element({
+				...parts.arrow.attrs(scope.id),
+				dir: props2.dir,
+				style: popperStyles.arrow
+			});
+		},
+		getArrowTipProps() {
+			return normalize.element({
+				...parts.arrowTip.attrs(scope.id),
+				dir: props2.dir,
+				style: popperStyles.arrowTip
+			});
+		},
+		getContentState,
+		getContentProps() {
+			const contentState = getContentState();
+			return normalize.element({
+				...parts.content.attrs(scope.id),
+				id: dom.getContentId(scope),
+				"aria-label": props2["aria-label"],
+				hidden: !contentState.open,
+				"data-state": contentState.open ? "open" : "closed",
+				"data-instant": dataAttr(instant),
+				role: composite ? "menu" : "dialog",
+				tabIndex: 0,
+				dir: props2.dir,
+				"aria-activedescendant": renderComputedHighlightedId() || void 0,
+				"aria-labelledby": anchorPoint ? dom.getContextTriggerId(scope, triggerValue ?? void 0) : dom.getTriggerId(scope, triggerValue ?? void 0),
+				"data-placement": contentState.placement,
+				"data-side": contentState.side,
+				...getDismissableLayerAttrs(layer),
+				style: { ...getDismissableLayerStyle(layer, { pointerEvents: true }) },
+				onPointerEnter(event) {
+					if (event.pointerType !== "mouse") return;
+					send({ type: "MENU_POINTERENTER" });
+				},
+				onKeyDown(event) {
+					if (event.defaultPrevented) return;
+					if (!contains(event.currentTarget, getEventTarget(event))) return;
+					const target = getEventTarget(event);
+					const sameMenu = target?.closest("[role=menu]") === event.currentTarget || target === event.currentTarget;
+					if (!sameMenu) return;
+					if (event.key === "Tab") {
+						const valid = isValidTabEvent(event);
+						if (!valid) {
+							event.preventDefault();
+							return;
+						}
+					}
+					let keyMap;
+					keyMap = {
+						ArrowDown() {
+							send({ type: "ARROW_DOWN" });
+						},
+						ArrowUp() {
+							send({ type: "ARROW_UP" });
+						},
+						ArrowLeft() {
+							const menubar = getTreeMenubar(machineService);
+							if (menubar.orientation === "vertical") {
+								send({ type: isSubmenu ? "ARROW_LEFT" : "CLOSE" });
+								return;
+							}
+							if (isInMenubar && menubar.rootEl) {
+								refs.current.menubarCloseReason = "list-navigation";
+								dom.dispatchMenubarEvent(menubar.rootEl, "menu:focus-prev");
+								return;
+							}
+							send({ type: "ARROW_LEFT" });
+						},
+						ArrowRight() {
+							const hv = contextHighlightedValue;
+							const isSubmenuTrigger = (hv != null ? dom.getItemEl(scope, hv) : null)?.getAttribute("aria-haspopup") === "menu";
+							if (isSubmenuTrigger) {
+								send({ type: "ARROW_RIGHT" });
+								return;
+							}
+							const menubar = getTreeMenubar(machineService);
+							if (menubar.orientation === "horizontal" && menubar.rootEl) {
+								refs.current.menubarCloseReason = "list-navigation";
+								dom.dispatchMenubarEvent(menubar.rootEl, "menu:focus-next");
+								return;
+							}
+							send({ type: "ARROW_RIGHT" });
+						},
+						Enter() {
+							send({ type: "ENTER" });
+						},
+						Space(event2) {
+							if (isTypingAhead) {
+								send({
+									type: "TYPEAHEAD",
+									key: event2.key
+								});
+							} else {
+								keyMap.Enter?.(event2);
+							}
+						},
+						Home() {
+							send({ type: "HOME" });
+						},
+						End() {
+							send({ type: "END" });
+						}
+					};
+					const key = getEventKey(event, { dir: props2.dir });
+					const exec = keyMap[key];
+					if (exec) {
+						exec(event);
+						event.stopPropagation();
+						event.preventDefault();
+						return;
+					}
+					if (!props2.typeahead) return;
+					if (!isPrintableKey(event)) return;
+					if (isModifierKey(event)) return;
+					if (isEditableElement(target)) return;
+					send({
+						type: "TYPEAHEAD",
+						key: event.key
+					});
+					event.preventDefault();
+				}
+			});
+		},
+		getSeparatorProps() {
+			return normalize.element({
+				...parts.separator.attrs(scope.id),
+				role: "separator",
+				dir: props2.dir,
+				"aria-orientation": "horizontal"
+			});
+		},
+		getItemState,
+		getItemProps,
+		getOptionItemState,
+		getOptionItemProps(props) {
+			const { type, disabled, closeOnSelect } = props;
+			const option = getOptionItemProps(props);
+			const itemState = getOptionItemState(props);
+			return {
+				...getItemProps(option),
+				...normalize.element({
+					"data-type": type,
+					...parts.item.attrs(scope.id),
+					dir: props2.dir,
+					"data-value": option.value,
+					role: `menuitem${type}`,
+					"aria-checked": !!itemState.checked,
+					"data-state": itemState.checked ? "checked" : "unchecked",
+					onClick(event) {
+						if (disabled) return;
+						if (isDownloadingEvent(event)) return;
+						if (isOpeningInNewTab(event)) return;
+						const target = event.currentTarget;
+						send({
+							type: "ITEM_CLICK",
+							target,
+							option,
+							value: option.value,
+							closeOnSelect
+						});
+					}
+				})
+			};
+		},
+		getItemIndicatorProps(props) {
+			const itemState = getOptionItemState(cast(props));
+			const dataState = itemState.checked ? "checked" : "unchecked";
+			return normalize.element({
+				...parts.itemIndicator.attrs(scope.id),
+				dir: props2.dir,
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-highlighted": dataAttr(itemState.highlighted),
+				"data-state": hasProp(props, "checked") ? dataState : void 0,
+				hidden: hasProp(props, "checked") ? !itemState.checked : void 0
+			});
+		},
+		getItemTextProps(props) {
+			const itemState = getOptionItemState(cast(props));
+			const dataState = itemState.checked ? "checked" : "unchecked";
+			return normalize.element({
+				...parts.itemText.attrs(scope.id),
+				dir: props2.dir,
+				"data-disabled": dataAttr(itemState.disabled),
+				"data-highlighted": dataAttr(itemState.highlighted),
+				"data-state": hasProp(props, "checked") ? dataState : void 0
+			});
+		},
+		getItemGroupLabelProps(props) {
+			return normalize.element({
+				...parts.itemGroupLabel.attrs(scope.id),
+				id: dom.getGroupLabelId(scope, props.htmlFor),
+				dir: props2.dir
+			});
+		},
+		getItemGroupProps(props) {
+			return normalize.element({
+				id: dom.getGroupId(scope, props.id),
+				...parts.itemGroup.attrs(scope.id),
+				dir: props2.dir,
+				"aria-labelledby": dom.getGroupLabelId(scope, props.id),
+				role: "group"
+			});
+		}
+	};
+}

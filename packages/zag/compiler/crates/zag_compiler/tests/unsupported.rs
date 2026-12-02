@@ -169,3 +169,64 @@ fn never_panics_on_truncated_or_shifted_machine_configs() {
         }
     }
 }
+
+fn build_with_prelude(prelude: &str, config: &str) -> Result<MachineIr, Vec<Diagnostic>> {
+    let head = format!("{prelude}\nvar machine = createMachine(");
+    let source = format!("{head}{config});");
+    let start = head.len() as u32;
+    build_machine_ir_from_source(&source, Span::new(start, start + config.len() as u32))
+}
+
+const SHARED_TRANSITIONS: &str = r#"var openTransitions = [
+  { guard: "isControlled", actions: ["notify"] },
+  { target: "open", actions: ["notify"] }
+];
+var closeTransition = { target: "closed" };"#;
+
+#[test]
+fn reads_module_level_transition_constants() {
+    let ir = build_with_prelude(
+        SHARED_TRANSITIONS,
+        r#"{
+  initialState: () => "closed",
+  states: {
+    closed: { on: { OPEN: openTransitions } },
+    open: { on: { OPEN: openTransitions, CLOSE: closeTransition } },
+  },
+  implementations: { guards: { isControlled: () => false }, actions: { notify() {} } },
+}"#,
+    )
+    .unwrap();
+    let closed = &ir.states[0].on[0];
+    assert_eq!(closed.event, "OPEN");
+    assert_eq!(closed.transitions.len(), 2);
+    assert_eq!(closed.transitions[1].target.as_deref(), Some("open"));
+    assert_eq!(ir.states[1].on[0].transitions, closed.transitions);
+    assert_eq!(
+        ir.states[1].on[1].transitions[0].target.as_deref(),
+        Some("closed")
+    );
+}
+
+#[test]
+fn reports_transition_constants_used_elsewhere() {
+    let messages: Vec<String> = build_with_prelude(
+        SHARED_TRANSITIONS,
+        r#"{
+  initialState: () => "closed",
+  states: { closed: { on: { OPEN: openTransitions, CLOSE: closeTransition } } },
+  implementations: { actions: { notify() { openTransitions.push(closeTransition); } } },
+}"#,
+    )
+    .unwrap_err()
+    .into_iter()
+    .map(|diagnostic| diagnostic.message)
+    .collect();
+    assert_eq!(
+        messages,
+        [
+            "unsupported construct: transition that is not an object literal",
+            "unsupported construct: transition that is not an object literal",
+        ]
+    );
+}

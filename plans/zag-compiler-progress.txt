@@ -1363,3 +1363,90 @@
     selects nothing. Runtime does the same.
   - Fixture form onChange: read `event.nativeEvent.target` with an instanceof check (strict TS rejects the cast).
 - Next item: menu.
+
+## Iteration 42: menu, raw, one level (done, split; nesting and Ark are new items)
+
+- Split: the menu item became three. This iteration did one raw menu (no nesting). Next: nested raw menus, then Ark
+  Menu. Both need the compiled hook to hand its service out (see "Next" below).
+- Compiler gaps, in order of discovery:
+  - Module-level transitions (`var openTransitions = [...]`, `on: { OPEN: openTransitions }`). ir/build.rs
+    `transition_constants` parses the whole machine module with semantic and collects top-level `var|let|const X =
+    [..] | {..}` whose every reference is a read inside the config span, used directly as an object property value
+    (parent AstKind::ObjectProperty with value span == reference span). Anything else (e.g. `openTransitions.push`
+    in an action) keeps the old "transition that is not an object literal" diagnostic. `constant_transitions`
+    re-parses the constant's slice and runs the same `transitions()` with `self.base` swapped to the slice start, so
+    spans stay absolute. Builder now holds `source: String`.
+  - `action([...])` inside a free-form track callback (menu's `track([() => context.hash("anchorPoint")], () => {
+    if (...) return; action(["reposition"]); })`). New `Param::Action`; `Targets.actions` maps action name to its
+    call text (`name(eventRef.current)` or `name()`). The rewriter replaces the call with that call, a comma list in
+    parens for several, `void 0` for none. Non-literal names report "action() without an array literal of action
+    names". The old test reports_action_calls_inside_free_form_track_callbacks asserted the unsupported diagnostic;
+    it is now compiles_action_calls_inside_free_form_track_callbacks plus reports_action_calls_without_literal_names.
+  - `mergeProps` from @zag-js/core in connect. codegen/module.rs `PURE_CORE_HELPERS` allows named imports that are
+    pure helpers; every other core import still reports.
+  - Bare `service` in connect (`getTreeMenubar(service)`). `Param::Service` identifiers rename to `machineService`,
+    recorded in `Rewrite.services`. When any lands inside a connect statement, the hook emits a service facade:
+    `machineServiceBase` inside the machine factory (state.get/matches/hasTag on machineStateRef, send, context.get
+    on the bindable refs and context.set through the setters, refs.get/set on the refs container, computed through
+    the event-phase computed functions, prop on propsRef) and, right after the factory, in render,
+    `const machineService = { ...machineServiceBase, scope }`.
+    - Why split: React Compiler rejects both alternatives inside one object. A `get scope()` getter is "Handle get
+      functions in ObjectExpression" (a TODO bailout). `Object.defineProperty(obj, "scope", { get: () =>
+      scopeRef.current })` in the factory is "Passing a ref to a function may read its value during render" (the
+      useState initializer counts as render). A render-built object whose `refs.set` does `refs.current[k] = v` is
+      "This value cannot be modified" (refs is a useState value). So mutation stays in the factory, scope is a plain
+      render value, and RC memoises the render object on `scope`.
+    - `service()` (the no-connect return object) now shares `has_tag(state_expr)` with the facade.
+  - React Compiler invariant "Expected HoistedConst to have been pruned in PruneHoistedContexts" (whole hook not
+    optimised) from menu's content onKeyDown: `const keyMap = { Space() { keyMap.Enter?.(event) } }`, an object
+    literal whose method reads its own const. The rewriter now emits `let keyMap;\nkeyMap = {...}` for a `const`
+    with one plain binding whose initializer references the binding, except when the initializer is itself an arrow
+    or function expression (self-recursive functions compile fine, and skipping them keeps presence and select
+    output unchanged) and except in for heads (`visit_for_statement_init/left` set `in_for_head`). Differs from const
+    only if the initializer reads the binding synchronously (TDZ throw vs undefined).
+  - codegen/mod.rs `references` (the text match used by memoize_machine): string literals (`"scope"`) no longer count,
+    and a spread (`...name`) now counts (the `.` check used to treat it as member access, so the factory did not
+    export machineServiceBase).
+- Bisecting RC failures: transform the fixture with src/index.ts `transform`, write the output to the scratchpad, run
+  `transformSync(id, code, { reactCompiler: { panicThreshold: "all_errors", reportDiagnostics: true } })` from
+  oxc-transform-react on it, then delete chunks (connect methods, the factory) until the error goes away. RC reports
+  one error at a time, so a fix can uncover the next.
+- Zag menu internals worth knowing:
+  - `trackPositioning` returns early when a context trigger exists (`dom.getContextTriggerEl(scope) ||
+    getContextTriggerEls(scope).length`), so a menu that renders both a trigger and a context trigger never positions
+    from the trigger (positioner stays at `--y: -100vh`, items are off-screen and Playwright clicks time out). The
+    fixture renders one or the other (`contextMenu` prop).
+  - Nested menus pass whole service objects around: `setParent/setChild` store them in refs (`PARENT.SET`/`CHILD.SET`
+    events with `value: service`, `id: service.prop("id")`), and machine code calls `parent.send`, `parent.refs.get/
+    set`, `parent.context.get/set`, `child.state.hasTag("open")`, `child.scope` (read in the `highlightedId`
+    computed during render through `resolveItemId`) and `child.context.get("intentPolygon")`. menu.utils
+    `getTreeMenubar(service)` also reads `root.prop("menubar")` and `root.scope`. The facade covers all of these.
+    Runtime @zag-js/react services also have `event` and `getStatus`; menu doesn't use them.
+  - `api.getTriggerItemProps(childApi)` calls `childApi.getTriggerProps()`, so nesting passes the child's api too.
+  - Typeahead state lives in refs (`typeaheadState`); `isTypingAhead` is a computed over refs read in render, which
+    works because refs is the factory's useState value (iteration 41).
+  - Item clicks: the item's pointer handlers are modality-gated like select's; the tests wait 15 rafs before pointer
+    actions. Disabled items have aria-disabled, so Playwright needs `{ force: true }`.
+- Tests: snapshots codegen__generates_menu_hook and codegen__compiles_a_service_facade_and_self_referencing_consts
+  (hand-written machine + connect: facade, keyMap self-reference, for-of head untouched). unsupported.rs:
+  reads_module_level_transition_constants, reports_transition_constants_used_elsewhere. vite.test.ts raw menu build
+  under "all" (asserts `const machineService = {` and one `var layerStack = `). react-compiler.test.ts pins menu.tsx
+  and menu-controlled.tsx. catalog test, @zag-js/menu in optimizeDeps.include and devDependencies (lockfile:
+  catalog + importer entries). Browser: menu.test.tsx (28: click/keyboard open, arrows
+  skip disabled, Home/End, loopFocus, typeahead, typeahead false, Escape, outside click, Tab, closeOnSelect per item
+  and per machine, disabled item, checkbox and radio option items, api setOpen/setHighlightedValue, context trigger
+  right click and re-click, defaultOpen, defaultHighlightedValue, placement, portal, rtl, aria-label, controlled open
+  and highlightedValue with and without follow) all match the runtime. No other snapshot changed; all 425 package
+  tests pass; zag-bench builds all 4 variants.
+- Next: nested raw menus. In raw Zag, nesting looks like
+  `const service = useMachine(menu.machine, ...); const api = menu.connect(service, normalizeProps);` twice, then
+  `useEffect(() => { api.setChild(subService); subApi.setParent(service) }, [])` and
+  `api.getTriggerItemProps(subApi)`. transform/mod.rs bails on that today: "service \"x\" used outside
+  connect(x, normalizeProps)". The call-site rewrite has to let `service` escape: e.g. the generated hook returns
+  `[api, machineService]` (or a second export) and the call site binds `service` to the facade. Decide how the
+  hook signals that (only emit the facade return when the call site uses `service` outside connect). The facade must
+  also work as `event.value` in the child's `setParentMenu` (stored in refs) and in the parent's `closeSiblingMenus`
+  (`child.context.get("intentPolygon")`, `child.send`). Mixed runtime/compiled pairs (a menu in another file that
+  bails) must interoperate, so keep the facade shape equal to the runtime service. Ark (`useMenu` returns
+  `{ api, service }`, MenuRoot calls `parentApi.setChild(service)` and `api.setParent(parentMachine)` from
+  `useMenuMachineContext`) needs the same escape, plus `useMenubarContext` stays runtime.

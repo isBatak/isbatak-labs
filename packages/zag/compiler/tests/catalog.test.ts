@@ -13,6 +13,7 @@ test.each([
   "@zag-js/toggle-group",
   "@zag-js/dialog",
   "@zag-js/select",
+  "@zag-js/menu",
 ])("%s resolves to the catalog version", (name) => {
   const manifest = require(`${name}/package.json`) as { version: string }
   expect(manifest.version).toBe("2.0.0-next.3")

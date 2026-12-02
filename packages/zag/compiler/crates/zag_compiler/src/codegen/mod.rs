@@ -264,6 +264,8 @@ struct HookNames {
     token: String,
     normalize: String,
     set_context: String,
+    service: String,
+    service_base: String,
     react: ReactNames,
 }
 
@@ -468,6 +470,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             token: names.fresh("token"),
             normalize: names.fresh("normalize"),
             set_context: names.fresh("setContextKey"),
+            service: names.fresh("machineService"),
+            service_base: names.fresh("machineServiceBase"),
         };
 
         let bindables: Vec<(String, BindableLocal)> = ir
@@ -561,6 +565,21 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             normalize: n.normalize.clone(),
             computed: computed.clone(),
             set_context: n.set_context.clone(),
+            actions: ir
+                .implementations
+                .actions
+                .iter()
+                .map(|action| {
+                    let local = &functions_by_name[&format!("action:{}", action.name)];
+                    let argument = if takes_event.contains(&action.function.span) {
+                        format!("{}.current", n.event_ref)
+                    } else {
+                        String::new()
+                    };
+                    (action.name.clone(), format!("{local}({argument})"))
+                })
+                .collect(),
+            service: n.service.clone(),
         };
         let rewrite = |phase| {
             let mut rewriter = Rewriter::new(scoping, &params, &targets, phase);
@@ -1415,7 +1434,23 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             );
             machine_names.push(reconcile_machine.clone());
         }
+        if self.uses_service_facade() {
+            let _ = writeln!(
+                hook,
+                "const {} = {};",
+                self.n.service_base,
+                self.service_facade()
+            );
+            machine_names.push(self.n.service_base.clone());
+        }
         let machine_end = hook.len();
+        if self.uses_service_facade() {
+            let _ = writeln!(
+                hook,
+                "const {} = {{ ...{}, scope: {} }};",
+                self.n.service, self.n.service_base, self.n.scope
+            );
+        }
 
         let _ = writeln!(
             hook,
@@ -1895,6 +1930,96 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         )
     }
 
+    fn uses_service_facade(&self) -> bool {
+        let Some(connect) = &self.connect else {
+            return false;
+        };
+        self.connect_rewrite.services.iter().any(|span| {
+            connect
+                .plan
+                .statements
+                .iter()
+                .any(|outer| outer.start <= span.start && span.end <= outer.end)
+        })
+    }
+
+    fn service_facade(&self) -> String {
+        let n = &self.n;
+        let mut context_get = String::new();
+        let mut context_set = String::new();
+        for (key, local) in &self.bindables {
+            let _ = writeln!(
+                context_get,
+                "case {}: return {}.current;",
+                js_string(key),
+                local.names.reference
+            );
+            let _ = writeln!(
+                context_set,
+                "case {}: {}({}); return;",
+                js_string(key),
+                local.names.setter,
+                n.value
+            );
+        }
+        let mut computed_get = String::new();
+        for computed in &self.ir.computed {
+            let names = &self.computed[&computed.name];
+            let argument = if names.takes_event {
+                format!("{}.current", n.event_ref)
+            } else {
+                String::new()
+            };
+            let _ = writeln!(
+                computed_get,
+                "case {}: return {}({argument});",
+                js_string(&computed.name),
+                names.name
+            );
+        }
+        let state = format!("{}.current", n.state_ref);
+        let has_tag = self.has_tag(&state);
+        format!(
+            "{{\nstate: {{\nget: () => {state},\nmatches: (...{values}) => {values}.includes({state}),\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nrefs: {{\nget: ({key}) => {refs}.current[{key}],\nset: ({key}, {value}) => {{\n{refs}.current[{key}] = {value};\n}}\n}},\ncomputed: ({key}) => {{\nswitch ({key}) {{\n{computed_get}}}\n}},\nprop: ({key}) => {props_ref}.current[{key}]\n}}",
+            values = n.values,
+            send = n.send,
+            key = n.key,
+            value = n.value,
+            refs = n.refs,
+            props_ref = n.props_ref,
+        )
+    }
+
+    fn has_tag(&self, state: &str) -> String {
+        let n = &self.n;
+        if self.ir.states.iter().all(|state| state.tags.is_empty()) {
+            return "() => false".to_string();
+        }
+        let mut by_tag: Vec<(String, Vec<String>)> = Vec::new();
+        for machine_state in &self.ir.states {
+            for tag in &machine_state.tags {
+                match by_tag.iter_mut().find(|(name, _)| name == tag) {
+                    Some((_, states)) => states.push(machine_state.name.clone()),
+                    None => by_tag.push((tag.clone(), vec![machine_state.name.clone()])),
+                }
+            }
+        }
+        let cases: String = by_tag
+            .iter()
+            .map(|(tag, states)| {
+                let checks: Vec<String> = states
+                    .iter()
+                    .map(|name| format!("{state} === {}", js_string(name)))
+                    .collect();
+                format!("case {}: return {};\n", js_string(tag), checks.join(" || "))
+            })
+            .collect();
+        format!(
+            "({}) => {{\nswitch ({}) {{\n{cases}default: return false;\n}}\n}}",
+            n.tag, n.tag
+        )
+    }
+
     fn service(&self) -> String {
         let n = &self.n;
         let mut context_get = String::new();
@@ -1914,33 +2039,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 n.value
             );
         }
-        let has_tag = if self.ir.states.iter().all(|state| state.tags.is_empty()) {
-            "() => false".to_string()
-        } else {
-            let mut by_tag: Vec<(String, Vec<String>)> = Vec::new();
-            for state in &self.ir.states {
-                for tag in &state.tags {
-                    match by_tag.iter_mut().find(|(name, _)| name == tag) {
-                        Some((_, states)) => states.push(state.name.clone()),
-                        None => by_tag.push((tag.clone(), vec![state.name.clone()])),
-                    }
-                }
-            }
-            let cases: String = by_tag
-                .iter()
-                .map(|(tag, states)| {
-                    let checks: Vec<String> = states
-                        .iter()
-                        .map(|state| format!("{} === {}", n.state, js_string(state)))
-                        .collect();
-                    format!("case {}: return {};\n", js_string(tag), checks.join(" || "))
-                })
-                .collect();
-            format!(
-                "({}) => {{\nswitch ({}) {{\n{cases}default: return false;\n}}\n}}",
-                n.tag, n.tag
-            )
-        };
+        let has_tag = self.has_tag(&n.state);
         format!(
             "{{\nstate: {{\nget: () => {state},\nmatches: (...{values}) => {values}.includes({state}),\nhasTag: {has_tag}\n}},\nsend: {send},\ncontext: {{\nget: ({key}) => {{\nswitch ({key}) {{\n{context_get}}}\n}},\nset: ({key}, {value}) => {{\nswitch ({key}) {{\n{context_set}}}\n}}\n}},\nprop: ({key}) => {props}[{key}],\nscope: {scope}\n}}",
             state = n.state,
@@ -2053,7 +2152,12 @@ fn references(code: &str, name: &str) -> bool {
     code.match_indices(name).any(|(index, _)| {
         let previous = code[..index].chars().next_back();
         let next = code[index + name.len()..].chars().next();
-        !previous.is_some_and(|c| is_identifier(c) || c == '.') && !next.is_some_and(is_identifier)
+        let string_literal = previous == Some('"') && next == Some('"');
+        let member = previous == Some('.') && !code[..index].ends_with("...");
+        !previous.is_some_and(is_identifier)
+            && !member
+            && !next.is_some_and(is_identifier)
+            && !string_literal
     })
 }
 
