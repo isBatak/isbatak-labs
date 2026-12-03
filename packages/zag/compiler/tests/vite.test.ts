@@ -164,7 +164,9 @@ test("pairs Ark parts imported through a user barrel in a Vite build under panic
   expect(warnings).toEqual([])
   expect(code).toContain("jsxDEV(TabsRoot, {")
   expect(code).toContain("zag$render: (tabsApi) =>")
-  expect(code).toContain("zag$api: tabsApi")
+  expect(code).toContain('mergeProps(tabsApi.getTriggerProps({ value: "a" }), {})')
+  expect(code).toContain('state: tabsApi.getTriggerState({ value: "a" })')
+  expect(code).not.toContain("zag$api")
 })
 
 test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build under panicThreshold all", async () => {
@@ -224,11 +226,7 @@ test("builds Ark with React Compiler after it, which compiles the hook modules",
     expect(region).toMatch(/\bconst \$ = c\(\d+\);/)
   }
   const pairedRegions = regions.filter((region) => !hookRegions.includes(region))
-  expect(pairedRegions.map((region) => /^\/\/ \\0zag:hook\/(\w+)\.js/.exec(region)?.[1]).sort()).toEqual([
-    "TabList",
-    "TabTrigger",
-    "TabsRoot",
-  ])
+  expect(pairedRegions.map((region) => /^\/\/ \\0zag:hook\/(\w+)\.js/.exec(region)?.[1]).sort()).toEqual(["TabsRoot"])
   for (const region of pairedRegions) {
     expect(region).toContain('"use no memo"')
     expect(region).not.toMatch(/\bconst \$ = c\(\d+\);/)

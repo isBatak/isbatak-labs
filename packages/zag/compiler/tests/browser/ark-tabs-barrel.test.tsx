@@ -16,9 +16,6 @@ const press = (key: string): Step => ({ name: key, run: () => userEvent.keyboard
 describe("ark tabs through a user barrel", () => {
   test("the compiled variant pairs Tabs.Root with its parts through the barrel", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
-      "zag:hook/TabIndicator.js",
-      "zag:hook/TabList.js",
-      "zag:hook/TabTrigger.js",
       "zag:hook/TabsRoot.js",
       "zag:hook/presence.js",
       "zag:hook/tabs.js",

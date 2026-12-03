@@ -1,10 +1,11 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
-expression: output.code
+expression: normalize_paths(&output.code)
 ---
 import { Tabs } from "@ark-ui/react/tabs";
 import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
-import { TabIndicator } from "zag:hook/TabIndicator.js?spec=7d802dc4a7e1908c";
+import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
 
 function Triggers() {
@@ -19,7 +20,7 @@ export function App() {
   return (
     <TabsRoot defaultValue="a" zag$render={(tabsApi) => <>
       <Triggers />
-      <TabIndicator zag$api={tabsApi} />
+      <ark.div {...mergeProps(tabsApi.getIndicatorProps(), {})} />
     </>} />
   );
 }

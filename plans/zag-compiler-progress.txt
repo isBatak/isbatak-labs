@@ -2701,3 +2701,48 @@
   plan say so now. Do not raise those amounts.
 - "Inline paired Part getters into the JSX" and "Paired Root as the specialised inline state hook" are no longer blocked.
   Do them in plan order after the items above them.
+
+## Iteration 72: inline paired Part getters into the JSX (done, split: the remaining copies below)
+
+- transform/pairing.rs: before falling back to a copy module, each paired Part's resolved Ark file is matched against
+  the plain Part shape (`inline_shape`, cached per file and local):
+  `forwardRef((props, ref) => { [const [a, b] = split(props, ["k", ...]);] const api = use<X>Context(); const merged =
+  mergeProps(api.getYProps([a]), b|props); return jsx(ark.<tag>, { ...merged, ref[, state: api.getYState([a])] }) })`,
+  where `split` is a module-level `createSplitProps()` result, `mergeProps` comes from `@zag-js/react` and `ark` is a
+  named import. Anything else (extra statements, other contexts, extra jsx props) is not inlined.
+- The Part's opening element is replaced (and its closing tag renamed) with
+  `<ark.<tag> [key] {...mergeProps(<api>.getYProps({ k: lit }), { local: attrs })} [ref] [state={<api>.getYState(...)}]>`.
+  Children stay JSX children. `key` stays before the spread, `ref` after it, and `state` last, the same order as Ark's
+  jsx props. Getter arguments keep source attribute order; locals are every other attribute (hyphenated or namespaced
+  names become quoted keys, shorthand becomes `true`). `ark` and `mergeProps` are imported into the user module from
+  the absolute paths the Part file resolves (new `SharedHooks::import`, deduped per id and name), so the vitest
+  compiled variant gives the Ark factory `?zag=compiled` like the copies.
+- Falls back to the copy (unchanged code path) when: a getter argument is not a literal (string, number, boolean,
+  null, template without expressions), since Ark's split drops `undefined` values and the args would be evaluated twice
+  for the state getter; a string attribute contains `&` (oxc keeps JSX entities raw, React decodes them); a spread
+  attribute (already excluded from pairing); or another tagged element sits inside the Part's opening element (e.g.
+  a paired Root in a `title={...}` attribute), because the whole opening element is replaced and edits must not
+  overlap.
+- What inlines against the installed Ark: TabList, TabTrigger, TabIndicator, CheckboxLabel, CheckboxControl,
+  SwitchControl, SwitchThumb, SwitchLabel, ToggleGroupItem, TooltipTrigger, PopoverAnchor, PopoverIndicator and other
+  plain parts. Still copies: CheckboxIndicator (`hidden`, `indeterminate`), PopoverTrigger and the positioners
+  (`usePresenceContext`), and any Part with a non-literal arg. These are the new item below the ticked one.
+- Render counts: inlined Parts lose their forwardRef fiber, so mount renders drop. zag-rc mount: popover-ark 47 → 45
+  and tooltip-ark 29 → 23 against runtime 47 and 29. Both fixtures have paired Roots, and the Parity decision says
+  "for fixtures with paired Roots ... at most the runtime's plus a per-fixture amount ... fewer is fine, so inlining
+  paired Parts ... may drop renders". browser-bench.test.ts listed only tabs-ark and dashboard-ark (they had nonzero
+  amounts), so popover-ark and tooltip-ark are now in `pairedMountRenders` with amount 0: an upper bound at the runtime
+  count, no amount raised. Every fixture without a paired Root is still exact. tabs-ark and dashboard-ark stay within
+  +2/+4. Interaction counts are still below the runtime's, and every differential test passes.
+- Tests: Rust `inlines_paired_part_attributes_into_merge_props` (key, ref, quoted keys, `asChild` shorthand, a
+  non-literal arg, an entity and a Root inside an attribute all keep their copies; snapshot); updated hook lists and
+  snapshots in tests/pairing.rs (the TabTrigger copy snapshot is deleted, since there is no copy now); snapshots
+  normalise paths now, since the user module imports absolute paths. tests/vite.test.ts asserts the inlined
+  `mergeProps(tabsApi.getTriggerProps(...))` and no `zag$api` in the barrel build, and the RC test expects TabsRoot as
+  the only copy. ark-tabs-barrel browser test: hook modules are TabsRoot, presence and tabs.
+- Gotcha: a self-closing element's opening span equals its element span, so the "tagged element inside the opening
+  element" check has to skip the Part itself.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (558), zag-bench build (4 variants),
+  typecheck and vitest (79), oxlint/oxfmt (test files are ignored by oxlint), root `pnpm test` 56/56 on the first run.
+- Next item: the remaining Part copies (non-literal args, Parts with extra logic), then the paired Root as the inline
+  state hook.

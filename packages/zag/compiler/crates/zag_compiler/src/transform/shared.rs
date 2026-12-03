@@ -111,6 +111,24 @@ impl<'l> SharedHooks<'l> {
         local
     }
 
+    pub fn import(&mut self, id: &str, name: &str) -> String {
+        if let Some(import) = self
+            .imports
+            .iter()
+            .find(|import| import.id == id && import.hook == name)
+        {
+            return import.local.clone();
+        }
+        let local = self.names.fresh(name);
+        self.imports.push(HookImport {
+            id: id.to_string(),
+            hook: name.to_string(),
+            local: local.clone(),
+            exports: Vec::new(),
+        });
+        local
+    }
+
     pub fn fresh(&mut self, base: &str) -> String {
         self.names.fresh(base)
     }

@@ -1,20 +1,20 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
-expression: output.code
+expression: normalize_paths(&output.code)
 ---
 import { Tabs } from "@ark-ui/react/tabs";
 import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
-import { TabList } from "zag:hook/TabList.js?spec=69c330021a5382a7";
-import { TabTrigger } from "zag:hook/TabTrigger.js?spec=8e5c180f2166daa1";
+import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
 
 export function App() {
   return (
     <TabsRoot defaultValue="a" zag$render={(tabsApi) => <>
-      <TabList zag$api={tabsApi}>
-        <TabTrigger zag$api={tabsApi} value="a">A</TabTrigger>
-        <TabTrigger zag$api={tabsApi} value="b" disabled>B</TabTrigger>
-      </TabList>
+      <ark.div {...mergeProps(tabsApi.getListProps(), {})}>
+        <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "a" }), {})} state={tabsApi.getTriggerState({ value: "a" })}>A</ark.button>
+        <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "b", disabled: true }), {})} state={tabsApi.getTriggerState({ value: "b", disabled: true })}>B</ark.button>
+      </ark.div>
       <Tabs.Content value="a">A content</Tabs.Content>
     </>} />
   );

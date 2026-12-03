@@ -754,8 +754,14 @@ shared module's key.
 - [x] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics.
       Split: the first slice pairs through copies of Ark's own Root and Part files; the end state is below. See the
       progress notes (iterations 66 and 67)
-- [ ] Inline each paired Part's prop getter into the JSX against the Root's api: the Part's element gets
-      `mergeProps(api.getXProps(args), local)`, so a paired Part no longer needs its own copy module
+- [x] Inline each paired Part's prop getter into the JSX against the Root's api: the Part's element gets
+      `mergeProps(api.getXProps(args), local)`, so a paired Part no longer needs its own copy module. Split: Parts whose
+      Ark file is exactly that shape and whose getter arguments are literals are inlined; the rest below. See the
+      progress notes (iteration 72)
+- [ ] Inline the paired Parts that still get copy modules: getter arguments that are not literals (Ark's split drops
+      `undefined` values, so the inlined arguments must too, evaluated once for both the props and the state getter),
+      and Parts with logic beyond the plain shape (`usePresenceContext` in PopoverTrigger and the positioners, `hidden`
+      in CheckboxIndicator, `indeterminate` splitting)
 - [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
       props drive specialisation, and no provider when no unpaired Part or other component reads the context
 - [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user

@@ -1,0 +1,27 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: normalize_paths(&output.code)
+---
+import { useRef } from "react";
+import { Tabs } from "@ark-ui/react/tabs";
+import { Tooltip } from "@ark-ui/react/tooltip";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabTrigger } from "zag:hook/TabTrigger.js?spec=8e5c180f2166daa1";
+import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
+
+
+export function App({ id, onTab }: { id: string; onTab: () => void }) {
+  const list = useRef(null);
+  return (
+    <TabsRoot defaultValue="a" zag$render={(tabsApi) => (<ark.div {...mergeProps(tabsApi.getListProps(), { className: "list", "data-size": "lg", "aria-label": "Sections" })} ref={list}>
+        <ark.button key="a" {...mergeProps(tabsApi.getTriggerProps({ value: "a", disabled: false }), { onClick: onTab, asChild: true })} state={tabsApi.getTriggerState({ value: "a", disabled: false })}>
+          <a href="#a">A</a>
+        </ark.button>
+        <TabTrigger zag$api={tabsApi} value={id}>Dynamic</TabTrigger>
+        <TabTrigger zag$api={tabsApi} value="c" title={<TooltipRoot zag$render={(tooltipApi) => (<ark.button {...mergeProps(tooltipApi.getTriggerProps({}), {})} state={tooltipApi.getTriggerState({})}>Tip</ark.button>)} />}>C</TabTrigger>
+        <TabTrigger zag$api={tabsApi} value="&amp;">Entity</TabTrigger>
+      </ark.div>)} />
+  );
+}

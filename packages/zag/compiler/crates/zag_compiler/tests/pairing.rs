@@ -94,29 +94,21 @@ fn pairs_ark_tabs_root_with_its_parts_in_one_tree() {
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(output.changed());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabList", "TabTrigger", "TabsRoot"]);
-    for hook in &output.hooks {
-        assert!(hook.id.starts_with(HOOK_MODULE_PREFIX));
-        assert_parses(&hook.code);
-        assert!(hook.code.contains("\"use no memo\""));
-    }
-    let root = output
-        .hooks
-        .iter()
-        .find(|hook| hook.name == "TabsRoot")
-        .unwrap();
+    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    let [root] = output.hooks.as_slice() else {
+        panic!("one hook module");
+    };
+    assert!(root.id.starts_with(HOOK_MODULE_PREFIX));
+    assert_parses(&root.code);
+    assert!(root.code.contains("\"use no memo\""));
     assert!(root.code.contains("zag$render"));
-    let trigger = output
-        .hooks
-        .iter()
-        .find(|hook| hook.name == "TabTrigger")
-        .unwrap();
-    assert!(trigger.code.contains("zag$api"));
-    assert!(!trigger.code.contains("useTabsContext()"));
+    assert!(!output.code.contains("zag$api"));
+    assert!(output.code.contains(
+        "<ark.button {...mergeProps(tabsApi.getTriggerProps({ value: \"b\", disabled: true }), {})} state={tabsApi.getTriggerState({ value: \"b\", disabled: true })}>B</ark.button>"
+    ));
     assert!(output.code.contains("<Tabs.Content value=\"a\">"));
-    insta::assert_snapshot!(output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
     insta::assert_snapshot!("paired_tabs_root_module", normalize_paths(&root.code));
-    insta::assert_snapshot!("paired_tabs_trigger_module", normalize_paths(&trigger.code));
 }
 
 #[test]
@@ -142,10 +134,10 @@ export function App() {
 "#);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabIndicator", "TabsRoot"]);
+    assert_eq!(hook_names(&output), ["TabsRoot"]);
     assert!(output.code.contains("<Tabs.List>"));
     assert!(output.code.contains("<Tabs.Trigger value=\"a\">"));
-    insta::assert_snapshot!(output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
 }
 
 #[test]
@@ -281,24 +273,15 @@ export function App({ open }: { open: boolean }) {
     assert_eq!(
         hook_names(&output),
         [
-            "CheckboxControl",
             "CheckboxIndicator",
-            "CheckboxLabel",
             "CheckboxRoot",
-            "PopoverAnchor",
-            "PopoverIndicator",
             "PopoverRoot",
-            "SwitchControl",
-            "SwitchLabel",
             "SwitchRoot",
-            "SwitchThumb",
-            "ToggleGroupItem",
             "ToggleGroupRoot",
             "TooltipRoot",
-            "TooltipTrigger",
         ]
     );
-    insta::assert_snapshot!(output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
 }
 
 #[test]
@@ -339,7 +322,7 @@ export function App() {
     assert!(output.hooks.is_empty());
     assert!(output.code.contains("<Caliper.Callout anchors="));
     assert!(output.code.contains("return <Caliper.Legend />;"));
-    insta::assert_snapshot!(output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
 }
 
 #[test]
@@ -395,7 +378,7 @@ fn pairs_ark_parts_imported_through_user_barrels() {
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(output.changed());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabList", "TabTrigger", "TabsRoot"]);
+    assert_eq!(hook_names(&output), ["TabsRoot"]);
     let direct = run(&BARREL_TABS.replace("\"./ui\"", "\"@ark-ui/react/tabs\""));
     assert_eq!(
         output.code.replace("\"./ui\"", "\"@ark-ui/react/tabs\""),
@@ -407,7 +390,7 @@ fn pairs_ark_parts_imported_through_user_barrels() {
             .dependencies
             .contains(&app.with_file_name("ui/tabs.ts"))
     );
-    insta::assert_snapshot!(output.code);
+    insta::assert_snapshot!(normalize_paths(&output.code));
 }
 
 #[test]
@@ -515,4 +498,56 @@ export function App() {
             .code
             .contains("<Caliper.Frame.zag$paired zag$api={caliperApi} magnify={2}>")
     );
+}
+
+#[test]
+fn inlines_paired_part_attributes_into_merge_props() {
+    let output = run(r##"import { useRef } from "react";
+import { Tabs } from "@ark-ui/react/tabs";
+import { Tooltip } from "@ark-ui/react/tooltip";
+
+export function App({ id, onTab }: { id: string; onTab: () => void }) {
+  const list = useRef(null);
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List ref={list} className="list" data-size="lg" aria-label='Sections'>
+        <Tabs.Trigger key="a" value="a" disabled={false} onClick={onTab} asChild>
+          <a href="#a">A</a>
+        </Tabs.Trigger>
+        <Tabs.Trigger value={id}>Dynamic</Tabs.Trigger>
+        <Tabs.Trigger value="c" title={<Tooltip.Root><Tooltip.Trigger>Tip</Tooltip.Trigger></Tooltip.Root>}>C</Tabs.Trigger>
+        <Tabs.Trigger value="&amp;">Entity</Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>
+  );
+}
+"##);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    assert_eq!(
+        hook_names(&output),
+        ["TabTrigger", "TabsRoot", "TooltipRoot"]
+    );
+    assert!(output.code.contains(
+        "<ark.div {...mergeProps(tabsApi.getListProps(), { className: \"list\", \"data-size\": \"lg\", \"aria-label\": \"Sections\" })} ref={list}>"
+    ));
+    assert!(output.code.contains(
+        "<ark.button key=\"a\" {...mergeProps(tabsApi.getTriggerProps({ value: \"a\", disabled: false }), { onClick: onTab, asChild: true })} state={tabsApi.getTriggerState({ value: \"a\", disabled: false })}>"
+    ));
+    assert!(
+        output
+            .code
+            .contains("<TabTrigger zag$api={tabsApi} value={id}>Dynamic</TabTrigger>")
+    );
+    assert!(
+        output
+            .code
+            .contains("<TabTrigger zag$api={tabsApi} value=\"c\" title={<TooltipRoot zag$render={(tooltipApi) => (<ark.button")
+    );
+    assert!(
+        output
+            .code
+            .contains("<TabTrigger zag$api={tabsApi} value=\"&amp;\">Entity</TabTrigger>")
+    );
+    insta::assert_snapshot!(normalize_paths(&output.code));
 }
