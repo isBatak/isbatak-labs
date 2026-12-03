@@ -90,8 +90,12 @@ test.each(fixtureNames)("counts renders for %s, with React Compiler skipping the
   expect(renders("runtime", "mount")).toBeGreaterThan(0)
   if (fixture === "dashboard-raw") {
     expect(renders("zag-rc", "mount")).toBeLessThan(renders("runtime", "mount"))
+  } else if (fixture in pairedMountRenders) {
+    expect(renders("zag-rc", "mount")).toBeLessThanOrEqual(
+      renders("runtime", "mount") + (pairedMountRenders[fixture] ?? 0),
+    )
   } else {
-    expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount") + (pairedMountRenders[fixture] ?? 0))
+    expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount"))
   }
   expect(renders("zag-rc", "interact")).toBeLessThan(renders("runtime", "interact"))
 })

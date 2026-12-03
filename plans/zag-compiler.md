@@ -116,11 +116,12 @@ Ark components work with no change to user code.
 - Full parity with the runtime: the same DOM attributes, SSR-safe ids for hydration, controlled and uncontrolled props,
   and the same callbacks fired in the same order.
 - Render counts for Root/Part pairing, decided by the user. A paired Root hands its parts the `api` through new
-  elements, so the Root's own memoised element re-renders once per `api` change where the runtime's skips. Paired Roots
-  may add mount renders only by an exact amount per fixture, set by the user in
-  `apps/zag-bench/tests/browser-bench.test.ts` (tabs-ark +2, dashboard-ark +4). Any other change still fails that test,
-  and the loop must not change those amounts. Interaction behaviour (DOM snapshots and callbacks after every step) must
-  still match the runtime exactly.
+  elements, so the Root's own memoised element re-renders once per `api` change where the runtime's skips. For fixtures
+  with paired Roots, zag-rc mount renders may be at most the runtime's plus a per-fixture amount set by the user in
+  `apps/zag-bench/tests/browser-bench.test.ts` (tabs-ark +2, dashboard-ark +4); fewer is fine, so inlining paired Parts
+  or turning the paired Root into a hook may drop renders. Every other fixture must match the runtime exactly, and the
+  loop must not raise those amounts. Interaction render counts must stay below the runtime's, and interaction behaviour
+  (DOM snapshots and callbacks after every step) must still match the runtime exactly.
 
 ### Bailouts
 

@@ -2693,3 +2693,11 @@
   root `pnpm test` again reported @isbatak/zag-compiler#test failed (see iteration 70); it passed in isolation and in
   the forced full rerun, and the failing test was again not captured. Next time pipe the first root run to a log.
 - Next unblocked item: differential tests for each Ark Root/Part pair (paired, split across components, escaped).
+
+## User decision on the iteration 67 and 69 blockers (mount render counts)
+
+- The user chose an upper bound: for tabs-ark and dashboard-ark, zag-rc mount renders must be at most runtime +2 and +4.
+  Fewer is fine; every other fixture still matches the runtime exactly. browser-bench.test.ts and the Parity rule in the
+  plan say so now. Do not raise those amounts.
+- "Inline paired Part getters into the JSX" and "Paired Root as the specialised inline state hook" are no longer blocked.
+  Do them in plan order after the items above them.
