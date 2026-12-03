@@ -728,7 +728,7 @@ shared module's key.
       paths in core, the napi binding and the Vite plugin, their insta snapshots, the extra browser test projects, and
       the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo bench variants. zag and zag-rc now build
       with shared hook modules. Every check passes, and `pnpm build` in `apps/zag-bench` builds the 4 variants
-- [ ] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
+- [x] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
 - [ ] Literal-prop specialisation: fold guards, remove dead branches, events and handlers
 - [ ] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`
 - [ ] Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?) in

@@ -23,15 +23,18 @@ test("loads the native binding", () => {
   expect(version()).toBe("0.0.0")
 })
 
-test("rewrites a raw tabs call site to an imported shared hook module, each with a source map", () => {
+test("rewrites a raw tabs call site to an imported shared hook module and inlines its prop getters, each with a source map", () => {
   const result = transform(tabsApp, id)
   expect(result.diagnostics).toEqual([])
   expect(result.hooks).toHaveLength(1)
   const [hook] = result.hooks
   expect(hook.id).toMatch(/^zag:hook\/tabs\.js\?spec=[0-9a-f]{16}$/)
   expect(hook.name).toBe("useTabsMachine")
-  expect(result.code).toContain(`import { useTabsMachine } from "${hook.id}";`)
+  expect(result.code).toContain(`import { useTabsMachine, parts, dataAttr } from "${hook.id}";`)
   expect(result.code).toContain(`useTabsMachine({ id: "t", defaultValue: "a" }, normalizeProps)`)
+  expect(result.code).toContain("const { scope, props2, focused } = service;")
+  expect(result.code).toContain("<div {...(normalizeProps.element({")
+  expect(result.code).not.toContain("api.")
   expect(result.code).not.toContain("function useTabsMachine(")
   const map = JSON.parse(result.map ?? "null") as { sources: string[]; sourcesContent: string[] }
   expect(map.sources).toEqual([id])
@@ -39,6 +42,7 @@ test("rewrites a raw tabs call site to an imported shared hook module, each with
   expect(hook.code).toContain("export function useTabsMachine(")
   expect(hook.code).toContain("useMemo(() => createScope(")
   expect(hook.code).toContain("const [[send")
+  expect(hook.code).toContain("export { ")
   const hookMap = JSON.parse(hook.map) as { sources: string[]; sourcesContent: string[] }
   expect(hookMap.sources).toEqual(["zag:hook/tabs.js"])
   expect(hookMap.sourcesContent[0]).toContain("export function useTabsMachine(")

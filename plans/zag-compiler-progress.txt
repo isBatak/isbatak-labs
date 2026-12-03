@@ -2036,3 +2036,70 @@
   local" as `pair.api_escapes.is_empty()` (iteration 56). Inlining has to work against the shared hook module: the
   hook stays in `zag:hook/...`, so whatever the inlined getters need (state, context values, send, scope) must come
   back from the hook in a shape the call site can read.
+
+## Iteration 58: inline prop getters into the JSX for raw Zag (done, every machine)
+
+- Done generically, so it covers every machine at once, not only tabs: the 405 browser differential tests (raw and
+  Ark), the React Compiler suite and the Vite builds pass with inlining on for all of them, and no raw fixture reports
+  a `not-inlined` diagnostic.
+- New `HookVariant { Api, Service, Inline }` (transform/shared.rs, re-exported from lib.rs) replaces `HookOptions` in
+  `SharedHooks::add` and `hook_module_id`; the spec hash key is `"{package}@{version}\0{api|service|inline}"`, so the
+  api and service ids are unchanged. A pair site gets `Inline` when its service does not escape, its `api_escapes`
+  are empty, and the connect result is a `const` identifier (`PairSite::api_binding`). Otherwise it keeps the old
+  rule (Service when any site of the package in the module escapes its service, else Api). Hooks are keyed by
+  (package, variant), so one module can import both an inline and an api/service hook of the same machine
+  (`useMenuMachine` + `useMenuMachine as useMenuMachine2`).
+- transform/inline.rs `prepare(&GeneratedHook)` post-processes the generated hook text (codegen is untouched, no
+  codegen snapshot changed). It parses the hook, requires the last statement of the exported hook to be
+  `return { ...object literal }` with no other return in the body, and builds one `Member` per api key:
+  - `Field(template)`: shorthand / identifier values (hook locals like `contextValue`, `getTriggerState`);
+  - computed values (anything else, e.g. `valueAsString: …`) become extra fields the hook returns as `api$<key>`, so
+    they are still evaluated exactly once, at the same point, inside the hook;
+  - `Method { params (pattern + default), body, expression }` for methods, function expressions and arrows;
+    `expression` is set when the body is a single `return X`;
+  - `Unsupported(reason)` for accessors, async/generator, `this`/`super`/`arguments`, shorthand destructuring
+    assignment, writes to hook bindings, reads from a nested hook scope. A spread or computed key makes the whole
+    api non-inlinable.
+  - Members whose body assigns, updates or deletes through a hook local or module binding (`refs.current.x = …`,
+    select/menu/combobox triggers) are KEPT in the hook: the original property is emitted into the return object
+    under a fresh `api$<key>` name and the call site calls `api$getTriggerProps()`. Without that React Compiler
+    bails with "This value cannot be modified" (mutating a hook return value). Renaming `refs` to a ref-like
+    `refsRef` instead gives "Cannot access refs during render", because the handlers sit in an object passed to
+    `normalize.element(...)` during render. Do not retry the rename.
+  - The inline hook ends with `return { <every hook local any member reads, sorted>, api$…: … };` and
+    `export { <every module binding any member reads> };` (hook_module now allows a value `export { … }`).
+- Templates are text pieces: `Text`, `Local(field)`, `Module(name)`, `Inner(name)`, `Normalize` and `Key(name)` (for
+  shorthand properties and binding patterns: rendered as `name: local` only when the local differs). Classification
+  per identifier: declared inside the member span → Inner; the hook's 2nd param → the call site's normalize name;
+  hook function scope → Local; root scope → Module; unresolved → global (recorded). Inner names are renamed
+  uniformly by name (one fresh name per original name per module); that is sound because every fresh name avoids
+  all user module symbols, all globals any prepared template reads, and every other fresh name.
+- Call site (transform/mod.rs `CallSite`): each value reference of `api` must be `api.member` (after paren/TS
+  wrappers). `api.m(args)` → method: `(expr)` when there are no params/args and the body is one return, else a
+  param-less IIFE `(() => { const p = arg; …body… })()` (param-less so React Compiler inlines it; a default param
+  becomes `const arg = a; const p = arg === undefined ? default : arg;`); field: `local(args)`. `api.m` as a value →
+  arrow `((p) => { body })`; field → its local. Uses nested in other uses' arguments are rendered recursively
+  (`api.getTriggerState({ value: api.value })`). The `api = x.connect(service, n)` declarator becomes
+  `{ field: local, … } = service` with fresh locals per site (two tabs in one component get `scope` and `scope2`).
+  Module bindings are added to the hook import: `import { useTabsMachine, parts, dataAttr } from "zag:hook/…"`.
+- Fallback to the api/service hook with an info `not-inlined` diagnostic (new `DiagnosticCode::NotInlined`, Info,
+  "<package>: <reason>, so its prop getters stay behind the generated hook") when: a used member is unsupported or
+  missing, a call passes more args than the method declares, a spread arg, `new api.m()`, the user module declares a
+  name a used member reads as a global, or the normalize name is declared more than once in the module. The inline
+  hook module is only added once a site actually uses it (candidates are compiled and cached per package first).
+- GOTCHA fixed during the item: calling a field member (`api.getRootState()`) must keep the call; the first version
+  replaced the whole call with the local and toggle-group's state JSON lost `root` and `bold`.
+- Tests: new Rust tests/inline.rs (reads, field calls, nested uses, method values, param defaults, kept mutating
+  members, fallbacks for shadowed normalize and missing members, two sites sharing one inline module). transform.rs
+  expectations moved to the inline form (Plain menu now inlines next to the escaping nested menus: 2 hook modules;
+  raw tabs and Ark tabs no longer share a module, but a raw tabs site whose api escapes shares Ark's). Re-recorded
+  and reviewed: transforms raw tabs call site and the shared tabs hook module (now the inline variant). JS:
+  transform.test.ts and vite.test.ts updated the same way; apps/zag-bench variants.test.ts compares a whole map of
+  hook modules per machine: 2 each (inline + api/service), Combobox 1 (the dashboard's raw combobox passes `api` to
+  `<OwnerItem>`), Menu 2.
+- Counts: Rust 106 tests; compiler JS 536 (131 node, 405 browser); zag-bench 79.
+- Known limits for later items: the destructured locals include per-render objects (`props2`, connect helpers such as
+  `getTriggerState`), so React Compiler memo in the user component still invalidates every render. Returning
+  primitive reads (`props2.orientation`) or moving connect-level helpers to the call site would fix that, and
+  literal-prop specialisation (next item) should fold those reads. Inlined code keeps the hook's tab indentation.
+- Next item: "Literal-prop specialisation: fold guards, remove dead branches, events and handlers".

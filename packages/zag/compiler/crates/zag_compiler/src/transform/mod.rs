@@ -1,7 +1,9 @@
 mod escape;
+mod inline;
 mod shared;
 mod sourcemap;
 
+use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
@@ -19,8 +21,9 @@ use oxc_syntax::node::NodeId;
 use oxc_syntax::symbol::SymbolId;
 
 use self::escape::{ApiEscapes, Escape};
+use self::inline::{InlineApi, Use};
 use self::shared::SharedHooks;
-pub use self::shared::{HOOK_MODULE_PREFIX, hook_module_id};
+pub use self::shared::{HOOK_MODULE_PREFIX, HookVariant, hook_module_id};
 use self::sourcemap::Edit;
 use crate::codegen::{GeneratedHook, HookOptions, generate_hook_with};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
@@ -142,35 +145,108 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         .collect();
     let from_dir = path.parent().unwrap_or(Path::new("."));
     let mut output = SharedHooks::new(loader, scoping);
-    let mut hooks: HashMap<String, Option<String>> = HashMap::new();
-    let mut edits = Vec::new();
+    let mut hooks: HashMap<(String, HookVariant), Option<Prepared>> = HashMap::new();
+    let call_site = CallSite {
+        scoping,
+        nodes,
+        source,
+    };
+    let mut candidates: HashMap<String, Option<(LoadedMachine, inline::InlineHook)>> =
+        HashMap::new();
+    let mut planned = Vec::new();
     for site in &sites {
-        let hook = hooks.entry(site.package.clone()).or_insert_with(|| {
-            let hook_options = HookOptions {
-                expose_service: escaping.contains(&site.package),
-            };
-            match compile_hook(loader, from_dir, &site.package, hook_options).and_then(
-                |(loaded, hook)| {
-                    output
-                        .add(&hook, &loaded, hook_options)
-                        .map_err(|error| vec![error])
-                },
-            ) {
-                Ok(name) => Some(name),
-                Err(errors) => {
-                    diagnostics.extend(errors.into_iter().map(|mut diagnostic| {
-                        diagnostic.message = format!("{}: {}", site.package, diagnostic.message);
-                        diagnostic.span = site.span;
-                        diagnostic
-                    }));
-                    None
+        let fallback = if escaping.contains(&site.package) {
+            HookVariant::Service
+        } else {
+            HookVariant::Api
+        };
+        let mut variant = match &site.kind {
+            SiteKind::Pair(pair) if !pair.escapes && pair.inlinable() => HookVariant::Inline,
+            _ => fallback,
+        };
+        let mut uses = Vec::new();
+        if variant == HookVariant::Inline {
+            let candidate = candidates.entry(site.package.clone()).or_insert_with(|| {
+                let options = HookOptions {
+                    expose_service: false,
+                };
+                let (loaded, hook) = compile_hook(loader, from_dir, &site.package, options).ok()?;
+                match inline::prepare(&hook) {
+                    Ok(inlined) => Some((loaded, inlined)),
+                    Err(reason) => {
+                        diagnostics.push(not_inlined(site, &reason));
+                        None
+                    }
                 }
+            });
+            let checked = match candidate {
+                Some((_, inlined)) => call_site.uses(site, &inlined.api),
+                None => Err(None),
+            };
+            match (checked, candidate) {
+                (Ok(found), Some((loaded, inlined))) => {
+                    uses = found;
+                    if let Entry::Vacant(entry) =
+                        hooks.entry((site.package.clone(), HookVariant::Inline))
+                    {
+                        match output.add(&inlined.hook, loaded, HookVariant::Inline) {
+                            Ok((local, index)) => {
+                                entry.insert(Some(Prepared {
+                                    local,
+                                    index,
+                                    api: Some(inlined.api.clone()),
+                                }));
+                            }
+                            Err(error) => {
+                                diagnostics.push(not_inlined(site, &error.message));
+                                variant = fallback;
+                            }
+                        }
+                    }
+                }
+                (Err(Some(reason)), _) => {
+                    diagnostics.push(not_inlined(site, &reason));
+                    variant = fallback;
+                }
+                _ => variant = fallback,
             }
-        });
-        if let Some(name) = hook {
-            edits.extend(site.edits(name, escaping.contains(&site.package)));
-            diagnostics.extend(site.api_escapes());
         }
+        let prepared = prepare(
+            &mut hooks,
+            &mut output,
+            &mut diagnostics,
+            (loader, from_dir),
+            site,
+            variant,
+        );
+        if prepared.is_some() {
+            planned.push((site, variant, uses));
+        }
+    }
+    for prepared in hooks.values().flatten() {
+        if let Some(api) = &prepared.api {
+            for global in api.all_globals() {
+                output.reserve(&global);
+            }
+        }
+    }
+    let mut edits = Vec::new();
+    for (site, variant, uses) in planned {
+        let Some(Some(prepared)) = hooks.get(&(site.package.clone(), variant)) else {
+            continue;
+        };
+        let name = prepared.local.clone();
+        match (&site.kind, &prepared.api) {
+            (SiteKind::Pair(pair), Some(api)) if variant == HookVariant::Inline => {
+                let mut locals = Vec::new();
+                let mut renderer = output.renderer(prepared.index, &mut locals, &pair.normalize);
+                let mut rendered = call_site.render(&uses, api, &mut renderer);
+                rendered.extend(pair.inline_edits(site.span, &name, &locals));
+                edits.extend(rendered);
+            }
+            _ => edits.extend(site.edits(&name, variant == HookVariant::Service)),
+        }
+        diagnostics.extend(site.api_escapes());
     }
     if edits.is_empty() {
         return TransformOutput::unchanged(source, diagnostics);
@@ -188,6 +264,63 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         diagnostics,
         hooks: hook_modules,
     }
+}
+
+struct Prepared {
+    local: String,
+    index: usize,
+    api: Option<InlineApi>,
+}
+
+fn prepare<'h>(
+    hooks: &'h mut HashMap<(String, HookVariant), Option<Prepared>>,
+    output: &mut SharedHooks<'_>,
+    diagnostics: &mut Vec<Diagnostic>,
+    (loader, from_dir): (&MachineLoader, &Path),
+    site: &Site,
+    variant: HookVariant,
+) -> Option<&'h Prepared> {
+    hooks
+        .entry((site.package.clone(), variant))
+        .or_insert_with(|| {
+            let hook_options = HookOptions {
+                expose_service: variant == HookVariant::Service,
+            };
+            let added = compile_hook(loader, from_dir, &site.package, hook_options).and_then(
+                |(loaded, hook)| {
+                    output
+                        .add(&hook, &loaded, variant)
+                        .map_err(|error| vec![error])
+                },
+            );
+            match added {
+                Ok((local, index)) => Some(Prepared {
+                    local,
+                    index,
+                    api: None,
+                }),
+                Err(errors) => {
+                    diagnostics.extend(errors.into_iter().map(|mut diagnostic| {
+                        diagnostic.message = format!("{}: {}", site.package, diagnostic.message);
+                        diagnostic.span = site.span;
+                        diagnostic
+                    }));
+                    None
+                }
+            }
+        })
+        .as_ref()
+}
+
+fn not_inlined(site: &Site, reason: &str) -> Diagnostic {
+    Diagnostic::new(
+        DiagnosticCode::NotInlined,
+        format!(
+            "{}: {reason}, so its prop getters stay behind the generated hook",
+            site.package
+        ),
+        site.span,
+    )
 }
 
 fn compile_hook(
@@ -293,6 +426,7 @@ struct PairSite {
     escapes: bool,
     normalize: String,
     api_escapes: Vec<Escape>,
+    api_binding: Option<(SymbolId, Span)>,
 }
 
 enum PrimitiveSite {
@@ -339,6 +473,37 @@ impl Site {
 }
 
 impl PairSite {
+    fn inlinable(&self) -> bool {
+        self.api_escapes.is_empty() && self.api_binding.is_some()
+    }
+
+    fn inline_edits(&self, span: Span, hook: &str, locals: &[(String, String)]) -> Vec<Edit> {
+        let mut edits = self.edits(span, hook, false);
+        edits.retain(|edit| edit.span != self.connect);
+        let fields: Vec<String> = locals
+            .iter()
+            .map(|(field, local)| {
+                if field == local {
+                    local.clone()
+                } else {
+                    format!("{field}: {local}")
+                }
+            })
+            .collect();
+        if let Some((_, declarator)) = self.api_binding {
+            let pattern = if fields.is_empty() {
+                "{}".to_string()
+            } else {
+                format!("{{ {} }}", fields.join(", "))
+            };
+            edits.push(Edit {
+                span: declarator,
+                text: format!("{pattern} = {}", self.service),
+            });
+        }
+        edits
+    }
+
     fn edits(&self, span: Span, hook: &str, expose_service: bool) -> Vec<Edit> {
         let call = match self.tail {
             Some(tail) => vec![
@@ -549,8 +714,30 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                     source: self.source,
                 }
                 .of_connect(connect.node),
+                api_binding: self.api_binding(connect),
             }),
         })
+    }
+
+    fn api_binding(&self, connect: &ConnectCall<'a>) -> Option<(SymbolId, Span)> {
+        let AstKind::VariableDeclarator(declarator) = self.nodes.parent_kind(connect.node) else {
+            return None;
+        };
+        if declarator.init.as_ref().map(GetSpan::span) != Some(connect.call.span) {
+            return None;
+        }
+        let AstKind::VariableDeclaration(declaration) =
+            self.nodes.parent_kind(declarator.node_id())
+        else {
+            return None;
+        };
+        if declaration.kind != VariableDeclarationKind::Const {
+            return None;
+        }
+        match &declarator.id {
+            BindingPattern::BindingIdentifier(id) => Some((id.symbol_id(), declarator.span)),
+            _ => None,
+        }
     }
 
     fn primitive_site(
@@ -698,4 +885,178 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 _ => false,
             })
     }
+}
+
+struct ApiUse {
+    span: Span,
+    member: String,
+    args: Option<Vec<Span>>,
+}
+
+struct CallSite<'s, 'a> {
+    scoping: &'s Scoping,
+    nodes: &'s AstNodes<'a>,
+    source: &'a str,
+}
+
+impl CallSite<'_, '_> {
+    fn uses(&self, site: &Site, api: &InlineApi) -> Result<Vec<ApiUse>, Option<String>> {
+        let SiteKind::Pair(pair) = &site.kind else {
+            return Err(None);
+        };
+        let Some((symbol, _)) = pair.api_binding else {
+            return Err(None);
+        };
+        let mut uses = Vec::new();
+        for &reference in self.scoping.get_resolved_reference_ids(symbol) {
+            let reference = self.scoping.get_reference(reference);
+            if !reference.is_value() {
+                continue;
+            }
+            let (_, member_node) = self.outermost(reference.node_id());
+            let AstKind::StaticMemberExpression(member) = self.nodes.kind(member_node) else {
+                return Err(Some("api is used as a value".to_string()));
+            };
+            let name = member.property.name.to_string();
+            let (outer, parent) = self.outermost(member_node);
+            let outer_span = self.nodes.kind(outer).span();
+            let found = match self.nodes.kind(parent) {
+                AstKind::CallExpression(call) if call.callee.span() == outer_span => {
+                    if call.arguments.iter().any(Argument::is_spread) {
+                        return Err(Some(format!("api.{name}() is called with a spread")));
+                    }
+                    ApiUse {
+                        span: call.span,
+                        member: name,
+                        args: Some(call.arguments.iter().map(GetSpan::span).collect()),
+                    }
+                }
+                AstKind::NewExpression(_) => {
+                    return Err(Some(format!("api.{name} is called with new")));
+                }
+                _ => ApiUse {
+                    span: member.span,
+                    member: name,
+                    args: None,
+                },
+            };
+            let usage = match &found.args {
+                Some(args) => Use::Call(vec![String::new(); args.len()]),
+                None => Use::Value,
+            };
+            api.check(&found.member, &usage).map_err(Some)?;
+            for global in api.globals(&found.member) {
+                if self.scoping.symbol_names().any(|name| name == global) {
+                    return Err(Some(format!(
+                        "the module declares \"{global}\", which api.{} reads as a global",
+                        found.member
+                    )));
+                }
+            }
+            uses.push(found);
+        }
+        let shadowed = self
+            .scoping
+            .symbol_names()
+            .filter(|name| *name == pair.normalize)
+            .count()
+            > 1;
+        if shadowed {
+            return Err(Some(format!(
+                "the module declares \"{}\" more than once",
+                pair.normalize
+            )));
+        }
+        uses.sort_by_key(|found| found.span.start);
+        Ok(uses)
+    }
+
+    fn render(
+        &self,
+        uses: &[ApiUse],
+        api: &InlineApi,
+        renderer: &mut inline::Renderer<'_>,
+    ) -> Vec<Edit> {
+        top_level(uses, None)
+            .map(|found| Edit {
+                span: found.span,
+                text: self.render_use(found, uses, api, renderer),
+            })
+            .collect()
+    }
+
+    fn render_use(
+        &self,
+        found: &ApiUse,
+        uses: &[ApiUse],
+        api: &InlineApi,
+        renderer: &mut inline::Renderer<'_>,
+    ) -> String {
+        let usage = match &found.args {
+            Some(args) => Use::Call(
+                args.iter()
+                    .map(|arg| self.render_range(*arg, uses, api, renderer))
+                    .collect(),
+            ),
+            None => Use::Value,
+        };
+        match api.member(&found.member) {
+            Ok(member) => renderer.render(member, &usage),
+            Err(_) => found.span.source_text(self.source).to_string(),
+        }
+    }
+
+    fn render_range(
+        &self,
+        span: Span,
+        uses: &[ApiUse],
+        api: &InlineApi,
+        renderer: &mut inline::Renderer<'_>,
+    ) -> String {
+        let mut out = String::new();
+        let mut offset = span.start;
+        for found in top_level(uses, Some(span)) {
+            out.push_str(Span::new(offset, found.span.start).source_text(self.source));
+            out.push_str(&self.render_use(found, uses, api, renderer));
+            offset = found.span.end;
+        }
+        out.push_str(Span::new(offset, span.end).source_text(self.source));
+        out
+    }
+
+    fn outermost(&self, node: NodeId) -> (NodeId, NodeId) {
+        let mut subject = node;
+        loop {
+            let parent = self.nodes.parent_id(subject);
+            match self.nodes.kind(parent) {
+                AstKind::ParenthesizedExpression(_)
+                | AstKind::TSAsExpression(_)
+                | AstKind::TSSatisfiesExpression(_)
+                | AstKind::TSNonNullExpression(_)
+                | AstKind::TSTypeAssertion(_)
+                | AstKind::TSInstantiationExpression(_)
+                    if parent != subject =>
+                {
+                    subject = parent;
+                }
+                _ => return (subject, parent),
+            }
+        }
+    }
+}
+
+fn contains(outer: Span, inner: Span) -> bool {
+    outer.start <= inner.start && inner.end <= outer.end && outer != inner
+}
+
+fn top_level(uses: &[ApiUse], within: Option<Span>) -> impl Iterator<Item = &ApiUse> {
+    let inside = move |span: Span| {
+        within.is_none_or(|outer| outer.start <= span.start && span.end <= outer.end)
+    };
+    uses.iter().filter(move |found| {
+        inside(found.span)
+            && !uses
+                .iter()
+                .any(|other| inside(other.span) && contains(other.span, found.span))
+    })
 }

@@ -5,16 +5,128 @@ expression: output.code
 import * as tabs from "@zag-js/tabs";
 import { normalizeProps, useMachine } from "@zag-js/react";
 import { useId } from "react";
-import { useTabsMachine } from "zag:hook/tabs.js?spec=9a45614ca49a9dcd";
+import { useTabsMachine, parts, dataAttr, isComposingEvent, contains, getEventTarget, getEventKey, dom, isOpeningInNewTab, isSafari } from "zag:hook/tabs.js?spec=d55a9d80ad4b267e";
 
 
 export function Tabs({ onValueChange }: { onValueChange?: (value: string) => void }) {
   const service = useTabsMachine({ id: useId(), defaultValue: "a", onValueChange }, normalizeProps);
-  const api = service;
+  const { scope, props2, focused, translations, isHorizontal, send, isVertical, getTriggerState, contextSsr, virtualFocus } = service;
   return (
-    <div {...api.getRootProps()}>
-      <div {...api.getListProps()}>
-        <button {...api.getTriggerProps({ value: "a" })}>A</button>
+    <div {...(normalizeProps.element({
+				...parts.root.attrs(scope.id),
+				"data-orientation": props2.orientation,
+				"data-focus": dataAttr(focused),
+				dir: props2.dir
+			}))}>
+      <div {...(normalizeProps.element({
+				...parts.list.attrs(scope.id),
+				role: "tablist",
+				dir: props2.dir,
+				"data-focus": dataAttr(focused),
+				"aria-orientation": props2.orientation,
+				"data-orientation": props2.orientation,
+				"aria-label": translations?.listLabel,
+				onKeyDown(event) {
+					if (event.defaultPrevented) return;
+					if (isComposingEvent(event)) return;
+					if (!contains(event.currentTarget, getEventTarget(event))) return;
+					const keyMap = {
+						ArrowDown() {
+							if (isHorizontal) return;
+							send({
+								type: "ARROW_NEXT",
+								key: "ArrowDown"
+							});
+						},
+						ArrowUp() {
+							if (isHorizontal) return;
+							send({
+								type: "ARROW_PREV",
+								key: "ArrowUp"
+							});
+						},
+						ArrowLeft() {
+							if (isVertical) return;
+							send({
+								type: "ARROW_PREV",
+								key: "ArrowLeft"
+							});
+						},
+						ArrowRight() {
+							if (isVertical) return;
+							send({
+								type: "ARROW_NEXT",
+								key: "ArrowRight"
+							});
+						},
+						Home() {
+							send({ type: "HOME" });
+						},
+						End() {
+							send({ type: "END" });
+						}
+					};
+					let key = getEventKey(event, {
+						dir: props2.dir,
+						orientation: props2.orientation
+					});
+					const exec = keyMap[key];
+					if (exec) {
+						event.preventDefault();
+						exec(event);
+						return;
+					}
+				}
+			}))}>
+        <button {...(() => {
+const props = { value: "a" };
+
+			const { value: value2, disabled } = props;
+			const triggerState = getTriggerState(props);
+			return normalizeProps.button({
+				...parts.trigger.attrs(scope.id),
+				role: "tab",
+				type: "button",
+				disabled,
+				dir: props2.dir,
+				"data-orientation": props2.orientation,
+				"data-disabled": dataAttr(disabled),
+				"aria-disabled": disabled,
+				"data-value": value2,
+				"aria-selected": triggerState.selected,
+				"data-selected": dataAttr(triggerState.selected),
+				"data-focus": dataAttr(triggerState.focused),
+				"aria-controls": triggerState.selected ? dom.getContentId(scope, value2) : void 0,
+				"data-ssr": dataAttr(contextSsr),
+				id: dom.getTriggerId(scope, value2),
+				tabIndex: triggerState.selected && !virtualFocus ? 0 : -1,
+				onFocus() {
+					send({
+						type: "TAB_FOCUS",
+						value: value2
+					});
+				},
+				onBlur(event) {
+					const target = event.relatedTarget;
+					if (target?.getAttribute("role") !== "tab") {
+						send({ type: "TAB_BLUR" });
+					}
+				},
+				onClick(event) {
+					if (event.defaultPrevented) return;
+					if (isOpeningInNewTab(event)) return;
+					if (disabled) return;
+					if (isSafari()) {
+						event.currentTarget.focus();
+					}
+					send({
+						type: "TAB_CLICK",
+						value: value2
+					});
+				}
+			});
+		
+})()}>A</button>
       </div>
     </div>
   );

@@ -86,7 +86,7 @@ fn maps_user_code_back_to_the_original_positions() {
     let map = SourceMap::from_json_string(output.map.as_deref().unwrap()).unwrap();
     let lookup = map.generate_lookup_table();
     for needle in [
-        "api.getListProps",
+        "<button",
         "useId()",
         "onValueChange }",
         "export function Tabs",
@@ -240,26 +240,23 @@ fn exposes_the_service_facade_when_the_service_escapes() {
         "const [subServiceApi, subService] = useMenuMachine({ id: \"sub\" }, normalizeProps);"
     ));
     assert!(code.contains("const subApi = subServiceApi;"));
-    assert!(code.contains(
-        "const [serviceApi2, service] = useMenuMachine({ id: \"plain\" }, normalizeProps);"
-    ));
-    assert_eq!(code.matches("const api = serviceApi2;").count(), 2);
+    assert!(code.contains("const service = useMenuMachine2({ id: \"plain\" }, normalizeProps);"));
+    assert_eq!(code.matches("const api = serviceApi2;").count(), 1);
     assert!(code.contains("subApi.setParent(service);"));
     assert!(code.contains("import { useMenuMachine } from \"zag:hook/menu.js?spec="));
+    assert!(code.contains("import { useMenuMachine as useMenuMachine2, "));
     assert!(!code.contains("useMachine(menu.machine"));
-    assert_eq!(output.hooks.len(), 1);
-    assert_eq!(
-        output.hooks[0]
-            .code
-            .matches("function useMenuMachine(")
-            .count(),
-        1
-    );
+    assert!(!code.contains("api.getTriggerProps()"));
+    assert_eq!(output.hooks.len(), 2);
+    for hook in &output.hooks {
+        assert_eq!(hook.code.matches("function useMenuMachine(").count(), 1);
+    }
     assert!(output.hooks[0].code.contains("}, machineService];"));
+    assert!(!output.hooks[1].code.contains("machineService]"));
 }
 
 #[test]
-fn returns_only_the_api_when_no_service_escapes() {
+fn inlines_the_prop_getters_without_the_service_facade_when_no_service_escapes() {
     let source = NESTED_MENUS_APP
         .split("export function Plain")
         .nth(1)
@@ -272,7 +269,8 @@ fn returns_only_the_api_when_no_service_escapes() {
             .code
             .contains("const service = useMenuMachine({ id: \"plain\" }, normalizeProps);")
     );
-    assert!(output.code.contains("const api = service;"));
+    assert!(output.code.contains("} = service;"));
+    assert!(!output.code.contains("api."));
     assert!(!output.hooks[0].code.contains("machineService]"));
 }
 
@@ -327,17 +325,16 @@ export const Second = () => {
     assert_valid_module(&output.code);
     let code = &output.code;
     assert!(code.starts_with("\"use client\";\n"));
-    assert!(
-        code.contains("import { useTabsMachine as useTabsMachine2 } from \"zag:hook/tabs.js?spec=")
-    );
+    assert!(code.contains("import { useTabsMachine as useTabsMachine2, "));
     assert!(!code.contains("function useTabsMachine2("));
     assert!(code.contains("const service = useTabsMachine2({ id: useId() }, normalizeProps);"));
     assert!(code.contains("const service = useTabsMachine2(undefined, normalizeProps);"));
-    assert!(code.contains("const api = service;"));
+    assert_eq!(code.matches("} = service;").count(), 2);
     assert!(
         code.contains("const popoverService = usePopoverMachine({ id: \"p\" }, normalizeProps);")
     );
-    assert!(code.contains("const tooltipApi = tooltipService;"));
+    assert!(code.contains("} = tooltipService;"));
+    assert!(!code.contains("Api."));
     assert!(code.contains("const createScope = () => \"user\";"));
     assert!(code.contains("return createScope();"));
     assert_eq!(code.matches("useState").count(), 1);
@@ -521,10 +518,11 @@ fn imports_a_shared_hook_module_for_a_raw_tabs_call_site() {
             .starts_with(&format!("{HOOK_MODULE_PREFIX}tabs.js?spec="))
     );
     assert!(output.code.contains(&format!(
-        "import {{ useTabsMachine }} from \"{}\";",
+        "import {{ useTabsMachine, parts, dataAttr, isComposingEvent, contains, getEventTarget, getEventKey, dom, isOpeningInNewTab, isSafari }} from \"{}\";",
         hook.id
     )));
     assert!(!output.code.contains("function useTabsMachine("));
+    assert!(!output.code.contains("api."));
     insta::assert_snapshot!(output.code);
 }
 
@@ -569,12 +567,19 @@ fn shares_one_hook_module_per_machine_version_and_service_exposure() {
     assert_eq!(messages(&ark), [ARK_USE_TABS_ESCAPE]);
     assert_valid_module(&ark.code);
     assert_eq!(ark.hooks.len(), 1);
-    assert_eq!(ark.hooks[0].id, tabs.hooks[0].id);
+    assert_ne!(ark.hooks[0].id, tabs.hooks[0].id);
+    let escaping = run(&TABS_APP.replace(
+        "<div {...api.getRootProps()}>",
+        "<div {...api.getRootProps()} data-api={api}>",
+    ));
+    assert_eq!(escaping.hooks.len(), 1);
+    assert_eq!(escaping.hooks[0].id, ark.hooks[0].id);
+    assert_eq!(escaping.hooks[0].code, ark.hooks[0].code);
 
     let menus = run(NESTED_MENUS_APP);
     assert_eq!(messages(&menus), [NESTED_MENUS_ESCAPE]);
     assert_valid_module(&menus.code);
-    assert_eq!(menus.hooks.len(), 1);
+    assert_eq!(menus.hooks.len(), 2);
     assert!(menus.hooks[0].code.contains("}, machineService];"));
     assert!(menus.code.contains(
         "const [subServiceApi, subService] = useMenuMachine({ id: \"sub\" }, normalizeProps);"
@@ -588,6 +593,7 @@ fn shares_one_hook_module_per_machine_version_and_service_exposure() {
     assert_eq!(plain.hooks.len(), 1);
     assert!(!plain.hooks[0].code.contains("machineService]"));
     assert_ne!(plain.hooks[0].id, menus.hooks[0].id);
+    assert_eq!(plain.hooks[0].id, menus.hooks[1].id);
 }
 
 #[test]
@@ -599,10 +605,16 @@ fn renames_the_shared_hook_import_when_the_module_takes_its_name() {
     let output = run(&source);
     assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
     assert_valid_module(&output.code);
-    assert!(output.code.contains(&format!(
-        "import {{ useTabsMachine as useTabsMachine2 }} from \"{}\";",
-        output.hooks[0].id
-    )));
+    assert!(
+        output
+            .code
+            .contains("import { useTabsMachine as useTabsMachine2, parts, ")
+    );
+    assert!(
+        output
+            .code
+            .contains(&format!("}} from \"{}\";", output.hooks[0].id))
+    );
     assert!(output.code.contains("const service = useTabsMachine2("));
 }
 

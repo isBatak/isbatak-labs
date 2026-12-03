@@ -408,7 +408,7 @@ test("removes handled and shared packages from optimizeDeps", async () => {
   }
 })
 
-test("bundles one shared tabs hook module for a raw and an Ark call site", async () => {
+test("bundles one tabs hook module per variant: inline for a raw call site with a local api, api for an Ark one", async () => {
   const source = `${arkTabsApp}
 import * as tabs from "@zag-js/tabs";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -421,9 +421,10 @@ export function RawTabs() {
 `
   const shared = await run(source, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
   expect(shared.warnings).toEqual([])
-  expect(shared.code.match(/function useTabsMachine(?:\$\d+)?\(/g)).toHaveLength(1)
-  expect(shared.code.match(/useTabsMachine\(\{/g)).toHaveLength(2)
+  expect(shared.code.match(/function useTabsMachine(?:\$\d+)?\(/g)).toHaveLength(2)
+  expect(shared.code.match(/useTabsMachine(?:\$\d+)?\(\{/g)).toHaveLength(2)
   expect(shared.code).not.toContain("tabs.connect")
+  expect(shared.code).not.toContain("api.getRootProps")
   expect(shared.code).not.toContain('from "zag:hook/')
   expect(shared.code).toContain("// \\0zag:hook/tabs.js?spec=")
   expect(shared.code).toContain("// \\0zag:hook/presence.js?spec=")

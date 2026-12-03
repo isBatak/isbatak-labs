@@ -36,6 +36,7 @@ pub enum DiagnosticCode {
     UnresolvedMachine,
     OptedOut,
     ApiEscape,
+    NotInlined,
     Invariant,
 }
 
@@ -48,13 +49,14 @@ impl DiagnosticCode {
             Self::UnresolvedMachine => "unresolved-machine",
             Self::OptedOut => "opted-out",
             Self::ApiEscape => "api-escape",
+            Self::NotInlined => "not-inlined",
             Self::Invariant => "invariant",
         }
     }
 
     pub fn default_severity(self) -> Severity {
         match self {
-            Self::ApiEscape => Severity::Info,
+            Self::ApiEscape | Self::NotInlined => Severity::Info,
             Self::OptedOut => Severity::Warning,
             Self::UnsupportedCoreVersion | Self::UnsupportedConstruct | Self::UnresolvedMachine => {
                 Severity::Error

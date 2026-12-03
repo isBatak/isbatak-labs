@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::path::Path;
 
 use oxc_allocator::Allocator;
@@ -7,19 +8,45 @@ use oxc_semantic::Scoping;
 use oxc_span::{SourceType, Span};
 
 use super::HookModule;
+use super::inline::Renderer;
 use super::sourcemap::{self, Edit};
+use crate::codegen::GeneratedHook;
 use crate::codegen::names::Names;
 use crate::codegen::rewrite::js_string;
-use crate::codegen::{GeneratedHook, HookOptions};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::machine_loader::{LoadedMachine, MachineLoader, ZAG_CORE};
 
 pub const HOOK_MODULE_PREFIX: &str = "zag:hook/";
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum HookVariant {
+    Api,
+    Service,
+    Inline,
+}
+
+impl HookVariant {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Api => "api",
+            Self::Service => "service",
+            Self::Inline => "inline",
+        }
+    }
+}
+
+struct HookImport {
+    id: String,
+    hook: String,
+    local: String,
+    exports: Vec<(String, String)>,
+}
+
 pub struct SharedHooks<'l> {
     loader: &'l MachineLoader,
     names: Names,
-    imports: Vec<String>,
+    inner: HashMap<String, String>,
+    imports: Vec<HookImport>,
     modules: Vec<HookModule>,
 }
 
@@ -35,6 +62,7 @@ impl<'l> SharedHooks<'l> {
         Self {
             loader,
             names,
+            inner: HashMap::new(),
             imports: Vec::new(),
             modules: Vec::new(),
         }
@@ -44,49 +72,79 @@ impl<'l> SharedHooks<'l> {
         &mut self,
         hook: &GeneratedHook,
         loaded: &LoadedMachine,
-        options: HookOptions,
-    ) -> Result<String, Diagnostic> {
+        variant: HookVariant,
+    ) -> Result<(String, usize), Diagnostic> {
         let machine_dir = loaded
             .machine_module
             .path
             .parent()
             .unwrap_or(Path::new("."));
-        let id = hook_module_id(loaded, options);
+        let id = hook_module_id(loaded, variant);
         let (code, map) = hook_module(self.loader, hook, machine_dir, &id)?;
         let local = self.names.fresh(&hook.name);
-        let specifier = if local == hook.name {
-            local.clone()
-        } else {
-            format!("{} as {local}", hook.name)
-        };
-        self.imports
-            .push(format!("import {{ {specifier} }} from {};", js_string(&id)));
+        self.imports.push(HookImport {
+            id: id.clone(),
+            hook: hook.name.clone(),
+            local: local.clone(),
+            exports: Vec::new(),
+        });
         self.modules.push(HookModule {
             id,
             name: hook.name.clone(),
             code,
             map,
         });
-        Ok(local)
+        Ok((local, self.imports.len() - 1))
+    }
+
+    pub fn reserve(&mut self, name: &str) {
+        self.names.reserve(name);
+    }
+
+    pub fn renderer<'r>(
+        &'r mut self,
+        index: usize,
+        locals: &'r mut Vec<(String, String)>,
+        normalize: &'r str,
+    ) -> Renderer<'r> {
+        Renderer {
+            names: &mut self.names,
+            inner: &mut self.inner,
+            locals,
+            modules: &mut self.imports[index].exports,
+            normalize,
+        }
     }
 
     pub fn finish(self) -> (String, Vec<HookModule>) {
-        (self.imports.join("\n"), self.modules)
+        let lines: Vec<String> = self
+            .imports
+            .iter()
+            .map(|import| {
+                let specifiers: Vec<String> = std::iter::once((&import.hook, &import.local))
+                    .chain(import.exports.iter().map(|(name, local)| (name, local)))
+                    .map(|(name, local)| {
+                        if name == local {
+                            local.clone()
+                        } else {
+                            format!("{name} as {local}")
+                        }
+                    })
+                    .collect();
+                format!(
+                    "import {{ {} }} from {};",
+                    specifiers.join(", "),
+                    js_string(&import.id)
+                )
+            })
+            .collect();
+        (lines.join("\n"), self.modules)
     }
 }
 
-pub fn hook_module_id(loaded: &LoadedMachine, options: HookOptions) -> String {
+pub fn hook_module_id(loaded: &LoadedMachine, variant: HookVariant) -> String {
     let name = loaded.package.rsplit('/').next().unwrap_or(&loaded.package);
-    let key = format!(
-        "{}@{}\0{}",
-        loaded.package,
-        loaded.version,
-        if options.expose_service {
-            "service"
-        } else {
-            "api"
-        }
-    );
+    let key = format!("{}@{}\0{}", loaded.package, loaded.version, variant.key());
     format!("{HOOK_MODULE_PREFIX}{name}.js?spec={:016x}", fnv1a(&key))
 }
 
@@ -127,6 +185,7 @@ fn hook_module(
                         if function.id.as_ref().is_some_and(|id| id.name == hook.name.as_str())
                 );
             }
+            Statement::ExportNamedDeclaration(export) if export.export_kind.is_value() => {}
             Statement::ExportNamedDeclaration(_)
             | Statement::ExportDefaultDeclaration(_)
             | Statement::ExportAllDeclaration(_) => {

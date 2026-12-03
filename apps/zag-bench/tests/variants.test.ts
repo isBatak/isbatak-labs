@@ -27,17 +27,17 @@ const buildVariant = async (variant: Variant) => {
 }
 
 const sharedHooks = {
-  Tabs: 1,
-  Popover: 1,
-  Tooltip: 1,
-  Accordion: 1,
-  Checkbox: 1,
-  Switch: 1,
-  ToggleGroup: 1,
+  Tabs: 2,
+  Popover: 2,
+  Tooltip: 2,
+  Accordion: 2,
+  Checkbox: 2,
+  Switch: 2,
+  ToggleGroup: 2,
   Menu: 2,
-  Select: 1,
+  Select: 2,
   Combobox: 1,
-  Dialog: 1,
+  Dialog: 2,
 }
 
 const memoisedHooks = (code: string) =>
@@ -56,10 +56,15 @@ test.each(variants)("builds the %s variant with the matching compilers", async (
       : [],
   )
   expect(code).toContain(`dataset.variant = ${JSON.stringify(variant)}`)
-  for (const [machine, count] of Object.entries(sharedHooks)) {
-    const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []
-    expect(hooks.length, `shared use${machine}Machine modules`).toBe(zag ? count : 0)
-  }
+  const hookCounts = Object.fromEntries(
+    Object.keys(sharedHooks).map((machine) => [
+      machine,
+      (code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []).length,
+    ]),
+  )
+  expect(hookCounts, "shared hook modules per machine").toEqual(
+    Object.fromEntries(Object.entries(sharedHooks).map(([machine, count]) => [machine, zag ? count : 0])),
+  )
   const generated = code.match(/function use\w+Machine(?:\$\d+)?\(/g) ?? []
   const memoised = zag && reactCompiler ? generated.length : 0
   expect(memoisedHooks(code), "generated hooks React Compiler memoised").toHaveLength(memoised)
