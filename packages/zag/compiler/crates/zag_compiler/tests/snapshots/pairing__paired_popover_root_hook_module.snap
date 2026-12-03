@@ -1,0 +1,22 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: normalize_paths(&popover_root.code)
+---
+"use client";
+import { splitPresenceProps } from "<node_modules>/@ark-ui/react/dist/components/presence/split-presence-props.js";
+import { usePresence } from "<node_modules>/@ark-ui/react/dist/components/presence/use-presence.js";
+import { PresenceProvider } from "<node_modules>/@ark-ui/react/dist/components/presence/use-presence-context.js";
+import { PopoverProvider } from "<node_modules>/@ark-ui/react/dist/components/popover/use-popover-context.js";
+import { usePopover } from "<node_modules>/@ark-ui/react/dist/components/popover/use-popover.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { jsx } from "react/jsx-runtime";
+//#region src/components/popover/popover-root.tsx
+var usePopoverRoot = (props) => {
+	"use no memo";
+	const [presenceProps, { children, ...localProps }] = splitPresenceProps(props);
+	const popover = usePopover(localProps);
+	const presence = usePresence(mergeProps({ present: popover.open }, presenceProps));
+	return [popover, presence, { value: popover }, { value: presence }];
+};
+//#endregion
+export { usePopoverRoot };

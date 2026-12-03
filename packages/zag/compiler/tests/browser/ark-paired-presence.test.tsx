@@ -21,13 +21,13 @@ const press = (key: string): Step => ({ name: key, run: () => userEvent.keyboard
 describe("ark parts that read presence or omit props, paired with their Root", () => {
   test("the compiled variant inlines the triggers, positioner and indicators", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
-      "zag:hook/CheckboxRoot.js",
-      "zag:hook/PopoverRoot.js",
       "zag:hook/checkbox.js",
       "zag:hook/popover.js",
       "zag:hook/presence.js",
       "zag:hook/splitPartProps.js",
       "zag:hook/unmountedProps.js",
+      "zag:hook/useCheckboxRoot.js",
+      "zag:hook/usePopoverRoot.js",
     ])
   })
 

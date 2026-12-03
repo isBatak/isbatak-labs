@@ -7,35 +7,46 @@ import { Popover } from "@ark-ui/react/popover";
 import { Switch } from "@ark-ui/react/switch";
 import { ToggleGroup } from "@ark-ui/react/toggle-group";
 import { Tooltip } from "@ark-ui/react/tooltip";
-import { CheckboxRoot } from "zag:hook/CheckboxRoot.js?spec=0cbda0caf26596f9";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { useCheckboxRoot } from "zag:hook/useCheckboxRoot.js?spec=9f59afb10c5ce364";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
-import { SwitchRoot } from "zag:hook/SwitchRoot.js?spec=0c460ea8d794945c";
-import { ToggleGroupRoot } from "zag:hook/ToggleGroupRoot.js?spec=a1255efc9c85c1a3";
-import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
-import { PopoverRoot } from "zag:hook/PopoverRoot.js?spec=f08bef67ab7fff9d";
+import { useSwitchRoot } from "zag:hook/useSwitchRoot.js?spec=4fc82e19ad8fb09d";
+import { useToggleGroupRoot } from "zag:hook/useToggleGroupRoot.js?spec=17cb4a5332ae4a60";
+import { useTooltipRoot } from "zag:hook/useTooltipRoot.js?spec=861708f0eb39bc8c";
+import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=483efb81e4d481da";
 
 
 export function App({ open }: { open: boolean }) {
+  const [checkboxApi, , , checkboxRootProps] = useCheckboxRoot({});
+  const [switchApi, , , switchRootProps] = useSwitchRoot({});
+  const [toggleGroupApi, , , toggleGroupRootProps] = useToggleGroupRoot({});
+  const [tooltipApi] = useTooltipRoot({});
+  const [popoverApi] = usePopoverRoot({});
   return (
     <>
-      <CheckboxRoot zag$render={(checkboxApi) => <>
+      <ark.label {...checkboxRootProps}>
         <ark.span {...mergeProps(checkboxApi.getLabelProps(), {})}>Label</ark.span>
         <ark.div {...mergeProps(checkboxApi.getControlProps(), {})}>
           <ark.div {...mergeProps(checkboxApi.getIndicatorProps(), {})} hidden={!((void 0) ? checkboxApi.indeterminate : checkboxApi.checked)}>x</ark.div>
         </ark.div>
-      </>} />
-      <SwitchRoot zag$render={(switchApi) => <>
+      </ark.label>
+      <ark.label {...switchRootProps}>
         <ark.span {...mergeProps(switchApi.getControlProps(), {})}>
           <ark.span {...mergeProps(switchApi.getThumbProps(), {})} />
         </ark.span>
         {open && <ark.span {...mergeProps(switchApi.getLabelProps(), {})}>On</ark.span>}
-      </>} />
-      <ToggleGroupRoot zag$render={(toggleGroupApi) => (open ? <ark.button {...mergeProps(toggleGroupApi.getItemProps({ value: "a" }), {})} state={toggleGroupApi.getItemState({ value: "a" })}>A</ark.button> : null)} />
-      <TooltipRoot zag$render={(tooltipApi) => (<ark.button {...mergeProps(tooltipApi.getTriggerProps({}), {})} state={tooltipApi.getTriggerState({})}>Hover</ark.button>)} />
-      <PopoverRoot zag$render={(popoverApi) => (<ark.div {...mergeProps(popoverApi.getAnchorProps(), {})}>
+      </ark.label>
+      <ark.div {...toggleGroupRootProps}>
+        {open ? <ark.button {...mergeProps(toggleGroupApi.getItemProps({ value: "a" }), {})} state={toggleGroupApi.getItemState({ value: "a" })}>A</ark.button> : null}
+      </ark.div>
+      <>
+        <ark.button {...mergeProps(tooltipApi.getTriggerProps({}), {})} state={tooltipApi.getTriggerState({})}>Hover</ark.button>
+      </>
+      <>
+        <ark.div {...mergeProps(popoverApi.getAnchorProps(), {})}>
           <ark.div {...mergeProps(popoverApi.getIndicatorProps(), {})} />
-        </ark.div>)} />
+        </ark.div>
+      </>
     </>
   );
 }

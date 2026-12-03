@@ -766,8 +766,19 @@ shared module's key.
 - [x] Inline the paired Parts with logic beyond the plain shape: `usePresenceContext` in PopoverTrigger and the
       positioners (the presence api lives in the Root, so the Root has to hand it to the user module along with the
       machine api), `hidden` in CheckboxIndicator and its `indeterminate` prop
-- [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
-      props drive specialisation, and no provider when no unpaired Part or other component reads the context
+- [x] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
+      props drive specialisation, and no provider when no unpaired Part or other component reads the context. Split: the
+      inline hook and provider removal are done; literal-prop specialisation and Roots that cannot be hoisted are below.
+      See the progress notes (iteration 75)
+- [ ] Paired Root literal props drive specialisation: a hooked Root's literal props (`orientation="vertical"`,
+      `activationMode="manual"`, `loopFocus`) reach the shared machine hook's specialisation key, the way raw Zag call
+      sites do, instead of going through Ark's unspecialised `useTabs`. Needs a per-key copy of Ark's `use<X>.js` (or
+      the root hook building `machineProps` itself) with Ark's parity rules kept (`useId`, locale `dir`, environment
+      `getRootNode`)
+- [ ] Paired Roots that cannot be hoisted into a hook today keep the Root copy with `zag$render`: Roots under a non-host
+      element (a provider such as `LocaleProvider` or `Checkbox.Group`, or another Root), inside `&&`/`?:`, inside
+      callbacks such as `.map`, after an early return, or in an arrow with an expression body. Decide per case whether a
+      safe hook form exists (e.g. an arrow expression body can become a block body)
 - [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
       barrels. Split: ark-caliper is done through ark-kit's `zag$paired` components; user barrels below. See the
       progress notes (iteration 70)

@@ -6,40 +6,55 @@ import { Checkbox } from "@ark-ui/react/checkbox";
 import { Menu } from "@ark-ui/react/menu";
 import { Popover } from "@ark-ui/react/popover";
 import { Tooltip } from "@ark-ui/react/tooltip";
-import { CheckboxRoot } from "zag:hook/CheckboxRoot.js?spec=0cbda0caf26596f9";
 import { CheckboxIndicator } from "zag:hook/CheckboxIndicator.js?spec=123dc612557764d2";
+import { CheckboxProvider } from "<node_modules>/@ark-ui/react/dist/components/checkbox/use-checkbox-context.js";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { useCheckboxRoot } from "zag:hook/useCheckboxRoot.js?spec=9f59afb10c5ce364";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
-import { PopoverRoot } from "zag:hook/PopoverRoot.js?spec=f08bef67ab7fff9d";
+import { PopoverProvider } from "<node_modules>/@ark-ui/react/dist/components/popover/use-popover-context.js";
+import { PresenceProvider } from "<node_modules>/@ark-ui/react/dist/components/presence/use-presence-context.js";
+import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=483efb81e4d481da";
 import { unmountedProps } from "zag:hook/unmountedProps.js?spec=68773e32e11c90f0";
 import { splitPartProps } from "zag:hook/splitPartProps.js?spec=675a8b9cb7ce8c16";
-import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
+import { TooltipProvider } from "<node_modules>/@ark-ui/react/dist/components/tooltip/use-tooltip-context.js";
+import { useTooltipRoot } from "zag:hook/useTooltipRoot.js?spec=861708f0eb39bc8c";
 import { PopoverTrigger } from "zag:hook/PopoverTrigger.js?spec=9de4f018d01fc7bb";
+import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
 
 
 export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: string }) {
+  const [checkboxApi, , , checkboxRootProps] = useCheckboxRoot({});
+  const [popoverApi, popoverPresence] = usePopoverRoot({});
+  const [tooltipApi, tooltipPresence] = useTooltipRoot({});
+  const [popoverApi2, popoverPresence2] = usePopoverRoot({});
   return (
     <>
-      <CheckboxRoot zag$render={(checkboxApi) => (<ark.div {...mergeProps(checkboxApi.getControlProps(), {})}>
+      <CheckboxProvider value={checkboxApi}><ark.label {...checkboxRootProps}>
+        <ark.div {...mergeProps(checkboxApi.getControlProps(), {})}>
           <ark.div {...mergeProps(checkboxApi.getIndicatorProps(), {})} hidden={!((void 0) ? checkboxApi.indeterminate : checkboxApi.checked)}>x</ark.div>
           <ark.div {...mergeProps(checkboxApi.getIndicatorProps(), { hidden: false })} hidden={!(true ? checkboxApi.indeterminate : checkboxApi.checked)}>-</ark.div>
           <ark.div {...mergeProps(checkboxApi.getIndicatorProps(), {})} hidden={!(mixed ? checkboxApi.indeterminate : checkboxApi.checked)}>?</ark.div>
           <CheckboxIndicator zag$api={checkboxApi} indeterminate={mixed || open}>!</CheckboxIndicator>
-        </ark.div>)} />
-      <PopoverRoot zag$render={(popoverApi, popoverPresence) => <>
+        </ark.div>
+      </ark.label></CheckboxProvider>
+      <PopoverProvider value={popoverApi}><PresenceProvider value={popoverPresence}>
         <ark.button {...mergeProps(unmountedProps(popoverApi.getTriggerProps({}), popoverPresence, ["aria-controls"]), { className: "trigger" })} state={popoverApi.getTriggerState({})}>Open</ark.button>
         <ark.button {...splitPartProps(popoverApi, "getTriggerProps", "getTriggerState", ["value"], { value: id }, popoverPresence, ["aria-controls"])}>Dynamic</ark.button>
         {popoverPresence.unmounted ? null : <ark.div {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()}>
           <Popover.Content>Body</Popover.Content>
         </ark.div>}
         {open && (popoverPresence.unmounted ? null : <ark.div key="second" {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()} />)}
-      </>} />
-      <TooltipRoot zag$render={(tooltipApi, tooltipPresence) => ((tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>
+      </PresenceProvider></PopoverProvider>
+      <TooltipProvider value={tooltipApi}><PresenceProvider value={tooltipPresence}>
+        {tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>
           <Tooltip.Content>Tip</Tooltip.Content>
-        </ark.div>))} />
-      <PopoverRoot zag$render={(popoverApi2) => (<TooltipRoot zag$render={(tooltipApi2) => (<ark.button {...mergeProps(tooltipApi2.getTriggerProps({}), { asChild: true })} state={tooltipApi2.getTriggerState({})}>
+        </ark.div>}
+      </PresenceProvider></TooltipProvider>
+      <PopoverProvider value={popoverApi2}><PresenceProvider value={popoverPresence2}>
+        <TooltipRoot zag$render={(tooltipApi2) => (<ark.button {...mergeProps(tooltipApi2.getTriggerProps({}), { asChild: true })} state={tooltipApi2.getTriggerState({})}>
             <PopoverTrigger zag$api={popoverApi2}>Nested</PopoverTrigger>
-          </ark.button>)} />)} />
+          </ark.button>)} />
+      </PresenceProvider></PopoverProvider>
       <Menu.Root>
         <Menu.Trigger>Menu</Menu.Trigger>
         <Menu.Positioner>

@@ -3,23 +3,29 @@ source: crates/zag_compiler/tests/pairing.rs
 expression: normalize_paths(&output.code)
 ---
 import { Tabs, TabsRoot, TabList, TabTrigger } from "./ui";
-import { TabsRoot as TabsRoot2 } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabsProvider } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs-context.js";
+import { RenderStrategyPropsProvider } from "<node_modules>/@ark-ui/react/dist/utils/render-strategy.js";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=72e1f527653258c9";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
 
 export function App() {
+  const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ defaultValue: "a" });
+  const [tabsApi2, , , , tabsRootProps2] = useTabsRoot({ defaultValue: "b" });
   return (
     <>
-      <TabsRoot2 defaultValue="a" zag$render={(tabsApi) => <>
+      <TabsProvider value={tabsApi}><RenderStrategyPropsProvider {...renderStrategyProps}><ark.div {...tabsRootProps}>
         <ark.div {...mergeProps(tabsApi.getListProps(), {})}>
           <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "a" }), {})} state={tabsApi.getTriggerState({ value: "a" })}>A</ark.button>
         </ark.div>
         <Tabs.Content value="a">A content</Tabs.Content>
-      </>} />
-      <TabsRoot2 defaultValue="b" zag$render={(tabsApi2) => (<ark.div {...mergeProps(tabsApi2.getListProps(), {})}>
+      </ark.div></RenderStrategyPropsProvider></TabsProvider>
+      <ark.div {...tabsRootProps2}>
+        <ark.div {...mergeProps(tabsApi2.getListProps(), {})}>
           <ark.button {...mergeProps(tabsApi2.getTriggerProps({ value: "b" }), {})} state={tabsApi2.getTriggerState({ value: "b" })}>B</ark.button>
-        </ark.div>)} />
+        </ark.div>
+      </ark.div>
     </>
   );
 }

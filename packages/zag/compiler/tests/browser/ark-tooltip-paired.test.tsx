@@ -13,9 +13,9 @@ useFakeTimeouts()
 describe("ark tooltip with its positioner paired to the Root", () => {
   test("the compiled variant inlines the trigger and the positioner", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
-      "zag:hook/TooltipRoot.js",
       "zag:hook/presence.js",
       "zag:hook/tooltip.js",
+      "zag:hook/useTooltipRoot.js",
     ])
   })
 

@@ -2828,3 +2828,55 @@
 - Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (569), zag-bench build/typecheck/vitest,
   oxlint/oxfmt (they ignore the touched test and manifest files), root `pnpm test` 56/56 on the first run.
 - Next item: the paired Root as the specialised inline state hook.
+
+## Iteration 75: paired Root as the inline state hook (done, split: specialisation and non-hoistable Roots below)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: still blocked (iteration 38, retried in the M3 comparison).
+- transform/pairing.rs: a paired Ark Root that can be hoisted no longer gets a `zag$render` copy. The Root's file is
+  turned into a hook module `zag:hook/use<Local>.js?spec=fnv("<pkg>@<ver>\0hook\0<Local>")` by `root_hook()`:
+  forwardRef unwrapped (both edits delete around the arrow), "use no memo", imports resolved to absolute paths, the
+  binding renamed to `use<Local>` through semantic (declaration + every reference, so `displayName` and the export
+  follow; an `export { X as useX }` alias does NOT work because Rollup resolves it back to `X`, and the bundled code
+  then calls a non-hook name), and the final `return jsx(...)` replaced by
+  `return [api, presence | void 0, {level0 props}, {level1 props}, ...]` where each level is one jsx() call in the
+  Root's provider chain with its `children` property dropped (e.g. tabs: `[tabs, void 0, { value: tabs },
+  { value: renderStrategyProps }, { ...mergedProps, ref }]`). The first level must be `<Name>Provider` with a single
+  `value` identifier (the api). Levels whose callee is an imported `*Provider` with only `value` are providers.
+- The user module calls it right before the component's return:
+  `const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ ...Root attributes in source order });`
+  and the Root's opening/closing elements become the level chain: `<TabsProvider value={tabsApi}>` (api and presence
+  values are written directly, other levels spread their returned object), `<ark.div {...tabsRootProps} ref={...}>`.
+  `key` goes on the first rendered element; a user `ref` goes after the element level's spread when the Root is a
+  forwardRef (its props never carry ref), otherwise it stays in the props object. Popover/Tooltip Roots have no
+  element level, so with providers dropped they become `<>...</>`.
+- Providers are dropped when nothing in the Root's subtree can read context (`reads_context`): every non-host JSX
+  element inside the Root's span is an inlined Part, there is no JSX spread child, and every JSX child expression is
+  inert (literals, templates, unary/binary, JSX, `undefined`, `?:`/`&&`/`||`/`??` over inert values; an identifier
+  such as `{label}` or `{children}` keeps providers since it may be a component). Unpaired Parts (Content, presence
+  gates), Part copies and user components all keep them. A keyed Root with no element level keeps its providers so
+  the key has an element.
+- Hoisting rule (`hoist`): the Root's ancestors up to a `return` must be host elements, fragments or parentheses only;
+  that return must be a direct statement of a component or hook function (named `Capitalised`/`useX`, an arrow or
+  function assigned to such a const, or the argument of `forwardRef`/`memo`), and that function must have no other
+  return. Non-host ancestors matter: the hook would otherwise run above providers in the same JSX (LocaleProvider
+  broke RTL in ark-tabs, Checkbox.Group broke ark-checkbox-group; both found by the differential tests). Also no
+  edit from another pass may touch the Root's opening/closing element, no tagged element may sit inside its opening
+  element, and no string attribute may contain `&` (JSX entities). Anything else keeps the iteration 66 copy, which
+  is still the code path for those Roots (ark-tabs, ark-tabs-barrel and ark-checkbox-group fixtures use it).
+- Hook-mode Roots share the copy-mode Part handling; `root_presence` comes from the RootHook (resolved
+  PresenceProvider path) instead of the copy. `presence_name` now strips trailing digits (`popoverApi2` →
+  `popoverPresence2`).
+- Tests: Rust `hoists_paired_roots_into_hooks_only_on_the_unconditional_return` (spread/key/ref/boolean attributes,
+  `{label}` keeping providers, keyed popover keeping providers, and fallbacks for LocaleProvider ancestor, early
+  return, `&&`, arrow expression body, `.map` callback, non-component function, `&amp;`; snapshot), new
+  `paired_popover_root_hook_module` snapshot, updated hook lists/snapshots. Vite tests assert the `useTabsRoot(`
+  destructuring and `jsxDEV(TabsProvider`; the RC test's paired region is now `useTabsRoot` ("use no memo", no
+  memo cache). New browser differential test ark-paired-hooks.test.tsx: tabs (controlled from user state, forwarded
+  ref, vertical), checkbox, switch, toggle group and a popover trigger, all with providers dropped, plus the hook
+  module list.
+- zag-bench: build (4 variants), typecheck and vitest (79) pass; mount render counts stay within the upper bounds and
+  interaction counts below the runtime's.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (573), zag-bench build/typecheck/vitest,
+  oxlint/oxfmt, root `pnpm test` 56/56 on the first run.
+- Next items: literal-prop specialisation through hooked Roots (the root hook still calls Ark's own `use<X>`, whose
+  `...props` spread keeps the shared hook unspecialised), then Roots that cannot be hoisted.

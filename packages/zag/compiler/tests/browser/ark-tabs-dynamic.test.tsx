@@ -18,10 +18,10 @@ const press = (key: string): Step => ({ name: key, run: () => userEvent.keyboard
 describe("ark tabs with non-literal trigger arguments", () => {
   test("the compiled variant inlines the triggers through splitPartProps", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
-      "zag:hook/TabsRoot.js",
       "zag:hook/presence.js",
       "zag:hook/splitPartProps.js",
       "zag:hook/tabs.js",
+      "zag:hook/useTabsRoot.js",
     ])
   })
 

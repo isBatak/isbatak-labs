@@ -94,14 +94,16 @@ fn pairs_ark_tabs_root_with_its_parts_in_one_tree() {
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(output.changed());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    assert_eq!(hook_names(&output), ["useTabsRoot"]);
     let [root] = output.hooks.as_slice() else {
         panic!("one hook module");
     };
     assert!(root.id.starts_with(HOOK_MODULE_PREFIX));
     assert_parses(&root.code);
     assert!(root.code.contains("\"use no memo\""));
-    assert!(root.code.contains("zag$render"));
+    assert!(root.code.contains("export { useTabsRoot };"));
+    assert!(!root.code.contains("forwardRef(("));
+    assert!(!output.code.contains("zag$render"));
     assert!(!output.code.contains("zag$api"));
     assert!(output.code.contains(
         "<ark.button {...mergeProps(tabsApi.getTriggerProps({ value: \"b\", disabled: true }), {})} state={tabsApi.getTriggerState({ value: \"b\", disabled: true })}>B</ark.button>"
@@ -134,7 +136,8 @@ export function App() {
 "#);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    assert_eq!(hook_names(&output), ["useTabsRoot"]);
+    assert!(output.code.contains("<TabsProvider value={tabsApi}>"));
     assert!(output.code.contains("<Tabs.List>"));
     assert!(output.code.contains("<Tabs.Trigger value=\"a\">"));
     insta::assert_snapshot!(normalize_paths(&output.code));
@@ -273,11 +276,11 @@ export function App({ open }: { open: boolean }) {
     assert_eq!(
         hook_names(&output),
         [
-            "CheckboxRoot",
-            "PopoverRoot",
-            "SwitchRoot",
-            "ToggleGroupRoot",
-            "TooltipRoot",
+            "useCheckboxRoot",
+            "usePopoverRoot",
+            "useSwitchRoot",
+            "useToggleGroupRoot",
+            "useTooltipRoot",
         ]
     );
     insta::assert_snapshot!(normalize_paths(&output.code));
@@ -377,7 +380,7 @@ fn pairs_ark_parts_imported_through_user_barrels() {
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(output.changed());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    assert_eq!(hook_names(&output), ["useTabsRoot"]);
     let direct = run(&BARREL_TABS.replace("\"./ui\"", "\"@ark-ui/react/tabs\""));
     assert_eq!(
         output.code.replace("\"./ui\"", "\"@ark-ui/react/tabs\""),
@@ -525,7 +528,7 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
     assert_parses(&output.code);
     assert_eq!(
         hook_names(&output),
-        ["TabTrigger", "TabsRoot", "TooltipRoot", "splitPartProps"]
+        ["TabTrigger", "TooltipRoot", "splitPartProps", "useTabsRoot"]
     );
     let split = output
         .hooks
@@ -623,7 +626,10 @@ export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: st
     assert!(
         code.contains("<CheckboxIndicator zag$api={checkboxApi} indeterminate={mixed || open}>")
     );
-    assert!(code.contains("<PopoverRoot zag$render={(popoverApi, popoverPresence) => <>"));
+    assert!(code.contains("const [popoverApi, popoverPresence] = usePopoverRoot({});"));
+    assert!(code.contains(
+        "<PopoverProvider value={popoverApi}><PresenceProvider value={popoverPresence}>"
+    ));
     assert!(code.contains(
         "<ark.button {...mergeProps(unmountedProps(popoverApi.getTriggerProps({}), popoverPresence, [\"aria-controls\"]), { className: \"trigger\" })} state={popoverApi.getTriggerState({})}>Open</ark.button>"
     ));
@@ -637,7 +643,7 @@ export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: st
         "{open && (popoverPresence.unmounted ? null : <ark.div key=\"second\" {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()} />)}"
     ));
     assert!(code.contains(
-        "<TooltipRoot zag$render={(tooltipApi, tooltipPresence) => ((tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>"
+        "<TooltipProvider value={tooltipApi}><PresenceProvider value={tooltipPresence}>\n        {tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>"
     ));
     assert!(code.contains("<PopoverTrigger zag$api={popoverApi2}>Nested</PopoverTrigger>"));
     let unmounted = output
@@ -649,12 +655,124 @@ export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: st
     let popover_root = output
         .hooks
         .iter()
-        .find(|hook| hook.name == "PopoverRoot")
+        .find(|hook| hook.name == "usePopoverRoot")
         .unwrap();
     assert!(
         popover_root
             .code
-            .contains("const zag$children = zag$render(popover, presence);")
+            .contains("return [popover, presence, { value: popover }, { value: presence }];")
     );
+    insta::assert_snapshot!(
+        "paired_popover_root_hook_module",
+        normalize_paths(&popover_root.code)
+    );
+    insta::assert_snapshot!(code);
+}
+
+#[test]
+fn hoists_paired_roots_into_hooks_only_on_the_unconditional_return() {
+    let output = run(r#"import { useRef } from "react";
+import { Tabs } from "@ark-ui/react/tabs";
+import { Popover } from "@ark-ui/react/popover";
+import { LocaleProvider } from "@ark-ui/react/locale";
+
+export function Hoisted({ rest, label }: { rest: object; label: string }) {
+  const root = useRef(null);
+  return (
+    <div>
+      <Tabs.Root key="k" ref={root} {...rest} defaultValue="a" className="tabs" data-x="1" loopFocus>
+        <Tabs.List>{label}</Tabs.List>
+      </Tabs.Root>
+      <Popover.Root key="p">
+        <Popover.Trigger>Open {1 + 1} {label ? "x" : `y`}</Popover.Trigger>
+      </Popover.Root>
+    </div>
+  );
+}
+
+export function UnderProvider() {
+  return (
+    <LocaleProvider locale="ar-SA">
+      <Tabs.Root defaultValue="a">
+        <Tabs.List />
+      </Tabs.Root>
+    </LocaleProvider>
+  );
+}
+
+export function Early({ hidden }: { hidden: boolean }) {
+  if (hidden) return null;
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List />
+    </Tabs.Root>
+  );
+}
+
+export function Conditional({ open }: { open: boolean }) {
+  return (
+    <div>
+      {open && (
+        <Tabs.Root defaultValue="a">
+          <Tabs.List />
+        </Tabs.Root>
+      )}
+    </div>
+  );
+}
+
+export const Arrow = () => (
+  <Tabs.Root defaultValue="a">
+    <Tabs.List />
+  </Tabs.Root>
+);
+
+export function Mapped({ items }: { items: string[] }) {
+  return items.map((item) => {
+    return (
+      <Tabs.Root key={item} defaultValue={item}>
+        <Tabs.List />
+      </Tabs.Root>
+    );
+  });
+}
+
+function render() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List />
+    </Tabs.Root>
+  );
+}
+
+export function useTabsElement() {
+  return render();
+}
+
+export const Inner = () => {
+  return (
+    <Tabs.Root defaultValue="a" title="a &amp; b">
+      <Tabs.List />
+    </Tabs.Root>
+  );
+};
+"#);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    let code = normalize_paths(&output.code);
+    assert!(code.contains(
+        "  const root = useRef(null);\n  const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ ...rest, defaultValue: \"a\", className: \"tabs\", \"data-x\": \"1\", loopFocus: true });\n  const [popoverApi, popoverPresence] = usePopoverRoot({});\n  return ("
+    ));
+    assert!(code.contains(
+        "<TabsProvider key=\"k\" value={tabsApi}><RenderStrategyPropsProvider {...renderStrategyProps}><ark.div {...tabsRootProps} ref={root}>"
+    ));
+    assert!(code.contains(
+        "<PopoverProvider key=\"p\" value={popoverApi}><PresenceProvider value={popoverPresence}>"
+    ));
+    assert_eq!(code.matches("useTabsRoot(").count(), 1);
+    assert_eq!(code.matches("<TabsRoot ").count(), 7);
+    for hook in &output.hooks {
+        assert_parses(&hook.code);
+    }
     insta::assert_snapshot!(code);
 }
