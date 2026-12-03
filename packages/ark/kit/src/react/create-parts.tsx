@@ -65,28 +65,42 @@ export function createParts<M extends Primitive, D extends TagsConfig<ApiOf<M>, 
     return api
   }
 
-  function Root(props: AnyRecord) {
-    const [own, local] = split(props, source.props)
-    const api = useApi(own)
+  function renderRoot(api: AnyRecord, own: AnyRecord, local: AnyRecord) {
     return (
       <ApiContext.Provider value={api}>
         {rootTag ? renderPart(api, "root", rootTag, own, local) : local.children}
       </ApiContext.Provider>
     )
   }
+
+  function Root(props: AnyRecord) {
+    const [own, local] = split(props, source.props)
+    return renderRoot(useApi(own), own, local)
+  }
   Root.displayName = `${name}Root`
+
+  function PairedRoot({ zag$render, ...props }: AnyRecord) {
+    const [own, local] = split(props, source.props)
+    const api = useApi(own)
+    return renderRoot(api, own, { ...local, children: zag$render(api) })
+  }
+  PairedRoot.displayName = `${name}Root`
+  Root.zag$paired = PairedRoot
 
   const parts: AnyRecord = { Root }
   for (const [part, def] of Object.entries(definitions)) {
     if (part === "root") continue
     const { tag, props: keys, resolve, children } = typeof def === "object" && "tag" in def ? def : { tag: def }
-    const Part = (props: AnyRecord) => {
-      const api = useScopeApi(capitalize(part))
+    const render = (api: AnyRecord, props: AnyRecord) => {
       const [own, local] = split(props, keys)
       const resolved = resolve ? resolve(own, api) : own
       return renderPart(api, part, tag, resolved, local, children?.(api, resolved))
     }
+    const Part = (props: AnyRecord) => render(useScopeApi(capitalize(part)), props)
     Part.displayName = name + capitalize(part)
+    const PairedPart = ({ zag$api, ...props }: AnyRecord) => render(zag$api, props)
+    PairedPart.displayName = Part.displayName
+    Part.zag$paired = PairedPart
     parts[capitalize(part)] = Part
   }
   return parts as Parts<M, D>

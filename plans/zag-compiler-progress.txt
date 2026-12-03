@@ -2618,3 +2618,43 @@
   or "zag-rc mount at most runtime + the paired-Root amount", or interaction counts only for paired fixtures.
 - Next unblocked item: Root/Part pairing for `@isbatak/ark-caliper` and Ark parts imported through user barrels
   (it keeps today's copy-module approach for Ark; for ark-kit createParts see iteration 65's notes).
+
+## Iteration 70: Root/Part pairing for `@isbatak/ark-caliper` (done, split: user barrels below)
+
+- The copy-module approach from iteration 66 cannot cover ark-kit: `CaliperRoot = parts.Root` where `parts =
+  createParts(primitive, tags)` builds every component at runtime, so there is no Root/Part file to copy and patch.
+  Instead ark-kit gained a seam next to `useCompiledMachine` (iteration 22): `createParts` sets a static `zag$paired`
+  on Root and on every Part.
+  - `Root.zag$paired` = `({ zag$render, ...props })`: same split and `useApi(own)` as Root, then renders the Root
+    with `children: zag$render(api)`, still inside `ApiContext.Provider` (unpaired parts and parts in other
+    components keep reading context against the same api). Works with and without a `root` tag.
+  - `Part.zag$paired` = `({ zag$api, ...props })`: the Part's render body (split, `resolve`, `children` config,
+    renderPart) against `zag$api` instead of `useScopeApi`. Root/Part and their paired forms share `renderRoot`/
+    `render`, so they cannot drift. Not in the `Parts` type: only compiler output uses it.
+  - ark-kit test: the paired Root + a paired Canvas + an unpaired Frame render the same markup as the plain tree.
+- Compiler (transform/pairing.rs): `copy()` now first checks `ark_kit_part(path, local)` on the part's resolved file
+  (the file ExportMap walks `@isbatak/ark-caliper/react` → src/react/index.ts → namespace.ts → caliper.tsx, which
+  works since the loader parses TS/TSX): the file's `const <local> = <parts>.<Name>` with `const <parts> =
+  createParts(...)` and `createParts` imported (value) from `@isbatak/ark-kit/react`. Then there is no module to emit;
+  the tag becomes `<written name>.zag$paired` (opening and closing), e.g. `<Caliper.Root.zag$paired id="caliper"
+  zag$render={(caliperApi) => <>...</>} />` and `<Caliper.Frame.zag$paired zag$api={caliperApi} magnify={2}>`. The
+  result is cached in the same `copies` map under `"<path>\0<local>"`. Everything else (nearest-root walk,
+  knownIncompatible parts such as Callout/IconGrid staying on context while their children pair, escape rule,
+  opt-out) is shared with Ark. A caliper Root never escapes (the context hook is internal, see iteration 65).
+- Tests: Rust `pairs_ark_kit_caliper_parts_through_their_paired_components` (namespace and flat imports, Callout on
+  context with a paired CalloutLabel inside, a part in another component and one outside Root left alone, snapshot)
+  and `leaves_ark_kit_parts_alone_without_a_paired_root`. tests/vite.test.ts: the ark-caliper build contains
+  `jsxDEV(CaliperRoot.zag$paired, { zag$render: (caliperApi) =>` (Vite resolves `Caliper.X` to the flat binding).
+  The existing browser differential tests (ark-caliper.tsx, ark-caliper-controlled.tsx) now run against paired
+  output: the fixture has 27 `.zag$paired` tags after the transform. zag-bench has no caliper fixture, so its
+  render counts are unaffected.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (553), ark-kit vitest (11) and
+  typecheck, ark-caliper typecheck, zag-bench build (4 variants), oxlint/oxfmt, root `pnpm test --force` (56/56).
+  The first root `pnpm test` run reported @isbatak/zag-compiler#test failed; it passed in isolation and in a forced
+  full rerun, and the failing test was not captured, so treat it as a possible flake under load.
+- Next item (new, split from this one): pairing for parts imported through user barrels. Needs (1) the transform gate
+  and the unplugin `code` filter to admit files that import a local module re-exporting a handled one (resolving
+  every relative import costs time; consider checking only files with capitalised JSX member tags, or letting the
+  ExportMap answer "does this local specifier lead to a handled module"), and (2) `Pairing::imports` to keep
+  non-handled value imports whose `manifests.resolve` succeeds through `exports` (iteration 64 already resolves
+  barrel re-exports of `Accordion` through the default manifest provider).

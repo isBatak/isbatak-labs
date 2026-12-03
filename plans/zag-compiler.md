@@ -757,8 +757,12 @@ shared module's key.
       `mergeProps(api.getXProps(args), local)`, so a paired Part no longer needs its own copy module
 - [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
       props drive specialisation, and no provider when no unpaired Part or other component reads the context
-- [ ] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
-      barrels
+- [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
+      barrels. Split: ark-caliper is done through ark-kit's `zag$paired` components; user barrels below. See the
+      progress notes (iteration 70)
+- [ ] Root/Part pairing for Ark and ark-kit parts imported through user barrels (`import { Tabs } from "./ui"` where
+      `./ui` re-exports `@ark-ui/react`): the transform gate (`ModuleManifests::mentioned_in`) and the unplugin code
+      filter only look for handled module names in the source, and `Pairing::imports` only follows handled modules
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
 - [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the zag-shared and zag-shared-rc columns of
       the strategy comparison. Keep-or-drop check for Root/Part pairing: pairing stays only if the Ark fixtures beat the

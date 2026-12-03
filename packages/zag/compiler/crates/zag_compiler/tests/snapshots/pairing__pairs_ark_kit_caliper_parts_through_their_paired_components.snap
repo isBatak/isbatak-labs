@@ -1,0 +1,32 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: output.code
+---
+import { Caliper, CaliperRoot, CaliperCaption } from "@isbatak/ark-caliper/react";
+
+
+
+function Outside() {
+  return <Caliper.Legend />;
+}
+
+export function App() {
+  return (
+    <>
+      <Caliper.Root.zag$paired id="caliper" zag$render={(caliperApi) => <>
+        <Caliper.OverlayTrigger.zag$paired zag$api={caliperApi} />
+        <Caliper.Canvas.zag$paired zag$api={caliperApi}>
+          <Caliper.Frame.zag$paired zag$api={caliperApi} magnify={2}>
+            <Caliper.Subject.zag$paired zag$api={caliperApi}>Subject</Caliper.Subject.zag$paired>
+            <Caliper.Callout anchors={[{ x: 4, y: 4 }]} to={{ x: 40, y: 4 }}>
+              <Caliper.CalloutLabel.zag$paired zag$api={caliperApi}>Label</Caliper.CalloutLabel.zag$paired>
+            </Caliper.Callout>
+          </Caliper.Frame.zag$paired>
+          <Outside />
+        </Caliper.Canvas.zag$paired>
+      </>} />
+      <CaliperRoot.zag$paired zag$render={(caliperApi2) => (<CaliperCaption.zag$paired zag$api={caliperApi2}>Caption</CaliperCaption.zag$paired>)} />
+      <Caliper.Legend />
+    </>
+  );
+}

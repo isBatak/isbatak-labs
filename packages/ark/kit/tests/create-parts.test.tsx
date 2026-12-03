@@ -2,7 +2,7 @@ import { ark } from "@ark-ui/react/factory"
 import * as caliper from "@isbatak/zag-caliper"
 import * as checkbox from "@zag-js/checkbox"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
-import { act, type ComponentProps } from "react"
+import { act, type ComponentProps, type ReactNode } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { createParts, definePrimitive } from "../src/react"
@@ -199,6 +199,34 @@ describe("createParts", () => {
     expectTypeOf(Styled.Canvas).parameter(0).toHaveProperty("tone")
     // @ts-expect-error checkbox has no `nope` part
     createParts(checkbox, { nope: "div" })
+  })
+
+  test("the paired Root hands its api to zag$render and paired parts read zag$api instead of context", () => {
+    const PairedRoot = (Caliper.Root as unknown as { zag$paired: (props: Record<string, unknown>) => ReactNode })
+      .zag$paired
+    const PairedCanvas = (Caliper.Canvas as unknown as { zag$paired: (props: Record<string, unknown>) => ReactNode })
+      .zag$paired
+    const html = renderToStaticMarkup(
+      <PairedRoot
+        id="c"
+        overlay={false}
+        className="root"
+        zag$render={(api: Record<string, unknown>) => (
+          <>
+            <PairedCanvas zag$api={api} className="canvas" />
+            <Caliper.Frame />
+          </>
+        )}
+      />,
+    )
+    expect(html).toBe(
+      renderToStaticMarkup(
+        <Caliper.Root id="c" overlay={false} className="root">
+          <Caliper.Canvas className="canvas" />
+          <Caliper.Frame />
+        </Caliper.Root>,
+      ),
+    )
   })
 
   test("Root runs useCompiledMachine instead of the machine runtime when a primitive has one", () => {

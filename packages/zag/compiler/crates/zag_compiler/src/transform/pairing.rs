@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
 use oxc_ast::ast::{
-    Argument, ArrowFunctionExpression, BindingPattern, CallExpression, Expression,
+    Argument, ArrowFunctionExpression, BindingPattern, CallExpression, Declaration, Expression,
     ImportDeclarationSpecifier, ImportOrExportKind, JSXAttributeItem, JSXChild, JSXElement,
     JSXElementName, JSXExpression, JSXMemberExpression, JSXMemberExpressionObject,
     ObjectExpression, ObjectPropertyKind, Program, Statement,
@@ -17,9 +17,9 @@ use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::node::NodeId;
 use oxc_syntax::symbol::SymbolId;
 
-use super::HookModule;
 use super::shared::{HOOK_MODULE_PREFIX, SharedHooks, fnv1a, resolve_import};
 use super::sourcemap::{self, Edit};
+use super::{ARK_KIT, HookModule};
 use crate::codegen::rewrite::js_string;
 use crate::cross_file::{ExportMap, Imported, Origin};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
@@ -30,6 +30,7 @@ use crate::manifest::{ManifestEntry, ModuleManifest, ModuleManifests};
 const RENDER_PROP: &str = "zag$render";
 const API_PROP: &str = "zag$api";
 const CHILDREN: &str = "zag$children";
+const PAIRED: &str = "zag$paired";
 
 pub(super) struct Pairing<'s, 'a> {
     pub loader: &'s MachineLoader,
@@ -208,26 +209,18 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 }
                 continue;
             }
-            let Some(root_local) = self.copy(
-                output,
-                &mut copies,
-                &tag.resolved,
-                CopyKind::Root,
-                context_hook,
-            ) else {
+            let Some(root_local) =
+                self.copy(output, &mut copies, tag, CopyKind::Root, context_hook)
+            else {
                 continue;
             };
             members.sort_by_key(|part| tagged[part].element.span.start);
             let mut part_edits = Vec::new();
             for part in members {
                 let part_tag = &tagged[&part];
-                if let Some(local) = self.copy(
-                    output,
-                    &mut copies,
-                    &part_tag.resolved,
-                    CopyKind::Part,
-                    context_hook,
-                ) {
+                if let Some(local) =
+                    self.copy(output, &mut copies, part_tag, CopyKind::Part, context_hook)
+                {
                     part_edits.push((part_tag.element, local));
                 }
             }
@@ -435,11 +428,20 @@ impl<'s, 'a> Pairing<'s, 'a> {
         &self,
         output: &mut SharedHooks<'_>,
         copies: &mut HashMap<String, Option<String>>,
-        resolved: &Resolved,
+        tag: &Tagged<'_>,
         kind: CopyKind,
         context_hook: &str,
     ) -> Option<String> {
+        let resolved = &tag.resolved;
         let (path, local) = resolved.file.as_ref()?;
+        let kit = copies
+            .entry(format!("{}\0{local}", path.display()))
+            .or_insert_with(|| ark_kit_part(path, local).then(String::new))
+            .is_some();
+        if kit {
+            let name = self.text(tag.element.opening_element.name.span());
+            return Some(format!("{name}.{PAIRED}"));
+        }
         let package = package_name(&resolved.entry.module);
         let id = format!(
             "{HOOK_MODULE_PREFIX}{local}.js?spec={:016x}",
@@ -667,6 +669,79 @@ fn patch(
     }
     edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
     Ok(sourcemap::apply(&source, path, &edits))
+}
+
+fn ark_kit_part(path: &Path, local: &str) -> bool {
+    let Ok(source) = fs::read_to_string(path) else {
+        return false;
+    };
+    let allocator = Allocator::default();
+    let source_type = SourceType::from_path(path).unwrap_or_default();
+    let parsed = Parser::new(&allocator, &source, source_type).parse();
+    if !parsed.diagnostics.is_empty() {
+        return false;
+    }
+    let program = &parsed.program;
+    let create_parts: Vec<&str> = program
+        .body
+        .iter()
+        .filter_map(|statement| match statement {
+            Statement::ImportDeclaration(declaration)
+                if declaration.source.value == ARK_KIT
+                    && declaration.import_kind == ImportOrExportKind::Value =>
+            {
+                declaration.specifiers.as_deref()
+            }
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|specifier| match specifier {
+            ImportDeclarationSpecifier::ImportSpecifier(named)
+                if named.imported.name() == "createParts"
+                    && named.import_kind == ImportOrExportKind::Value =>
+            {
+                Some(named.local.name.as_str())
+            }
+            _ => None,
+        })
+        .collect();
+    let init = |name: &str| {
+        program.body.iter().find_map(|statement| {
+            let declaration = match statement {
+                Statement::VariableDeclaration(declaration) => declaration,
+                Statement::ExportDeclaration(export) => match &export.declaration {
+                    Declaration::VariableDeclaration(declaration) => declaration,
+                    _ => return None,
+                },
+                _ => return None,
+            };
+            if !declaration.kind.is_const() {
+                return None;
+            }
+            declaration
+                .declarations
+                .iter()
+                .find_map(|declarator| match &declarator.id {
+                    BindingPattern::BindingIdentifier(id) if id.name == name => {
+                        declarator.init.as_ref()
+                    }
+                    _ => None,
+                })
+        })
+    };
+    let Some(Expression::StaticMemberExpression(member)) =
+        init(local).map(Expression::without_parentheses)
+    else {
+        return false;
+    };
+    let Expression::Identifier(parts) = &member.object else {
+        return false;
+    };
+    matches!(
+        init(&parts.name).map(Expression::without_parentheses),
+        Some(Expression::CallExpression(call))
+            if matches!(&call.callee, Expression::Identifier(id) if create_parts.contains(&id.name.as_str()))
+    )
 }
 
 fn component<'p>(program: &'p Program<'p>, local: &str) -> Option<&'p ArrowFunctionExpression<'p>> {

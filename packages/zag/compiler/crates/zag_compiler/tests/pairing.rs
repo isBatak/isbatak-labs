@@ -287,3 +287,60 @@ export function App({ open }: { open: boolean }) {
     );
     insta::assert_snapshot!(output.code);
 }
+
+#[test]
+fn pairs_ark_kit_caliper_parts_through_their_paired_components() {
+    let output = run(
+        r#"import { Caliper, CaliperRoot, CaliperCaption } from "@isbatak/ark-caliper/react";
+
+function Outside() {
+  return <Caliper.Legend />;
+}
+
+export function App() {
+  return (
+    <>
+      <Caliper.Root id="caliper">
+        <Caliper.OverlayTrigger />
+        <Caliper.Canvas>
+          <Caliper.Frame magnify={2}>
+            <Caliper.Subject>Subject</Caliper.Subject>
+            <Caliper.Callout anchors={[{ x: 4, y: 4 }]} to={{ x: 40, y: 4 }}>
+              <Caliper.CalloutLabel>Label</Caliper.CalloutLabel>
+            </Caliper.Callout>
+          </Caliper.Frame>
+          <Outside />
+        </Caliper.Canvas>
+      </Caliper.Root>
+      <CaliperRoot>
+        <CaliperCaption>Caption</CaliperCaption>
+      </CaliperRoot>
+      <Caliper.Legend />
+    </>
+  );
+}
+"#,
+    );
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    assert!(output.hooks.is_empty());
+    assert!(output.code.contains("<Caliper.Callout anchors="));
+    assert!(output.code.contains("return <Caliper.Legend />;"));
+    insta::assert_snapshot!(output.code);
+}
+
+#[test]
+fn leaves_ark_kit_parts_alone_without_a_paired_root() {
+    let output = run(r#"import { Caliper } from "@isbatak/ark-caliper/react";
+
+export function App() {
+  return (
+    <Caliper.Legend>
+      <Caliper.LegendItem>Item</Caliper.LegendItem>
+    </Caliper.Legend>
+  );
+}
+"#);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(!output.changed());
+}

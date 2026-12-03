@@ -1049,4 +1049,6 @@ test("specialises ark-kit's definePrimitive for ark-caliper in a Vite build unde
   expect(code).toContain("function useZagCaliperMachine(")
   expect(code).toMatch(/useCompiledMachine: useZagCaliperMachine/)
   expect(code).toContain("function useCompiledMachineApi(")
+  expect(code).toContain("jsxDEV(CaliperRoot.zag$paired, { zag$render: (caliperApi) =>")
+  expect(code).toContain("jsxDEV(CaliperFrame.zag$paired, {\n\t\tzag$api: caliperApi,")
 })
