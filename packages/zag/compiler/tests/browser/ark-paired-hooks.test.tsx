@@ -34,6 +34,7 @@ describe("ark Roots paired as inline hooks with no provider", () => {
       "zag:hook/usePopoverRoot.js",
       "zag:hook/useSwitchRoot.js",
       "zag:hook/useTabsRoot.js",
+      "zag:hook/useToggleGroup.js",
       "zag:hook/useToggleGroupRoot.js",
     ])
   })

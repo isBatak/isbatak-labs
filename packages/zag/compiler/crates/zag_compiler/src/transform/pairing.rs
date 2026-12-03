@@ -19,12 +19,13 @@ use oxc_syntax::node::NodeId;
 use oxc_syntax::operator::{LogicalOperator, UnaryOperator};
 use oxc_syntax::symbol::SymbolId;
 
+use super::root_spec::{UseFlow, resolved_imports, root_literals, use_flow};
 use super::shared::{HOOK_MODULE_PREFIX, SharedHooks, fnv1a, resolve_import};
 use super::sourcemap::{self, Edit};
-use super::{ARK_KIT, HookModule};
+use super::{ARK_KIT, HookModule, Spec, effective_spec, spec_key, transform_module};
 use crate::codegen::rewrite::{is_identifier, js_string};
 use crate::cross_file::{ExportMap, Imported, Origin};
-use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::diagnostics::{Diagnostic, DiagnosticCode, Severity};
 use crate::directives::{arrow_opts_out, function_opts_out};
 use crate::machine_loader::MachineLoader;
 use crate::manifest::{ManifestEntry, ModuleManifest, ModuleManifests};
@@ -166,7 +167,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
         roots.sort_by_key(|(root, _)| tagged[root].element.span.start);
         let mut copies: HashMap<String, Option<Copied>> = HashMap::new();
         let mut shapes: HashMap<String, Option<InlineShape>> = HashMap::new();
-        let mut root_hooks: HashMap<String, Option<RootHook>> = HashMap::new();
+        let mut root_hooks = RootHooks::default();
         let mut hoisted: HashMap<u32, (String, Vec<String>)> = HashMap::new();
         for (root, mut members) in roots {
             let tag = &tagged[&root];
@@ -831,28 +832,104 @@ impl<'s, 'a> Pairing<'s, 'a> {
 
     fn root_hook(
         &self,
-        hooks: &mut HashMap<String, Option<RootHook>>,
+        hooks: &mut RootHooks,
         tag: &Tagged<'_>,
         context_hook: &str,
     ) -> Option<RootHook> {
         let (path, local) = tag.resolved.file.as_ref()?;
         let package = package_name(&tag.resolved.entry.module);
+        let version = &tag.resolved.entry.version;
+        let literals = root_literals(tag.element);
+        let flow = if literals.is_empty() {
+            None
+        } else {
+            hooks
+                .flows
+                .entry(format!("{}\0{local}", path.display()))
+                .or_insert_with(|| use_flow(self.loader, path, local))
+                .clone()
+        };
+        let specialised = flow.and_then(|flow| {
+            let admitted = flow.admitted(&literals);
+            if admitted.is_empty() {
+                return None;
+            }
+            let spec = hooks
+                .specs
+                .entry(format!("{}\0{}", flow.path.display(), spec_key(&admitted)))
+                .or_insert_with(|| {
+                    effective_spec(
+                        self.loader,
+                        flow.path.parent().unwrap_or(Path::new(".")),
+                        &flow.package,
+                        &admitted,
+                    )
+                })
+                .clone();
+            (!spec.is_empty()).then_some((flow, spec))
+        });
+        let key = match &specialised {
+            Some((_, spec)) => format!("{package}@{version}\0hook\0{local}\0{}", spec_key(spec)),
+            None => format!("{package}@{version}\0hook\0{local}"),
+        };
         let id = format!(
             "{HOOK_MODULE_PREFIX}use{local}.js?spec={:016x}",
-            fnv1a(&format!(
-                "{package}@{}\0hook\0{local}",
-                tag.resolved.entry.version
-            ))
+            fnv1a(&key)
         );
         hooks
+            .hooks
             .entry(id.clone())
             .or_insert_with(|| {
                 if ark_kit_part(path, local) {
                     return None;
                 }
-                root_hook(self.loader, path, local, context_hook, id).ok()
+                let copy = specialised.and_then(|(flow, spec)| {
+                    let modules = self.specialised_use(&flow, &spec, &key)?;
+                    Some((flow.path, modules))
+                });
+                let replaced = copy
+                    .as_ref()
+                    .map(|(use_path, modules)| (use_path.as_path(), modules[0].id.as_str()));
+                let mut hook =
+                    root_hook(self.loader, path, local, context_hook, id, replaced).ok()?;
+                hook.modules = copy.map(|(_, modules)| modules).unwrap_or_default();
+                Some(hook)
             })
             .clone()
+    }
+
+    fn specialised_use(&self, flow: &UseFlow, spec: &Spec, key: &str) -> Option<Vec<HookModule>> {
+        let patched = flow.patched(spec)?;
+        let output = transform_module(
+            self.loader,
+            self.manifests,
+            self.exports,
+            &patched,
+            &flow.path,
+        );
+        if output.map.is_none()
+            || output.hooks.is_empty()
+            || output
+                .diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.severity >= Severity::Warning)
+        {
+            return None;
+        }
+        let (code, map) = resolved_imports(self.loader, &output.code, &flow.path)?;
+        let id = format!(
+            "{HOOK_MODULE_PREFIX}{}.js?spec={:016x}",
+            flow.name,
+            fnv1a(&format!("{key}\0use"))
+        );
+        let mut modules = vec![HookModule {
+            id,
+            name: flow.name.clone(),
+            code,
+            map,
+        }];
+        modules.extend(output.hooks);
+        Some(modules)
     }
 
     fn reads_context(&self, root: NodeId, element: &JSXElement<'_>, inlined: &[Span]) -> bool {
@@ -978,6 +1055,9 @@ impl<'s, 'a> Pairing<'s, 'a> {
         }
         while names.last().is_some_and(String::is_empty) {
             names.pop();
+        }
+        for module in &hook.modules {
+            output.emit(module.clone());
         }
         let hook_local = output.module(hook.module.clone());
         let declaration = format!(
@@ -1137,7 +1217,7 @@ fn presence_name(api: &str) -> String {
     }
 }
 
-fn named_imports<'p>(program: &'p Program<'p>) -> HashMap<&'p str, (&'p str, &'p str)> {
+pub(super) fn named_imports<'p>(program: &'p Program<'p>) -> HashMap<&'p str, (&'p str, &'p str)> {
     let mut imports = HashMap::new();
     for statement in &program.body {
         let Statement::ImportDeclaration(declaration) = statement else {
@@ -1337,9 +1417,17 @@ struct Level {
 #[derive(Clone)]
 struct RootHook {
     module: HookModule,
+    modules: Vec<HookModule>,
     levels: Vec<Level>,
     presence: Option<String>,
     forwards_ref: bool,
+}
+
+#[derive(Default)]
+struct RootHooks {
+    hooks: HashMap<String, Option<RootHook>>,
+    flows: HashMap<String, Option<UseFlow>>,
+    specs: HashMap<String, Spec>,
 }
 
 fn root_hook(
@@ -1348,6 +1436,7 @@ fn root_hook(
     local: &str,
     context_hook: &str,
     id: String,
+    replaced: Option<(&Path, &str)>,
 ) -> Result<RootHook, String> {
     let source = fs::read_to_string(path).map_err(|error| error.to_string())?;
     if source.contains("zag$") {
@@ -1488,7 +1577,12 @@ fn root_hook(
     }];
     for statement in &program.body {
         if let Statement::ImportDeclaration(declaration) = statement {
-            let resolved = resolve(&declaration.source.value)?;
+            let mut resolved = resolve(&declaration.source.value)?;
+            if let Some((use_path, id)) = replaced
+                && Path::new(&resolved) == use_path
+            {
+                resolved = id.to_string();
+            }
             if resolved != declaration.source.value.as_str() {
                 edits.push(Edit {
                     span: declaration.source.span,
@@ -1557,6 +1651,7 @@ fn root_hook(
             code,
             map,
         },
+        modules: Vec::new(),
         levels,
         presence,
         forwards_ref: reference.is_some(),
@@ -1636,7 +1731,10 @@ fn ark_kit_part(path: &Path, local: &str) -> bool {
     )
 }
 
-fn component<'p>(program: &'p Program<'p>, local: &str) -> Option<&'p ArrowFunctionExpression<'p>> {
+pub(super) fn component<'p>(
+    program: &'p Program<'p>,
+    local: &str,
+) -> Option<&'p ArrowFunctionExpression<'p>> {
     program.body.iter().find_map(|statement| {
         let Statement::VariableDeclaration(declaration) = statement else {
             return None;
@@ -1760,7 +1858,7 @@ fn children_binding(ret: Span, api: &str) -> Edit {
     }
 }
 
-fn jsx_call<'e>(
+pub(super) fn jsx_call<'e>(
     expression: &'e Expression<'e>,
 ) -> Option<(&'e Expression<'e>, &'e ObjectExpression<'e>)> {
     let Expression::CallExpression(call) = expression.without_parentheses() else {
@@ -2119,7 +2217,7 @@ fn is_literal(expression: &Expression<'_>) -> bool {
     }
 }
 
-fn property_key(name: &str) -> String {
+pub(super) fn property_key(name: &str) -> String {
     if is_identifier(name) {
         name.to_string()
     } else {
@@ -2136,7 +2234,7 @@ fn object(entries: impl Iterator<Item = String>) -> String {
     }
 }
 
-fn single_const<'p>(
+pub(super) fn single_const<'p>(
     statement: &'p Statement<'p>,
 ) -> Option<(&'p BindingPattern<'p>, &'p Expression<'p>)> {
     let Statement::VariableDeclaration(declaration) = statement else {
@@ -2150,14 +2248,14 @@ fn single_const<'p>(
     }
 }
 
-fn identifier_name<'p>(expression: &'p Expression<'p>) -> Option<&'p str> {
+pub(super) fn identifier_name<'p>(expression: &'p Expression<'p>) -> Option<&'p str> {
     match expression {
         Expression::Identifier(id) => Some(id.name.as_str()),
         _ => None,
     }
 }
 
-fn binding_name<'p>(pattern: &'p BindingPattern<'p>) -> Option<&'p str> {
+pub(super) fn binding_name<'p>(pattern: &'p BindingPattern<'p>) -> Option<&'p str> {
     match pattern {
         BindingPattern::BindingIdentifier(id) => Some(id.name.as_str()),
         _ => None,
@@ -2512,27 +2610,7 @@ fn split_props(
         return None;
     };
     let splitter = identifier_name(&call.callee)?;
-    let created = program.body.iter().any(|statement| {
-        let Some((BindingPattern::BindingIdentifier(id), Expression::CallExpression(init))) =
-            (match statement {
-                Statement::VariableDeclaration(declaration) => {
-                    match declaration.declarations.as_slice() {
-                        [declarator] => declarator.init.as_ref().map(|init| (&declarator.id, init)),
-                        _ => None,
-                    }
-                }
-                _ => None,
-            })
-        else {
-            return false;
-        };
-        id.name == splitter
-            && init.arguments.is_empty()
-            && identifier_name(&init.callee)
-                .and_then(|callee| imports.get(callee))
-                .is_some_and(|(_, imported)| *imported == "createSplitProps")
-    });
-    if !created {
+    if !created_splitter(program, imports, splitter) {
         return None;
     }
     let [
@@ -2554,4 +2632,31 @@ fn split_props(
         })
         .collect::<Option<Vec<String>>>()?;
     Some((target, rest, keys))
+}
+
+pub(super) fn created_splitter(
+    program: &Program<'_>,
+    imports: &HashMap<&str, (&str, &str)>,
+    splitter: &str,
+) -> bool {
+    program.body.iter().any(|statement| {
+        let Some((BindingPattern::BindingIdentifier(id), Expression::CallExpression(init))) =
+            (match statement {
+                Statement::VariableDeclaration(declaration) => {
+                    match declaration.declarations.as_slice() {
+                        [declarator] => declarator.init.as_ref().map(|init| (&declarator.id, init)),
+                        _ => None,
+                    }
+                }
+                _ => None,
+            })
+        else {
+            return false;
+        };
+        id.name == splitter
+            && init.arguments.is_empty()
+            && identifier_name(&init.callee)
+                .and_then(|callee| imports.get(callee))
+                .is_some_and(|(_, imported)| *imported == "createSplitProps")
+    })
 }

@@ -2880,3 +2880,45 @@
   oxlint/oxfmt, root `pnpm test` 56/56 on the first run.
 - Next items: literal-prop specialisation through hooked Roots (the root hook still calls Ark's own `use<X>`, whose
   `...props` spread keeps the shared hook unspecialised), then Roots that cannot be hoisted.
+
+## Iteration 76: paired Root literal props drive specialisation (done)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: still blocked (iteration 38, retried in the M3 comparison).
+- New transform/root_spec.rs. For a hooked Root (iteration 75), `root_literals` reads its literal attributes the way
+  raw `literal_props` reads an object (source order, a later spread attribute clears earlier literals, `key`/`ref`
+  skipped, bare attribute = `true`, string attributes with `&` skipped). `use_flow` then traces which keys reach Ark's
+  `use<X>(arg)` call in the Root file (the call whose result is the first provider's `value`), starting from the props
+  param: a module-level `createSplitProps()` splitter with a key array (`[target, rest]` → only/except the keys), an
+  imported splitter whose file is `(p) => createSplitProps()(p, [keys])` (`splitPresenceProps`,
+  `splitRenderStrategyProps`), and `{ children, ...rest }` object rests. The use file must be
+  `(props) => { const machineProps = { ..., ...props }; const service = useMachine(ns.machine, machineProps); ... }`
+  with `...props` last (so the literal values really are the user's), `useMachine` from `@zag-js/react` and `ns` a
+  namespace import of a `@zag-js/*` package. useCheckbox (spreads a `useMemo` merge, not its param) does not match,
+  so checkbox Roots are never specialised; that is deliberate, Ark merges group item props there.
+- The admitted literals go through the same `effective_spec` raw sites use (cached per use file + key in
+  `RootHooks.specs`). When it is non-empty, `specialised_use` copies Ark's `use<X>.js` with the `useMachine` argument
+  rewritten to `{ ...machineProps, k: v }` (raw `literal_props` only reads an inline object, so appending to the
+  `machineProps` declaration did NOT specialise), runs `transform_module` on it at the original path (the normal raw
+  call-site path, so the shared machine hook gets the spec key), resolves every non-`zag:hook/` import to an absolute
+  path, and emits it as `zag:hook/use<X>.js?spec=fnv("<root key>\0use")`. The root hook module id now includes
+  `spec_key(spec)`, and `root_hook()` takes `replaced: (use path, copy id)` to import the copy instead of Ark's file.
+  The copy and the machine hook modules it produced ride on `RootHook.modules` and reach the output through the new
+  `SharedHooks::emit` (adds a module without importing it into the user module). Any failure (no flow, empty spec, a
+  warning or error from the nested transform) falls back to the unspecialised root hook.
+- Roots with the same relevant literals share one root hook, use copy and machine hook regardless of attribute order;
+  irrelevant literals (`defaultValue`, `className`, presence keys such as `lazyMount`) do not split modules.
+- Ark's own parity rules are kept because the copy is Ark's use hook verbatim apart from the argument (`useId`, locale
+  `dir`, environment `getRootNode`).
+- The copy's source map maps the final code to the transformed copy, not to Ark's file (good enough for a hook module).
+- Tests: Rust `hooked_root_literal_props_specialise_the_machine_hook` (vertical/manual tabs in two attribute orders
+  share one root hook, plain and spread-after-literal Roots keep the unspecialised one, checkbox `disabled` makes no
+  copy, popover `modal` specialises while `lazyMount` does not reach usePopover; snapshots of the user module and the
+  useTabs copy). Browser: ark-paired-hooks now loads `zag:hook/useToggleGroup.js` (its `multiple` literal
+  specialises); new ark-paired-specialised.test.tsx (vertical manual tabs with `loopFocus={false}`, vertical multiple
+  toggle group, readOnly switch, modal popover; asserts the use copies in the hook module list).
+- zag-bench: build (4 variants), typecheck and vitest (79) pass, render counts within bounds.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (576), zag-bench build/typecheck/vitest,
+  oxlint/oxfmt (they ignore the touched test files), root `pnpm test` 56/56 on the first run.
+- Next item: paired Roots that cannot be hoisted into a hook today (non-host ancestors, conditionals, callbacks, early
+  returns, arrow expression bodies). Copy-mode Roots (`zag$render`) are still unspecialised; the same use copy could be
+  wired into Root copies there.

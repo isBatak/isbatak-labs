@@ -1,6 +1,7 @@
 mod escape;
 mod inline;
 mod pairing;
+mod root_spec;
 mod shared;
 mod sourcemap;
 mod specialise;

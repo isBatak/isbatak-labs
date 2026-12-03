@@ -776,3 +776,121 @@ export const Inner = () => {
     }
     insta::assert_snapshot!(code);
 }
+
+#[test]
+fn hooked_root_literal_props_specialise_the_machine_hook() {
+    let output = run(r#"import { Tabs } from "@ark-ui/react/tabs";
+import { Popover } from "@ark-ui/react/popover";
+import { Checkbox } from "@ark-ui/react/checkbox";
+
+export function Vertical() {
+  return (
+    <Tabs.Root defaultValue="a" orientation="vertical" activationMode="manual" className="tabs">
+      <Tabs.List>
+        <Tabs.Trigger value="a">A</Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>
+  );
+}
+
+export function AlsoVertical() {
+  return (
+    <Tabs.Root activationMode="manual" orientation="vertical" defaultValue="b">
+      <Tabs.List />
+    </Tabs.Root>
+  );
+}
+
+export function Plain() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List />
+    </Tabs.Root>
+  );
+}
+
+export function Spread({ rest }: { rest: object }) {
+  return (
+    <Tabs.Root orientation="vertical" {...rest}>
+      <Tabs.List />
+    </Tabs.Root>
+  );
+}
+
+export function Disabled() {
+  return (
+    <Checkbox.Root disabled>
+      <Checkbox.Control />
+    </Checkbox.Root>
+  );
+}
+
+export function Modal() {
+  return (
+    <Popover.Root modal lazyMount>
+      <Popover.Trigger>Open</Popover.Trigger>
+    </Popover.Root>
+  );
+}
+"#);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    for hook in &output.hooks {
+        assert_parses(&hook.code);
+    }
+    let code = normalize_paths(&output.code);
+    assert!(code.contains(
+        "useTabsRoot({ defaultValue: \"a\", orientation: \"vertical\", activationMode: \"manual\", className: \"tabs\" })"
+    ));
+    assert!(code.contains(
+        "useTabsRoot({ activationMode: \"manual\", orientation: \"vertical\", defaultValue: \"b\" })"
+    ));
+    assert!(code.contains("useTabsRoot2({ defaultValue: \"a\" })"));
+    assert!(code.contains("useTabsRoot2({ orientation: \"vertical\", ...rest })"));
+    assert!(hook_names(&output).iter().all(|name| name != "useCheckbox"));
+    let hook = |name: &str| -> Vec<&zag_compiler::HookModule> {
+        output
+            .hooks
+            .iter()
+            .filter(|hook| hook.name == name)
+            .collect()
+    };
+    let roots = hook("useTabsRoot");
+    assert_eq!(roots.len(), 2);
+    let [use_tabs] = hook("useTabs")[..] else {
+        panic!("one useTabs copy")
+    };
+    let [tabs] = hook("useTabsMachine")[..] else {
+        panic!("one tabs machine hook")
+    };
+    let specialised = roots
+        .iter()
+        .find(|root| root.code.contains(&format!("from \"{}\"", use_tabs.id)))
+        .expect("a root hook imports the useTabs copy");
+    let plain = roots.iter().find(|root| root.id != specialised.id).unwrap();
+    assert!(
+        normalize_paths(&plain.code)
+            .contains("from \"<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs.js\"")
+    );
+    assert!(use_tabs.code.contains(&format!("from \"{}\"", tabs.id)));
+    assert!(use_tabs.code.contains(
+        "useTabsMachine({ ...machineProps, activationMode: \"manual\", orientation: \"vertical\" }, normalizeProps)"
+    ));
+    assert!(!tabs.code.contains("selectOnFocusGuard"));
+    assert!(tabs.code.contains("\"aria-orientation\": \"vertical\""));
+    let [use_popover] = hook("usePopover")[..] else {
+        panic!("one usePopover copy")
+    };
+    assert!(
+        use_popover
+            .code
+            .contains("usePopoverMachine({ ...machineProps, modal: true }, normalizeProps)")
+    );
+    assert!(
+        hook("usePopoverRoot")[0]
+            .code
+            .contains(&format!("from \"{}\"", use_popover.id))
+    );
+    insta::assert_snapshot!(code);
+    insta::assert_snapshot!("specialised_use_tabs_copy", normalize_paths(&use_tabs.code));
+}

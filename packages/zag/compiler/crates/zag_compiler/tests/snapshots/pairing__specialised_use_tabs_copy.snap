@@ -1,0 +1,28 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: normalize_paths(&use_tabs.code)
+---
+"use client";
+import { useEnvironmentContext } from "<node_modules>/@ark-ui/react/dist/providers/environment/use-environment-context.js";
+import { useLocaleContext } from "<node_modules>/@ark-ui/react/dist/providers/locale/use-locale-context.js";
+import * as tabs from "<node_modules>/@zag-js/tabs/dist/index.mjs";
+import { normalizeProps, useMachine } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { useId } from "react";
+import { useTabsMachine } from "zag:hook/tabs.js?spec=d22ec0ea193c737c";
+
+//#region src/components/tabs/use-tabs.ts
+var useTabs = (props) => {
+	const id = useId();
+	const { getRootNode } = useEnvironmentContext();
+	const { dir } = useLocaleContext();
+	const machineProps = {
+		id,
+		dir,
+		getRootNode,
+		...props
+	};
+	const service = useTabsMachine({ ...machineProps, activationMode: "manual", orientation: "vertical" }, normalizeProps);
+	return service;
+};
+//#endregion
+export { useTabs };

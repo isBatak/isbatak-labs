@@ -770,7 +770,7 @@ shared module's key.
       props drive specialisation, and no provider when no unpaired Part or other component reads the context. Split: the
       inline hook and provider removal are done; literal-prop specialisation and Roots that cannot be hoisted are below.
       See the progress notes (iteration 75)
-- [ ] Paired Root literal props drive specialisation: a hooked Root's literal props (`orientation="vertical"`,
+- [x] Paired Root literal props drive specialisation: a hooked Root's literal props (`orientation="vertical"`,
       `activationMode="manual"`, `loopFocus`) reach the shared machine hook's specialisation key, the way raw Zag call
       sites do, instead of going through Ark's unspecialised `useTabs`. Needs a per-key copy of Ark's `use<X>.js` (or
       the root hook building `machineProps` itself) with Ark's parity rules kept (`useId`, locale `dir`, environment
