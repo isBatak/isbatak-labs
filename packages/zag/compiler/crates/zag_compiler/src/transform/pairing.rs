@@ -168,7 +168,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
         let mut copies: HashMap<String, Option<Copied>> = HashMap::new();
         let mut shapes: HashMap<String, Option<InlineShape>> = HashMap::new();
         let mut root_hooks = RootHooks::default();
-        let mut hoisted: HashMap<u32, (String, Vec<String>)> = HashMap::new();
+        let mut hoisted: HashMap<u32, (Hoist, Vec<String>)> = HashMap::new();
         for (root, mut members) in roots {
             let tag = &tagged[&root];
             let ModuleManifest::Root {
@@ -305,7 +305,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
                     edits.extend(root_edits);
                     hoisted
                         .entry(hoist.ret.start)
-                        .or_insert_with(|| (hoist.indent, Vec::new()))
+                        .or_insert_with(|| (hoist, Vec::new()))
                         .1
                         .push(declaration);
                     presence
@@ -348,10 +348,22 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 }
             }
         }
-        for (start, (indent, declarations)) in hoisted {
+        for (start, (Hoist { indent, body, .. }, declarations)) in hoisted {
+            let declarations = declarations.join(&format!("\n{indent}"));
+            let Some((outer, end)) = body else {
+                edits.push(Edit {
+                    span: Span::empty(start),
+                    text: format!("{declarations}\n{indent}"),
+                });
+                continue;
+            };
             edits.push(Edit {
                 span: Span::empty(start),
-                text: format!("{}\n{indent}", declarations.join(&format!("\n{indent}"))),
+                text: format!("{{\n{indent}{declarations}\n{indent}return "),
+            });
+            edits.push(Edit {
+                span: Span::empty(end),
+                text: format!(";\n{outer}}}"),
             });
         }
     }
@@ -758,18 +770,29 @@ impl<'s, 'a> Pairing<'s, 'a> {
             .find(|node| matches!(node.kind(), AstKind::JSXElement(found) if found.span == element.span))?
             .id();
         let mut ancestors = self.nodes.ancestor_ids(root);
-        let ret = loop {
-            match self.nodes.kind(ancestors.next()?) {
+        let mut last = root;
+        let (ret, body, function) = loop {
+            let ancestor = ancestors.next()?;
+            match self.nodes.kind(ancestor) {
                 AstKind::JSXElement(outer) if is_host(&outer.opening_element.name) => {}
                 AstKind::JSXFragment(_) | AstKind::ParenthesizedExpression(_) => {}
-                AstKind::ReturnStatement(ret) => break ret.span,
+                AstKind::ReturnStatement(ret) => {
+                    let AstKind::FunctionBody(_) = self.nodes.kind(ancestors.next()?) else {
+                        return None;
+                    };
+                    break (ret.span, false, ancestors.next()?);
+                }
+                AstKind::ArrowFunctionExpression(arrow) => {
+                    let expression = arrow.get_expression()?;
+                    if self.nodes.kind(last).span() != expression.span() {
+                        return None;
+                    }
+                    break (expression.span(), true, ancestor);
+                }
                 _ => return None,
             }
+            last = ancestor;
         };
-        let AstKind::FunctionBody(_) = self.nodes.kind(ancestors.next()?) else {
-            return None;
-        };
-        let function = ancestors.next()?;
         if !self.is_component(function) {
             return None;
         }
@@ -788,12 +811,13 @@ impl<'s, 'a> Pairing<'s, 'a> {
         }
         let line = &self.source[..ret.start as usize];
         let line = &line[line.rfind('\n').map_or(0, |index| index + 1)..];
-        let indent = if line.chars().all(char::is_whitespace) {
-            line.to_string()
-        } else {
-            String::new()
+        let indent: String = line.chars().take_while(|c| c.is_whitespace()).collect();
+        let (indent, body) = match (body, line.chars().all(char::is_whitespace)) {
+            (true, _) => (format!("{indent}  "), Some((indent, ret.end))),
+            (false, true) => (indent, None),
+            (false, false) => (String::new(), None),
         };
-        Some(Hoist { ret, indent })
+        Some(Hoist { ret, indent, body })
     }
 
     fn is_component(&self, function: NodeId) -> bool {
@@ -1133,6 +1157,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
 struct Hoist {
     ret: Span,
     indent: String,
+    body: Option<(String, u32)>,
 }
 
 fn level_name(base: &str) -> String {

@@ -2,7 +2,7 @@
 source: crates/zag_compiler/tests/pairing.rs
 expression: code
 ---
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import { Tabs } from "@ark-ui/react/tabs";
 import { Popover } from "@ark-ui/react/popover";
 import { LocaleProvider } from "@ark-ui/react/locale";
@@ -59,21 +59,31 @@ export function Conditional({ open }: { open: boolean }) {
   );
 }
 
-export const Arrow = () => (
-  <TabsRoot defaultValue="a" zag$render={(tabsApi5) => (<ark.div {...mergeProps(tabsApi5.getListProps(), {})} />)} />
+export const Arrow = () => {
+  const [tabsApi5, , , , tabsRootProps2] = useTabsRoot({ defaultValue: "a" });
+  return (
+  <ark.div {...tabsRootProps2}>
+    <ark.div {...mergeProps(tabsApi5.getListProps(), {})} />
+  </ark.div>
 );
+};
+
+export const Bare = memo(() => {
+  const [tabsApi6, , , , tabsRootProps3] = useTabsRoot({ defaultValue: "b" });
+  return <ark.div {...tabsRootProps3}><ark.div {...mergeProps(tabsApi6.getListProps(), {})} /></ark.div>;
+});
 
 export function Mapped({ items }: { items: string[] }) {
   return items.map((item) => {
     return (
-      <TabsRoot key={item} defaultValue={item} zag$render={(tabsApi6) => (<ark.div {...mergeProps(tabsApi6.getListProps(), {})} />)} />
+      <TabsRoot key={item} defaultValue={item} zag$render={(tabsApi7) => (<ark.div {...mergeProps(tabsApi7.getListProps(), {})} />)} />
     );
   });
 }
 
 function render() {
   return (
-    <TabsRoot defaultValue="a" zag$render={(tabsApi7) => (<ark.div {...mergeProps(tabsApi7.getListProps(), {})} />)} />
+    <TabsRoot defaultValue="a" zag$render={(tabsApi8) => (<ark.div {...mergeProps(tabsApi8.getListProps(), {})} />)} />
   );
 }
 
@@ -83,6 +93,6 @@ export function useTabsElement() {
 
 export const Inner = () => {
   return (
-    <TabsRoot defaultValue="a" title="a &amp; b" zag$render={(tabsApi8) => (<ark.div {...mergeProps(tabsApi8.getListProps(), {})} />)} />
+    <TabsRoot defaultValue="a" title="a &amp; b" zag$render={(tabsApi9) => (<ark.div {...mergeProps(tabsApi9.getListProps(), {})} />)} />
   );
 };

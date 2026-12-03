@@ -775,10 +775,11 @@ shared module's key.
       sites do, instead of going through Ark's unspecialised `useTabs`. Needs a per-key copy of Ark's `use<X>.js` (or
       the root hook building `machineProps` itself) with Ark's parity rules kept (`useId`, locale `dir`, environment
       `getRootNode`)
-- [ ] Paired Roots that cannot be hoisted into a hook today keep the Root copy with `zag$render`: Roots under a non-host
+- [x] Paired Roots that cannot be hoisted into a hook today keep the Root copy with `zag$render`: Roots under a non-host
       element (a provider such as `LocaleProvider` or `Checkbox.Group`, or another Root), inside `&&`/`?:`, inside
       callbacks such as `.map`, after an early return, or in an arrow with an expression body. Decide per case whether a
-      safe hook form exists (e.g. an arrow expression body can become a block body)
+      safe hook form exists (e.g. an arrow expression body can become a block body) Decided: an arrow expression body
+      becomes a block body; every other case keeps the copy. See the progress notes (iteration 77)
 - [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
       barrels. Split: ark-caliper is done through ark-kit's `zag$paired` components; user barrels below. See the
       progress notes (iteration 70)

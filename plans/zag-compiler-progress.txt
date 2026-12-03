@@ -2922,3 +2922,36 @@
 - Next item: paired Roots that cannot be hoisted into a hook today (non-host ancestors, conditionals, callbacks, early
   returns, arrow expression bodies). Copy-mode Roots (`zag$render`) are still unspecialised; the same use copy could be
   wired into Root copies there.
+
+## Iteration 77: paired Roots that cannot be hoisted today (done)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: still blocked (iteration 38, retried in the M3 comparison).
+- Decision per case:
+  - Arrow with an expression body: a safe hook form exists and is now used. `hoist` (transform/pairing.rs) walks the
+    Root's host/fragment/paren ancestors and, on reaching an `ArrowFunctionExpression` whose expression body is the
+    last node walked, hoists into it. The hook declarations go into a block body:
+    `() => {\n<indent>  const [...] = useXRoot({...});\n<indent>  return <body>;\n<indent>}` (two empty-span edits, at
+    the body's start and end; the stable edit sort puts the opening one before a Root opening edit at the same start and
+    the closing one after a closing-tag edit ending there). Same component rule as before (`const X = () => ...`,
+    `forwardRef`/`memo` argument). `Hoist` now carries `body: Option<(outer indent, end)>`, and `hoisted` maps the
+    insertion point to `(Hoist, declarations)`.
+  - `&&`/`?:` and callbacks such as `.map`: no hook form; the hook would run conditionally or per item. Making it safe
+    would need a generated component per Root, which is what the copy already is. Keep the copy.
+  - After an early return: hoisting above the early return would run the machine (ids, effects, `onChange` on mount)
+    while the component renders nothing, and attribute expressions may use bindings declared after it. Keep the copy.
+  - Under a non-host element: the hook would run above that element's providers (LocaleProvider broke RTL,
+    Checkbox.Group broke group items in iteration 75). A user component may provide any context, so it is never safe.
+    Under another hooked Root it would be safe only if the inner Root and use files read none of the outer's provided
+    contexts (api context, PresenceProvider, RenderStrategyPropsProvider); none of the fixtures nest Roots and the gain
+    is small, so it keeps the copy. Not split into an item.
+- OXC 0.152 gotcha: an expression-bodied arrow has no FunctionBody/ExpressionStatement in the ancestor chain; the
+  parent of the body expression is the `ArrowFunctionExpression`, read with `arrow.get_expression()`. There is no
+  `expression` flag on the struct.
+- Tests: `hoists_paired_roots_into_hooks_only_on_the_unconditional_return` now expects the `Arrow` component and a new
+  `memo(() => <Tabs.Root>...</Tabs.Root>)` to be hoisted (3 `useTabsRoot(` calls, 6 `TabsRoot` copies; snapshot
+  updated). New browser differential test ark-arrow-hooks.test.tsx (controlled tabs in an expression-bodied arrow, an
+  unparenthesised memo'd switch; asserts the module list has useTabsRoot/useSwitchRoot and no Root copies).
+- zag-bench: build (4 variants), typecheck and vitest (79) pass with no test change.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (578), zag-bench build/typecheck/vitest,
+  oxlint/oxfmt (they ignore the touched test files), root `pnpm test`.
+- Next item: differential tests for each Ark Root/Part pair (paired, split across components, escaped context).

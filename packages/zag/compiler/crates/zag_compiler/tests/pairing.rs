@@ -671,7 +671,7 @@ export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: st
 
 #[test]
 fn hoists_paired_roots_into_hooks_only_on_the_unconditional_return() {
-    let output = run(r#"import { useRef } from "react";
+    let output = run(r#"import { memo, useRef } from "react";
 import { Tabs } from "@ark-ui/react/tabs";
 import { Popover } from "@ark-ui/react/popover";
 import { LocaleProvider } from "@ark-ui/react/locale";
@@ -727,6 +727,8 @@ export const Arrow = () => (
   </Tabs.Root>
 );
 
+export const Bare = memo(() => <Tabs.Root defaultValue="b"><Tabs.List /></Tabs.Root>);
+
 export function Mapped({ items }: { items: string[] }) {
   return items.map((item) => {
     return (
@@ -769,8 +771,14 @@ export const Inner = () => {
     assert!(code.contains(
         "<PopoverProvider key=\"p\" value={popoverApi}><PresenceProvider value={popoverPresence}>"
     ));
-    assert_eq!(code.matches("useTabsRoot(").count(), 1);
-    assert_eq!(code.matches("<TabsRoot ").count(), 7);
+    assert!(code.contains(
+        "export const Arrow = () => {\n  const [tabsApi5, , , , tabsRootProps2] = useTabsRoot({ defaultValue: \"a\" });\n  return (\n  <ark.div {...tabsRootProps2}>"
+    ));
+    assert!(code.contains(
+        "export const Bare = memo(() => {\n  const [tabsApi6, , , , tabsRootProps3] = useTabsRoot({ defaultValue: \"b\" });\n  return <ark.div {...tabsRootProps3}>"
+    ));
+    assert_eq!(code.matches("useTabsRoot(").count(), 3);
+    assert_eq!(code.matches("<TabsRoot ").count(), 6);
     for hook in &output.hooks {
         assert_parses(&hook.code);
     }
