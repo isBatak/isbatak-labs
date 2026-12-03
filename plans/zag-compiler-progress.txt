@@ -2596,3 +2596,25 @@
     `ark` and `mergeProps` must be imported from the absolute paths the Part file resolves (`../factory.js`,
     `@zag-js/react`) so the compiled side shares Ark's module instances (see vitest.config.mts `?zag=compiled`).
   - The tag and the state getter are not in the manifest; read them from the Part's file as the copies do now.
+
+## Iteration 69: paired Root as the specialised inline state hook (BLOCKED; nothing implemented)
+
+- BLOCKED item: "Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, ..."
+  (M3). Same reason as iteration 68: apps/zag-bench tests/browser-bench.test.ts requires zag-rc mount renders to be
+  exactly runtime + { tabs-ark: 2, dashboard-ark: 4 } (+0 for every other fixture but dashboard-raw), and the Parity
+  decision says the loop must not change those amounts.
+  - Today each paired Root is the `TabsRoot`/`PopoverRoot`/... copy module, a `forwardRef` component (fiber tag 11),
+    which bench/render-counter.ts counts on every render. Making Root an inline hook in the user component removes
+    that fiber, and the hook's state updates (mount effects included) re-render the user component (tag 0) and any
+    unmemoised user children instead of the Root. With React Compiler the user component's JSX is memoised, so the
+    net change differs per fixture; it cannot stay exactly +2 / +4 except by accident. tabs-ark, popover-ark,
+    tooltip-ark and dashboard-ark all pair a Root.
+  - The item also follows the blocked Part item in substance: "no api object" means paired Parts read the hook's
+    locals directly, which is the inlining iteration 68 could not do. Keeping Part copies and passing them
+    `zag$api={api}` from the hook would still hand an api object down.
+  - Inherent to the item (the Root component disappears), not a parity bug. Interaction parity is unaffected.
+- What the user needs to decide (one answer covers iterations 68 and 69): how mount render parity is defined once
+  paired Parts and Roots stop being separate components. E.g. exact per-fixture deltas recomputed after each item,
+  or "zag-rc mount at most runtime + the paired-Root amount", or interaction counts only for paired fixtures.
+- Next unblocked item: Root/Part pairing for `@isbatak/ark-caliper` and Ark parts imported through user barrels
+  (it keeps today's copy-module approach for Ark; for ark-kit createParts see iteration 65's notes).
