@@ -760,7 +760,7 @@ shared module's key.
 - [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
       barrels. Split: ark-caliper is done through ark-kit's `zag$paired` components; user barrels below. See the
       progress notes (iteration 70)
-- [ ] Root/Part pairing for Ark and ark-kit parts imported through user barrels (`import { Tabs } from "./ui"` where
+- [x] Root/Part pairing for Ark and ark-kit parts imported through user barrels (`import { Tabs } from "./ui"` where
       `./ui` re-exports `@ark-ui/react`): the transform gate (`ModuleManifests::mentioned_in`) and the unplugin code
       filter only look for handled module names in the source, and `Pairing::imports` only follows handled modules
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context

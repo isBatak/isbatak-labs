@@ -47,6 +47,18 @@ const CANDIDATE_MARKERS: [&str; 4] = [ZAG_SCOPE, ISBATAK_ZAG_PREFIX, USE_MACHINE
 const USE_MACHINE: &str = "useMachine";
 const DEFINE_PRIMITIVE: &str = "definePrimitive";
 
+fn may_pair_through_barrel(source: &str) -> bool {
+    let bytes = source.as_bytes();
+    let capitalised_tag = bytes
+        .windows(2)
+        .any(|pair| pair[0] == b'<' && pair[1].is_ascii_uppercase());
+    capitalised_tag
+        && source.match_indices("from").any(|(index, _)| {
+            let rest = source[index + 4..].trim_start();
+            rest.starts_with("\".") || rest.starts_with("'.")
+        })
+}
+
 fn is_machine_package(source: &str) -> bool {
     (source.starts_with(ZAG_SCOPE) && source != ZAG_REACT) || source.starts_with(ISBATAK_ZAG_PREFIX)
 }
@@ -112,6 +124,7 @@ pub fn transform_with_options(
         .iter()
         .any(|marker| source.contains(marker))
         && !manifests.mentioned_in(source)
+        && !may_pair_through_barrel(source)
     {
         return TransformOutput::unchanged(source, Vec::new());
     }

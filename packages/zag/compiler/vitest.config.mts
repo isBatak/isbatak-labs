@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { playwright } from "@vitest/browser-playwright"
 import type { Plugin } from "vite"
@@ -23,6 +24,10 @@ const handledModule = (id: string) => {
   return undefined
 }
 
+const fixturesDir = fileURLToPath(new URL("tests/browser/fixtures/", import.meta.url))
+
+const fixtureFile = /\/tests\/browser\/fixtures\/[^/]+\.tsx(?:\?|$)/
+
 const withCompiledQuery = (id: string) => `${id}${id.includes("?") ? "&" : "?"}zag=compiled`
 
 const compiledMarker = (module: string) =>
@@ -44,7 +49,8 @@ const compiledVariant = (): Plugin => {
       if (source.startsWith(hookModulePrefix)) return resolveId.handler.call(this, source, importer, options)
       if (!importer || !(compiledQuery.test(importer) || importer.startsWith(`\0${hookModulePrefix}`))) return null
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
-      if (!resolved || resolved.external || !handledModule(resolved.id) || compiledQuery.test(resolved.id)) {
+      const compiles = handledModule(resolved?.id ?? "") || resolved?.id.startsWith(fixturesDir)
+      if (!resolved || resolved.external || !compiles || compiledQuery.test(resolved.id)) {
         return resolved
       }
       return { ...resolved, id: withCompiledQuery(resolved.id) }
@@ -63,7 +69,7 @@ const compiledVariant = (): Plugin => {
         if (!result || typeof result !== "object" || typeof result.code !== "string") return null
         return { ...result, code: result.code + compiledMarker(handled) }
       }
-      if (!result && !/from "@(?:ark-ui\/react|isbatak\/ark-)/.test(code)) {
+      if (!result && fixtureFile.test(id) && !/from "@(?:ark-ui\/react|isbatak\/ark-)/.test(code)) {
         this.error(`${id} has no call site the zag compiler rewrites and imports no Ark components`)
       }
       return result

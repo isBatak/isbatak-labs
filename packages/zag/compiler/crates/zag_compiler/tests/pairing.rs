@@ -1,3 +1,4 @@
+use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
@@ -15,6 +16,18 @@ fn app_path() -> PathBuf {
 
 fn run(source: &str) -> TransformOutput {
     transform(source, &app_path())
+}
+
+fn barrel_app(name: &str, files: &[(&str, &str)]) -> PathBuf {
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("pairing-{name}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    for (file, source) in files {
+        let path = root.join(file);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, source).unwrap();
+    }
+    root.canonicalize().unwrap().join("App.tsx")
 }
 
 fn normalize_paths(code: &str) -> String {
@@ -343,4 +356,163 @@ export function App() {
 "#);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(!output.changed());
+}
+
+const BARREL_TABS: &str = r#"import { Tabs, TabsRoot, TabList, TabTrigger } from "./ui";
+
+export function App() {
+  return (
+    <>
+      <Tabs.Root defaultValue="a">
+        <Tabs.List>
+          <Tabs.Trigger value="a">A</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="a">A content</Tabs.Content>
+      </Tabs.Root>
+      <TabsRoot defaultValue="b">
+        <TabList>
+          <TabTrigger value="b">B</TabTrigger>
+        </TabList>
+      </TabsRoot>
+    </>
+  );
+}
+"#;
+
+#[test]
+fn pairs_ark_parts_imported_through_user_barrels() {
+    let app = barrel_app(
+        "ark",
+        &[
+            ("ui/index.ts", "export * from \"./tabs\";\n"),
+            (
+                "ui/tabs.ts",
+                "export { Tabs } from \"@ark-ui/react\";\nexport * from \"@ark-ui/react/tabs\";\n",
+            ),
+        ],
+    );
+    let output = transform(BARREL_TABS, &app);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(output.changed());
+    assert_parses(&output.code);
+    assert_eq!(hook_names(&output), ["TabList", "TabTrigger", "TabsRoot"]);
+    let direct = run(&BARREL_TABS.replace("\"./ui\"", "\"@ark-ui/react/tabs\""));
+    assert_eq!(
+        output.code.replace("\"./ui\"", "\"@ark-ui/react/tabs\""),
+        direct.code
+    );
+    assert_eq!(output.hooks, direct.hooks);
+    assert!(
+        output
+            .dependencies
+            .contains(&app.with_file_name("ui/tabs.ts"))
+    );
+    insta::assert_snapshot!(output.code);
+}
+
+#[test]
+fn keeps_a_barrel_root_on_context_when_the_barrel_context_hook_is_read() {
+    let app = barrel_app(
+        "escape",
+        &[(
+            "ui.ts",
+            "export { Tabs, useTabsContext as useTabs } from \"@ark-ui/react\";\n",
+        )],
+    );
+    let output = transform(
+        r#"import { Tabs, useTabs } from "./ui";
+
+function Value() {
+  return <p>{useTabs().value}</p>;
+}
+
+export function App() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Trigger value="a">A</Tabs.Trigger>
+      </Tabs.List>
+      <Value />
+    </Tabs.Root>
+  );
+}
+"#,
+        &app,
+    );
+    assert!(!output.changed());
+    assert_eq!(
+        messages(&output),
+        [
+            "info[context-escape] @ark-ui/react: the context of <Tabs.Root> is read by useTabs(), so it escapes and its parts keep reading context (71..78)"
+        ]
+    );
+}
+
+#[test]
+fn leaves_user_components_from_relative_imports_alone() {
+    let app = barrel_app(
+        "wrapped",
+        &[(
+            "ui.tsx",
+            "import { Tabs as ArkTabs } from \"@ark-ui/react\";\nexport const Tabs = { ...ArkTabs, Root: (props: object) => <ArkTabs.Root {...props} /> };\n",
+        )],
+    );
+    let output = transform(
+        r#"import { Tabs } from "./ui";
+
+export function App() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Trigger value="a">A</Tabs.Trigger>
+      </Tabs.List>
+    </Tabs.Root>
+  );
+}
+"#,
+        &app,
+    );
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert!(!output.changed());
+}
+
+#[test]
+fn pairs_ark_kit_caliper_parts_imported_through_user_barrels() {
+    let app = barrel_app(
+        "caliper",
+        &[(
+            "ui.ts",
+            "export { Caliper } from \"@isbatak/ark-caliper/react\";\n",
+        )],
+    );
+    let output = transform(
+        r#"import { Caliper } from "./ui";
+
+export function App() {
+  return (
+    <Caliper.Root id="caliper">
+      <Caliper.Canvas>
+        <Caliper.Frame magnify={2}>
+          <Caliper.Subject>Subject</Caliper.Subject>
+        </Caliper.Frame>
+      </Caliper.Canvas>
+    </Caliper.Root>
+  );
+}
+"#,
+        &app,
+    );
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    assert!(output.hooks.is_empty());
+    assert!(
+        output
+            .code
+            .contains("<Caliper.Root.zag$paired id=\"caliper\" zag$render={(caliperApi) =>")
+    );
+    assert!(
+        output
+            .code
+            .contains("<Caliper.Frame.zag$paired zag$api={caliperApi} magnify={2}>")
+    );
 }

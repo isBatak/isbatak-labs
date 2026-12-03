@@ -2658,3 +2658,38 @@
   ExportMap answer "does this local specifier lead to a handled module"), and (2) `Pairing::imports` to keep
   non-handled value imports whose `manifests.resolve` succeeds through `exports` (iteration 64 already resolves
   barrel re-exports of `Accordion` through the default manifest provider).
+
+## Iteration 71: Root/Part pairing for parts imported through user barrels (done)
+
+- Gate: transform_with_options now also runs when `may_pair_through_barrel(source)`: the source has a capitalised tag
+  (`<` followed by an ASCII uppercase letter, so TS generics pass too) and an import whose specifier starts with `.`
+  (`from` + optional whitespace + `"."` or `'.'`). It is a cheap string check; files it admits that pair nothing come
+  back unchanged. The unplugin `code` filter gained `from\s*["']\.` (a superset of the Rust gate; no AND in the regex
+  to avoid backtracking on large files). Path aliases (`~/ui`, tsconfig paths) are not followed: MachineLoader's
+  resolver has no tsconfig, so only relative barrels pair.
+- `Pairing::imports` keeps value imports whose specifier is handled or starts with `.`. Nothing else changed:
+  `manifests.resolve` already walks barrels through `self.exports` to the handled package, and the file ExportMap
+  (boundary stops at bare specifiers that are not handled) walks the barrel into Ark's dist or ark-caliper's src, so
+  copies and ark-kit `zag$paired` tags come out exactly as for direct imports. `readers` also sees context hooks
+  re-exported (and renamed) through a barrel, so `useTabs()` from `./ui` escapes like `useTabsContext()`. Barrel files
+  land in `output.dependencies` (watched in Vite) through the shared ExportMap.
+- Rust tests (tests/pairing.rs, 4 new, fixtures under CARGO_TARGET_TMPDIR): Ark through `export *` + `export { Tabs }`
+  barrels, namespace and flat names, output equal to the direct import with the specifier swapped, same hook modules,
+  barrel file in dependencies (snapshot); escape through a renamed re-exported context hook; a user wrapper object
+  (`export const Tabs = { ...ArkTabs, Root: ... }`) is left alone; ark-caliper through a barrel.
+- Vite test: Ark tabs through tests/browser/fixtures/ark-barrels/index.ts pairs in a build under panicThreshold all.
+- Browser differential test tests/browser/ark-tabs-barrel.test.tsx (fixture ark-tabs-barrel.tsx, 3 parity tests plus
+  the list of hook modules loaded: TabIndicator, TabList, TabTrigger, TabsRoot copies, presence, tabs). The barrel
+  dir is `ark-barrels/`, not `barrels/`, because react-compiler.test.ts picks up fixtures importing `./barrels/` as
+  raw Zag fixtures.
+- Harness fix in vitest.config.mts (not a compiler bug): the compiled fixture's barrel used to resolve without
+  `?zag=compiled`, so its unpaired `Tabs.Content` read the runtime Ark context while the paired TabsRoot copy provided
+  the `?zag=compiled` Ark context ("useTabsContext returned undefined"). In production there is one Ark instance. The
+  compiled variant now also adds `?zag=compiled` to every module under tests/browser/fixtures/ imported from a
+  compiled module, and the "rewrites nothing and imports no Ark" error only applies to top-level fixture files
+  (`fixtures/*.tsx`), since barrels legitimately rewrite nothing.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (558), zag-bench build (4 variants),
+  typecheck and vitest (79, render counts unchanged), oxlint/oxfmt, root `pnpm test --force` (56/56). The first plain
+  root `pnpm test` again reported @isbatak/zag-compiler#test failed (see iteration 70); it passed in isolation and in
+  the forced full rerun, and the failing test was again not captured. Next time pipe the first root run to a log.
+- Next unblocked item: differential tests for each Ark Root/Part pair (paired, split across components, escaped).

@@ -1,0 +1,25 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: output.code
+---
+import { Tabs, TabsRoot, TabList, TabTrigger } from "./ui";
+import { TabsRoot as TabsRoot2 } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabList as TabList2 } from "zag:hook/TabList.js?spec=69c330021a5382a7";
+import { TabTrigger as TabTrigger2 } from "zag:hook/TabTrigger.js?spec=8e5c180f2166daa1";
+
+
+export function App() {
+  return (
+    <>
+      <TabsRoot2 defaultValue="a" zag$render={(tabsApi) => <>
+        <TabList2 zag$api={tabsApi}>
+          <TabTrigger2 zag$api={tabsApi} value="a">A</TabTrigger2>
+        </TabList2>
+        <Tabs.Content value="a">A content</Tabs.Content>
+      </>} />
+      <TabsRoot2 defaultValue="b" zag$render={(tabsApi2) => (<TabList2 zag$api={tabsApi2}>
+          <TabTrigger2 zag$api={tabsApi2} value="b">B</TabTrigger2>
+        </TabList2>)} />
+    </>
+  );
+}

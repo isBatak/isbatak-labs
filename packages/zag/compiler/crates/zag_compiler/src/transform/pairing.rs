@@ -253,7 +253,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
             let source = declaration.source.value.as_str();
             if declaration.import_kind != ImportOrExportKind::Value
                 || declaration.phase.is_some()
-                || !self.manifests.handles(source)
+                || !(self.manifests.handles(source) || source.starts_with('.'))
             {
                 continue;
             }

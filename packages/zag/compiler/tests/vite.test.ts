@@ -158,6 +158,15 @@ export function App() {
 }
 `
 
+test("pairs Ark parts imported through a user barrel in a Vite build under panicThreshold all", async () => {
+  const barrelApp = arkTabsApp.replace('"@ark-ui/react/tabs"', '"./tests/browser/fixtures/ark-barrels/index.ts"')
+  const { code, warnings } = await run(barrelApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("jsxDEV(TabsRoot, {")
+  expect(code).toContain("zag$render: (tabsApi) =>")
+  expect(code).toContain("zag$api: tabsApi")
+})
+
 test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build under panicThreshold all", async () => {
   expect(arkUseTabs).toContain("/node_modules/.pnpm/")
   const { code, warnings } = await run(arkTabsApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])

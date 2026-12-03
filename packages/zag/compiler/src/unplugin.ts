@@ -81,7 +81,7 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
   const hookModules = new Map<string, HookModule>()
   const codeFilter = new RegExp(
     [
-      String.raw`@zag-js\/|@isbatak\/zag-|@isbatak\/ark-|@ark-ui\/react|useMachine|definePrimitive`,
+      String.raw`@zag-js\/|@isbatak\/zag-|@isbatak\/ark-|@ark-ui\/react|useMachine|definePrimitive|from\s*["']\.`,
       ...Object.keys(options?.moduleManifestProvider ?? {}).map(escapeRegExp),
     ].join("|"),
   )
