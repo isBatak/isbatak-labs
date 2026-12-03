@@ -2746,3 +2746,31 @@
   typecheck and vitest (79), oxlint/oxfmt (test files are ignored by oxlint), root `pnpm test` 56/56 on the first run.
 - Next item: the remaining Part copies (non-literal args, Parts with extra logic), then the paired Root as the inline
   state hook.
+
+## Iteration 73: inline paired Parts with non-literal getter arguments (done, split: Parts with extra logic below)
+
+- transform/pairing.rs `inline_attributes`: a non-literal getter argument no longer falls back to the copy module. It
+  sets `dynamic`, and the Part is inlined as
+  `<ark.<tag> [key] {...splitPartProps(<api>, "getYProps", "getYState" | undefined, ["k", ...], { every attribute in
+  source order })} [ref]>`. Literal-only Parts keep the iteration 72 form (`mergeProps(...)` + `state={...}`), which
+  React Compiler memoises better and needs no helper. `InlinePart` now holds `InlineProps::{Merged, Split}`.
+- `splitPartProps` is a virtual module `zag:hook/splitPartProps.js?spec=<fnv("splitPartProps\0<mergeProps path>")>`
+  emitted by `split_part_module`: Ark's `createSplitProps` loop verbatim (drops `undefined`, deletes every key from
+  rest), then `mergeProps(api[getter](target), rest)` and `{ ...merged, state: api[state](target) }` when the Part has
+  a state getter. So the arguments are evaluated once, in source attribute order together with the locals, exactly as
+  the props object Ark's Part receives, and both getters see the same `target`. `mergeProps` is imported from the
+  absolute path the Part file resolves (so the vitest compiled variant gets `?zag=compiled` like the other
+  `zag:hook/` modules). New `SharedHooks::module` adds a module once per id and returns the existing local otherwise.
+- The `&` string-literal fallback, spread attributes and tagged elements inside the opening element still keep copies.
+- Tests: Rust `inlines_paired_part_attributes_into_merge_props` now asserts the split form for
+  `className="dynamic" value={id} disabled={undefined}` and snapshots the helper module
+  (`pairing__split_part_props_module.snap`). New browser differential test tests/browser/ark-tabs-dynamic.test.tsx
+  (fixture ark-tabs-dynamic.tsx): trigger `value` from a prop and a template literal, `disabled` cycling through
+  undefined/true/false from user state, plus the hook module list (TabsRoot, presence, splitPartProps, tabs).
+  Gotcha: a step must not click a disabled tab; Playwright waits for it to be enabled and the test times out.
+- zag-bench render counts and diagnostics did not change (its fixtures pass literal arguments).
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (561), zag-bench build (4 variants),
+  typecheck and vitest (79), oxlint/oxfmt, root `pnpm test`.
+- Next item: Parts with extra logic (PopoverTrigger and the positioners read `usePresenceContext`, which the Root
+  provides from its own `usePresence`; CheckboxIndicator computes `hidden` from `indeterminate`). Then the paired Root
+  as the inline state hook.

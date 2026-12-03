@@ -283,6 +283,8 @@ impl<'s, 'a> Pairing<'s, 'a> {
     ) -> Option<InlinePart> {
         let mut args = Vec::new();
         let mut locals = Vec::new();
+        let mut entries = Vec::new();
+        let mut dynamic = false;
         let mut key = None;
         let mut reference = None;
         for attribute in &element.opening_element.attributes {
@@ -318,15 +320,14 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 }
                 Some(JSXAttributeValue::ExpressionContainer(container)) => {
                     let expression = container.expression.as_expression()?;
-                    if is_arg && !is_literal(expression) {
-                        return None;
-                    }
+                    dynamic |= is_arg && !is_literal(expression);
                     self.text(expression.span()).to_string()
                 }
                 Some(_) if is_arg => return None,
                 Some(value) => self.text(value.span()).to_string(),
             };
             let entry = format!("{}: {value}", property_key(&name));
+            entries.push(entry.clone());
             if is_arg {
                 if args.iter().any(|(arg, _)| *arg == name) {
                     return None;
@@ -336,13 +337,20 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 locals.push(entry);
             }
         }
+        let props = if dynamic {
+            InlineProps::Split(object(entries.into_iter()))
+        } else {
+            InlineProps::Merged {
+                args: shape
+                    .args
+                    .as_ref()
+                    .map(|_| object(args.into_iter().map(|(_, entry)| entry))),
+                locals: object(locals.into_iter()),
+            }
+        };
         Some(InlinePart {
             shape: shape.clone(),
-            args: shape
-                .args
-                .as_ref()
-                .map(|_| object(args.into_iter().map(|(_, entry)| entry))),
-            locals: object(locals.into_iter()),
+            props,
             key,
             reference,
         })
@@ -995,10 +1003,17 @@ struct InlineShape {
 
 struct InlinePart {
     shape: InlineShape,
-    args: Option<String>,
-    locals: String,
+    props: InlineProps,
     key: Option<String>,
     reference: Option<String>,
+}
+
+enum InlineProps {
+    Merged {
+        args: Option<String>,
+        locals: String,
+    },
+    Split(String),
 }
 
 impl InlinePart {
@@ -1009,22 +1024,51 @@ impl InlinePart {
         api: &str,
     ) -> Vec<Edit> {
         let ark = output.import(&self.shape.ark.0, &self.shape.ark.1);
-        let merge = output.import(&self.shape.merge.0, &self.shape.merge.1);
         let tag = format!("{ark}.{}", self.shape.tag);
-        let args = self.args.as_deref().unwrap_or("");
         let mut text = format!("<{tag}");
         if let Some(key) = &self.key {
             text.push_str(&format!(" {key}"));
         }
-        text.push_str(&format!(
-            " {{...{merge}({api}.{}({args}), {})}}",
-            self.shape.getter, self.locals
-        ));
+        let state = match &self.props {
+            InlineProps::Merged { args, locals } => {
+                let merge = output.import(&self.shape.merge.0, &self.shape.merge.1);
+                let args = args.as_deref().unwrap_or("");
+                text.push_str(&format!(
+                    " {{...{merge}({api}.{}({args}), {locals})}}",
+                    self.shape.getter
+                ));
+                self.shape
+                    .state
+                    .as_ref()
+                    .map(|state| format!(" state={{{api}.{state}({args})}}"))
+            }
+            InlineProps::Split(props) => {
+                let helper = output.module(split_part_module(&self.shape.merge.0));
+                let keys: Vec<String> = self
+                    .shape
+                    .args
+                    .iter()
+                    .flatten()
+                    .map(|key| js_string(key))
+                    .collect();
+                let state = self
+                    .shape
+                    .state
+                    .as_deref()
+                    .map_or_else(|| "undefined".to_string(), js_string);
+                text.push_str(&format!(
+                    " {{...{helper}({api}, {}, {state}, [{}], {props})}}",
+                    js_string(&self.shape.getter),
+                    keys.join(", ")
+                ));
+                None
+            }
+        };
         if let Some(reference) = &self.reference {
             text.push_str(&format!(" {reference}"));
         }
-        if let Some(state) = &self.shape.state {
-            text.push_str(&format!(" state={{{api}.{state}({args})}}"));
+        if let Some(state) = state {
+            text.push_str(&state);
         }
         let mut edits = vec![];
         match &element.closing_element {
@@ -1048,6 +1092,27 @@ impl InlinePart {
             }
         }
         edits
+    }
+}
+
+const SPLIT_PART: &str = "splitPartProps";
+
+fn split_part_module(merge: &str) -> HookModule {
+    let id = format!(
+        "{HOOK_MODULE_PREFIX}{SPLIT_PART}.js?spec={:016x}",
+        fnv1a(&format!("{SPLIT_PART}\0{merge}"))
+    );
+    let code = format!(
+        "import {{ mergeProps }} from {};\n\nexport function {SPLIT_PART}(api, getter, state, keys, props) {{\n\tconst target = {{}};\n\tconst rest = {{ ...props }};\n\tfor (let i = 0; i < keys.length; i++) {{\n\t\tconst key = keys[i];\n\t\tconst value = rest[key];\n\t\tif (value !== void 0) target[key] = value;\n\t\tdelete rest[key];\n\t}}\n\tconst merged = mergeProps(api[getter](target), rest);\n\treturn state === void 0 ? merged : {{ ...merged, state: api[state](target) }};\n}}\n",
+        js_string(merge)
+    );
+    let path = id.split('?').next().unwrap_or(&id).to_string();
+    let (code, map) = sourcemap::apply(&code, Path::new(&path), &[]);
+    HookModule {
+        id,
+        name: SPLIT_PART.to_string(),
+        code,
+        map,
     }
 }
 

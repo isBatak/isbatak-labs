@@ -111,6 +111,13 @@ impl<'l> SharedHooks<'l> {
         local
     }
 
+    pub fn module(&mut self, module: HookModule) -> String {
+        match self.imports.iter().find(|import| import.id == module.id) {
+            Some(import) => import.local.clone(),
+            None => self.add_module(module),
+        }
+    }
+
     pub fn import(&mut self, id: &str, name: &str) -> String {
         if let Some(import) = self
             .imports

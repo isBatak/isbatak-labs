@@ -1,0 +1,18 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: normalize_paths(&split.code)
+---
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+
+export function splitPartProps(api, getter, state, keys, props) {
+	const target = {};
+	const rest = { ...props };
+	for (let i = 0; i < keys.length; i++) {
+		const key = keys[i];
+		const value = rest[key];
+		if (value !== void 0) target[key] = value;
+		delete rest[key];
+	}
+	const merged = mergeProps(api[getter](target), rest);
+	return state === void 0 ? merged : { ...merged, state: api[state](target) };
+}

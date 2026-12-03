@@ -758,10 +758,14 @@ shared module's key.
       `mergeProps(api.getXProps(args), local)`, so a paired Part no longer needs its own copy module. Split: Parts whose
       Ark file is exactly that shape and whose getter arguments are literals are inlined; the rest below. See the
       progress notes (iteration 72)
-- [ ] Inline the paired Parts that still get copy modules: getter arguments that are not literals (Ark's split drops
+- [x] Inline the paired Parts that still get copy modules: getter arguments that are not literals (Ark's split drops
       `undefined` values, so the inlined arguments must too, evaluated once for both the props and the state getter),
       and Parts with logic beyond the plain shape (`usePresenceContext` in PopoverTrigger and the positioners, `hidden`
-      in CheckboxIndicator, `indeterminate` splitting)
+      in CheckboxIndicator, `indeterminate` splitting). Split: non-literal arguments are done; Parts with extra logic
+      below. See the progress notes (iteration 73)
+- [ ] Inline the paired Parts with logic beyond the plain shape: `usePresenceContext` in PopoverTrigger and the
+      positioners (the presence api lives in the Root, so the Root has to hand it to the user module along with the
+      machine api), `hidden` in CheckboxIndicator and its `indeterminate` prop
 - [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
       props drive specialisation, and no provider when no unpaired Part or other component reads the context
 - [x] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user

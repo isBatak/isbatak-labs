@@ -514,7 +514,7 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
         <Tabs.Trigger key="a" value="a" disabled={false} onClick={onTab} asChild>
           <a href="#a">A</a>
         </Tabs.Trigger>
-        <Tabs.Trigger value={id}>Dynamic</Tabs.Trigger>
+        <Tabs.Trigger className="dynamic" value={id} disabled={undefined}>Dynamic</Tabs.Trigger>
         <Tabs.Trigger value="c" title={<Tooltip.Root><Tooltip.Trigger>Tip</Tooltip.Trigger></Tooltip.Root>}>C</Tabs.Trigger>
         <Tabs.Trigger value="&amp;">Entity</Tabs.Trigger>
       </Tabs.List>
@@ -526,19 +526,24 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
     assert_parses(&output.code);
     assert_eq!(
         hook_names(&output),
-        ["TabTrigger", "TabsRoot", "TooltipRoot"]
+        ["TabTrigger", "TabsRoot", "TooltipRoot", "splitPartProps"]
     );
+    let split = output
+        .hooks
+        .iter()
+        .find(|hook| hook.name == "splitPartProps")
+        .unwrap();
+    assert_parses(&split.code);
+    insta::assert_snapshot!("split_part_props_module", normalize_paths(&split.code));
     assert!(output.code.contains(
         "<ark.div {...mergeProps(tabsApi.getListProps(), { className: \"list\", \"data-size\": \"lg\", \"aria-label\": \"Sections\" })} ref={list}>"
     ));
     assert!(output.code.contains(
         "<ark.button key=\"a\" {...mergeProps(tabsApi.getTriggerProps({ value: \"a\", disabled: false }), { onClick: onTab, asChild: true })} state={tabsApi.getTriggerState({ value: \"a\", disabled: false })}>"
     ));
-    assert!(
-        output
-            .code
-            .contains("<TabTrigger zag$api={tabsApi} value={id}>Dynamic</TabTrigger>")
-    );
+    assert!(output.code.contains(
+        "<ark.button {...splitPartProps(tabsApi, \"getTriggerProps\", \"getTriggerState\", [\"disabled\", \"value\"], { className: \"dynamic\", value: id, disabled: undefined })}>Dynamic</ark.button>"
+    ));
     assert!(
         output
             .code
