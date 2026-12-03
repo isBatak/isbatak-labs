@@ -5,10 +5,7 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_sourcemap::SourceMap;
 use oxc_span::SourceType;
-use zag_compiler::{
-    DiagnosticCode, HOOK_MODULE_PREFIX, HookStrategy, MachineLoader, MemoMode, Severity,
-    TransformOptions, TransformOutput, transform, transform_with_options,
-};
+use zag_compiler::{DiagnosticCode, HOOK_MODULE_PREFIX, Severity, TransformOutput, transform};
 
 fn package_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -23,34 +20,6 @@ fn app_path() -> PathBuf {
 
 fn run(source: &str) -> TransformOutput {
     transform(source, &app_path())
-}
-
-fn run_shared_at(source: &str, path: &Path) -> TransformOutput {
-    transform_with_options(
-        &MachineLoader::new(),
-        source,
-        path,
-        &TransformOptions {
-            hook_strategy: HookStrategy::Shared,
-            ..TransformOptions::default()
-        },
-    )
-}
-
-fn run_shared(source: &str) -> TransformOutput {
-    run_shared_at(source, &app_path())
-}
-
-fn run_with(source: &str, hook_strategy: HookStrategy, memo: MemoMode) -> TransformOutput {
-    transform_with_options(
-        &MachineLoader::new(),
-        source,
-        &app_path(),
-        &TransformOptions {
-            hook_strategy,
-            memo,
-        },
-    )
 }
 
 fn normalize_paths(code: &str) -> String {
@@ -110,15 +79,6 @@ export function Tabs({ onValueChange }: { onValueChange?: (value: string) => voi
   );
 }
 "#;
-
-#[test]
-fn transforms_a_raw_tabs_call_site() {
-    let output = run(TABS_APP);
-    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
-    assert!(output.changed());
-    assert_valid_module(&output.code);
-    insta::assert_snapshot!(normalize_paths(&output.code));
-}
 
 #[test]
 fn maps_user_code_back_to_the_original_positions() {
@@ -285,9 +245,17 @@ fn exposes_the_service_facade_when_the_service_escapes() {
     ));
     assert_eq!(code.matches("const api = serviceApi2;").count(), 2);
     assert!(code.contains("subApi.setParent(service);"));
-    assert_eq!(code.matches("function useMenuMachine(").count(), 1);
-    assert!(code.contains("}, machineService];"));
+    assert!(code.contains("import { useMenuMachine } from \"zag:hook/menu.js?spec="));
     assert!(!code.contains("useMachine(menu.machine"));
+    assert_eq!(output.hooks.len(), 1);
+    assert_eq!(
+        output.hooks[0]
+            .code
+            .matches("function useMenuMachine(")
+            .count(),
+        1
+    );
+    assert!(output.hooks[0].code.contains("}, machineService];"));
 }
 
 #[test]
@@ -305,7 +273,7 @@ fn returns_only_the_api_when_no_service_escapes() {
             .contains("const service = useMenuMachine({ id: \"plain\" }, normalizeProps);")
     );
     assert!(output.code.contains("const api = service;"));
-    assert!(!output.code.contains("machineService]"));
+    assert!(!output.hooks[0].code.contains("machineService]"));
 }
 
 #[test]
@@ -324,7 +292,7 @@ fn reports_unresolved_machines_at_the_call_site() {
 }
 
 #[test]
-fn inlines_several_machines_without_name_clashes() {
+fn imports_several_machines_without_name_clashes() {
     let source = r#""use client";
 import * as tabs from "@zag-js/tabs";
 import * as popover from "@zag-js/popover";
@@ -359,7 +327,10 @@ export const Second = () => {
     assert_valid_module(&output.code);
     let code = &output.code;
     assert!(code.starts_with("\"use client\";\n"));
-    assert_eq!(code.matches("function useTabsMachine2(").count(), 1);
+    assert!(
+        code.contains("import { useTabsMachine as useTabsMachine2 } from \"zag:hook/tabs.js?spec=")
+    );
+    assert!(!code.contains("function useTabsMachine2("));
     assert!(code.contains("const service = useTabsMachine2({ id: useId() }, normalizeProps);"));
     assert!(code.contains("const service = useTabsMachine2(undefined, normalizeProps);"));
     assert!(code.contains("const api = service;"));
@@ -368,11 +339,10 @@ export const Second = () => {
     );
     assert!(code.contains("const tooltipApi = tooltipService;"));
     assert!(code.contains("const createScope = () => \"user\";"));
-    assert!(code.contains("function createScope2("));
-    assert!(code.contains("useReactState(() =>"));
+    assert!(code.contains("return createScope();"));
     assert_eq!(code.matches("useState").count(), 1);
-    assert!(!code.contains("\"@zag-js/dom-query\""));
-    assert!(!code.contains("\"@zag-js/utils\""));
+    assert_eq!(code.matches("from \"zag:hook/").count(), 3);
+    assert_eq!(output.hooks.len(), 3);
 }
 
 fn ark_module(relative: &str) -> (PathBuf, String) {
@@ -406,7 +376,12 @@ fn transforms_ark_use_tabs_in_node_modules() {
     assert!(output.changed());
     assert_valid_module(&output.code);
     assert!(output.code.starts_with("\"use client\";\n"));
-    assert!(output.code.contains("function useTabsMachine("));
+    assert_eq!(output.hooks.len(), 1);
+    assert!(
+        output.hooks[0]
+            .code
+            .contains("export function useTabsMachine(")
+    );
     insta::assert_snapshot!(normalize_paths(&module_head_and_region(
         &output.code,
         "//#region src/components/tabs/use-tabs.ts"
@@ -437,13 +412,9 @@ fn specialises_ark_kit_define_primitive_for_caliper() {
     assert_eq!(messages(&output), Vec::<String>::new());
     assert!(output.changed());
     assert_valid_module(&output.code);
-    assert_eq!(
-        output
-            .code
-            .matches("function useZagCaliperMachine(")
-            .count(),
-        1
-    );
+    assert_eq!(output.hooks.len(), 1);
+    let hook = &output.hooks[0].code;
+    assert_eq!(hook.matches("function useZagCaliperMachine(").count(), 1);
     let start = output
         .code
         .find("const primitive = definePrimitive(")
@@ -456,9 +427,7 @@ fn specialises_ark_kit_define_primitive_for_caliper() {
         .unwrap();
     let anatomy = caliper_src.join("caliper.anatomy.ts");
     assert!(
-        output
-            .code
-            .contains(&format!("from \"{}\"", anatomy.to_string_lossy())),
+        hook.contains(&format!("from \"{}\"", anatomy.to_string_lossy())),
         "relative imports of the TypeScript machine resolve to files"
     );
 }
@@ -540,63 +509,8 @@ fn respects_use_no_zag_for_primitives() {
 }
 
 #[test]
-fn parses_hook_strategies() {
-    assert_eq!(HookStrategy::default(), HookStrategy::CallSite);
-    assert_eq!("call-site".parse(), Ok(HookStrategy::CallSite));
-    assert_eq!("shared".parse(), Ok(HookStrategy::Shared));
-    let error = "inline".parse::<HookStrategy>().unwrap_err();
-    assert_eq!(
-        error.to_string(),
-        "invalid hookStrategy \"inline\", expected \"call-site\" or \"shared\""
-    );
-    assert!(run(TABS_APP).hooks.is_empty());
-}
-
-#[test]
-fn names_the_generated_hook_functions() {
-    let call_site = run(TABS_APP);
-    assert_eq!(call_site.hook_functions, vec!["useTabsMachine".to_string()]);
-    let shared = run_shared(TABS_APP);
-    assert!(shared.hook_functions.is_empty());
-    assert_eq!(shared.hooks[0].name, "useTabsMachine");
-    let renamed = TABS_APP.replace(
-        "export function Tabs(",
-        "const useTabsMachine = () => null;\n\nexport function Tabs(",
-    );
-    assert_eq!(
-        run(&renamed).hook_functions,
-        vec!["useTabsMachine2".to_string()]
-    );
-}
-
-#[test]
-fn transforms_a_raw_tabs_call_site_for_react_compiler() {
-    let output = run_with(TABS_APP, HookStrategy::CallSite, MemoMode::Compiler);
-    assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
-    assert_valid_module(&output.code);
-    assert!(!output.code.contains("useMemo"));
-    assert!(!output.code.contains("const [["));
-    assert_eq!(output.hook_functions, vec!["useTabsMachine".to_string()]);
-    insta::assert_snapshot!(normalize_paths(&output.code));
-}
-
-#[test]
-fn keys_shared_hook_modules_by_memo_mode() {
-    let manual = run_with(TABS_APP, HookStrategy::Shared, MemoMode::Manual);
-    assert_eq!(manual.hooks[0].id, run_shared(TABS_APP).hooks[0].id);
-    let compiler = run_with(TABS_APP, HookStrategy::Shared, MemoMode::Compiler);
-    assert!(compiler.diagnostics.is_empty(), "{:?}", messages(&compiler));
-    assert_valid_module(&compiler.code);
-    assert!(compiler.hooks[0].id.starts_with("zag:hook/tabs.js?spec="));
-    assert_ne!(compiler.hooks[0].id, manual.hooks[0].id);
-    assert!(manual.hooks[0].code.contains("useMemo"));
-    assert!(!compiler.hooks[0].code.contains("useMemo"));
-    assert!(!compiler.hooks[0].code.contains("const [["));
-}
-
-#[test]
 fn imports_a_shared_hook_module_for_a_raw_tabs_call_site() {
-    let output = run_shared(TABS_APP);
+    let output = run(TABS_APP);
     assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
     assert!(output.changed());
     assert_valid_module(&output.code);
@@ -616,7 +530,7 @@ fn imports_a_shared_hook_module_for_a_raw_tabs_call_site() {
 
 #[test]
 fn emits_the_shared_tabs_hook_as_a_module_with_a_source_map() {
-    let output = run_shared(TABS_APP);
+    let output = run(TABS_APP);
     let hook = &output.hooks[0];
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &hook.code, SourceType::mjs()).parse();
@@ -645,19 +559,19 @@ fn emits_the_shared_tabs_hook_as_a_module_with_a_source_map() {
 
 #[test]
 fn shares_one_hook_module_per_machine_version_and_service_exposure() {
-    let tabs = run_shared(TABS_APP);
-    let other = run_shared_at(TABS_APP, &package_root().join("Other.tsx"));
+    let tabs = run(TABS_APP);
+    let other = transform(TABS_APP, &package_root().join("Other.tsx"));
     assert_eq!(tabs.hooks[0].id, other.hooks[0].id);
     assert_eq!(tabs.hooks[0].code, other.hooks[0].code);
 
     let (path, source) = ark_module("tabs/use-tabs.js");
-    let ark = run_shared_at(&source, &path);
+    let ark = transform(&source, &path);
     assert_eq!(messages(&ark), [ARK_USE_TABS_ESCAPE]);
     assert_valid_module(&ark.code);
     assert_eq!(ark.hooks.len(), 1);
     assert_eq!(ark.hooks[0].id, tabs.hooks[0].id);
 
-    let menus = run_shared(NESTED_MENUS_APP);
+    let menus = run(NESTED_MENUS_APP);
     assert_eq!(messages(&menus), [NESTED_MENUS_ESCAPE]);
     assert_valid_module(&menus.code);
     assert_eq!(menus.hooks.len(), 1);
@@ -670,7 +584,7 @@ fn shares_one_hook_module_per_machine_version_and_service_exposure() {
         .nth(1)
         .map(|plain| format!("import * as menu from \"@zag-js/menu\";\nimport {{ normalizeProps, useMachine }} from \"@zag-js/react\";\n\nexport function Plain{plain}"))
         .unwrap();
-    let plain = run_shared(&plain);
+    let plain = run(&plain);
     assert_eq!(plain.hooks.len(), 1);
     assert!(!plain.hooks[0].code.contains("machineService]"));
     assert_ne!(plain.hooks[0].id, menus.hooks[0].id);
@@ -682,7 +596,7 @@ fn renames_the_shared_hook_import_when_the_module_takes_its_name() {
         "export function Tabs(",
         "const useTabsMachine = () => null;\n\nexport function Tabs(",
     );
-    let output = run_shared(&source);
+    let output = run(&source);
     assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
     assert_valid_module(&output.code);
     assert!(output.code.contains(&format!(
@@ -712,7 +626,7 @@ export function B() {
   return <div {...api.getRootProps()} />;
 }
 "#;
-    let output = run_shared(source);
+    let output = run(source);
     assert!(output.diagnostics.is_empty(), "{:?}", messages(&output));
     assert_valid_module(&output.code);
     let ids: Vec<&str> = output.hooks.iter().map(|hook| hook.id.as_str()).collect();
@@ -727,7 +641,7 @@ export function B() {
 fn imports_a_shared_hook_module_for_ark_kit_define_primitive() {
     let path = ark_caliper_path();
     let source = std::fs::read_to_string(&path).unwrap();
-    let output = run_shared_at(&source, &path);
+    let output = transform(&source, &path);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_valid_module(&output.code);
     assert_eq!(output.hooks.len(), 1);

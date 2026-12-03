@@ -1989,3 +1989,50 @@
   The package's own full run passed 1981/1981, and both files passed 3/3 alone under all four browser projects
   (164/164). If the menu-nested focus one recurs, capture the diff before assuming codegen.
 - Next item: "Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine".
+
+## Iteration 57: remove the losing options (done)
+
+- Core: `HookStrategy`, `InvalidHookStrategy`, `TransformOptions`, `transform_with_options`, `MemoMode`,
+  `InvalidMemoMode`, `TransformOutput::hook_functions` and `HookOptions::memo` are gone. The public entry points are
+  `transform(source, path)` and `transform_with(loader, source, path)`; every call site always gets a shared hook module
+  (`SharedHooks` is used directly, there is no `HookOutput` enum). `transform/inline.rs` (the call-site `Inliner`) is
+  deleted; its `resolve_import`, `is_react` and `invariant` moved into `transform/shared.rs` as private functions.
+  `Bindings` no longer collects user imports (only the Inliner needed them). `hook_module_id` keys on
+  package@version + service/api only, so the hash for a given hook is unchanged from the old shared + manual id.
+- Codegen: only the manual memo paths remain (`useMemo` scope, `useRef` refs, `useCallback` per-render send, lazy
+  `useState` machine factory). `RefHelpers` (`getRef`/`setRef`), `Targets::ref_helpers`, `SendPreludes::{memo, inline}`
+  and the compiler branches of `memoize_machine` are gone. `generate_hook_from_source` lost its `memo` parameter.
+  `Names::contains` became dead and was removed.
+- napi: `TransformOptions` is `{ panicThreshold }`; `TransformResult` has no `hookFunctions`.
+- Vite plugin: `ZagCompilerOptions` is `{ panicThreshold }`. `createUnplugin<..., false>`, so `zagCompiler.vite(opts)`
+  and the `/vite` default return ONE plugin, not `[main, memoCheck]`. The `zag-compiler:memo-check` post plugin is
+  removed (it only ever did anything under memo "compiler"). `memoisedByReactCompiler` moved from src/unplugin.ts into
+  tests/react-compiler.test.ts, its only user.
+- Compiler package tests: one browser project named "browser" (no `provide`, provided-context.d.ts deleted, no React
+  Compiler step, no `react/compiler-runtime` prebundle). harness.test.tsx asserts the compiled tabs fixture imports
+  exactly `zag:hook/tabs.js`. vite.test.ts lost `test.for(hookStrategies)`; the dev-server tests now follow the
+  `/@id/__x00__zag:hook/<machine>.js?spec=` import with a `hookModule(server, code, machine)` helper and compare the
+  dismissable / tooltip store / focus-visible URLs of the HOOK module against the runtime ones (the helper imports
+  live there now, not in the user module). The memo-compiler Ark build test became "builds Ark with React Compiler
+  after it, which compiles the hook modules" (manual mode, still asserts `const $ = c(n)` in every hook region).
+  react-compiler.test.ts: `machineModule(zag, machine)` always expects exactly one hook module. Rust: escape.rs and
+  codegen.rs run one mode; transform.rs `run`/`transform` are shared; call-site-only tests were rewritten to assert on
+  `output.hooks` (nested menus' service facade, caliper's resolved anatomy import, several machines with an import
+  rename `useTabsMachine as useTabsMachine2`). Removed snapshots: generates_tabs_hook_for_react_compiler,
+  transforms_a_raw_tabs_call_site(_for_react_compiler); re-recorded: keeps_send_stable... (now the manual output) and
+  transforms_ark_use_tabs_in_node_modules (head is now one `zag:hook/tabs.js?spec=` import).
+- Counts: Rust 100 tests; JS node 131, browser 405, package total 536.
+- apps/zag-bench: 4 variants again. `variantSetups` is `{ zag: boolean, reactCompiler: boolean }`; `variantPlugins`
+  passes `zagCompiler.vite({ panicThreshold: "all" })` straight through. The micro project still tags `zag:hook/`
+  ids per variant (`&variant=<v>&micro`), because zag and zag-rc import the same hook id; `fsModuleCache: false` stays.
+  variants.test.ts expects the shared hook counts (one per machine, Menu 2) and every generated hook memoised under
+  zag-rc. browser-bench.test.ts drives runtime and zag-rc again (240 s). report.ts charts 4 series; the series-5..8
+  CSS tokens are removed. README's zag-bench line names the 4 variants. Stale dist/<old variant> folders were deleted.
+- Flake under the root `pnpm test` load, first run: menu.test.tsx "the context trigger opens it at the pointer and an
+  item click closes it" — compiled side fired onHighlightChange("bosch") twice; the runtime click took 198 ms vs 50 ms.
+  Same family as iterations 50/52/53/56. The file passed 3/3 alone, the package run passed 536/536, and the second root
+  `pnpm test` passed 56/56 tasks.
+- Next item: "Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine". Read "api is
+  local" as `pair.api_escapes.is_empty()` (iteration 56). Inlining has to work against the shared hook module: the
+  hook stays in `zag:hook/...`, so whatever the inlined getters need (state, context values, send, scope) must come
+  back from the hook in a shape the call site can read.

@@ -4,12 +4,17 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import react from "@vitejs/plugin-react"
-import { build, createServer, resolveConfig, type Plugin, type PluginOption, type Rollup } from "vite"
+import {
+  build,
+  createServer,
+  resolveConfig,
+  type Plugin,
+  type PluginOption,
+  type Rollup,
+  type ViteDevServer,
+} from "vite"
 
-import type { HookStrategy } from "../src/index.ts"
 import zagCompiler, { type ZagCompilerOptions } from "../src/vite.ts"
-
-const hookStrategies: HookStrategy[] = ["call-site", "shared"]
 
 const id = fileURLToPath(new URL("../App.tsx", import.meta.url))
 
@@ -82,79 +87,54 @@ const run = async (
     },
   })) as Rollup.RollupOutput
   const code = output.output[0].code
-  expect(code.includes("// \\0zag:hook/")).toBe(
-    options?.hookStrategy === "shared" && /function use\w+Machine(?:\$\d+)?\(/.test(code),
-  )
+  expect(code.includes("// \\0zag:hook/")).toBe(/function use\w+Machine(?:\$\d+)?\(/.test(code))
   return { code, warnings, infos }
 }
 
-test("is a pre plugin named zag-compiler, followed by the React Compiler memo check", () => {
-  const plugins = zagCompiler()
-  expect(plugins.map((plugin) => [plugin.name, plugin.enforce])).toEqual([
-    ["zag-compiler", "pre"],
-    ["zag-compiler:memo-check", "post"],
-  ])
+test("is a pre plugin named zag-compiler", () => {
+  const plugin = zagCompiler()
+  expect([plugin.name, plugin.enforce]).toEqual(["zag-compiler", "pre"])
 })
 
-test.for(hookStrategies)(
-  "compiles a raw tabs call site in a Vite build under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(tabsApp, { panicThreshold: "all", hookStrategy })
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useTabsMachine(")
-    expect(code).not.toContain("tabs.connect")
-  },
-)
+test("compiles a raw tabs call site in a Vite build", async () => {
+  const { code, warnings } = await run(tabsApp, { panicThreshold: "all" })
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTabsMachine(")
+  expect(code).not.toContain("tabs.connect")
+})
 
-test.for(hookStrategies)(
-  "prints bailouts as warnings and keeps the call site on the runtime under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(bailoutApp, { hookStrategy })
-    expect(code).not.toContain("useTabsMachine")
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toContain("error[unsupported-construct]")
-    expect(warnings[0]).toContain(`${id}:5:16`)
-  },
-)
+test("prints bailouts as warnings and keeps the call site on the runtime", async () => {
+  const { code, warnings } = await run(bailoutApp, undefined)
+  expect(code).not.toContain("useTabsMachine")
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toContain("error[unsupported-construct]")
+  expect(warnings[0]).toContain(`${id}:5:16`)
+})
 
-test.for(hookStrategies)(
-  "fails the build on a bailout when panicThreshold is all under hookStrategy %s",
-  async (hookStrategy) => {
-    await expect(run(bailoutApp, { panicThreshold: "all", hookStrategy })).rejects.toThrow(
-      /error\[unsupported-construct\]/,
-    )
-  },
-)
+test("fails the build on a bailout when panicThreshold is all", async () => {
+  await expect(run(bailoutApp, { panicThreshold: "all" })).rejects.toThrow(/error\[unsupported-construct\]/)
+})
 
-test.for(hookStrategies)(
-  "only warns about errors when panicThreshold is critical under hookStrategy %s",
-  async (hookStrategy) => {
-    const { warnings } = await run(bailoutApp, { panicThreshold: "critical", hookStrategy })
-    expect(warnings).toHaveLength(1)
-  },
-)
+test("only warns about errors when panicThreshold is critical", async () => {
+  const { warnings } = await run(bailoutApp, { panicThreshold: "critical" })
+  expect(warnings).toHaveLength(1)
+})
 
-test.for(hookStrategies)(
-  "warns about opted-out components without failing the build under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(optedOutApp, { panicThreshold: "all", hookStrategy })
-    expect(code).not.toContain("useTabsMachine")
-    expect(warnings).toHaveLength(1)
-    expect(warnings[0]).toContain("warning[opted-out]")
-  },
-)
+test("warns about opted-out components without failing the build", async () => {
+  const { code, warnings } = await run(optedOutApp, { panicThreshold: "all" })
+  expect(code).not.toContain("useTabsMachine")
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toContain("warning[opted-out]")
+})
 
-test.for(hookStrategies)(
-  "logs api escapes as info without failing the build under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings, infos } = await run(escapingApp, { panicThreshold: "all", hookStrategy })
-    expect(code).toContain("useTabsMachine")
-    expect(warnings).toEqual([])
-    expect(infos).toEqual([
-      `${id}:7:9 info[api-escape] @zag-js/tabs: api is returned from useTabsApi, so it escapes and its prop getters stay behind the generated hook`,
-    ])
-  },
-)
+test("logs api escapes as info without failing the build", async () => {
+  const { code, warnings, infos } = await run(escapingApp, { panicThreshold: "all" })
+  expect(code).toContain("useTabsMachine")
+  expect(warnings).toEqual([])
+  expect(infos).toEqual([
+    `${id}:7:9 info[api-escape] @zag-js/tabs: api is returned from useTabsApi, so it escapes and its prop getters stay behind the generated hook`,
+  ])
+})
 
 test("logs no api escapes for a component that keeps api local", async () => {
   expect((await run(tabsApp, { panicThreshold: "all" })).infos).toEqual([])
@@ -178,33 +158,24 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useTabs and usePresence inside node_modules in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    expect(arkUseTabs).toContain("/node_modules/.pnpm/")
-    const { code, warnings } = await run(arkTabsApp, { panicThreshold: "all", hookStrategy }, ["@ark-ui/", "@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useTabsMachine(")
-    expect(code.match(/useTabsMachine\(/g)).toHaveLength(2)
-    expect(code).not.toMatch(/useMachine\(tabs\S*\.machine/)
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code.match(/usePresenceMachine\(/g)).toHaveLength(2)
-    expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
-  },
-)
+test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build under panicThreshold all", async () => {
+  expect(arkUseTabs).toContain("/node_modules/.pnpm/")
+  const { code, warnings } = await run(arkTabsApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTabsMachine(")
+  expect(code.match(/useTabsMachine\(/g)).toHaveLength(2)
+  expect(code).not.toMatch(/useMachine\(tabs\S*\.machine/)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code.match(/usePresenceMachine\(/g)).toHaveLength(2)
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
+})
 
 const reactCompiler = () => react({ compiler: { panicThreshold: "all_errors" } })
 
-test("fails a memo compiler build when React Compiler skips Ark's hooks in node_modules under hookStrategy call-site", async () => {
-  await expect(
-    run(arkTabsApp, { panicThreshold: "all", memo: "compiler" }, ["@ark-ui/", "@zag-js/"], [reactCompiler()]),
-  ).rejects.toThrow(/use(?:Tabs|Presence)Machine in \S+\/node_modules\/\S+ was not memoised by React Compiler/)
-})
-
-test("builds Ark under memo compiler with hookStrategy shared, where React Compiler compiles the hook modules", async () => {
+test("builds Ark with React Compiler after it, which compiles the hook modules", async () => {
   const { code, warnings } = await run(
     arkTabsApp,
-    { panicThreshold: "all", hookStrategy: "shared", memo: "compiler" },
+    { panicThreshold: "all" },
     ["@ark-ui/", "@zag-js/"],
     [reactCompiler()],
   )
@@ -215,7 +186,6 @@ test("builds Ark under memo compiler with hookStrategy shared, where React Compi
   expect(hookRegions).toHaveLength(2)
   for (const region of hookRegions) {
     expect(region).toMatch(/\bconst \$ = c\(\d+\);/)
-    expect(region).not.toMatch(/\buseMemo\(|\buseCallback\(/)
   }
 })
 
@@ -242,15 +212,12 @@ export function Popover() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw popover call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(popoverApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/popover"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function usePopoverMachine(")
-    expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
-  },
-)
+test("compiles a raw popover call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(popoverApp, { panicThreshold: "all" }, ["@zag-js/popover"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function usePopoverMachine(")
+  expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
+})
 
 const arkPopoverApp = `import { Popover } from "@ark-ui/react/popover";
 import { Portal } from "@ark-ui/react/portal";
@@ -272,20 +239,14 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's usePopover and usePresence in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkPopoverApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function usePopoverMachine(")
-    expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
-  },
-)
+test("compiles Ark's usePopover and usePresence in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkPopoverApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function usePopoverMachine(")
+  expect(code).not.toMatch(/useMachine\(popover\S*\.machine/)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
+})
 
 const tooltipApp = `import * as tooltip from "@zag-js/tooltip";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -304,16 +265,13 @@ export function Tooltip() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw tooltip call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(tooltipApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/tooltip"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useTooltipMachine(")
-    expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
-    expect(code.match(/= createStore\(/g)).toHaveLength(1)
-  },
-)
+test("compiles a raw tooltip call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(tooltipApp, { panicThreshold: "all" }, ["@zag-js/tooltip"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTooltipMachine(")
+  expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
+  expect(code.match(/= createStore\(/g)).toHaveLength(1)
+})
 
 const arkTooltipApp = `import { Tooltip } from "@ark-ui/react/tooltip";
 
@@ -329,21 +287,15 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useTooltip and usePresence in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkTooltipApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useTooltipMachine(")
-    expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
-    expect(code.match(/= createStore\(/g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useTooltip and usePresence in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkTooltipApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useTooltipMachine(")
+  expect(code).not.toMatch(/useMachine\(tooltip\S*\.machine/)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
+  expect(code.match(/= createStore\(/g)).toHaveLength(1)
+})
 
 const accordionApp = `import * as accordion from "@zag-js/accordion";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -362,15 +314,12 @@ export function Accordion() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw accordion call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(accordionApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/accordion"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useAccordionMachine(")
-    expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
-  },
-)
+test("compiles a raw accordion call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(accordionApp, { panicThreshold: "all" }, ["@zag-js/accordion"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useAccordionMachine(")
+  expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
+})
 
 const arkAccordionApp = `import { Accordion } from "@ark-ui/react/accordion";
 
@@ -386,23 +335,17 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useAccordion and useCollapsible in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkAccordionApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useAccordionMachine(")
-    expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
-    expect(code).toContain("function useCollapsibleMachine(")
-    expect(code).not.toMatch(/useMachine\(collapsible\S*\.machine/)
-  },
-)
+test("compiles Ark's useAccordion and useCollapsible in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkAccordionApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useAccordionMachine(")
+  expect(code).not.toMatch(/useMachine\(accordion\S*\.machine/)
+  expect(code).toContain("function useCollapsibleMachine(")
+  expect(code).not.toMatch(/useMachine\(collapsible\S*\.machine/)
+})
 
 test("transforms handled packages in node_modules and skips the rest", () => {
-  const transform = zagCompiler()[0]?.transform
+  const { transform } = zagCompiler()
   if (!transform || typeof transform !== "object" || !transform.filter?.id) throw new Error("no transform filter")
   const { exclude } = transform.filter.id as { exclude: RegExp }
   const store = "/repo/node_modules/.pnpm"
@@ -465,7 +408,7 @@ test("removes handled and shared packages from optimizeDeps", async () => {
   }
 })
 
-test("bundles one shared tabs hook module for a raw and an Ark call site under hookStrategy shared", async () => {
+test("bundles one shared tabs hook module for a raw and an Ark call site", async () => {
   const source = `${arkTabsApp}
 import * as tabs from "@zag-js/tabs";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -476,10 +419,7 @@ export function RawTabs() {
   return <div {...api.getRootProps()} />;
 }
 `
-  const callSite = await run(source, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
-  expect(callSite.warnings).toEqual([])
-  expect(callSite.code.match(/function useTabsMachine(?:\$\d+)?\(/g)).toHaveLength(2)
-  const shared = await run(source, { panicThreshold: "all", hookStrategy: "shared" }, ["@ark-ui/", "@zag-js/"])
+  const shared = await run(source, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
   expect(shared.warnings).toEqual([])
   expect(shared.code.match(/function useTabsMachine(?:\$\d+)?\(/g)).toHaveLength(1)
   expect(shared.code.match(/useTabsMachine\(\{/g)).toHaveLength(2)
@@ -494,7 +434,7 @@ test("serves shared hook modules on the Vite dev server", async () => {
     configFile: false,
     root: packageRoot,
     logLevel: "silent",
-    plugins: [zagCompiler({ panicThreshold: "all", hookStrategy: "shared" })],
+    plugins: [zagCompiler({ panicThreshold: "all" })],
     server: { middlewareMode: true, ws: false },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
@@ -514,6 +454,12 @@ test("serves shared hook modules on the Vite dev server", async () => {
   }
 })
 
+const hookModule = async (server: ViteDevServer, code: string | undefined, machine: string) => {
+  const specifier = new RegExp(`"/@id/__x00__(zag:hook/${machine}\\.js\\?spec=[0-9a-f]+)"`).exec(code ?? "")?.[1]
+  if (!specifier) throw new Error(`no zag:hook/${machine}.js import`)
+  return server.transformRequest(specifier)
+}
+
 test("compiles Ark's useTabs on the Vite dev server", async () => {
   const server = await createServer({
     configFile: false,
@@ -526,8 +472,8 @@ test("compiles Ark's useTabs on the Vite dev server", async () => {
   try {
     expect(server.config.optimizeDeps.exclude).toContain("@ark-ui/react")
     const result = await server.transformRequest(`/@fs${arkUseTabs}`)
-    expect(result?.code).toContain("function useTabsMachine(")
     expect(result?.code).toContain("useTabsMachine(machineProps, normalizeProps)")
+    expect((await hookModule(server, result?.code, "tabs"))?.code).toContain("export function useTabsMachine(")
   } finally {
     await server.close()
   }
@@ -547,13 +493,14 @@ test("shares one @zag-js/dismissable instance between compiled and pre-bundled r
     const dismissable = (code: string | undefined) =>
       code?.match(/"([^"]*\/@zag-js\/dismissable\/dist\/index\.mjs[^"]*)"/)?.[1]
     const compiled = await server.transformRequest(id)
-    expect(compiled?.code).toContain("function usePopoverMachine(")
+    const hook = await hookModule(server, compiled?.code, "popover")
+    expect(hook?.code).toContain("export function usePopoverMachine(")
     const runtimeUrl = compiled?.code.match(/"(\/node_modules\/\.vite\/deps\/@zag-js_popover\.js[^"]*)"/)?.[1]
     expect(runtimeUrl).toBeDefined()
     const runtime = await server.transformRequest(runtimeUrl!)
     expect(runtime?.code).not.toContain("layerStack")
     expect(dismissable(runtime?.code)).toMatch(/^\/@fs\//)
-    expect(dismissable(runtime?.code)).toBe(dismissable(compiled?.code))
+    expect(dismissable(runtime?.code)).toBe(dismissable(hook?.code))
   } finally {
     await server.close()
   }
@@ -573,17 +520,18 @@ test("shares one tooltip store and focus-visible state between compiled and runt
     const url = (code: string | undefined, path: RegExp) =>
       [...(code ?? "").matchAll(/"([^"]+)"/g)].map((match) => match[1]).find((specifier) => path.test(specifier))
     const compiled = await server.transformRequest(id)
-    expect(compiled?.code).toContain("function useTooltipMachine(")
+    const hook = await hookModule(server, compiled?.code, "tooltip")
+    expect(hook?.code).toContain("export function useTooltipMachine(")
     const runtimeIndex = url(compiled?.code, /\/@zag-js\/tooltip\/dist\/index\.mjs/)
     expect(runtimeIndex).toMatch(/^\/@fs\//)
     const index = await server.transformRequest(runtimeIndex!)
     const machine = await server.transformRequest(url(index?.code, /\/tooltip\.machine\.mjs/)!)
     const store = /\/@zag-js\/tooltip\/dist\/tooltip\.store\.mjs/
     const focusVisible = /\/@zag-js\/focus-visible\/dist\/index\.mjs/
-    expect(url(compiled?.code, store)).toMatch(/^\/@fs\//)
-    expect(url(machine?.code, store)).toBe(url(compiled?.code, store))
-    expect(url(compiled?.code, focusVisible)).toMatch(/^\/@fs\//)
-    expect(url(machine?.code, focusVisible)).toBe(url(compiled?.code, focusVisible))
+    expect(url(hook?.code, store)).toMatch(/^\/@fs\//)
+    expect(url(machine?.code, store)).toBe(url(hook?.code, store))
+    expect(url(hook?.code, focusVisible)).toMatch(/^\/@fs\//)
+    expect(url(machine?.code, focusVisible)).toBe(url(hook?.code, focusVisible))
   } finally {
     await server.close()
   }
@@ -605,15 +553,12 @@ export function Checkbox() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw checkbox call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(checkboxApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/checkbox"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useCheckboxMachine(")
-    expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
-  },
-)
+test("compiles a raw checkbox call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(checkboxApp, { panicThreshold: "all" }, ["@zag-js/checkbox"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useCheckboxMachine(")
+  expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
+})
 
 const arkCheckboxApp = `import { Checkbox } from "@ark-ui/react/checkbox";
 
@@ -630,19 +575,13 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useCheckbox in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkCheckboxApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useCheckboxMachine(")
-    expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
-    expect(code.match(/var listenerMap = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useCheckbox in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkCheckboxApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useCheckboxMachine(")
+  expect(code).not.toMatch(/useMachine\(checkbox\S*\.machine/)
+  expect(code.match(/var listenerMap = /g)).toHaveLength(1)
+})
 
 test("shares one @zag-js/focus-visible instance between compiled and pre-bundled checkbox code on the dev server", async () => {
   const server = await createServer({
@@ -658,13 +597,14 @@ test("shares one @zag-js/focus-visible instance between compiled and pre-bundled
     const focusVisible = (code: string | undefined) =>
       code?.match(/"([^"]*\/@zag-js\/focus-visible\/dist\/index\.mjs[^"]*)"/)?.[1]
     const compiled = await server.transformRequest(id)
-    expect(compiled?.code).toContain("function useCheckboxMachine(")
+    const hook = await hookModule(server, compiled?.code, "checkbox")
+    expect(hook?.code).toContain("export function useCheckboxMachine(")
     const runtimeUrl = compiled?.code.match(/"(\/node_modules\/\.vite\/deps\/@zag-js_checkbox\.js[^"]*)"/)?.[1]
     expect(runtimeUrl).toBeDefined()
     const runtime = await server.transformRequest(runtimeUrl!)
     expect(runtime?.code).not.toContain("listenerMap")
     expect(focusVisible(runtime?.code)).toMatch(/^\/@fs\//)
-    expect(focusVisible(runtime?.code)).toBe(focusVisible(compiled?.code))
+    expect(focusVisible(runtime?.code)).toBe(focusVisible(hook?.code))
   } finally {
     await server.close()
   }
@@ -688,15 +628,12 @@ export function Switch() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw switch call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(switchApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/switch"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useSwitchMachine(")
-    expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
-  },
-)
+test("compiles a raw switch call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(switchApp, { panicThreshold: "all" }, ["@zag-js/switch"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSwitchMachine(")
+  expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
+})
 
 const arkSwitchApp = `import { Switch } from "@ark-ui/react/switch";
 
@@ -713,19 +650,13 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useSwitch in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkSwitchApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useSwitchMachine(")
-    expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
-    expect(code.match(/var listenerMap = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useSwitch in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkSwitchApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSwitchMachine(")
+  expect(code).not.toMatch(/useMachine\(zagSwitch\S*\.machine/)
+  expect(code.match(/var listenerMap = /g)).toHaveLength(1)
+})
 
 const toggleGroupApp = `import * as toggleGroup from "@zag-js/toggle-group";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -742,17 +673,12 @@ export function ToggleGroup() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw toggle-group call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(toggleGroupApp, { panicThreshold: "all", hookStrategy }, [
-      "@zag-js/toggle-group",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useToggleGroupMachine(")
-    expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
-  },
-)
+test("compiles a raw toggle-group call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(toggleGroupApp, { panicThreshold: "all" }, ["@zag-js/toggle-group"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useToggleGroupMachine(")
+  expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
+})
 
 const arkToggleGroupApp = `import { ToggleGroup } from "@ark-ui/react/toggle-group";
 
@@ -766,18 +692,12 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useToggleGroup in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkToggleGroupApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useToggleGroupMachine(")
-    expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
-  },
-)
+test("compiles Ark's useToggleGroup in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkToggleGroupApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useToggleGroupMachine(")
+  expect(code).not.toMatch(/useMachine\(toggleGroup\S*\.machine/)
+})
 
 const dialogApp = `import * as dialog from "@zag-js/dialog";
 import { normalizeProps, Portal, useMachine } from "@zag-js/react";
@@ -802,15 +722,12 @@ export function Dialog() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw dialog call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(dialogApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useDialogMachine(")
-    expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
-  },
-)
+test("compiles a raw dialog call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(dialogApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useDialogMachine(")
+  expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
+})
 
 const arkDialogApp = `import { Dialog } from "@ark-ui/react/dialog";
 import { Portal } from "@ark-ui/react/portal";
@@ -833,20 +750,14 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useDialog in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkDialogApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useDialogMachine(")
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useDialog in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkDialogApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useDialogMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(dialog\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const selectApp = `import * as select from "@zag-js/select";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -871,15 +782,12 @@ export function Select() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw select call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(selectApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useSelectMachine(")
-    expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
-  },
-)
+test("compiles a raw select call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(selectApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSelectMachine(")
+  expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
+})
 
 const menuApp = `import * as menu from "@zag-js/menu";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -901,17 +809,14 @@ export function Menu() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw menu call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(menuApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useMenuMachine(")
-    expect(code).toContain("const machineService = {")
-    expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles a raw menu call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(menuApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useMenuMachine(")
+  expect(code).toContain("const machineService = {")
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const nestedMenuApp = `import * as menu from "@zag-js/menu";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -944,17 +849,14 @@ export function Menu() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles nested raw menus whose services escape in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(nestedMenuApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
-    expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
-    expect(code).toMatch(/, machineService\]/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles nested raw menus whose services escape in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(nestedMenuApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code).toMatch(/, machineService\]/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const arkSelectApp = `import { Select, createListCollection } from "@ark-ui/react/select";
 
@@ -978,20 +880,14 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useSelect in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkSelectApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useSelectMachine(")
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useSelect in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkSelectApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useSelectMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(select\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const comboboxApp = `import * as combobox from "@zag-js/combobox";
 import { normalizeProps, useMachine } from "@zag-js/react";
@@ -1018,16 +914,13 @@ export function Combobox() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles a raw combobox call site in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(comboboxApp, { panicThreshold: "all", hookStrategy }, ["@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useComboboxMachine(")
-    expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles a raw combobox call site in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(comboboxApp, { panicThreshold: "all" }, ["@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useComboboxMachine(")
+  expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const arkComboboxApp = `import { Combobox, createListCollection } from "@ark-ui/react/combobox";
 
@@ -1051,20 +944,14 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useCombobox in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkComboboxApp, { panicThreshold: "all", hookStrategy }, [
-      "@ark-ui/",
-      "@zag-js/",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useComboboxMachine(")
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useCombobox in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkComboboxApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useComboboxMachine(")
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(combobox\S*\.machine/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const arkMenuApp = `import { Menu } from "@ark-ui/react/menu";
 
@@ -1090,18 +977,15 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "compiles Ark's useMenu, nested included, in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkMenuApp, { panicThreshold: "all", hookStrategy }, ["@ark-ui/", "@zag-js/"])
-    expect(warnings).toEqual([])
-    expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
-    expect(code).toContain("function usePresenceMachine(")
-    expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
-    expect(code).toMatch(/, machineService\]/)
-    expect(code.match(/var layerStack = /g)).toHaveLength(1)
-  },
-)
+test("compiles Ark's useMenu, nested included, in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkMenuApp, { panicThreshold: "all" }, ["@ark-ui/", "@zag-js/"])
+  expect(warnings).toEqual([])
+  expect(code.match(/function useMenuMachine\(/g)).toHaveLength(1)
+  expect(code).toContain("function usePresenceMachine(")
+  expect(code).not.toMatch(/useMachine\(menu\S*\.machine/)
+  expect(code).toMatch(/, machineService\]/)
+  expect(code.match(/var layerStack = /g)).toHaveLength(1)
+})
 
 const arkCaliperApp = `import { Caliper } from "@isbatak/ark-caliper/react";
 
@@ -1117,17 +1001,14 @@ export function App() {
 }
 `
 
-test.for(hookStrategies)(
-  "specialises ark-kit's definePrimitive for ark-caliper in a Vite build under panicThreshold all under hookStrategy %s",
-  async (hookStrategy) => {
-    const { code, warnings } = await run(arkCaliperApp, { panicThreshold: "all", hookStrategy }, [
-      "@isbatak/ark-caliper",
-      "@isbatak/ark-kit",
-      "@isbatak/zag-caliper",
-    ])
-    expect(warnings).toEqual([])
-    expect(code).toContain("function useZagCaliperMachine(")
-    expect(code).toMatch(/useCompiledMachine: useZagCaliperMachine/)
-    expect(code).toContain("function useCompiledMachineApi(")
-  },
-)
+test("specialises ark-kit's definePrimitive for ark-caliper in a Vite build under panicThreshold all", async () => {
+  const { code, warnings } = await run(arkCaliperApp, { panicThreshold: "all" }, [
+    "@isbatak/ark-caliper",
+    "@isbatak/ark-kit",
+    "@isbatak/zag-caliper",
+  ])
+  expect(warnings).toEqual([])
+  expect(code).toContain("function useZagCaliperMachine(")
+  expect(code).toMatch(/useCompiledMachine: useZagCaliperMachine/)
+  expect(code).toContain("function useCompiledMachineApi(")
+})

@@ -8,16 +8,12 @@ import {
   transform,
   type Diagnostic,
   type HookModule,
-  type HookStrategy,
-  type MemoMode,
   type PanicThreshold,
   type Severity,
 } from "./index.ts"
 
 export interface ZagCompilerOptions {
   panicThreshold?: PanicThreshold
-  hookStrategy?: HookStrategy
-  memo?: MemoMode
 }
 
 const handledPackage = /^(?:@ark-ui\/react|@isbatak\/ark-[^/]+)$/
@@ -68,39 +64,14 @@ const message = (id: string, diagnostic: Diagnostic) => ({
   loc: { file: id, line: diagnostic.line, column: diagnostic.column },
 })
 
-const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-
-const memoCache = (code: string): string | undefined => {
-  const specifiers = /import\s*\{([^}]*)\}\s*from\s*["']react\/compiler-runtime["']/.exec(code)?.[1]
-  const cache = specifiers
-    ?.split(",")
-    .map((specifier) => specifier.trim().split(/\s+as\s+/))
-    .find(([imported]) => imported === "c")
-  return cache ? (cache[1] ?? cache[0]) : undefined
-}
-
-export const memoisedByReactCompiler = (code: string, name: string): boolean => {
-  const cache = memoCache(code)
-  if (!cache) return false
-  const head = `function ${escapeRegExp(name)}\\([^)]*\\)\\s*\\{\\s*const \\$ = ${escapeRegExp(cache)}\\(\\d+\\);`
-  return new RegExp(head).test(code)
-}
-
 interface InfoContext {
   info?: (log: ReturnType<typeof message>) => void
 }
 
-interface ViteEnvironmentContext {
-  environment?: { config: { consumer: string } }
-}
-
-export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, true>((options) => {
+export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>((options) => {
   const threshold = options?.panicThreshold ?? "none"
-  const hookStrategy = options?.hookStrategy ?? "call-site"
-  const memo = options?.memo ?? "manual"
   const hookModules = new Map<string, HookModule>()
-  const generatedHooks = new Map<string, string[]>()
-  const main = {
+  return {
     name: "zag-compiler",
     enforce: "pre",
     resolveId: {
@@ -123,12 +94,8 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, true>(
         code: /@zag-js\/|@isbatak\/zag-/,
       },
       handler(code, id) {
-        const result = transform(code, id, { hookStrategy, memo })
-        for (const hook of result.hooks) {
-          hookModules.set(hook.id, hook)
-          if (memo === "compiler") generatedHooks.set(`\0${hook.id}`, [hook.name])
-        }
-        if (memo === "compiler" && result.hookFunctions.length > 0) generatedHooks.set(id, result.hookFunctions)
+        const result = transform(code, id)
+        for (const hook of result.hooks) hookModules.set(hook.id, hook)
         const panic = result.diagnostics.find((diagnostic) => panics(diagnostic.severity, threshold))
         for (const diagnostic of result.diagnostics) {
           if (diagnostic === panic) continue
@@ -156,22 +123,4 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, true>(
       },
     },
   } satisfies UnpluginOptions
-  const memoCheck = {
-    name: "zag-compiler:memo-check",
-    enforce: "post",
-    transform: {
-      filter: { id: { include: /^\0|\.[cm]?[jt]sx?(?:$|\?)/ } },
-      handler(code, id) {
-        const names = generatedHooks.get(id)
-        const { environment } = this as unknown as ViteEnvironmentContext
-        if (!names || environment?.config.consumer === "server") return null
-        const unmemoised = names.filter((name) => !memoisedByReactCompiler(code, name))
-        if (unmemoised.length === 0) return null
-        this.error(
-          `${unmemoised.join(", ")} in ${id.replace(/^\0/, "")} was not memoised by React Compiler. memo: "compiler" leaves memoisation to React Compiler, so it must run after zag-compiler on every module with a generated hook, with no bailouts (@vitejs/plugin-react with compiler: true; its default filter skips node_modules)`,
-        )
-      },
-    },
-  } satisfies UnpluginOptions
-  return [main, memoCheck]
 })

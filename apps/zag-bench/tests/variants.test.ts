@@ -26,20 +26,6 @@ const buildVariant = async (variant: Variant) => {
   return { code, diagnostics }
 }
 
-const callSiteHooks = {
-  Tabs: 3,
-  Popover: 3,
-  Tooltip: 3,
-  Accordion: 2,
-  Checkbox: 2,
-  Switch: 2,
-  ToggleGroup: 2,
-  Menu: 2,
-  Select: 2,
-  Combobox: 2,
-  Dialog: 2,
-}
-
 const sharedHooks = {
   Tabs: 1,
   Popover: 1,
@@ -53,8 +39,6 @@ const sharedHooks = {
   Combobox: 1,
   Dialog: 1,
 }
-
-const appHooks = 14
 
 const memoisedHooks = (code: string) =>
   code.match(
@@ -72,19 +56,16 @@ test.each(variants)("builds the %s variant with the matching compilers", async (
       : [],
   )
   expect(code).toContain(`dataset.variant = ${JSON.stringify(variant)}`)
-  const machineHooks = zag?.hookStrategy === "shared" ? sharedHooks : callSiteHooks
-  for (const [machine, count] of Object.entries(machineHooks)) {
+  for (const [machine, count] of Object.entries(sharedHooks)) {
     const hooks = code.match(new RegExp(`function use${machine}Machine(?:\\$\\d+)?\\(`, "g")) ?? []
-    expect(hooks.length, `use${machine}Machine per ${zag?.hookStrategy ?? "runtime"} module`).toBe(zag ? count : 0)
+    expect(hooks.length, `shared use${machine}Machine modules`).toBe(zag ? count : 0)
   }
   const generated = code.match(/function use\w+Machine(?:\$\d+)?\(/g) ?? []
-  const everyHookMemoised =
-    zag !== undefined && reactCompiler && (zag.memo === "compiler" || zag.hookStrategy === "shared")
-  const memoised = everyHookMemoised ? generated.length : zag && reactCompiler ? appHooks : 0
+  const memoised = zag && reactCompiler ? generated.length : 0
   expect(memoisedHooks(code), "generated hooks React Compiler memoised").toHaveLength(memoised)
   expect(code.match(/var layerStack = /g), "one shared dismissable layer stack").toHaveLength(1)
-  expect(/function usePresenceMachine\(/.test(code)).toBe(zag !== undefined)
-  expect(/function useMachine\(/.test(code)).toBe(zag === undefined)
+  expect(/function usePresenceMachine\(/.test(code)).toBe(zag)
+  expect(/function useMachine\(/.test(code)).toBe(!zag)
   expect(code.match(/= createStore\(/g), "one shared tooltip store").toHaveLength(1)
   expect(code.includes("import_compiler_runtime.c)(")).toBe(reactCompiler)
 })

@@ -12,10 +12,6 @@ impl Names {
         }
     }
 
-    pub fn contains(&self, name: &str) -> bool {
-        self.taken.contains(name)
-    }
-
     pub fn reserve(&mut self, name: &str) {
         self.taken.insert(name.to_string());
     }

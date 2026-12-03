@@ -4,14 +4,8 @@ export type PanicThreshold = "none" | "critical" | "all"
 
 export type Severity = "info" | "warning" | "error" | "critical"
 
-export type HookStrategy = "call-site" | "shared"
-
-export type MemoMode = "manual" | "compiler"
-
 export interface TransformOptions {
   panicThreshold?: PanicThreshold
-  hookStrategy?: HookStrategy
-  memo?: MemoMode
 }
 
 export interface Diagnostic {
@@ -36,7 +30,6 @@ export interface TransformResult {
   map?: string
   diagnostics: Diagnostic[]
   hooks: HookModule[]
-  hookFunctions: string[]
 }
 
 export const hookModulePrefix = "zag:hook/"

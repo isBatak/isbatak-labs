@@ -1,12 +1,9 @@
 mod escape;
-mod inline;
 mod shared;
 mod sourcemap;
 
 use std::collections::{HashMap, HashSet};
-use std::fmt;
 use std::path::Path;
-use std::str::FromStr;
 
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
@@ -22,12 +19,10 @@ use oxc_syntax::node::NodeId;
 use oxc_syntax::symbol::SymbolId;
 
 use self::escape::{ApiEscapes, Escape};
-use self::inline::{Inliner, import_kind};
 use self::shared::SharedHooks;
 pub use self::shared::{HOOK_MODULE_PREFIX, hook_module_id};
 use self::sourcemap::Edit;
-use crate::codegen::module::ImportItem;
-use crate::codegen::{GeneratedHook, HookOptions, MemoMode, generate_hook_with};
+use crate::codegen::{GeneratedHook, HookOptions, generate_hook_with};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
 use crate::ir::build_machine_ir;
@@ -41,61 +36,6 @@ const ISBATAK_ZAG_PREFIX: &str = "@isbatak/zag-";
 
 fn is_machine_package(source: &str) -> bool {
     (source.starts_with(ZAG_SCOPE) && source != ZAG_REACT) || source.starts_with(ISBATAK_ZAG_PREFIX)
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum HookStrategy {
-    #[default]
-    CallSite,
-    Shared,
-}
-
-impl HookStrategy {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::CallSite => "call-site",
-            Self::Shared => "shared",
-        }
-    }
-}
-
-impl fmt::Display for HookStrategy {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InvalidHookStrategy(pub String);
-
-impl fmt::Display for InvalidHookStrategy {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "invalid hookStrategy \"{}\", expected \"call-site\" or \"shared\"",
-            self.0
-        )
-    }
-}
-
-impl std::error::Error for InvalidHookStrategy {}
-
-impl FromStr for HookStrategy {
-    type Err = InvalidHookStrategy;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value {
-            "call-site" => Ok(Self::CallSite),
-            "shared" => Ok(Self::Shared),
-            other => Err(InvalidHookStrategy(other.to_string())),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct TransformOptions {
-    pub hook_strategy: HookStrategy,
-    pub memo: MemoMode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -112,7 +52,6 @@ pub struct TransformOutput {
     pub map: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
     pub hooks: Vec<HookModule>,
-    pub hook_functions: Vec<String>,
 }
 
 impl TransformOutput {
@@ -122,7 +61,6 @@ impl TransformOutput {
             map: None,
             diagnostics,
             hooks: Vec::new(),
-            hook_functions: Vec::new(),
         }
     }
 
@@ -136,15 +74,6 @@ pub fn transform(source: &str, path: &Path) -> TransformOutput {
 }
 
 pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
-    transform_with_options(loader, source, path, &TransformOptions::default())
-}
-
-pub fn transform_with_options(
-    loader: &MachineLoader,
-    source: &str,
-    path: &Path,
-    options: &TransformOptions,
-) -> TransformOutput {
     if !source.contains(ZAG_SCOPE) && !source.contains(ISBATAK_ZAG_PREFIX) {
         return TransformOutput::unchanged(source, Vec::new());
     }
@@ -212,14 +141,13 @@ pub fn transform_with_options(
         .map(|site| site.package.clone())
         .collect();
     let from_dir = path.parent().unwrap_or(Path::new("."));
-    let mut output = HookOutput::new(options.hook_strategy, loader, scoping, &bindings);
+    let mut output = SharedHooks::new(loader, scoping);
     let mut hooks: HashMap<String, Option<String>> = HashMap::new();
     let mut edits = Vec::new();
     for site in &sites {
         let hook = hooks.entry(site.package.clone()).or_insert_with(|| {
             let hook_options = HookOptions {
                 expose_service: escaping.contains(&site.package),
-                memo: options.memo,
             };
             match compile_hook(loader, from_dir, &site.package, hook_options).and_then(
                 |(loaded, hook)| {
@@ -247,14 +175,6 @@ pub fn transform_with_options(
     if edits.is_empty() {
         return TransformOutput::unchanged(source, diagnostics);
     }
-    let hook_functions = match options.hook_strategy {
-        HookStrategy::CallSite => {
-            let mut names: Vec<String> = hooks.values().flatten().cloned().collect();
-            names.sort();
-            names
-        }
-        HookStrategy::Shared => Vec::new(),
-    };
     let (block, hook_modules) = output.finish();
     edits.push(Edit {
         span: Span::empty(insertion_point(program)),
@@ -267,54 +187,6 @@ pub fn transform_with_options(
         map: Some(map),
         diagnostics,
         hooks: hook_modules,
-        hook_functions,
-    }
-}
-
-enum HookOutput<'l> {
-    CallSite(Inliner<'l>),
-    Shared(SharedHooks<'l>),
-}
-
-impl<'l> HookOutput<'l> {
-    fn new(
-        strategy: HookStrategy,
-        loader: &'l MachineLoader,
-        scoping: &Scoping,
-        bindings: &Bindings,
-    ) -> Self {
-        match strategy {
-            HookStrategy::CallSite => {
-                Self::CallSite(Inliner::new(loader, scoping, bindings.imports.clone()))
-            }
-            HookStrategy::Shared => Self::Shared(SharedHooks::new(loader, scoping)),
-        }
-    }
-
-    fn add(
-        &mut self,
-        hook: &GeneratedHook,
-        loaded: &LoadedMachine,
-        options: HookOptions,
-    ) -> Result<String, Diagnostic> {
-        match self {
-            Self::CallSite(inliner) => {
-                let machine_dir = loaded
-                    .machine_module
-                    .path
-                    .parent()
-                    .unwrap_or(Path::new("."));
-                inliner.add(hook, machine_dir)
-            }
-            Self::Shared(shared) => shared.add(hook, loaded, options),
-        }
-    }
-
-    fn finish(self) -> (String, Vec<HookModule>) {
-        match self {
-            Self::CallSite(inliner) => (inliner.finish(), Vec::new()),
-            Self::Shared(shared) => shared.finish(),
-        }
     }
 }
 
@@ -353,7 +225,6 @@ struct Bindings {
     namespaces: HashMap<SymbolId, String>,
     use_machine: HashSet<SymbolId>,
     define_primitive: HashSet<SymbolId>,
-    imports: Vec<ImportItem>,
 }
 
 impl Bindings {
@@ -374,7 +245,6 @@ impl Bindings {
                     continue;
                 }
                 let local = specifier.local();
-                let kind = import_kind(specifier);
                 match specifier {
                     ImportDeclarationSpecifier::ImportNamespaceSpecifier(_)
                         if is_machine_package(source) =>
@@ -395,11 +265,6 @@ impl Bindings {
                     }
                     _ => {}
                 }
-                bindings.imports.push(ImportItem {
-                    source: source.to_string(),
-                    kind,
-                    local: local.name.to_string(),
-                });
             }
         }
         bindings

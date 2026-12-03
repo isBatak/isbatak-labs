@@ -6,8 +6,8 @@ pub mod machine_loader;
 pub mod transform;
 
 pub use codegen::{
-    ConnectInput, GeneratedHook, HookOptions, InvalidMemoMode, MemoMode, generate_hook,
-    generate_hook_from_source, generate_hook_with, hook_name,
+    ConnectInput, GeneratedHook, HookOptions, generate_hook, generate_hook_from_source,
+    generate_hook_with, hook_name,
 };
 pub use diagnostics::{
     Diagnostic, DiagnosticCode, InvalidPanicThreshold, Location, PanicThreshold, Severity,
@@ -26,8 +26,8 @@ pub use machine_loader::{
 };
 
 pub use transform::{
-    HOOK_MODULE_PREFIX, HookModule, HookStrategy, InvalidHookStrategy, TransformOptions,
-    TransformOutput, ZAG_REACT, hook_module_id, transform, transform_with, transform_with_options,
+    HOOK_MODULE_PREFIX, HookModule, TransformOutput, ZAG_REACT, hook_module_id, transform,
+    transform_with,
 };
 
 use oxc_allocator::Allocator;

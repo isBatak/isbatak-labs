@@ -1,8 +1,8 @@
 ---
 source: crates/zag_compiler/tests/codegen.rs
-expression: compiler
+expression: code
 ---
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getActiveElement, getDocument, isActiveElement } from "@zag-js/dom-query";
 function createScope(props) {
@@ -22,11 +22,15 @@ function createScope(props) {
 	};
 }
 export function useTestMachine(userProps = {}, normalize) {
-	const scope = createScope({
+	const scope = useMemo(() => createScope({
 		id: userProps.id,
 		ids: userProps.ids,
 		getRootNode: userProps.getRootNode
-	});
+	}), [
+		userProps.id,
+		userProps.ids,
+		userProps.getRootNode
+	]);
 	const props = userProps;
 	const propsRef = useRef(props);
 	const scopeRef = useRef(scope);
@@ -39,10 +43,10 @@ export function useTestMachine(userProps = {}, normalize) {
 	const hydratedStateRef = useRef(undefined);
 	const eventRef = useRef({ type: "" });
 	const previousEventRef = useRef(null);
-	const [refs] = useState(() => ({ current: {} }));
+	const refs = useRef({});
 	const transitionRef = useRef(null);
 	const [replaces] = useState(() => new Map());
-	const send = (event) => {
+	const send = useCallback((event) => {
 		const key = event.replaces;
 		const token = key ? Symbol(key) : undefined;
 		if (key) replaces.set(key, token);
@@ -50,7 +54,7 @@ export function useTestMachine(userProps = {}, normalize) {
 			if (key && token && replaces.get(key) !== token) return;
 			transitionRef.current?.(event);
 		});
-	};
+	}, [replaces]);
 	const setContextCount = (next) => {
 		const value2 = typeof next === "function" ? next(contextCountRef.current) : next;
 		setContextCountState(value2);

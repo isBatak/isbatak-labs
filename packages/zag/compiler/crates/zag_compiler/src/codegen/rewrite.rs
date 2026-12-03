@@ -81,18 +81,11 @@ pub struct ComputedName {
 }
 
 #[derive(Debug, Clone)]
-pub struct RefHelpers {
-    pub get: String,
-    pub set: String,
-}
-
-#[derive(Debug, Clone)]
 pub struct Targets {
     pub props: String,
     pub props_ref: String,
     pub bindables: HashMap<String, BindableNames>,
     pub refs: String,
-    pub ref_helpers: Option<RefHelpers>,
     pub state: String,
     pub state_ref: String,
     pub states: HashMap<String, Vec<String>>,
@@ -511,21 +504,6 @@ impl<'s> Rewriter<'s> {
                 true
             }
             (Param::Refs, "get") => {
-                if let (Some(helpers), Phase::Event) = (&self.targets.ref_helpers, self.phase) {
-                    match call.arguments.as_slice() {
-                        [key] if !key.is_spread() => {
-                            let callee = call.callee.span();
-                            self.edit(
-                                callee.start,
-                                key.span().start,
-                                format!("{}({}, ", helpers.get, self.targets.refs),
-                            );
-                            self.visit_argument(key);
-                        }
-                        _ => self.unsupported("refs.get() without exactly one key", call.span),
-                    }
-                    return true;
-                }
                 let refs = format!("{}.current", self.targets.refs);
                 match call.arguments.as_slice() {
                     [Argument::StringLiteral(literal)] => {
@@ -543,22 +521,6 @@ impl<'s> Rewriter<'s> {
                 true
             }
             (Param::Refs, "set") => {
-                if let Some(helpers) = &self.targets.ref_helpers {
-                    match call.arguments.as_slice() {
-                        [key, value] if !key.is_spread() && !value.is_spread() => {
-                            let callee = call.callee.span();
-                            self.edit(
-                                callee.start,
-                                key.span().start,
-                                format!("{}({}, ", helpers.set, self.targets.refs),
-                            );
-                            self.visit_argument(key);
-                            self.visit_argument(value);
-                        }
-                        _ => self.unsupported("refs.set() without a key and a value", call.span),
-                    }
-                    return true;
-                }
                 let refs = format!("{}.current", self.targets.refs);
                 let statement = self.statement_call == Some(call.span);
                 let (open, close) = if statement { ("", "") } else { ("void (", ")") };

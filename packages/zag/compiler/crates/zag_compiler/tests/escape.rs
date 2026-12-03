@@ -1,9 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use zag_compiler::{
-    DiagnosticCode, HookStrategy, MachineLoader, MemoMode, PanicThreshold, Severity,
-    TransformOptions, transform_with_options,
-};
+use zag_compiler::{DiagnosticCode, PanicThreshold, Severity, transform};
 
 fn app_path() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -37,44 +34,21 @@ struct Escape {
 }
 
 fn escapes(source: &str) -> Vec<Escape> {
-    let mut all = Vec::new();
-    for hook_strategy in [HookStrategy::CallSite, HookStrategy::Shared] {
-        for memo in [MemoMode::Manual, MemoMode::Compiler] {
-            let output = transform_with_options(
-                &MachineLoader::new(),
-                source,
-                &app_path(),
-                &TransformOptions {
-                    hook_strategy,
-                    memo,
-                },
-            );
-            assert!(output.changed(), "{hook_strategy} {memo:?}");
-            let found: Vec<Escape> = output
-                .diagnostics
-                .iter()
-                .map(|diagnostic| {
-                    assert_eq!(diagnostic.code, DiagnosticCode::ApiEscape);
-                    assert_eq!(diagnostic.severity, Severity::Info);
-                    assert!(!PanicThreshold::All.panics_on(diagnostic));
-                    Escape {
-                        message: diagnostic.message.clone(),
-                        text: diagnostic.span.source_text(source).to_string(),
-                    }
-                })
-                .collect();
-            if hook_strategy == HookStrategy::CallSite && memo == MemoMode::Manual {
-                all = found;
-            } else {
-                assert_eq!(
-                    found.iter().map(|e| &e.message).collect::<Vec<_>>(),
-                    all.iter().map(|e| &e.message).collect::<Vec<_>>(),
-                    "{hook_strategy} {memo:?}"
-                );
+    let output = transform(source, &app_path());
+    assert!(output.changed());
+    output
+        .diagnostics
+        .iter()
+        .map(|diagnostic| {
+            assert_eq!(diagnostic.code, DiagnosticCode::ApiEscape);
+            assert_eq!(diagnostic.severity, Severity::Info);
+            assert!(!PanicThreshold::All.panics_on(diagnostic));
+            Escape {
+                message: diagnostic.message.clone(),
+                text: diagnostic.span.source_text(source).to_string(),
             }
-        }
-    }
-    all
+        })
+        .collect()
 }
 
 fn assert_escape(binding: &str, body: &str, text: &str, reason: &str) {
@@ -227,12 +201,7 @@ fn reports_no_escape_for_call_sites_that_stay_on_the_runtime() {
         "export function Tabs({ key }: { key: string }) {\n",
         "export function Tabs({ key }: { key: string }) {\n  \"use no zag\";\n",
     );
-    let output = transform_with_options(
-        &MachineLoader::new(),
-        &source,
-        &app_path(),
-        &TransformOptions::default(),
-    );
+    let output = transform(&source, &app_path());
     assert!(!output.changed());
     assert_eq!(
         output

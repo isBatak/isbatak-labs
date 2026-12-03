@@ -1,4 +1,3 @@
-import { inject } from "vitest"
 import { page, userEvent } from "vitest/browser"
 
 import { Counter, DoubleCounter } from "./fixtures/plain.tsx"
@@ -32,20 +31,8 @@ test("the compiled variant is a different module from the runtime one", () => {
   expect(tabs.compiled).not.toBe(tabs.runtime)
 })
 
-test("the compiled variant imports a shared hook module only under hookStrategy shared", () => {
-  expect([...(globalThis.__zagHookModules ?? [])]).toEqual(
-    inject("hookStrategy") === "shared" ? ["zag:hook/tabs.js"] : [],
-  )
-})
-
-test("React Compiler runs on the compiled variant and its hook modules only under memo compiler", () => {
-  const compiled = [...(globalThis.__zagReactCompiledModules ?? [])]
-  if (inject("memo") === "manual") {
-    expect(compiled).toEqual([])
-    return
-  }
-  expect(compiled).toContain("tabs.tsx")
-  expect(compiled.includes("zag:hook/tabs.js")).toBe(inject("hookStrategy") === "shared")
+test("the compiled variant imports a shared hook module", () => {
+  expect([...(globalThis.__zagHookModules ?? [])]).toEqual(["zag:hook/tabs.js"])
 })
 
 test("runtime and compiled tabs match on mount, click and arrow keys", async () => {

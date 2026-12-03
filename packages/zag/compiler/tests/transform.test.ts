@@ -23,73 +23,31 @@ test("loads the native binding", () => {
   expect(version()).toBe("0.0.0")
 })
 
-test("rewrites a raw tabs call site to the generated hook with a source map", () => {
+test("rewrites a raw tabs call site to an imported shared hook module, each with a source map", () => {
   const result = transform(tabsApp, id)
-  expect(result.diagnostics).toEqual([])
-  expect(result.code).toContain("function useTabsMachine(")
-  expect(result.code).toContain(`useTabsMachine({ id: "t", defaultValue: "a" }, normalizeProps)`)
-  const map = JSON.parse(result.map ?? "null") as { sources: string[]; sourcesContent: string[] }
-  expect(map.sources).toEqual([id])
-  expect(map.sourcesContent).toEqual([tabsApp])
-})
-
-test("returns no hook modules under the default call-site strategy", () => {
-  expect(transform(tabsApp, id).hooks).toEqual([])
-  expect(transform(tabsApp, id, { hookStrategy: "call-site" }).hooks).toEqual([])
-})
-
-test("imports a shared hook module with its own source map under hookStrategy shared", () => {
-  const result = transform(tabsApp, id, { hookStrategy: "shared" })
   expect(result.diagnostics).toEqual([])
   expect(result.hooks).toHaveLength(1)
   const [hook] = result.hooks
   expect(hook.id).toMatch(/^zag:hook\/tabs\.js\?spec=[0-9a-f]{16}$/)
+  expect(hook.name).toBe("useTabsMachine")
   expect(result.code).toContain(`import { useTabsMachine } from "${hook.id}";`)
+  expect(result.code).toContain(`useTabsMachine({ id: "t", defaultValue: "a" }, normalizeProps)`)
   expect(result.code).not.toContain("function useTabsMachine(")
+  const map = JSON.parse(result.map ?? "null") as { sources: string[]; sourcesContent: string[] }
+  expect(map.sources).toEqual([id])
+  expect(map.sourcesContent).toEqual([tabsApp])
   expect(hook.code).toContain("export function useTabsMachine(")
-  const map = JSON.parse(hook.map) as { sources: string[]; sourcesContent: string[] }
-  expect(map.sources).toEqual(["zag:hook/tabs.js"])
-  expect(map.sourcesContent[0]).toContain("export function useTabsMachine(")
-  expect(transform(tabsApp, `${id}?v=2`, { hookStrategy: "shared" }).hooks[0].id).toBe(hook.id)
-})
-
-test("rejects an unknown hook strategy", () => {
-  expect(() => transform(tabsApp, id, { hookStrategy: "inline" as "shared" })).toThrow(
-    expect.objectContaining({ code: "InvalidArg" }),
-  )
-})
-
-test("names the generated hook functions in the module and in each shared hook module", () => {
-  expect(transform(tabsApp, id).hookFunctions).toEqual(["useTabsMachine"])
-  const shared = transform(tabsApp, id, { hookStrategy: "shared" })
-  expect(shared.hookFunctions).toEqual([])
-  expect(shared.hooks.map((hook) => hook.name)).toEqual(["useTabsMachine"])
-})
-
-test("leaves memoisation to React Compiler under memo compiler", () => {
-  const manual = transform(tabsApp, id)
-  expect(manual.code).toContain("useMemo(() => createScope(")
-  expect(manual.code).toContain("const [[send")
-  const compiler = transform(tabsApp, id, { memo: "compiler" })
-  expect(compiler.diagnostics).toEqual([])
-  expect(compiler.code).toContain("const scope = createScope(")
-  expect(compiler.code).not.toMatch(/useMemo|useCallback|const \[\[/)
-  expect(compiler.hookFunctions).toEqual(["useTabsMachine"])
-  const shared = transform(tabsApp, id, { hookStrategy: "shared", memo: "compiler" })
-  expect(shared.hooks[0].code).not.toMatch(/useMemo|useCallback|const \[\[/)
-  expect(shared.hooks[0].id).not.toBe(transform(tabsApp, id, { hookStrategy: "shared" }).hooks[0].id)
-})
-
-test("rejects an unknown memo mode", () => {
-  expect(() => transform(tabsApp, id, { memo: "auto" as "manual" })).toThrow(
-    expect.objectContaining({ code: "InvalidArg", message: expect.stringContaining(`invalid memo "auto"`) }),
-  )
+  expect(hook.code).toContain("useMemo(() => createScope(")
+  expect(hook.code).toContain("const [[send")
+  const hookMap = JSON.parse(hook.map) as { sources: string[]; sourcesContent: string[] }
+  expect(hookMap.sources).toEqual(["zag:hook/tabs.js"])
+  expect(hookMap.sourcesContent[0]).toContain("export function useTabsMachine(")
 })
 
 test("strips the query from the module id", () => {
   const result = transform(tabsApp, `${id}?v=1`)
   expect(result.diagnostics).toEqual([])
-  expect(result.code).toContain("function useTabsMachine(")
+  expect(result.hooks[0].id).toBe(transform(tabsApp, id).hooks[0].id)
 })
 
 test("returns unchanged modules without a map", () => {
@@ -143,7 +101,7 @@ test("never throws on opt-out warnings", () => {
 test("reports an escaping api as an info diagnostic that never panics", () => {
   const source = tabsApp.replace("return <div {...api.getRootProps()} />;", "return api;")
   const result = transform(source, id, { panicThreshold: "all" })
-  expect(result.code).toContain("function useTabsMachine(")
+  expect(result.code).toContain("useTabsMachine(")
   const start = source.indexOf("api;")
   expect(result.diagnostics).toEqual([
     {

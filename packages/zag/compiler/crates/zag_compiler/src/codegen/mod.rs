@@ -4,9 +4,8 @@ pub(crate) mod names;
 pub(crate) mod rewrite;
 
 use std::collections::{HashMap, HashSet};
-use std::fmt::{self, Write as _};
+use std::fmt::Write as _;
 use std::path::Path;
-use std::str::FromStr;
 
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
@@ -22,7 +21,7 @@ use self::connect::ConnectPlan;
 use self::module::{ModuleParts, render_imports};
 use self::names::{Names, pascal};
 use self::rewrite::{
-    BindableNames, ComputedName, Param, Phase, RefHelpers, Rewrite, Rewriter, Targets, js_string,
+    BindableNames, ComputedName, Param, Phase, Rewrite, Rewriter, Targets, js_string,
 };
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::ir::{
@@ -43,58 +42,8 @@ pub struct GeneratedHook {
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum MemoMode {
-    #[default]
-    Manual,
-    Compiler,
-}
-
-impl MemoMode {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Manual => "manual",
-            Self::Compiler => "compiler",
-        }
-    }
-}
-
-impl fmt::Display for MemoMode {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InvalidMemoMode(pub String);
-
-impl fmt::Display for InvalidMemoMode {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "invalid memo \"{}\", expected \"manual\" or \"compiler\"",
-            self.0
-        )
-    }
-}
-
-impl std::error::Error for InvalidMemoMode {}
-
-impl FromStr for MemoMode {
-    type Err = InvalidMemoMode;
-
-    fn from_str(value: &str) -> Result<Self, Self::Err> {
-        match value {
-            "manual" => Ok(Self::Manual),
-            "compiler" => Ok(Self::Compiler),
-            other => Err(InvalidMemoMode(other.to_string())),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct HookOptions {
     pub expose_service: bool,
-    pub memo: MemoMode,
 }
 
 pub fn hook_name(package: &str) -> String {
@@ -125,7 +74,6 @@ pub fn generate_hook_with(
             span: machine.connect,
             expose_service: options.expose_service,
         }),
-        options.memo,
     )
 }
 
@@ -135,7 +83,6 @@ pub fn generate_hook_from_source(
     ir: &MachineIr,
     name: &str,
     connect: Option<ConnectInput<'_>>,
-    memo: MemoMode,
 ) -> Result<GeneratedHook, Vec<Diagnostic>> {
     let allocator = Allocator::default();
     let parsed = parse_module(&allocator, source)?;
@@ -182,7 +129,6 @@ pub fn generate_hook_from_source(
         ir,
         name,
         connect_side,
-        memo,
     );
     let code = generator.generate();
     if !generator.diagnostics.is_empty() {
@@ -311,7 +257,6 @@ struct HookNames {
     event_ref: String,
     previous_event_ref: String,
     refs: String,
-    ref_helpers: RefHelpers,
     replaces: String,
     transition: String,
     transition_ref: String,
@@ -389,7 +334,6 @@ struct Generator<'g, 'a, 'c> {
     needs_exit_state: bool,
     needs_enter_state: bool,
     needs_start_state_effects: bool,
-    memo: MemoMode,
 }
 
 impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
@@ -403,7 +347,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         ir: &'g MachineIr,
         hook: &str,
         connect: Option<ConnectSide<'g, 'c>>,
-        memo: MemoMode,
     ) -> Self {
         let mut diagnostics = Vec::new();
         let mut params = HashMap::new();
@@ -521,10 +464,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             event_ref: names.fresh("eventRef"),
             previous_event_ref: names.fresh("previousEventRef"),
             refs: names.fresh("refs"),
-            ref_helpers: RefHelpers {
-                get: names.fresh("getRef"),
-                set: names.fresh("setRef"),
-            },
             replaces: names.fresh("replaces"),
             transition: names.fresh("transition"),
             transition_ref: names.fresh("transitionRef"),
@@ -645,7 +584,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 .map(|(key, local)| (key.clone(), local.names.clone()))
                 .collect(),
             refs: n.refs.clone(),
-            ref_helpers: (memo == MemoMode::Compiler).then(|| n.ref_helpers.clone()),
             state: n.state.clone(),
             state_ref: n.state_ref.clone(),
             states: ir
@@ -752,7 +690,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             needs_exit_state: false,
             needs_enter_state: false,
             needs_start_state_effects: false,
-            memo,
         }
     }
 
@@ -1097,15 +1034,10 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             "{{ id: {n_user_props}.id, ids: {n_user_props}.ids, getRootNode: {n_user_props}.getRootNode }}"
         );
         let create_scope = &self.n.create_scope;
-        let _ = match self.memo {
-            MemoMode::Manual => writeln!(
-                hook,
-                "const {n_scope} = {use_memo}(() => {create_scope}({scope_props}), [{n_user_props}.id, {n_user_props}.ids, {n_user_props}.getRootNode]);"
-            ),
-            MemoMode::Compiler => {
-                writeln!(hook, "const {n_scope} = {create_scope}({scope_props});")
-            }
-        };
+        let _ = writeln!(
+            hook,
+            "const {n_scope} = {use_memo}(() => {create_scope}({scope_props}), [{n_user_props}.id, {n_user_props}.ids, {n_user_props}.getRootNode]);"
+        );
         let mut module_functions = String::new();
         match &ir.props {
             Some(props) => {
@@ -1355,13 +1287,7 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             }
             None => "{}".to_string(),
         };
-        let _ = match self.memo {
-            MemoMode::Manual => writeln!(hook, "const {n_refs} = {use_ref}({refs_object});"),
-            MemoMode::Compiler => writeln!(
-                hook,
-                "const [{n_refs}] = {use_state}(() => ({{ current: {refs_object} }}));"
-            ),
-        };
+        let _ = writeln!(hook, "const {n_refs} = {use_ref}({refs_object});");
         let transition_ref_declaration =
             format!("const {} = {use_ref}(null);\n", self.n.transition_ref);
         hook.push_str(&transition_ref_declaration);
@@ -1388,24 +1314,13 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
             )
         };
         let send_preludes = SendPreludes {
-            memo: self.memo,
             memoized: format!(
                 "const {n_replaces} = new Map();\nconst {send} = {};\n",
                 send_body(&self.n.transition)
             ),
-            per_render: match self.memo {
-                MemoMode::Manual => format!(
-                    "const [{n_replaces}] = {use_state}(() => new Map());\nconst {send} = {use_callback}({}, [{n_replaces}]);\n",
-                    send_body(&format!("{n_transition_ref}.current?."))
-                ),
-                MemoMode::Compiler => format!(
-                    "const [{n_replaces}] = {use_state}(() => new Map());\nconst {send} = {};\n",
-                    send_body(&format!("{n_transition_ref}.current?."))
-                ),
-            },
-            inline: format!(
-                "const [{n_replaces}] = {use_state}(() => new Map());\nconst {send} = {};\n",
-                send_body(&self.n.transition)
+            per_render: format!(
+                "const [{n_replaces}] = {use_state}(() => new Map());\nconst {send} = {use_callback}({}, [{n_replaces}]);\n",
+                send_body(&format!("{n_transition_ref}.current?."))
             ),
             transition_ref_declaration,
             transition_ref_sync: format!("{n_transition_ref}.current = {};\n", self.n.transition),
@@ -1829,21 +1744,6 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
         if uses_effects && uses_watch_effects {
             let _ = writeln!(out, "{}", self.reconcile_effects());
         }
-        if self.memo == MemoMode::Compiler {
-            let RefHelpers { get, set } = &self.n.ref_helpers;
-            if references(&hook, get) {
-                let _ = writeln!(
-                    out,
-                    "function {get}(refs, key) {{\nreturn refs.current[key];\n}}"
-                );
-            }
-            if references(&hook, set) {
-                let _ = writeln!(
-                    out,
-                    "function {set}(refs, key, value) {{\nrefs.current[key] = value;\n}}"
-                );
-            }
-        }
         out.push_str(&module_functions);
         let normalize_param = match self.connect {
             Some(_) => format!(", {}", self.n.normalize),
@@ -2245,16 +2145,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
                 names.name
             );
         }
-        let (refs_get, refs_set) = match self.memo {
-            MemoMode::Manual => (
-                format!("{}.current[{}]", n.refs, n.key),
-                format!("{}.current[{}] = {}", n.refs, n.key, n.value),
-            ),
-            MemoMode::Compiler => (
-                format!("{}({}, {})", n.ref_helpers.get, n.refs, n.key),
-                format!("{}({}, {}, {})", n.ref_helpers.set, n.refs, n.key, n.value),
-            ),
-        };
+        let refs_get = format!("{}.current[{}]", n.refs, n.key);
+        let refs_set = format!("{}.current[{}] = {}", n.refs, n.key, n.value);
         let state = format!("{}.current", n.state_ref);
         let has_tag = self.has_tag(&state);
         let matches = self.matches(&state);
@@ -2341,10 +2233,8 @@ impl<'g, 'a, 'c> Generator<'g, 'a, 'c> {
 }
 
 struct SendPreludes {
-    memo: MemoMode,
     memoized: String,
     per_render: String,
-    inline: String,
     transition_ref_declaration: String,
     transition_ref_sync: String,
 }
@@ -2358,20 +2248,11 @@ fn memoize_machine(
     (use_ref, use_state): (&str, &str),
     refs: &str,
 ) -> String {
-    let memo = send.memo;
     let (before, body, after) = (
         &hook[..machine.start],
         &hook[machine.clone()],
         &hook[machine.end..],
     );
-    let reads_render_locals = render_locals
-        .iter()
-        .any(|local| !names.contains(local) && references(body, local));
-    if memo == MemoMode::Compiler && !reads_render_locals {
-        let before = before.replacen(&send.transition_ref_declaration, "", 1);
-        let after = after.replacen(&send.transition_ref_sync, "", 1);
-        return format!("{before}{}{body}{after}", send.inline);
-    }
     let before_without_transition = before.replacen(&send.transition_ref_declaration, "", 1);
     let after_without_sync = after.replacen(&send.transition_ref_sync, "", 1);
     let (before_moved, machine_refs, moved) = machine_only_refs(
@@ -2381,10 +2262,9 @@ fn memoize_machine(
         refs,
     );
     let factory = format!("{machine_refs}{}{body}", send.memoized);
-    if memo == MemoMode::Compiler
-        || render_locals
-            .iter()
-            .any(|local| !names.contains(local) && references(&factory, local))
+    if render_locals
+        .iter()
+        .any(|local| !names.contains(local) && references(&factory, local))
     {
         return format!(
             "{}{}{}{}",

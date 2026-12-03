@@ -19,7 +19,7 @@ test("runs on the production build of React", async () => {
 test.each(variants)("the %s variant loads machines built with its compilers", async (variant) => {
   const { zag, reactCompiler } = variantSetups[variant]
   const source = (await loadMachines(variant)).Tabs.toString()
-  expect(/useTabsMachine\d*\)?\(/.test(source), "calls the generated tabs hook").toBe(zag !== undefined)
-  expect(/\buseMachine\)?\(/.test(source), "calls the Zag runtime").toBe(zag === undefined)
+  expect(/useTabsMachine\d*\)?\(/.test(source), "calls the generated tabs hook").toBe(zag)
+  expect(/\buseMachine\)?\(/.test(source), "calls the Zag runtime").toBe(!zag)
   expect(/const \$ = .+?\(\d+\);/.test(source), "memoised by React Compiler").toBe(reactCompiler)
 })

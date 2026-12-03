@@ -4,16 +4,15 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Declaration, Statement};
 use oxc_parser::Parser;
 use oxc_semantic::Scoping;
-use oxc_span::SourceType;
+use oxc_span::{SourceType, Span};
 
 use super::HookModule;
-use super::inline::{invariant, resolve_import};
 use super::sourcemap::{self, Edit};
 use crate::codegen::names::Names;
 use crate::codegen::rewrite::js_string;
-use crate::codegen::{GeneratedHook, HookOptions, MemoMode};
-use crate::diagnostics::Diagnostic;
-use crate::machine_loader::{LoadedMachine, MachineLoader};
+use crate::codegen::{GeneratedHook, HookOptions};
+use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::machine_loader::{LoadedMachine, MachineLoader, ZAG_CORE};
 
 pub const HOOK_MODULE_PREFIX: &str = "zag:hook/";
 
@@ -78,7 +77,7 @@ impl<'l> SharedHooks<'l> {
 
 pub fn hook_module_id(loaded: &LoadedMachine, options: HookOptions) -> String {
     let name = loaded.package.rsplit('/').next().unwrap_or(&loaded.package);
-    let mut key = format!(
+    let key = format!(
         "{}@{}\0{}",
         loaded.package,
         loaded.version,
@@ -88,10 +87,6 @@ pub fn hook_module_id(loaded: &LoadedMachine, options: HookOptions) -> String {
             "api"
         }
     );
-    if options.memo != MemoMode::Manual {
-        key.push('\0');
-        key.push_str(options.memo.as_str());
-    }
     format!("{HOOK_MODULE_PREFIX}{name}.js?spec={:016x}", fnv1a(&key))
 }
 
@@ -151,4 +146,44 @@ fn hook_module(
     let path = id.split('?').next().unwrap_or(id);
     let (code, map) = sourcemap::apply(&hook.code, Path::new(path), &edits);
     Ok((code, map))
+}
+
+fn resolve_import(
+    loader: &MachineLoader,
+    source: &str,
+    machine_dir: &Path,
+) -> Result<String, Diagnostic> {
+    if Path::new(source).is_file() || is_react(source) {
+        return Ok(source.to_string());
+    }
+    loader
+        .resolve(machine_dir, source)
+        .or_else(|| {
+            let core = loader.resolve(machine_dir, ZAG_CORE)?;
+            loader.resolve(core.parent()?, source)
+        })
+        .map(|path| path.to_string_lossy().into_owned())
+        .ok_or_else(|| {
+            Diagnostic::new(
+                DiagnosticCode::UnresolvedMachine,
+                format!(
+                    "cannot resolve \"{source}\", imported by the generated hook, from {}",
+                    machine_dir.display()
+                ),
+                Span::default(),
+            )
+        })
+}
+
+fn is_react(source: &str) -> bool {
+    ["react", "react-dom"].iter().any(|package| {
+        source == *package
+            || source
+                .strip_prefix(package)
+                .is_some_and(|rest| rest.starts_with('/'))
+    })
+}
+
+fn invariant(message: impl Into<String>) -> Diagnostic {
+    Diagnostic::new(DiagnosticCode::Invariant, message, Span::default())
 }

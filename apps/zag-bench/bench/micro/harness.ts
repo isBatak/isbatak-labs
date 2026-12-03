@@ -30,10 +30,6 @@ const loaders: Record<Variant, () => Promise<unknown>> = {
   rc: () => import("./machines.tsx?variant=rc&micro"),
   zag: () => import("./machines.tsx?variant=zag&micro"),
   "zag-rc": () => import("./machines.tsx?variant=zag-rc&micro"),
-  "zag-shared": () => import("./machines.tsx?variant=zag-shared&micro"),
-  "zag-shared-rc": () => import("./machines.tsx?variant=zag-shared-rc&micro"),
-  "zag-rc-nomemo": () => import("./machines.tsx?variant=zag-rc-nomemo&micro"),
-  "zag-shared-rc-nomemo": () => import("./machines.tsx?variant=zag-shared-rc-nomemo&micro"),
 }
 
 export const loadMachines = async (variant: Variant) => (await loaders[variant]()) as typeof Machines

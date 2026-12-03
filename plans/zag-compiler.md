@@ -724,7 +724,7 @@ shared module's key.
       memo modes against the M2 baseline, plus where each one wins. Retry the blocked zag-rc size target under
       `"shared"` and tick it if zag-shared-rc gzip is no bigger than rc
 - [x] Escape analysis for `api` in one component, with diagnostics on escape
-- [ ] Remove the losing options: the `hookStrategy` and `memo` options, the `"call-site"` and `memo: "compiler"` code
+- [x] Remove the losing options: the `hookStrategy` and `memo` options, the `"call-site"` and `memo: "compiler"` code
       paths in core, the napi binding and the Vite plugin, their insta snapshots, the extra browser test projects, and
       the zag-shared, zag-shared-rc, zag-rc-nomemo and zag-shared-rc-nomemo bench variants. zag and zag-rc now build
       with shared hook modules. Every check passes, and `pnpm build` in `apps/zag-bench` builds the 4 variants

@@ -145,10 +145,6 @@ const variantSeries: Series[] = [
   { key: "rc", label: "React Compiler", color: "var(--series-2)" },
   { key: "zag", label: "zag", color: "var(--series-3)" },
   { key: "zag-rc", label: "zag + React Compiler", color: "var(--series-4)" },
-  { key: "zag-shared", label: "zag shared", color: "var(--series-5)" },
-  { key: "zag-shared-rc", label: "zag shared + React Compiler", color: "var(--series-6)" },
-  { key: "zag-rc-nomemo", label: "zag no memo + React Compiler", color: "var(--series-7)" },
-  { key: "zag-shared-rc-nomemo", label: "zag shared, no memo + React Compiler", color: "var(--series-8)" },
 ]
 
 const niceStep = (max: number) => {
@@ -418,10 +414,6 @@ const styles = `
   --series-2: #f47230;
   --series-3: #00b894;
   --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --series-6: #008a17;
-  --series-7: #6a4ce2;
-  --series-8: #ec4647;
 }
 @media (prefers-color-scheme: dark) {
   .viz-root {
@@ -434,10 +426,6 @@ const styles = `
     --series-2: #e76624;
     --series-3: #00a888;
     --series-4: #d28e05;
-    --series-5: #e24d8b;
-    --series-6: #0aac23;
-    --series-7: #9887ef;
-    --series-8: #eb6263;
   }
 }
 body { margin: 0; }
