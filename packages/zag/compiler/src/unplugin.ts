@@ -8,12 +8,15 @@ import {
   transform,
   type Diagnostic,
   type HookModule,
+  type ModuleManifestProvider,
   type PanicThreshold,
   type Severity,
+  type TransformOptions,
 } from "./index.ts"
 
 export interface ZagCompilerOptions {
   panicThreshold?: PanicThreshold
+  moduleManifestProvider?: ModuleManifestProvider
 }
 
 const handledPackage = /^(?:@ark-ui\/react|@isbatak\/ark-[^/]+)$/
@@ -70,6 +73,9 @@ interface InfoContext {
 
 export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>((options) => {
   const threshold = options?.panicThreshold ?? "none"
+  const transformOptions: TransformOptions = options?.moduleManifestProvider
+    ? { moduleManifestProvider: options.moduleManifestProvider }
+    : {}
   const hookModules = new Map<string, HookModule>()
   return {
     name: "zag-compiler",
@@ -94,7 +100,7 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
         code: /@zag-js\/|@isbatak\/zag-|useMachine|definePrimitive/,
       },
       handler(code, id) {
-        const result = transform(code, id)
+        const result = transform(code, id, transformOptions)
         for (const hook of result.hooks) hookModules.set(hook.id, hook)
         for (const dependency of result.dependencies) this.addWatchFile(dependency)
         const panic = result.diagnostics.find((diagnostic) => panics(diagnostic.severity, threshold))

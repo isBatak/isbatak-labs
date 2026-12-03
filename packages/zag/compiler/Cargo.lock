@@ -1771,6 +1771,7 @@ dependencies = [
 name = "zag_compiler"
 version = "0.0.0"
 dependencies = [
+ "indexmap",
  "insta",
  "oxc_allocator",
  "oxc_ast",
@@ -1783,6 +1784,8 @@ dependencies = [
  "oxc_span",
  "oxc_syntax",
  "oxc_transformer",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

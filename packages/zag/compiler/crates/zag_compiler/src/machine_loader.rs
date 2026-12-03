@@ -147,6 +147,15 @@ impl MachineLoader {
             .map(|resolution| resolution.full_path())
     }
 
+    pub fn package_version(&self, from_dir: &Path, specifier: &str) -> Option<String> {
+        self.resolver
+            .resolve(from_dir, specifier)
+            .ok()?
+            .package_json()?
+            .version()
+            .map(str::to_string)
+    }
+
     fn core_version(&self, machine_path: &Path) -> Result<String, Diagnostic> {
         let dir = machine_path.parent().unwrap_or(machine_path);
         let core = self

@@ -738,7 +738,7 @@ shared module's key.
 - [x] Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?) in
       `facebook/react/compiler/crates`, and align the manifest's naming with it. It is `moduleTypeProvider`; the
       manifest naming that follows from it is in the progress notes (iteration 62)
-- [ ] Zag library manifest format and loader, named as in iteration 62 of the progress notes
+- [x] Zag library manifest format and loader, named as in iteration 62 of the progress notes
 - [ ] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine
 - [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context

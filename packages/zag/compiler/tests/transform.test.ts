@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url"
 
-import { transform, version } from "../src/index.ts"
+import { transform, version, type ModuleManifestProvider } from "../src/index.ts"
 
 const id = fileURLToPath(new URL("../App.tsx", import.meta.url))
 
@@ -145,4 +145,48 @@ test("rejects an unknown panic threshold", () => {
   expect(() => transform(tabsApp, id, { panicThreshold: "sometimes" as "all" })).toThrow(
     expect.objectContaining({ code: "InvalidArg" }),
   )
+})
+
+const tabsManifest: ModuleManifestProvider = {
+  "@ark-ui/react": {
+    kind: "object",
+    properties: {
+      Tabs: {
+        kind: "object",
+        properties: {
+          Root: { kind: "root", machine: "@zag-js/tabs", contextHook: "useTabsContext" },
+          Trigger: {
+            kind: "part",
+            contextHook: "useTabsContext",
+            propGetter: "getTriggerProps",
+            getterArgs: ["value", "disabled"],
+          },
+        },
+      },
+      useTabsContext: { kind: "hook", machine: "@zag-js/tabs" },
+    },
+  },
+}
+
+test("takes a module manifest provider without changing Phase 1 output", () => {
+  expect(transform(tabsApp, id, { moduleManifestProvider: tabsManifest })).toEqual(transform(tabsApp, id))
+})
+
+test("rejects a malformed module manifest provider", () => {
+  const broken = {
+    "@ark-ui/react": {
+      kind: "object",
+      properties: { Trigger: { kind: "part", contextHook: "useTabsContext", propGetter: "getTriggerProps" } },
+    },
+  } satisfies ModuleManifestProvider
+  expect(() => transform(tabsApp, id, { moduleManifestProvider: broken })).toThrow(
+    expect.objectContaining({
+      code: "InvalidArg",
+      message:
+        'moduleManifestProvider["@ark-ui/react"]: Trigger reads context hook useTabsContext, which no { kind: "hook" } entry declares',
+    }),
+  )
+  expect(() =>
+    transform(tabsApp, id, { moduleManifestProvider: { x: { kind: "widget" } } as unknown as ModuleManifestProvider }),
+  ).toThrow(expect.objectContaining({ code: "InvalidArg", message: expect.stringContaining("unknown variant") }))
 })

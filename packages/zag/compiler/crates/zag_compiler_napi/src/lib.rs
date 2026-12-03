@@ -1,11 +1,33 @@
 use std::path::Path;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex};
 
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use zag_compiler::{Location, MachineLoader, PanicThreshold};
+use zag_compiler::{Location, MachineLoader, ModuleManifests, PanicThreshold};
 
 static LOADER: LazyLock<MachineLoader> = LazyLock::new(MachineLoader::new);
+static MANIFESTS: Mutex<Option<(String, Arc<zag_compiler::TransformOptions>)>> = Mutex::new(None);
+
+fn transform_options(
+    manifest_json: Option<&str>,
+) -> Result<Arc<zag_compiler::TransformOptions>, String> {
+    let json = manifest_json.unwrap_or("{}");
+    let mut cached = MANIFESTS
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some((key, options)) = cached.as_ref()
+        && key == json
+    {
+        return Ok(options.clone());
+    }
+    let module_manifest_provider = ModuleManifests::from_json(json)
+        .map_err(|error| Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string()))?;
+    let options = Arc::new(zag_compiler::TransformOptions {
+        module_manifest_provider,
+    });
+    *cached = Some((json.to_string(), options.clone()));
+    Ok(options)
+}
 
 #[napi]
 pub fn version() -> &'static str {
@@ -17,6 +39,7 @@ pub fn version() -> &'static str {
 pub struct TransformOptions {
     #[napi(ts_type = "\"none\" | \"critical\" | \"all\"")]
     pub panic_threshold: Option<String>,
+    pub module_manifest_provider_json: Option<String>,
 }
 
 #[napi(object)]
@@ -61,8 +84,9 @@ pub fn transform(
             Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string())
         })?,
     };
+    let transform_options = transform_options(options.module_manifest_provider_json.as_deref())?;
     let path = Path::new(id.split(['?', '#']).next().unwrap_or(&id));
-    let output = zag_compiler::transform_with(&LOADER, &code, path);
+    let output = zag_compiler::transform_with_options(&LOADER, &transform_options, &code, path);
     let diagnostics: Vec<JsDiagnostic> = output
         .diagnostics
         .iter()

@@ -170,6 +170,30 @@ test("compiles Ark's useTabs and usePresence inside node_modules in a Vite build
   expect(code).not.toMatch(/useMachine\(presence\S*\.machine/)
 })
 
+test("passes moduleManifestProvider to the compiler and fails the build on a malformed one", async () => {
+  const moduleManifestProvider = {
+    "@ark-ui/react/tabs": {
+      kind: "object",
+      properties: {
+        Tabs: {
+          kind: "object",
+          properties: { Root: { kind: "root", machine: "@zag-js/tabs", contextHook: "useTabsContext" } },
+        },
+        useTabsContext: { kind: "hook", machine: "@zag-js/tabs" },
+      },
+    },
+  } satisfies ZagCompilerOptions["moduleManifestProvider"]
+  const bundled = ["@ark-ui/", "@zag-js/"]
+  expect((await run(arkTabsApp, { panicThreshold: "all", moduleManifestProvider }, bundled)).code).toBe(
+    (await run(arkTabsApp, { panicThreshold: "all" }, bundled)).code,
+  )
+  await expect(
+    run(tabsApp, {
+      moduleManifestProvider: { "@ark-ui/react/tabs": { kind: "hook", machine: "@zag-js/tabs" } },
+    }),
+  ).rejects.toThrow('moduleManifestProvider["@ark-ui/react/tabs"]: a module manifest must be { kind: "object" }')
+})
+
 const reactCompiler = () => react({ compiler: { panicThreshold: "all_errors" } })
 
 test("builds Ark with React Compiler after it, which compiles the hook modules", async () => {

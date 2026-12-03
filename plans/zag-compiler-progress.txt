@@ -2295,3 +2295,55 @@
 - Checks: no code changed; ran cargo fmt/clippy/test, oxfmt on the plan files and root `pnpm test`.
 - Next item: "Zag library manifest format and loader". Build it on cross_file.rs `ExportMap` (iteration 61):
   resolve `Tabs.Trigger` to its Ark part module, then look the part up in the manifest.
+
+## Iteration 63: Zag library manifest format and loader (done)
+
+- New core module crates/zag_compiler/src/manifest.rs (deps added: serde with derive, serde_json, indexmap with serde;
+  all were already in Cargo.lock through oxc, so no network needed).
+  - `ModuleManifest`: `#[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase",
+    deny_unknown_fields)]` enum with `object { properties }`, `root { machine, contextHook, knownIncompatible? }`,
+    `part { contextHook, propGetter, getterArgs?, passThrough?, knownIncompatible? }`, `hook { machine }`,
+    `contextConsumer { contextHook }`. `machine` is the Zag package specifier (`"@zag-js/tabs"`). Empty optional
+    fields are skipped when serialising, so a manifest round-trips to the same JSON. `deny_unknown_fields` works with
+    an internally tagged enum (the tag is consumed): typos like `machine_name` are rejected.
+  - `ModuleManifests` holds the user's `moduleManifestProvider` map (IndexMap<module name, ModuleManifest>).
+    `new`/`from_json` validate each module: it must be `kind: "object"`; every `contextHook` must name a
+    `kind: "hook"` entry somewhere in the same module (hooks are collected from every object level); a root's
+    `machine` must equal its context hook's machine; a part's `propGetter` must not be empty. Errors read
+    `moduleManifestProvider["<module>"]: <dotted path> ...`.
+  - Lookup mirrors RC: `module(name, version)` = user map first, then `default_module_manifest_provider(name,
+    version)`. That function and `has_default_module_manifest(name)` are stubs returning None/false; the next item
+    ("Manifests for @ark-ui/react and @isbatak/ark-*") fills them. `handles(name)` = user key or default module;
+    it is what makes a module a boundary.
+  - `resolve(loader, exports, from_dir, specifier, imported, members) -> Option<ManifestEntry>`: follows the import
+    through the `ExportMap` (barrels, `export *`, `export * as`) until it reaches a handled module
+    (`Origin::Package`), reads that package's version with the new `MachineLoader::package_version(dir, specifier)`
+    (resolver package.json, so `@ark-ui/react/tabs` gives the `@ark-ui/react` version), then walks the imported name
+    and each member through `object.properties`. `ManifestEntry { module, version, path, entry, machine }`: `machine`
+    is the root's/hook's own, or the context hook's for parts and context consumers. A namespace import walks from
+    the module object. Anything unknown (module without a manifest, missing member, member of a non-object, local
+    lookalikes, unresolvable paths) is None, which means Phase 1.
+  - The ExportMap must be built with a boundary that includes `manifests.handles`, otherwise it walks into Ark's dist
+    and returns `Origin::Local`. `transform_with_options` does that: boundary = `is_boundary || handles`.
+- `TransformOptions { module_manifest_provider: ModuleManifests }` and `transform_with_options(loader, options,
+  source, path)` in core; `transform_with` delegates with defaults. Nothing in the transform reads manifest entries
+  yet; output is identical with or without a manifest (asserted in Rust for a raw tabs app that also renders Ark
+  Tabs and for Ark's use-tabs.js, in transform.test.ts and in a Vite build of the Ark tabs app). Bindings::collect
+  still checks `is_boundary` (machine packages only), so manifest modules go through the existing `wanted` path and
+  `Bindings::add` ignores their non-machine Package origins.
+- napi: `TransformOptions.moduleManifestProviderJson?: string`. The TS wrapper (src/index.ts) exposes the typed
+  `moduleManifestProvider?: ModuleManifestProvider` (`ModuleManifest` union type exported) and JSON.stringifies it
+  once per object (WeakMap). Rust caches the last parsed (json string → Arc<TransformOptions>) in a Mutex, so a Vite
+  build parses it once. A malformed manifest throws `InvalidArg` with the message above. Vite/unplugin option
+  `moduleManifestProvider` builds the options object once (exactOptionalPropertyTypes: never pass `undefined` keys
+  to `TransformOptions`; the internal `BindingOptions` fields are `?: T | undefined`).
+- Tests: Rust tests/manifest.rs (6: parse + round trip, no shipped defaults yet, malformed manifests, resolve
+  direct/barrel/`export * as`/namespace import plus root/indicator/context consumer/hook, unresolved cases, output
+  unchanged). JS: 2 in transform.test.ts, 1 in vite.test.ts. Counts: compiler JS 556 tests.
+- Flake seen once: the first root `pnpm test` had 1 failing zag-compiler test under turbo load; three standalone runs
+  and a second root run all passed. If it recurs, look at the browser differential tests' timing under parallel load.
+- Next item: "Manifests for `@ark-ui/react` and `@isbatak/ark-*`": fill `default_module_manifest_provider` and
+  `has_default_module_manifest` (key by module name and match the version, e.g. `6.0.0-next.0` for Ark; versions
+  without a manifest must return None), for every in-scope machine and both `@ark-ui/react` and its subpath entry
+  points (`@ark-ui/react/tabs`, ...). Check that making `@ark-ui/react*` boundaries does not break cross-file folding
+  of Ark's own files (they import relatively, so it should not).

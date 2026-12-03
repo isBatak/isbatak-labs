@@ -34,6 +34,7 @@ use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
 use crate::ir::{MachineIr, build_machine_ir};
 use crate::machine_loader::{LoadedMachine, MachineLoader};
+use crate::manifest::ModuleManifests;
 
 pub const ZAG_REACT: &str = "@zag-js/react";
 pub const ARK_KIT: &str = "@isbatak/ark-kit/react";
@@ -90,14 +91,29 @@ pub fn transform(source: &str, path: &Path) -> TransformOutput {
     transform_with(&MachineLoader::new(), source, path)
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TransformOptions {
+    pub module_manifest_provider: ModuleManifests,
+}
+
 pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
+    transform_with_options(loader, &TransformOptions::default(), source, path)
+}
+
+pub fn transform_with_options(
+    loader: &MachineLoader,
+    options: &TransformOptions,
+    source: &str,
+    path: &Path,
+) -> TransformOutput {
     if !CANDIDATE_MARKERS
         .iter()
         .any(|marker| source.contains(marker))
     {
         return TransformOutput::unchanged(source, Vec::new());
     }
-    let boundary = is_boundary;
+    let manifests = &options.module_manifest_provider;
+    let boundary = |specifier: &str| is_boundary(specifier) || manifests.handles(specifier);
     let exports = loader.export_map(&boundary);
     let mut output = transform_module(loader, &exports, source, path);
     output.dependencies = exports
