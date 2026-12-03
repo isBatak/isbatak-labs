@@ -2,6 +2,7 @@ mod escape;
 mod inline;
 mod shared;
 mod sourcemap;
+mod specialise;
 
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
@@ -25,10 +26,12 @@ use self::inline::{InlineApi, Use};
 use self::shared::SharedHooks;
 pub use self::shared::{HOOK_MODULE_PREFIX, HookVariant, hook_module_id};
 use self::sourcemap::Edit;
+use self::specialise::PropNames;
+pub use self::specialise::{Literal, Spec};
 use crate::codegen::{GeneratedHook, HookOptions, generate_hook_with};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
-use crate::ir::build_machine_ir;
+use crate::ir::{MachineIr, build_machine_ir};
 use crate::machine_loader::{LoadedMachine, MachineLoader};
 
 pub const ZAG_REACT: &str = "@zag-js/react";
@@ -145,16 +148,23 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         .collect();
     let from_dir = path.parent().unwrap_or(Path::new("."));
     let mut output = SharedHooks::new(loader, scoping);
-    let mut hooks: HashMap<(String, HookVariant), Option<Prepared>> = HashMap::new();
+    let mut hooks: HashMap<HookKey, Option<Prepared>> = HashMap::new();
+    let mut specs: HashMap<(String, String), Spec> = HashMap::new();
     let call_site = CallSite {
         scoping,
         nodes,
         source,
     };
-    let mut candidates: HashMap<String, Option<(LoadedMachine, inline::InlineHook)>> =
+    let mut candidates: HashMap<(String, String), Option<(LoadedMachine, inline::InlineHook)>> =
         HashMap::new();
     let mut planned = Vec::new();
     for site in &sites {
+        let literals = site.literals();
+        let spec = specs
+            .entry((site.package.clone(), spec_key(&literals)))
+            .or_insert_with(|| effective_spec(loader, from_dir, &site.package, &literals))
+            .clone();
+        let key = spec_key(&spec);
         let fallback = if escaping.contains(&site.package) {
             HookVariant::Service
         } else {
@@ -166,19 +176,22 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         };
         let mut uses = Vec::new();
         if variant == HookVariant::Inline {
-            let candidate = candidates.entry(site.package.clone()).or_insert_with(|| {
-                let options = HookOptions {
-                    expose_service: false,
-                };
-                let (loaded, hook) = compile_hook(loader, from_dir, &site.package, options).ok()?;
-                match inline::prepare(&hook) {
-                    Ok(inlined) => Some((loaded, inlined)),
-                    Err(reason) => {
-                        diagnostics.push(not_inlined(site, &reason));
-                        None
+            let candidate = candidates
+                .entry((site.package.clone(), key.clone()))
+                .or_insert_with(|| {
+                    let options = HookOptions {
+                        expose_service: false,
+                    };
+                    let (loaded, hook) =
+                        compile_hook(loader, from_dir, &site.package, options, &spec).ok()?;
+                    match inline::prepare(&hook) {
+                        Ok(inlined) => Some((loaded, inlined)),
+                        Err(reason) => {
+                            diagnostics.push(not_inlined(site, &reason));
+                            None
+                        }
                     }
-                }
-            });
+                });
             let checked = match candidate {
                 Some((_, inlined)) => call_site.uses(site, &inlined.api),
                 None => Err(None),
@@ -187,9 +200,9 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
                 (Ok(found), Some((loaded, inlined))) => {
                     uses = found;
                     if let Entry::Vacant(entry) =
-                        hooks.entry((site.package.clone(), HookVariant::Inline))
+                        hooks.entry((site.package.clone(), HookVariant::Inline, key.clone()))
                     {
-                        match output.add(&inlined.hook, loaded, HookVariant::Inline) {
+                        match output.add(&inlined.hook, loaded, HookVariant::Inline, &spec) {
                             Ok((local, index)) => {
                                 entry.insert(Some(Prepared {
                                     local,
@@ -218,9 +231,10 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
             (loader, from_dir),
             site,
             variant,
+            &spec,
         );
         if prepared.is_some() {
-            planned.push((site, variant, uses));
+            planned.push((site, variant, key, uses));
         }
     }
     for prepared in hooks.values().flatten() {
@@ -231,8 +245,8 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         }
     }
     let mut edits = Vec::new();
-    for (site, variant, uses) in planned {
-        let Some(Some(prepared)) = hooks.get(&(site.package.clone(), variant)) else {
+    for (site, variant, key, uses) in planned {
+        let Some(Some(prepared)) = hooks.get(&(site.package.clone(), variant, key)) else {
             continue;
         };
         let name = prepared.local.clone();
@@ -266,6 +280,52 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
     }
 }
 
+type HookKey = (String, HookVariant, String);
+
+fn spec_key(spec: &Spec) -> String {
+    spec.iter()
+        .map(|(key, literal)| format!("{key}={}", literal.text()))
+        .collect::<Vec<_>>()
+        .join("\0")
+}
+
+fn safe_prop(ir: &MachineIr, key: &str) -> bool {
+    match &ir.props {
+        None => true,
+        Some(props) => {
+            props.spread.is_some() && !props.overrides.iter().any(|entry| entry.key == key)
+        }
+    }
+}
+
+fn effective_spec(loader: &MachineLoader, from_dir: &Path, package: &str, literals: &Spec) -> Spec {
+    if literals.is_empty() {
+        return Vec::new();
+    }
+    let Ok(loaded) = loader.load(from_dir, package) else {
+        return Vec::new();
+    };
+    let Ok(ir) = build_machine_ir(&loaded) else {
+        return Vec::new();
+    };
+    let safe: Spec = literals
+        .iter()
+        .filter(|(key, _)| safe_prop(&ir, key))
+        .cloned()
+        .collect();
+    if safe.is_empty() {
+        return Vec::new();
+    }
+    let Ok(hook) = generate_hook_with(&loaded, &ir, HookOptions::default()) else {
+        return Vec::new();
+    };
+    let names = PropNames {
+        props: &hook.props,
+        props_ref: &hook.props_ref,
+    };
+    specialise::relevant(&hook.code, &names, &safe).unwrap_or_default()
+}
+
 struct Prepared {
     local: String,
     index: usize,
@@ -273,23 +333,24 @@ struct Prepared {
 }
 
 fn prepare<'h>(
-    hooks: &'h mut HashMap<(String, HookVariant), Option<Prepared>>,
+    hooks: &'h mut HashMap<HookKey, Option<Prepared>>,
     output: &mut SharedHooks<'_>,
     diagnostics: &mut Vec<Diagnostic>,
     (loader, from_dir): (&MachineLoader, &Path),
     site: &Site,
     variant: HookVariant,
+    spec: &Spec,
 ) -> Option<&'h Prepared> {
     hooks
-        .entry((site.package.clone(), variant))
+        .entry((site.package.clone(), variant, spec_key(spec)))
         .or_insert_with(|| {
             let hook_options = HookOptions {
                 expose_service: variant == HookVariant::Service,
             };
-            let added = compile_hook(loader, from_dir, &site.package, hook_options).and_then(
+            let added = compile_hook(loader, from_dir, &site.package, hook_options, spec).and_then(
                 |(loaded, hook)| {
                     output
-                        .add(&hook, &loaded, variant)
+                        .add(&hook, &loaded, variant, spec)
                         .map_err(|error| vec![error])
                 },
             );
@@ -328,12 +389,26 @@ fn compile_hook(
     from_dir: &Path,
     package: &str,
     options: HookOptions,
+    spec: &Spec,
 ) -> Result<(LoadedMachine, GeneratedHook), Vec<Diagnostic>> {
     let loaded = loader
         .load(from_dir, package)
         .map_err(|error| vec![error])?;
     let ir = build_machine_ir(&loaded)?;
-    let hook = generate_hook_with(&loaded, &ir, options)?;
+    let mut hook = generate_hook_with(&loaded, &ir, options)?;
+    if !spec.is_empty() {
+        let names = PropNames {
+            props: &hook.props,
+            props_ref: &hook.props_ref,
+        };
+        hook.code = specialise::specialise(&hook.code, &names, spec).map_err(|message| {
+            vec![Diagnostic::new(
+                DiagnosticCode::Invariant,
+                message,
+                Span::default(),
+            )]
+        })?;
+    }
     Ok((loaded, hook))
 }
 
@@ -427,6 +502,7 @@ struct PairSite {
     normalize: String,
     api_escapes: Vec<Escape>,
     api_binding: Option<(SymbolId, Span)>,
+    literals: Spec,
 }
 
 enum PrimitiveSite {
@@ -435,6 +511,13 @@ enum PrimitiveSite {
 }
 
 impl Site {
+    fn literals(&self) -> Spec {
+        match &self.kind {
+            SiteKind::Pair(pair) => pair.literals.clone(),
+            SiteKind::Primitive(_) => Vec::new(),
+        }
+    }
+
     fn api_escapes(&self) -> Vec<Diagnostic> {
         let SiteKind::Pair(pair) = &self.kind else {
             return Vec::new();
@@ -715,6 +798,12 @@ impl<'s, 'a> SiteFinder<'s, 'a> {
                 }
                 .of_connect(connect.node),
                 api_binding: self.api_binding(connect),
+                literals: call
+                    .arguments
+                    .get(1)
+                    .and_then(Argument::as_expression)
+                    .map(literal_props)
+                    .unwrap_or_default(),
             }),
         })
     }
@@ -1059,4 +1148,30 @@ fn top_level(uses: &[ApiUse], within: Option<Span>) -> impl Iterator<Item = &Api
                 .iter()
                 .any(|other| inside(other.span) && contains(other.span, found.span))
     })
+}
+
+fn literal_props(props: &Expression<'_>) -> Spec {
+    let Expression::ObjectExpression(object) = props.without_parentheses() else {
+        return Vec::new();
+    };
+    let mut literals: Vec<(String, Literal)> = Vec::new();
+    for property in &object.properties {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
+            literals.clear();
+            continue;
+        };
+        let Some(key) = property.key.static_name() else {
+            literals.clear();
+            continue;
+        };
+        literals.retain(|(existing, _)| *existing != key);
+        if property.kind != PropertyKind::Init || property.method {
+            continue;
+        }
+        if let Some(literal) = Literal::from_expression(&property.value) {
+            literals.push((key.to_string(), literal));
+        }
+    }
+    literals.sort_by(|a, b| a.0.cmp(&b.0));
+    literals
 }

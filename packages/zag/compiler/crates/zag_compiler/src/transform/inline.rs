@@ -361,8 +361,8 @@ pub(super) fn prepare(hook: &GeneratedHook) -> Result<InlineHook, String> {
     }
     Ok(InlineHook {
         hook: GeneratedHook {
-            name: hook.name.clone(),
             code,
+            ..hook.clone()
         },
         api,
     })

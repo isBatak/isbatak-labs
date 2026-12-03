@@ -108,6 +108,7 @@ test("finds the differential fixtures that use Zag", () => {
     "switch-controlled.tsx",
     "switch.tsx",
     "tabs-controlled.tsx",
+    "tabs-specialised.tsx",
     "tabs.tsx",
     "toggle-group-controlled.tsx",
     "toggle-group.tsx",

@@ -39,6 +39,8 @@ const INIT_STATE: &str = "__init__";
 pub struct GeneratedHook {
     pub name: String,
     pub code: String,
+    pub props: String,
+    pub props_ref: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -138,6 +140,8 @@ pub fn generate_hook_from_source(
     Ok(GeneratedHook {
         name: name.to_string(),
         code,
+        props: generator.n.props.clone(),
+        props_ref: generator.n.props_ref.clone(),
     })
 }
 

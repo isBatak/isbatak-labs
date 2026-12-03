@@ -2103,3 +2103,62 @@
   primitive reads (`props2.orientation`) or moving connect-level helpers to the call site would fix that, and
   literal-prop specialisation (next item) should fold those reads. Inlined code keeps the hook's tab indentation.
 - Next item: "Literal-prop specialisation: fold guards, remove dead branches, events and handlers".
+
+## Iteration 59: literal-prop specialisation (done, split: unused events below it)
+
+- New core module crates/zag_compiler/src/transform/specialise.rs. It post-processes the generated hook TEXT (codegen
+  untouched, like inline.rs) before `inline::prepare` and before the module is added, so both the inline variant and
+  the api/service variants are specialised, and the inlined prop getters at the call site come out folded too
+  (`"data-orientation": "vertical"`, `ArrowLeft() { return; }`).
+- Call site: `literal_props` reads the 2nd `useMachine` argument when it is an object literal. String, number, boolean
+  and null values only. A spread or computed key clears every literal before it, a later non-literal / getter /
+  method with the same key removes it (last one wins). Primitive (ark-kit) and Ark sites have none.
+- Safe keys (`safe_prop`): a key counts only if the machine's `props()` ends in `...props` and does not override that
+  key after the spread (PropsIr `spread` / `overrides`; no `props()` at all means every key is safe). Tooltip's
+  `closeOnClick` / `closeOnPointerDown` and checkbox `defaultChecked` are overrides.
+- Relevance: a safe key joins the spec only if it folds something. For each key K:
+  `run(code, {K}, fold) != run(run(code, {}, fold), {K}, substitute only)`. So data-only literals (`id: "tabs"`,
+  `defaultValue`, `name`, tabs `loopFocus`, which only feeds `dom.getNextTriggerEl`) never split the shared module.
+  `effective_spec` loads + builds the IR + generates the api hook once per (package, raw literal set).
+- Spec is part of the key everywhere: `hook_module_id(loaded, variant, spec)` appends `\0key=<literal text>` per
+  entry (empty spec → the old id, so no existing snapshot or id changed); the `hooks` map is keyed by
+  (package, variant, spec key) and the inline candidates by (package, spec key). Several specs of one machine in one
+  module import `useTabsMachine`, `useTabsMachine2`, ... `Literal` and `Spec` are public (lib.rs).
+- `GeneratedHook` now carries `props` and `props_ref` (the fresh names, e.g. `props2` / `propsRef`), which is how
+  the specialiser finds prop reads: `props2.K` and `propsRef.current.K` (static member, resolved symbol, read only;
+  assignment targets are not Expressions in OXC so they are never visited).
+- Folding, repeated to a fixpoint (max 256 passes, each pass reparses and reruns semantic; edits are applied
+  outermost-first and overlapped inner edits wait for the next pass), then formatted with Codegen:
+  - prop reads → literal; `!lit`; `===`/`!==` on literals; `==`/`!=` only for same-type or null/undefined pairs;
+    `lit && x`, `lit || x`, `lit ?? x`; `lit ? a : b`; unresolved `undefined` and `void 0` are literals;
+  - const locals (not module level) bound to a boolean, null or undefined literal are propagated (strings and
+    numbers are NOT, otherwise data-only props would look relevant); a shorthand property `{ x }` becomes `x: lit`;
+  - guard calls: a const zero-param non-async arrow whose body is a literal (`selectOnFocusGuard` after folding) is
+    replaced at `g()` call sites;
+  - `if (lit)`: in a statement list the taken branch is unwrapped when its block declares nothing lexically; nested
+    (else-if, loop body) it keeps the branch text or becomes `{}`;
+  - after a jump statement (return/throw/break/continue, or a block that is just one) the rest of the list is
+    dropped except function declarations and `var`;
+  - unreferenced non-module-level `const x = <arrow | function | identifier | literal>` (single declarator) and
+    function declarations are removed, which is how `selectFocusedTab` and the guard itself disappear.
+- Results: tabs `{ orientation: "vertical", activationMode: "manual" }` loses `selectOnFocusGuard`,
+  `selectFocusedTab`, the four guarded transition branches, `isVertical`/`isHorizontal` (also from the inline return
+  object) and folds the list keyboard handlers at the call site. Deps arrays keep the literal
+  (`[props2.dir, "vertical"]`); React Compiler is fine with it. Keyboard handlers that fold to `return;` stay in
+  the key map on purpose: removing them would drop the `preventDefault()` the runtime does, so that is not parity.
+- Existing fixtures already specialised by this: accordion-controlled (`collapsible: true`). Every other current raw
+  fixture either spreads `...props` after its literals or only has data-only literals.
+- Tests: Rust tests/specialise.rs (tabs snapshot reviewed against the unspecialised shared module: only the removals
+  above plus the deps literal; data-only literals keep the plain id and code; one module per spec across call sites;
+  literals before a spread / computed key / redefinition are ignored; tooltip overrides ignored, `interactive: true`
+  specialises). Browser: fixtures/tabs-specialised.tsx (3 components picked by `kind`: vertical + manual + loopFocus
+  false, deselectable + rtl + explicit horizontal/automatic, literal controlled `value: "b"`), 3 differential tests in
+  tabs.test.tsx. Checked by hand that the compiled fixture imports 3 different `zag:hook/tabs.js?spec=` modules.
+- tests/react-compiler.test.ts lists every differential fixture by name; tabs-specialised.tsx was added there, and
+  all 3 specialised hook modules compile under React Compiler with no bailouts and stay memoised.
+- Counts: Rust 110 tests; compiler JS 541; zag-bench 79, and `pnpm build` there builds all 4 variants. Root
+  `pnpm test` 56/56 tasks.
+- Not done (new item below this one): dropping transition cases for events nothing can send any more. Needs to know
+  that the service does not escape and `api.send`-like members are unused; the current fixtures never produce a fully
+  unsent event (tabs still sends every event in every spec).
+- Next item: "Literal-prop specialisation, unused events".

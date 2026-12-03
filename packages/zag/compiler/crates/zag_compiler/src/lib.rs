@@ -26,8 +26,8 @@ pub use machine_loader::{
 };
 
 pub use transform::{
-    HOOK_MODULE_PREFIX, HookModule, HookVariant, TransformOutput, ZAG_REACT, hook_module_id,
-    transform, transform_with,
+    HOOK_MODULE_PREFIX, HookModule, HookVariant, Literal, Spec, TransformOutput, ZAG_REACT,
+    hook_module_id, transform, transform_with,
 };
 
 use oxc_allocator::Allocator;

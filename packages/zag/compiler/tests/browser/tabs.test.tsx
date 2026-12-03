@@ -4,10 +4,16 @@ import Tabs from "./fixtures/tabs.tsx"
 import CompiledTabs from "./fixtures/tabs.tsx?zag=compiled"
 import ControlledTabs from "./fixtures/tabs-controlled.tsx"
 import CompiledControlledTabs from "./fixtures/tabs-controlled.tsx?zag=compiled"
+import SpecialisedTabs from "./fixtures/tabs-specialised.tsx"
+import CompiledSpecialisedTabs from "./fixtures/tabs-specialised.tsx?zag=compiled"
 import { expectParity, type Step } from "./harness.tsx"
 
 const tabs = { runtime: Tabs, compiled: CompiledTabs as typeof Tabs }
 const controlledTabs = { runtime: ControlledTabs, compiled: CompiledControlledTabs as typeof ControlledTabs }
+const specialisedTabs = {
+  runtime: SpecialisedTabs,
+  compiled: CompiledSpecialisedTabs as typeof SpecialisedTabs,
+}
 
 const click = (name: string): Step => ({
   name: `click ${name}`,
@@ -103,6 +109,48 @@ describe("raw tabs", () => {
 
   test("starts with no selected tab", async () => {
     await expectParity(tabs, { defaultValue: null }, [press("Tab"), click("D")])
+  })
+})
+
+describe("raw tabs specialised on literal props", () => {
+  test("vertical manual tabs move with up and down, stop at the edges and select on Enter", async () => {
+    const snapshots = await expectParity(specialisedTabs, { kind: "vertical-manual" }, [
+      click("A"),
+      press("ArrowUp"),
+      press("ArrowDown"),
+      press("ArrowRight"),
+      press("ArrowDown"),
+      press("ArrowDown"),
+      press("Enter"),
+      press("Home"),
+      { name: "Space", run: () => userEvent.keyboard(" ") },
+      press("End"),
+    ])
+    const valueChanges = snapshots.flatMap((snapshot) =>
+      snapshot.calls.filter((call) => call.startsWith("onValueChange")),
+    )
+    expect(valueChanges).toEqual(['onValueChange {"value":"d"}', 'onValueChange {"value":"a"}'])
+  })
+
+  test("deselectable right-to-left tabs select on focus and clear on a second click", async () => {
+    await expectParity(specialisedTabs, { kind: "deselectable-rtl" }, [
+      click("A"),
+      press("ArrowLeft"),
+      press("ArrowLeft"),
+      press("ArrowRight"),
+      click("D"),
+      click("D"),
+      press("ArrowUp"),
+    ])
+  })
+
+  test("a literal value stays put and still reports changes", async () => {
+    const snapshots = await expectParity(specialisedTabs, { kind: "fixed-value" }, [
+      click("A"),
+      press("ArrowRight"),
+      click("D"),
+    ])
+    expect(snapshots.map((snapshot) => testIdText(snapshot.dom, "api-value"))).toEqual(["b", "b", "b", "b"])
   })
 })
 

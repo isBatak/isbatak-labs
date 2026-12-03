@@ -10,6 +10,7 @@ use oxc_span::{SourceType, Span};
 use super::HookModule;
 use super::inline::Renderer;
 use super::sourcemap::{self, Edit};
+use super::specialise::Spec;
 use crate::codegen::GeneratedHook;
 use crate::codegen::names::Names;
 use crate::codegen::rewrite::js_string;
@@ -73,13 +74,14 @@ impl<'l> SharedHooks<'l> {
         hook: &GeneratedHook,
         loaded: &LoadedMachine,
         variant: HookVariant,
+        spec: &Spec,
     ) -> Result<(String, usize), Diagnostic> {
         let machine_dir = loaded
             .machine_module
             .path
             .parent()
             .unwrap_or(Path::new("."));
-        let id = hook_module_id(loaded, variant);
+        let id = hook_module_id(loaded, variant, spec);
         let (code, map) = hook_module(self.loader, hook, machine_dir, &id)?;
         let local = self.names.fresh(&hook.name);
         self.imports.push(HookImport {
@@ -142,9 +144,12 @@ impl<'l> SharedHooks<'l> {
     }
 }
 
-pub fn hook_module_id(loaded: &LoadedMachine, variant: HookVariant) -> String {
+pub fn hook_module_id(loaded: &LoadedMachine, variant: HookVariant, spec: &Spec) -> String {
     let name = loaded.package.rsplit('/').next().unwrap_or(&loaded.package);
-    let key = format!("{}@{}\0{}", loaded.package, loaded.version, variant.key());
+    let mut key = format!("{}@{}\0{}", loaded.package, loaded.version, variant.key());
+    for (prop, literal) in spec {
+        key.push_str(&format!("\0{prop}={}", literal.text()));
+    }
     format!("{HOOK_MODULE_PREFIX}{name}.js?spec={:016x}", fnv1a(&key))
 }
 
