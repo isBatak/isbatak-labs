@@ -24,6 +24,8 @@ const handledPackage = /^(?:@ark-ui\/react|@isbatak\/ark-[^/]+)$/
 const nodeModulesOutsideHandledPackages =
   /^\0|\/node_modules\/(?!(?:\.pnpm\/[^/]+\/node_modules\/)?(?:@ark-ui\/react|@isbatak\/ark-[^/]+)\/)/
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
 const packageName = (specifier: string) =>
   specifier
     .split("/")
@@ -77,6 +79,12 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     ? { moduleManifestProvider: options.moduleManifestProvider }
     : {}
   const hookModules = new Map<string, HookModule>()
+  const codeFilter = new RegExp(
+    [
+      String.raw`@zag-js\/|@isbatak\/zag-|@isbatak\/ark-|@ark-ui\/react|useMachine|definePrimitive`,
+      ...Object.keys(options?.moduleManifestProvider ?? {}).map(escapeRegExp),
+    ].join("|"),
+  )
   return {
     name: "zag-compiler",
     enforce: "pre",
@@ -97,7 +105,7 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     transform: {
       filter: {
         id: { include: /\.[cm]?[jt]sx?(?:$|\?)/, exclude: nodeModulesOutsideHandledPackages },
-        code: /@zag-js\/|@isbatak\/zag-|useMachine|definePrimitive/,
+        code: codeFilter,
       },
       handler(code, id) {
         const result = transform(code, id, transformOptions)

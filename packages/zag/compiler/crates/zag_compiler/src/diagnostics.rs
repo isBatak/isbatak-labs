@@ -37,6 +37,7 @@ pub enum DiagnosticCode {
     OptedOut,
     ApiEscape,
     NotInlined,
+    ContextEscape,
     Invariant,
 }
 
@@ -50,13 +51,14 @@ impl DiagnosticCode {
             Self::OptedOut => "opted-out",
             Self::ApiEscape => "api-escape",
             Self::NotInlined => "not-inlined",
+            Self::ContextEscape => "context-escape",
             Self::Invariant => "invariant",
         }
     }
 
     pub fn default_severity(self) -> Severity {
         match self {
-            Self::ApiEscape | Self::NotInlined => Severity::Info,
+            Self::ApiEscape | Self::NotInlined | Self::ContextEscape => Severity::Info,
             Self::OptedOut => Severity::Warning,
             Self::UnsupportedCoreVersion | Self::UnsupportedConstruct | Self::UnresolvedMachine => {
                 Severity::Error

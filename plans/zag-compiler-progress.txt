@@ -2540,3 +2540,31 @@
   `api` object) into new unticked items right below it.
 - The final M3 bench item now has a keep-or-drop check for pairing. If pairing fails it, record the result and leave the
   decision to the user; do not remove pairing.
+
+## Iteration 67: Root/Part pairing in one JSX tree (done as a first slice; split)
+
+- Resumed iteration 66's uncommitted work after the user accepted the paired-Root mount renders (tabs-ark +2,
+  dashboard-ark +4). The code in transform/pairing.rs is as iteration 66 describes; nothing in it changed.
+- apps/zag-bench tests/variants.test.ts now expects the `info[context-escape] @ark-ui/react/combobox ...` diagnostic
+  next to the api-escape one. The two come from different modules, which Vite transforms concurrently, so their order
+  flipped between runs: the test compares `diagnostics.toSorted()` against a sorted list. It is still an exact match.
+- New Rust tests in crates/zag_compiler/tests/pairing.rs (7), each against the installed Ark:
+  - paired tabs (Root + List + 2 Triggers; Content stays on context since it is knownIncompatible), with snapshots of
+    the user module, the TabsRoot copy and the TabTrigger copy;
+  - parts in another component stay on context and only the Root's direct Indicator pairs (snapshot);
+  - a Root whose parts all sit in `.map` callbacks or other components is left unchanged;
+  - escape through `<Tabs.Context>` (exact diagnostic, span 205..217) and through `useTabsContext()` in user code;
+  - `"use no zag"` at module and function level gives `opted-out`;
+  - checkbox, switch (`&&`), toggle-group (`?:`), tooltip and popover pair together (snapshot of the user module, and
+    every generated copy parses).
+- Snapshot detail: a Part copy keeps an empty line where its `use<Name>Context` import was dropped. It is harmless.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (553), zag-bench build (4 variants),
+  typecheck and vitest (79, including browser-bench render counts with the user's +2/+4), oxlint/oxfmt, root
+  `pnpm test` (56 tasks).
+- The rest is split into three new items below the ticked one: inline the Part getters into the JSX (no Part copy
+  modules), make the paired Root the specialised inline state hook (no api object, no provider when nothing else needs
+  the context), and pair `@isbatak/ark-caliper` (ark-kit createParts, which this file-copy approach does not cover)
+  plus Ark parts imported through user barrels (`Pairing::imports` only follows value imports from handled modules).
+- Next item: inline paired Part getters. Ark's Part files are `split(props, getterArgs)` → `mergeProps(api.getXProps(
+  args), local)` → `jsx(ark.<tag>, { ...merged, ref, state: api.getXState(args) })`. The manifest records neither the
+  element tag nor the state getter (see iteration 65), so they have to come from the Part's file, as the copies do now.

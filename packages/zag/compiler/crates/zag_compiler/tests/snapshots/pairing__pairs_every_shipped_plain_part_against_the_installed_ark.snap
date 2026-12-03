@@ -1,0 +1,49 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: output.code
+---
+import { Checkbox } from "@ark-ui/react/checkbox";
+import { Popover } from "@ark-ui/react/popover";
+import { Switch } from "@ark-ui/react/switch";
+import { ToggleGroup } from "@ark-ui/react/toggle-group";
+import { Tooltip } from "@ark-ui/react/tooltip";
+import { CheckboxRoot } from "zag:hook/CheckboxRoot.js?spec=0cbda0caf26596f9";
+import { CheckboxLabel } from "zag:hook/CheckboxLabel.js?spec=2711e30fee051fd9";
+import { CheckboxControl } from "zag:hook/CheckboxControl.js?spec=6d57b6859b58549a";
+import { CheckboxIndicator } from "zag:hook/CheckboxIndicator.js?spec=123dc612557764d2";
+import { SwitchRoot } from "zag:hook/SwitchRoot.js?spec=0c460ea8d794945c";
+import { SwitchControl } from "zag:hook/SwitchControl.js?spec=d665d222062713f1";
+import { SwitchThumb } from "zag:hook/SwitchThumb.js?spec=25c233e22963b80c";
+import { SwitchLabel } from "zag:hook/SwitchLabel.js?spec=f504d95d55515e9a";
+import { ToggleGroupRoot } from "zag:hook/ToggleGroupRoot.js?spec=a1255efc9c85c1a3";
+import { ToggleGroupItem } from "zag:hook/ToggleGroupItem.js?spec=0ffca7493bb237d8";
+import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
+import { TooltipTrigger } from "zag:hook/TooltipTrigger.js?spec=b5e57b17859c1e95";
+import { PopoverRoot } from "zag:hook/PopoverRoot.js?spec=f08bef67ab7fff9d";
+import { PopoverAnchor } from "zag:hook/PopoverAnchor.js?spec=b8c3e9a39a27adbc";
+import { PopoverIndicator } from "zag:hook/PopoverIndicator.js?spec=8450a3ed4667b646";
+
+
+export function App({ open }: { open: boolean }) {
+  return (
+    <>
+      <CheckboxRoot zag$render={(checkboxApi) => <>
+        <CheckboxLabel zag$api={checkboxApi}>Label</CheckboxLabel>
+        <CheckboxControl zag$api={checkboxApi}>
+          <CheckboxIndicator zag$api={checkboxApi}>x</CheckboxIndicator>
+        </CheckboxControl>
+      </>} />
+      <SwitchRoot zag$render={(switchApi) => <>
+        <SwitchControl zag$api={switchApi}>
+          <SwitchThumb zag$api={switchApi} />
+        </SwitchControl>
+        {open && <SwitchLabel zag$api={switchApi}>On</SwitchLabel>}
+      </>} />
+      <ToggleGroupRoot zag$render={(toggleGroupApi) => (open ? <ToggleGroupItem zag$api={toggleGroupApi} value="a">A</ToggleGroupItem> : null)} />
+      <TooltipRoot zag$render={(tooltipApi) => (<TooltipTrigger zag$api={tooltipApi}>Hover</TooltipTrigger>)} />
+      <PopoverRoot zag$render={(popoverApi) => (<PopoverAnchor zag$api={popoverApi}>
+          <PopoverIndicator zag$api={popoverApi} />
+        </PopoverAnchor>)} />
+    </>
+  );
+}

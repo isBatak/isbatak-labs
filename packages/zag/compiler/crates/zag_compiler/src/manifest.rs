@@ -281,6 +281,20 @@ impl ModuleManifests {
         self.provider.contains_key(module_name) || has_default_module_manifest(module_name)
     }
 
+    pub fn mentioned_in(&self, source: &str) -> bool {
+        source.contains(ARK_UI_REACT)
+            || self
+                .provider
+                .keys()
+                .any(|module| source.contains(module.as_str()))
+            || PACKAGE_MANIFESTS.iter().any(|manifest| {
+                manifest
+                    .modules()
+                    .keys()
+                    .any(|module| source.contains(module.as_str()))
+            })
+    }
+
     pub fn module(&self, module_name: &str, version: &str) -> Option<&ModuleManifest> {
         if let Some(manifest) = self.provider.get(module_name) {
             return Some(manifest);

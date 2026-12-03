@@ -1,0 +1,50 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: normalize_paths(&root.code)
+---
+"use client";
+import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { createSplitProps } from "<node_modules>/@ark-ui/react/dist/utils/create-split-props.js";
+import { RenderStrategyPropsProvider, splitRenderStrategyProps } from "<node_modules>/@ark-ui/react/dist/utils/render-strategy.js";
+import { TabsProvider } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs-context.js";
+import { useTabs } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { forwardRef } from "react";
+import { jsx } from "react/jsx-runtime";
+//#region src/components/tabs/tabs-root.tsx
+var splitRootProps = createSplitProps();
+var TabsRoot = forwardRef(({ zag$render, ...props }, ref) => {
+	"use no memo";
+	const [renderStrategyProps, tabsProps] = splitRenderStrategyProps(props);
+	const [useTabsProps, localProps] = splitRootProps(tabsProps, [
+		"activationMode",
+		"defaultValue",
+		"deselectable",
+		"id",
+		"ids",
+		"loopFocus",
+		"navigate",
+		"onFocusChange",
+		"onValueChange",
+		"orientation",
+		"translations",
+		"value",
+		"virtualFocus"
+	]);
+	const tabs = useTabs(useTabsProps);
+	const mergedProps = mergeProps(tabs.getRootProps(), localProps);
+	const zag$children = zag$render(tabs);
+	return /* @__PURE__ */ jsx(TabsProvider, {
+		value: tabs,
+		children: /* @__PURE__ */ jsx(RenderStrategyPropsProvider, {
+			value: renderStrategyProps,
+			children: /* @__PURE__ */ jsx(ark.div, {
+				...mergedProps,
+				ref, children: zag$children
+			})
+		})
+	});
+});
+TabsRoot.displayName = "TabsRoot";
+//#endregion
+export { TabsRoot };

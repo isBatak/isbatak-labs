@@ -42,7 +42,7 @@ const compiledVariant = (): Plugin => {
     enforce: "pre",
     async resolveId(source, importer, options) {
       if (source.startsWith(hookModulePrefix)) return resolveId.handler.call(this, source, importer, options)
-      if (!importer || !compiledQuery.test(importer)) return null
+      if (!importer || !(compiledQuery.test(importer) || importer.startsWith(`\0${hookModulePrefix}`))) return null
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
       if (!resolved || resolved.external || !handledModule(resolved.id) || compiledQuery.test(resolved.id)) {
         return resolved

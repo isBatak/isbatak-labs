@@ -48,10 +48,11 @@ const memoisedHooks = (code: string) =>
 test.each(variants)("builds the %s variant with the matching compilers", async (variant) => {
   const { zag, reactCompiler } = variantSetups[variant]
   const { code, diagnostics } = await buildVariant(variant)
-  expect(diagnostics).toEqual(
+  expect(diagnostics.toSorted()).toEqual(
     zag
       ? [
           "info[api-escape] @zag-js/combobox: api is passed to <OwnerItem> as api, so it escapes and its prop getters stay behind the generated hook",
+          "info[context-escape] @ark-ui/react/combobox: the context of <Combobox.Root> is read by <Combobox.Empty>, so it escapes and its parts keep reading context",
         ]
       : [],
   )

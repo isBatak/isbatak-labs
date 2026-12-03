@@ -1,5 +1,6 @@
 mod escape;
 mod inline;
+mod pairing;
 mod shared;
 mod sourcemap;
 mod specialise;
@@ -106,16 +107,17 @@ pub fn transform_with_options(
     source: &str,
     path: &Path,
 ) -> TransformOutput {
+    let manifests = &options.module_manifest_provider;
     if !CANDIDATE_MARKERS
         .iter()
         .any(|marker| source.contains(marker))
+        && !manifests.mentioned_in(source)
     {
         return TransformOutput::unchanged(source, Vec::new());
     }
-    let manifests = &options.module_manifest_provider;
     let boundary = |specifier: &str| is_boundary(specifier) || manifests.handles(specifier);
     let exports = loader.export_map(&boundary);
-    let mut output = transform_module(loader, &exports, source, path);
+    let mut output = transform_module(loader, manifests, &exports, source, path);
     output.dependencies = exports
         .files()
         .into_iter()
@@ -131,6 +133,7 @@ pub fn transform_with_options(
 
 fn transform_module(
     loader: &MachineLoader,
+    manifests: &ModuleManifests,
     exports: &ExportMap<'_>,
     source: &str,
     path: &Path,
@@ -164,19 +167,89 @@ fn transform_module(
         exports,
         from_dir,
     );
-    if (bindings.use_machine.is_empty() && bindings.define_primitive.is_empty())
-        || bindings.namespaces.is_empty()
-    {
-        return TransformOutput::unchanged(source, Vec::new());
-    }
     let scoping = semantic.scoping();
     let nodes = semantic.nodes();
-
     let mut diagnostics = Vec::new();
+    let mut output = SharedHooks::new(loader, scoping);
+    let mut edits = Vec::new();
+    let has_sites = !bindings.namespaces.is_empty()
+        && (!bindings.use_machine.is_empty() || !bindings.define_primitive.is_empty());
+    if has_sites {
+        compile_sites(
+            Module {
+                loader,
+                program,
+                scoping,
+                nodes,
+                source,
+                from_dir,
+                bindings: &bindings,
+            },
+            &mut output,
+            &mut edits,
+            &mut diagnostics,
+        );
+    }
+    pairing::Pairing {
+        loader,
+        manifests,
+        exports,
+        program,
+        scoping,
+        nodes,
+        source,
+        from_dir,
+        opted_out: module_opts_out(program),
+    }
+    .run(&mut output, &mut edits, &mut diagnostics);
+    if edits.is_empty() {
+        return TransformOutput::unchanged(source, diagnostics);
+    }
+    let (block, hook_modules) = output.finish();
+    edits.push(Edit {
+        span: Span::empty(insertion_point(program)),
+        text: format!("\n{block}\n"),
+    });
+    edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
+    let (code, map) = sourcemap::apply(source, path, &edits);
+    TransformOutput {
+        code,
+        map: Some(map),
+        diagnostics,
+        hooks: hook_modules,
+        dependencies: Vec::new(),
+    }
+}
+
+struct Module<'s, 'a> {
+    loader: &'s MachineLoader,
+    program: &'s Program<'a>,
+    scoping: &'s Scoping,
+    nodes: &'s AstNodes<'a>,
+    source: &'a str,
+    from_dir: &'s Path,
+    bindings: &'s Bindings,
+}
+
+fn compile_sites(
+    module: Module<'_, '_>,
+    output: &mut SharedHooks<'_>,
+    edits: &mut Vec<Edit>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let Module {
+        loader,
+        program,
+        scoping,
+        nodes,
+        source,
+        from_dir,
+        bindings,
+    } = module;
     let finder = SiteFinder {
         scoping,
         nodes,
-        bindings: &bindings,
+        bindings,
         source,
     };
     let opted_out = module_opts_out(program);
@@ -196,7 +269,7 @@ fn transform_module(
         }
     }
     if sites.is_empty() {
-        return TransformOutput::unchanged(source, diagnostics);
+        return;
     }
 
     let escaping: HashSet<String> = sites
@@ -204,7 +277,6 @@ fn transform_module(
         .filter(|site| matches!(&site.kind, SiteKind::Pair(pair) if pair.escapes))
         .map(|site| site.package.clone())
         .collect();
-    let mut output = SharedHooks::new(loader, scoping);
     let mut hooks: HashMap<HookKey, Option<Prepared>> = HashMap::new();
     let mut specs: HashMap<(String, String), Spec> = HashMap::new();
     let call_site = CallSite {
@@ -291,8 +363,8 @@ fn transform_module(
         }
         let prepared = prepare(
             &mut hooks,
-            &mut output,
-            &mut diagnostics,
+            output,
+            diagnostics,
             (loader, bindings.dir(&site.package, from_dir)),
             site,
             variant,
@@ -309,7 +381,6 @@ fn transform_module(
             }
         }
     }
-    let mut edits = Vec::new();
     for (site, variant, key, uses) in planned {
         let Some(Some(prepared)) = hooks.get(&(site.package.clone(), variant, key)) else {
             continue;
@@ -326,23 +397,6 @@ fn transform_module(
             _ => edits.extend(site.edits(&name, variant == HookVariant::Service)),
         }
         diagnostics.extend(site.api_escapes());
-    }
-    if edits.is_empty() {
-        return TransformOutput::unchanged(source, diagnostics);
-    }
-    let (block, hook_modules) = output.finish();
-    edits.push(Edit {
-        span: Span::empty(insertion_point(program)),
-        text: format!("\n{block}\n"),
-    });
-    edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
-    let (code, map) = sourcemap::apply(source, path, &edits);
-    TransformOutput {
-        code,
-        map: Some(map),
-        diagnostics,
-        hooks: hook_modules,
-        dependencies: Vec::new(),
     }
 }
 

@@ -99,6 +99,22 @@ impl<'l> SharedHooks<'l> {
         Ok((local, self.imports.len() - 1))
     }
 
+    pub fn add_module(&mut self, module: HookModule) -> String {
+        let local = self.names.fresh(&module.name);
+        self.imports.push(HookImport {
+            id: module.id.clone(),
+            hook: module.name.clone(),
+            local: local.clone(),
+            exports: Vec::new(),
+        });
+        self.modules.push(module);
+        local
+    }
+
+    pub fn fresh(&mut self, base: &str) -> String {
+        self.names.fresh(base)
+    }
+
     pub fn reserve(&mut self, name: &str) {
         self.names.reserve(name);
     }
@@ -153,7 +169,7 @@ pub fn hook_module_id(loaded: &LoadedMachine, variant: HookVariant, spec: &Spec)
     format!("{HOOK_MODULE_PREFIX}{name}.js?spec={:016x}", fnv1a(&key))
 }
 
-fn fnv1a(text: &str) -> u64 {
+pub(super) fn fnv1a(text: &str) -> u64 {
     text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
     })
@@ -212,7 +228,7 @@ fn hook_module(
     Ok((code, map))
 }
 
-fn resolve_import(
+pub(super) fn resolve_import(
     loader: &MachineLoader,
     source: &str,
     machine_dir: &Path,

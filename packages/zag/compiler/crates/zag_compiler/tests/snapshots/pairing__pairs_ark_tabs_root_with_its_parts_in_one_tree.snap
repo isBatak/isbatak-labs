@@ -1,0 +1,21 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: output.code
+---
+import { Tabs } from "@ark-ui/react/tabs";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabList } from "zag:hook/TabList.js?spec=69c330021a5382a7";
+import { TabTrigger } from "zag:hook/TabTrigger.js?spec=8e5c180f2166daa1";
+
+
+export function App() {
+  return (
+    <TabsRoot defaultValue="a" zag$render={(tabsApi) => <>
+      <TabList zag$api={tabsApi}>
+        <TabTrigger zag$api={tabsApi} value="a">A</TabTrigger>
+        <TabTrigger zag$api={tabsApi} value="b" disabled>B</TabTrigger>
+      </TabList>
+      <Tabs.Content value="a">A content</Tabs.Content>
+    </>} />
+  );
+}

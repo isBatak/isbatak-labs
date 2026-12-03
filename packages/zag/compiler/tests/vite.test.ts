@@ -184,9 +184,11 @@ test("passes moduleManifestProvider to the compiler and fails the build on a mal
     },
   } satisfies ZagCompilerOptions["moduleManifestProvider"]
   const bundled = ["@ark-ui/", "@zag-js/"]
-  expect((await run(arkTabsApp, { panicThreshold: "all", moduleManifestProvider }, bundled)).code).toBe(
-    (await run(arkTabsApp, { panicThreshold: "all" }, bundled)).code,
-  )
+  const shipped = await run(arkTabsApp, { panicThreshold: "all" }, bundled)
+  const provided = await run(arkTabsApp, { panicThreshold: "all", moduleManifestProvider }, bundled)
+  expect(shipped.code).toContain("zag$render")
+  expect(provided.code).not.toContain("zag$")
+  expect(provided.code).toContain("function useTabsMachine(")
   await expect(
     run(tabsApp, {
       moduleManifestProvider: { "@ark-ui/react/tabs": { kind: "hook", machine: "@zag-js/tabs" } },
@@ -206,10 +208,21 @@ test("builds Ark with React Compiler after it, which compiles the hook modules",
   expect(warnings).toEqual([])
   expect(code).toContain("function useTabsMachine(")
   expect(code).toContain("function usePresenceMachine(")
-  const hookRegions = code.split(/\n(?=\/\/ )/).filter((region) => region.startsWith("// \\0zag:hook/"))
+  const regions = code.split(/\n(?=\/\/ )/).filter((region) => region.startsWith("// \\0zag:hook/"))
+  const hookRegions = regions.filter((region) => /function use\w+Machine\(/.test(region))
   expect(hookRegions).toHaveLength(2)
   for (const region of hookRegions) {
     expect(region).toMatch(/\bconst \$ = c\(\d+\);/)
+  }
+  const pairedRegions = regions.filter((region) => !hookRegions.includes(region))
+  expect(pairedRegions.map((region) => /^\/\/ \\0zag:hook\/(\w+)\.js/.exec(region)?.[1]).sort()).toEqual([
+    "TabList",
+    "TabTrigger",
+    "TabsRoot",
+  ])
+  for (const region of pairedRegions) {
+    expect(region).toContain('"use no memo"')
+    expect(region).not.toMatch(/\bconst \$ = c\(\d+\);/)
   }
 })
 

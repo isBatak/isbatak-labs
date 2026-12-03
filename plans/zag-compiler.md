@@ -750,7 +750,15 @@ shared module's key.
 - [x] Manifest for `@isbatak/ark-caliper/react` (the only `@isbatak/ark-*` package the compiler compiles): its parts
       come from `@isbatak/ark-kit` `createParts`, which shares the api through an unexported context, so decide how the
       manifest names that context hook, and read the getter arguments from `@isbatak/zag-caliper`'s prop lists
-- [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
+- [x] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics.
+      Split: the first slice pairs through copies of Ark's own Root and Part files; the end state is below. See the
+      progress notes (iterations 66 and 67)
+- [ ] Inline each paired Part's prop getter into the JSX against the Root's api: the Part's element gets
+      `mergeProps(api.getXProps(args), local)`, so a paired Part no longer needs its own copy module
+- [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal
+      props drive specialisation, and no provider when no unpaired Part or other component reads the context
+- [ ] Root/Part pairing for `@isbatak/ark-caliper` (ark-kit `createParts`) and for Ark parts imported through user
+      barrels
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
 - [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the zag-shared and zag-shared-rc columns of
       the strategy comparison. Keep-or-drop check for Root/Part pairing: pairing stays only if the Ark fixtures beat the
