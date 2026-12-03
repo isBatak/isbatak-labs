@@ -2456,3 +2456,87 @@
 - Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (553), zag-bench build, oxlint/oxfmt,
   root pnpm test. No output changed.
 - Next item: Root/Part pairing in one JSX tree.
+
+## Iteration 66: Root/Part pairing in one JSX tree (BLOCKED; work left uncommitted in the worktree)
+
+- BLOCKED item: "Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with
+  diagnostics" (M3). Reason: pairing makes apps/zag-bench tests/browser-bench.test.ts "counts renders for %s" fail for
+  tabs-ark (zag-rc mount 109 vs runtime 107) and dashboard-ark (302 vs 298). That test requires equal mount render
+  counts for every fixture but dashboard-raw. Changing that assertion would weaken a test, which these instructions
+  forbid, so the user has to decide. The mismatch is inherent to removing the context read, not a parity bug:
+  - Measured with a fiber-name diff of the built runtime and zag-rc bundles (count=1, tabs-ark): the only extra fiber
+    in the second mount commit is the Root's own `ark.div`. Ark's factory elements are `memo(forwardRef(...))`. At
+    runtime, when the Root re-renders with a new api, its `ark.div` gets the same `children` elements and equal root
+    props, so it bails out, and the parts update through context. Paired parts get the api as a prop, so their
+    elements are created anew whenever the api changes, and the Root's `ark.div` re-renders once per api change
+    (+1 per paired Root that updates on mount: 2 tabs-ark instances = +2, dashboard-ark +4). Any design without
+    context has to hand parts the new api through new elements, so this cannot be avoided while keeping the
+    memo'd ark element; the decision's end state (no api object, Root as the state hook) changes render counts too.
+  - Options for the user: allow the paired-Root re-renders in that assertion (e.g. a per-fixture expected delta
+    `{ "tabs-ark": 2, "dashboard-ark": 4 }`, still exact), or say how mount render parity should be defined once
+    Phase 2 reaches Ark.
+- Also needed once unblocked: apps/zag-bench tests/variants.test.ts expects the build diagnostics exactly; zag
+  variants now also log `info[context-escape] @ark-ui/react/combobox: the context of <Combobox.Root> is read by
+  <Combobox.Empty>, so it escapes and its parts keep reading context` (dashboard-ark), before the existing api-escape.
+- Everything else passes: cargo fmt/clippy/test, compiler vitest 553/553 (all Ark differential tests run against
+  paired output: ark-tabs, ark-checkbox-group and ark-dialog fixtures pair), zag-bench `pnpm build` builds all 4
+  variants. The root `pnpm test`, typecheck and oxlint/oxfmt were not run, and no Rust tests or snapshots for
+  pairing exist yet (a scratch test was used and removed).
+- What is in the worktree (uncommitted):
+  - New crates/zag_compiler/src/transform/pairing.rs (`Pairing { loader, manifests, exports, program, scoping, nodes,
+    source, from_dir, opted_out }.run(output, edits, diagnostics)`). transform_module now always parses, runs the old
+    site compilation as `compile_sites(Module {...})` only when there are zag bindings, then runs pairing; both share
+    one SharedHooks import block. transform_with_options also runs when `ModuleManifests::mentioned_in(source)`
+    (`@ark-ui/react`, shipped package manifest modules, user provider keys).
+  - Analysis: value imports from handled modules only (barrels re-exporting Ark are not followed yet). Each JSX tag
+    `X.Y`/`X` is resolved through `manifests.resolve` and, for its file, through a second ExportMap whose boundary
+    stops at every bare specifier except handled modules (so it walks into Ark's dist to `Origin::Local`). A part
+    pairs when it has no knownIncompatible, no argsFrom, no spread attribute, and its nearest same-contextHook Root
+    is reached only through host elements, fragments, expression containers, parens, the branches of `?:` and the
+    right side of `&&`/`||`/`??`, and other manifest roots/parts. Anything else (user components, functions such as
+    `.map` callbacks, attributes) means the part stays on context.
+  - Escape rule: a contextConsumer element inside the Root's span (Ark `X.Context`, `Combobox.Empty`) or any value
+    reference in the module to the Root's context hook (`useTabsContext`) keeps that Root on Phase 1, with a new
+    Info diagnostic `context-escape` ("<module>: the context of <Tabs.Root> is read by <Tabs.Context>, so it escapes
+    and its parts keep reading context"). `"use no zag"` (module or enclosing function) gives `opted-out`.
+  - Codegen (first slice, NOT the decision's end state): the Root and each paired part become copies of Ark's own
+    component files, emitted as `zag:hook/<Local>.js?spec=<fnv("<package>@<version>\0pair\0<Local>")>` modules with
+    imports resolved to absolute paths (`shared::resolve_import`) and `"use no memo"` as the first statement of the
+    component body. The Root copy takes `{ zag$render, ...props }`, computes `const zag$children =
+    zag$render(<api>)` before its return and passes it as the innermost element's `children` (appended after
+    `ref`, or replacing popover/tooltip's `children` shorthand). Part copies take `{ zag$api, ...props }` and read
+    it instead of `use<Name>Context()` (that import is dropped when it is the only specifier). In the user module
+    `<Tabs.Root …>kids</Tabs.Root>` becomes `<TabsRoot … zag$render={(tabsApi) => <>kids</>} />` (no fragment for a
+    single child) and each paired part `<TabTrigger zag$api={tabsApi} …>`. Providers stay, so unpaired parts and
+    parts in other components read context against the same api.
+  - Gotchas found: `switch` is a reserved word (the param is `<name>Api`); React Compiler (oxc port) ignores a
+    module-level `"use no memo"` but honours it inside the function body; without it the Root copy fails RC with
+    "Cannot access refs during render" on Ark's `jsx(ark.div, { ...mergedProps, ref, children })` (Ark is never
+    RC-compiled at runtime since it sits in node_modules). Part copies happen to pass RC because they call no hooks.
+  - src/unplugin.ts: the transform code filter also matches `@ark-ui/react`, `@isbatak/ark-` and user manifest module
+    names. vitest.config.mts: imports from `\0zag:hook/` modules get `?zag=compiled` too, so copies share Ark module
+    instances with the compiled side. tests/vite.test.ts: the manifest test now asserts the shipped manifest pairs
+    and a user manifest without parts does not; the RC test checks generated hooks are memoised and copies
+    (TabList, TabTrigger, TabsRoot) carry "use no memo".
+  - Pairing applies today in: ark-tabs, ark-checkbox-group, ark-dialog (compiler fixtures); tabs-ark, popover-ark,
+    tooltip-ark, dashboard-ark (zag-bench). The other Ark fixtures render `X.Context` and escape.
+- Still to do after the blocker is settled (split into items then): Rust tests and insta snapshots for pairing (every
+  shipped plain part/root patches against the installed Ark; nesting, escapes, opt-out, single child, popover root),
+  a JS transform test, the root `pnpm test`; then inline the paired parts' getters into the JSX and make Root the
+  specialised inline hook with no api object and no provider when nothing else needs the context; ark-kit
+  (`@isbatak/ark-caliper`) pairing, which this file-copy approach does not cover; barrels re-exporting Ark parts.
+
+## User decision on the iteration 66 blocker (Root/Part pairing render counts)
+
+- The user accepted the extra mount renders from paired Roots: browser-bench.test.ts now expects exactly +2 for tabs-ark
+  and +4 for dashboard-ark (commit 78b56e51). Do not change those amounts; any other render-count change still fails.
+  Interaction parity (DOM snapshots and callbacks after every step) must still match the runtime exactly.
+- The Root/Part pairing item is no longer blocked. Resume it from the uncommitted worktree state iteration 66 left:
+  transform/pairing.rs (untracked), diagnostics.rs, manifest.rs, transform/mod.rs, transform/shared.rs, src/unplugin.ts,
+  tests/vite.test.ts, vitest.config.mts. Still to do: add the expected
+  `info[context-escape] @ark-ui/react/combobox: ...` line to apps/zag-bench/tests/variants.test.ts, add Rust tests and
+  insta snapshots for pairing (paired, split across components, escaped context), run every check, then commit.
+- If the item is still too big, split the follow-ups (inline Part getters into the JSX; Root as the state hook with no
+  `api` object) into new unticked items right below it.
+- The final M3 bench item now has a keep-or-drop check for pairing. If pairing fails it, record the result and leave the
+  decision to the user; do not remove pairing.
