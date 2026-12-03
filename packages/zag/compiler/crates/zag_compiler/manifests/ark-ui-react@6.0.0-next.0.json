@@ -1,0 +1,1408 @@
+{
+  "accordion": {
+    "kind": "object",
+    "properties": {
+      "Accordion": {
+        "kind": "object",
+        "properties": {
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useAccordionContext"
+          },
+          "Item": {
+            "kind": "part",
+            "contextHook": "useAccordionContext",
+            "propGetter": "getItemProps",
+            "getterArgs": ["value", "disabled"],
+            "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); provides AccordionItemPropsProvider to its children; provides AccordionItemProvider to its children; renders CollapsibleRoot"
+          },
+          "ItemContent": {
+            "kind": "part",
+            "contextHook": "useAccordionContext",
+            "propGetter": "getItemContentProps",
+            "argsFrom": ["Item"],
+            "knownIncompatible": "renders CollapsibleContent"
+          },
+          "ItemContext": {
+            "kind": "contextConsumer",
+            "contextHook": "useAccordionItemContext"
+          },
+          "ItemHeader": {
+            "kind": "part",
+            "contextHook": "useAccordionContext",
+            "propGetter": "getItemHeaderProps",
+            "argsFrom": ["Item"]
+          },
+          "ItemIndicator": {
+            "kind": "part",
+            "contextHook": "useAccordionContext",
+            "propGetter": "getItemIndicatorProps",
+            "argsFrom": ["Item"]
+          },
+          "ItemTrigger": {
+            "kind": "part",
+            "contextHook": "useAccordionContext",
+            "propGetter": "getItemTriggerProps",
+            "argsFrom": ["Item"],
+            "knownIncompatible": "also reads useCollapsibleContext; drops aria-controls while the content is unmounted"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/accordion",
+            "contextHook": "useAccordionContext"
+          }
+        }
+      },
+      "AccordionContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useAccordionContext"
+      },
+      "AccordionItem": {
+        "kind": "part",
+        "contextHook": "useAccordionContext",
+        "propGetter": "getItemProps",
+        "getterArgs": ["value", "disabled"],
+        "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); provides AccordionItemPropsProvider to its children; provides AccordionItemProvider to its children; renders CollapsibleRoot"
+      },
+      "AccordionItemContent": {
+        "kind": "part",
+        "contextHook": "useAccordionContext",
+        "propGetter": "getItemContentProps",
+        "argsFrom": ["AccordionItem"],
+        "knownIncompatible": "renders CollapsibleContent"
+      },
+      "AccordionItemContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useAccordionItemContext"
+      },
+      "AccordionItemHeader": {
+        "kind": "part",
+        "contextHook": "useAccordionContext",
+        "propGetter": "getItemHeaderProps",
+        "argsFrom": ["AccordionItem"]
+      },
+      "AccordionItemIndicator": {
+        "kind": "part",
+        "contextHook": "useAccordionContext",
+        "propGetter": "getItemIndicatorProps",
+        "argsFrom": ["AccordionItem"]
+      },
+      "AccordionItemTrigger": {
+        "kind": "part",
+        "contextHook": "useAccordionContext",
+        "propGetter": "getItemTriggerProps",
+        "argsFrom": ["AccordionItem"],
+        "knownIncompatible": "also reads useCollapsibleContext; drops aria-controls while the content is unmounted"
+      },
+      "AccordionRoot": {
+        "kind": "root",
+        "machine": "@zag-js/accordion",
+        "contextHook": "useAccordionContext"
+      },
+      "useAccordionContext": {
+        "kind": "hook",
+        "machine": "@zag-js/accordion"
+      },
+      "useAccordionItemContext": {
+        "kind": "hook",
+        "machine": "@zag-js/accordion"
+      }
+    }
+  },
+  "checkbox": {
+    "kind": "object",
+    "properties": {
+      "Checkbox": {
+        "kind": "object",
+        "properties": {
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useCheckboxContext"
+          },
+          "Control": {
+            "kind": "part",
+            "contextHook": "useCheckboxContext",
+            "propGetter": "getControlProps"
+          },
+          "HiddenInput": {
+            "kind": "part",
+            "contextHook": "useCheckboxContext",
+            "propGetter": "getHiddenInputProps",
+            "knownIncompatible": "also reads useFieldContext"
+          },
+          "Indicator": {
+            "kind": "part",
+            "contextHook": "useCheckboxContext",
+            "propGetter": "getIndicatorProps"
+          },
+          "Label": {
+            "kind": "part",
+            "contextHook": "useCheckboxContext",
+            "propGetter": "getLabelProps"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/checkbox",
+            "contextHook": "useCheckboxContext"
+          }
+        }
+      },
+      "CheckboxContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useCheckboxContext"
+      },
+      "CheckboxControl": {
+        "kind": "part",
+        "contextHook": "useCheckboxContext",
+        "propGetter": "getControlProps"
+      },
+      "CheckboxHiddenInput": {
+        "kind": "part",
+        "contextHook": "useCheckboxContext",
+        "propGetter": "getHiddenInputProps",
+        "knownIncompatible": "also reads useFieldContext"
+      },
+      "CheckboxIndicator": {
+        "kind": "part",
+        "contextHook": "useCheckboxContext",
+        "propGetter": "getIndicatorProps"
+      },
+      "CheckboxLabel": {
+        "kind": "part",
+        "contextHook": "useCheckboxContext",
+        "propGetter": "getLabelProps"
+      },
+      "CheckboxRoot": {
+        "kind": "root",
+        "machine": "@zag-js/checkbox",
+        "contextHook": "useCheckboxContext"
+      },
+      "useCheckboxContext": {
+        "kind": "hook",
+        "machine": "@zag-js/checkbox"
+      },
+      "useCheckboxGroupContext": {
+        "kind": "hook",
+        "machine": "@zag-js/checkbox"
+      }
+    }
+  },
+  "combobox": {
+    "kind": "object",
+    "properties": {
+      "Combobox": {
+        "kind": "object",
+        "properties": {
+          "ClearTrigger": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getClearTriggerProps"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useComboboxContext"
+          },
+          "Control": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getControlProps"
+          },
+          "Empty": {
+            "kind": "contextConsumer",
+            "contextHook": "useComboboxContext"
+          },
+          "Input": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getInputProps",
+            "knownIncompatible": "also reads useFieldContext"
+          },
+          "Item": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getItemProps",
+            "getterArgs": ["item", "persistFocus"],
+            "knownIncompatible": "provides ComboboxItemPropsProvider to its children; provides ComboboxItemProvider to its children"
+          },
+          "ItemContext": {
+            "kind": "contextConsumer",
+            "contextHook": "useComboboxItemContext"
+          },
+          "ItemGroup": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getItemGroupProps",
+            "getterArgs": ["id"],
+            "knownIncompatible": "generates its own id with useId; provides ComboboxItemGroupPropsProvider to its children"
+          },
+          "ItemGroupLabel": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getItemGroupLabelProps",
+            "knownIncompatible": "also reads useComboboxItemGroupPropsContext; builds its getter arguments inline"
+          },
+          "ItemIndicator": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getItemIndicatorProps",
+            "argsFrom": ["Item"]
+          },
+          "ItemText": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getItemTextProps",
+            "argsFrom": ["Item"]
+          },
+          "Label": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getLabelProps"
+          },
+          "List": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getListProps"
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/combobox",
+            "contextHook": "useComboboxContext"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useComboboxContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["focusable"]
+          }
+        }
+      },
+      "ComboboxClearTrigger": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getClearTriggerProps"
+      },
+      "ComboboxContent": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "ComboboxContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useComboboxContext"
+      },
+      "ComboboxControl": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getControlProps"
+      },
+      "ComboboxEmpty": {
+        "kind": "contextConsumer",
+        "contextHook": "useComboboxContext"
+      },
+      "ComboboxInput": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getInputProps",
+        "knownIncompatible": "also reads useFieldContext"
+      },
+      "ComboboxItem": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getItemProps",
+        "getterArgs": ["item", "persistFocus"],
+        "knownIncompatible": "provides ComboboxItemPropsProvider to its children; provides ComboboxItemProvider to its children"
+      },
+      "ComboboxItemContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useComboboxItemContext"
+      },
+      "ComboboxItemGroup": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getItemGroupProps",
+        "getterArgs": ["id"],
+        "knownIncompatible": "generates its own id with useId; provides ComboboxItemGroupPropsProvider to its children"
+      },
+      "ComboboxItemGroupLabel": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getItemGroupLabelProps",
+        "knownIncompatible": "also reads useComboboxItemGroupPropsContext; builds its getter arguments inline"
+      },
+      "ComboboxItemIndicator": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getItemIndicatorProps",
+        "argsFrom": ["ComboboxItem"]
+      },
+      "ComboboxItemText": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getItemTextProps",
+        "argsFrom": ["ComboboxItem"]
+      },
+      "ComboboxLabel": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getLabelProps"
+      },
+      "ComboboxList": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getListProps"
+      },
+      "ComboboxPositioner": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "ComboboxRoot": {
+        "kind": "root",
+        "machine": "@zag-js/combobox",
+        "contextHook": "useComboboxContext"
+      },
+      "ComboboxTrigger": {
+        "kind": "part",
+        "contextHook": "useComboboxContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["focusable"]
+      },
+      "useComboboxContext": {
+        "kind": "hook",
+        "machine": "@zag-js/combobox"
+      },
+      "useComboboxItemContext": {
+        "kind": "hook",
+        "machine": "@zag-js/combobox"
+      }
+    }
+  },
+  "dialog": {
+    "kind": "object",
+    "properties": {
+      "Dialog": {
+        "kind": "object",
+        "properties": {
+          "Backdrop": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getBackdropProps",
+            "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); runs usePresence; renders PresenceGate"
+          },
+          "CloseTrigger": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getCloseTriggerProps"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useDialogContext"
+          },
+          "Description": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getDescriptionProps"
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/dialog",
+            "contextHook": "useDialogContext"
+          },
+          "Title": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getTitleProps"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useDialogContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["value"],
+            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+          }
+        }
+      },
+      "DialogBackdrop": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getBackdropProps",
+        "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); runs usePresence; renders PresenceGate"
+      },
+      "DialogCloseTrigger": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getCloseTriggerProps"
+      },
+      "DialogContent": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "DialogContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useDialogContext"
+      },
+      "DialogDescription": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getDescriptionProps"
+      },
+      "DialogPositioner": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "DialogRoot": {
+        "kind": "root",
+        "machine": "@zag-js/dialog",
+        "contextHook": "useDialogContext"
+      },
+      "DialogTitle": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getTitleProps"
+      },
+      "DialogTrigger": {
+        "kind": "part",
+        "contextHook": "useDialogContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["value"],
+        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+      },
+      "useDialogContext": {
+        "kind": "hook",
+        "machine": "@zag-js/dialog"
+      }
+    }
+  },
+  "menu": {
+    "kind": "object",
+    "properties": {
+      "Menu": {
+        "kind": "object",
+        "properties": {
+          "Arrow": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getArrowProps"
+          },
+          "ArrowTip": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getArrowTipProps"
+          },
+          "CheckboxItem": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getOptionItemProps",
+            "getterArgs": ["checked", "closeOnSelect", "disabled", "onCheckedChange", "value", "valueText"],
+            "knownIncompatible": "provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useMenuContext"
+          },
+          "ContextTrigger": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getContextTriggerProps"
+          },
+          "Indicator": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getIndicatorProps"
+          },
+          "Item": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemProps",
+            "getterArgs": ["closeOnSelect", "disabled", "value", "valueText", "onSelect"],
+            "knownIncompatible": "registers item listeners in an effect; provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+          },
+          "ItemContext": {
+            "kind": "contextConsumer",
+            "contextHook": "useMenuItemContext"
+          },
+          "ItemGroup": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemGroupProps",
+            "getterArgs": ["id"],
+            "knownIncompatible": "generates its own id with useId; provides MenuItemGroupProvider to its children"
+          },
+          "ItemGroupLabel": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemGroupLabelProps",
+            "knownIncompatible": "also reads useMenuItemGroupContext; builds its getter arguments inline"
+          },
+          "ItemIndicator": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemIndicatorProps",
+            "argsFrom": ["CheckboxItem", "Item", "RadioItem", "TriggerItem"]
+          },
+          "ItemText": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemTextProps",
+            "argsFrom": ["CheckboxItem", "Item", "RadioItem", "TriggerItem"]
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "RadioItem": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getOptionItemProps",
+            "getterArgs": ["closeOnSelect", "disabled", "value", "valueText"],
+            "knownIncompatible": "also reads useMenuItemGroupContext; provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+          },
+          "RadioItemGroup": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getItemGroupProps",
+            "getterArgs": ["id", "onValueChange", "value"],
+            "knownIncompatible": "generates its own id with useId; provides MenuItemGroupProvider to its children; builds its getter arguments inline"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/menu",
+            "contextHook": "useMenuContext",
+            "knownIncompatible": "connects nested menus through useMenuContext and useMenuMachineContext"
+          },
+          "Separator": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getSeparatorProps"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["value"],
+            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+          },
+          "TriggerItem": {
+            "kind": "part",
+            "contextHook": "useMenuContext",
+            "propGetter": "getTriggerItemProps",
+            "knownIncompatible": "takes its props from the nested Menu.Root through useMenuTriggerItemContext"
+          }
+        }
+      },
+      "MenuArrow": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getArrowProps"
+      },
+      "MenuArrowTip": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getArrowTipProps"
+      },
+      "MenuCheckboxItem": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getOptionItemProps",
+        "getterArgs": ["checked", "closeOnSelect", "disabled", "onCheckedChange", "value", "valueText"],
+        "knownIncompatible": "provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+      },
+      "MenuContent": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "MenuContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useMenuContext"
+      },
+      "MenuContextTrigger": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getContextTriggerProps"
+      },
+      "MenuIndicator": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getIndicatorProps"
+      },
+      "MenuItem": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemProps",
+        "getterArgs": ["closeOnSelect", "disabled", "value", "valueText", "onSelect"],
+        "knownIncompatible": "registers item listeners in an effect; provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+      },
+      "MenuItemContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useMenuItemContext"
+      },
+      "MenuItemGroup": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemGroupProps",
+        "getterArgs": ["id"],
+        "knownIncompatible": "generates its own id with useId; provides MenuItemGroupProvider to its children"
+      },
+      "MenuItemGroupLabel": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemGroupLabelProps",
+        "knownIncompatible": "also reads useMenuItemGroupContext; builds its getter arguments inline"
+      },
+      "MenuItemIndicator": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemIndicatorProps",
+        "argsFrom": ["MenuCheckboxItem", "MenuItem", "MenuRadioItem", "MenuTriggerItem"]
+      },
+      "MenuItemText": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemTextProps",
+        "argsFrom": ["MenuCheckboxItem", "MenuItem", "MenuRadioItem", "MenuTriggerItem"]
+      },
+      "MenuPositioner": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "MenuRadioItem": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getOptionItemProps",
+        "getterArgs": ["closeOnSelect", "disabled", "value", "valueText"],
+        "knownIncompatible": "also reads useMenuItemGroupContext; provides MenuItemPropsProvider to its children; provides MenuItemProvider to its children"
+      },
+      "MenuRadioItemGroup": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getItemGroupProps",
+        "getterArgs": ["id", "onValueChange", "value"],
+        "knownIncompatible": "generates its own id with useId; provides MenuItemGroupProvider to its children; builds its getter arguments inline"
+      },
+      "MenuRoot": {
+        "kind": "root",
+        "machine": "@zag-js/menu",
+        "contextHook": "useMenuContext",
+        "knownIncompatible": "connects nested menus through useMenuContext and useMenuMachineContext"
+      },
+      "MenuSeparator": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getSeparatorProps"
+      },
+      "MenuTrigger": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["value"],
+        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+      },
+      "MenuTriggerItem": {
+        "kind": "part",
+        "contextHook": "useMenuContext",
+        "propGetter": "getTriggerItemProps",
+        "knownIncompatible": "takes its props from the nested Menu.Root through useMenuTriggerItemContext"
+      },
+      "useMenuContext": {
+        "kind": "hook",
+        "machine": "@zag-js/menu"
+      },
+      "useMenuItemContext": {
+        "kind": "hook",
+        "machine": "@zag-js/menu"
+      }
+    }
+  },
+  "popover": {
+    "kind": "object",
+    "properties": {
+      "Popover": {
+        "kind": "object",
+        "properties": {
+          "Anchor": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getAnchorProps"
+          },
+          "Arrow": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getArrowProps"
+          },
+          "ArrowTip": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getArrowTipProps"
+          },
+          "CloseTrigger": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getCloseTriggerProps"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "usePopoverContext"
+          },
+          "Description": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getDescriptionProps"
+          },
+          "Indicator": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getIndicatorProps"
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/popover",
+            "contextHook": "usePopoverContext"
+          },
+          "Title": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getTitleProps"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "usePopoverContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["value"],
+            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+          }
+        }
+      },
+      "PopoverAnchor": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getAnchorProps"
+      },
+      "PopoverArrow": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getArrowProps"
+      },
+      "PopoverArrowTip": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getArrowTipProps"
+      },
+      "PopoverCloseTrigger": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getCloseTriggerProps"
+      },
+      "PopoverContent": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "PopoverContext": {
+        "kind": "contextConsumer",
+        "contextHook": "usePopoverContext"
+      },
+      "PopoverDescription": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getDescriptionProps"
+      },
+      "PopoverIndicator": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getIndicatorProps"
+      },
+      "PopoverPositioner": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "PopoverRoot": {
+        "kind": "root",
+        "machine": "@zag-js/popover",
+        "contextHook": "usePopoverContext"
+      },
+      "PopoverTitle": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getTitleProps"
+      },
+      "PopoverTrigger": {
+        "kind": "part",
+        "contextHook": "usePopoverContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["value"],
+        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+      },
+      "usePopoverContext": {
+        "kind": "hook",
+        "machine": "@zag-js/popover"
+      }
+    }
+  },
+  "select": {
+    "kind": "object",
+    "properties": {
+      "Select": {
+        "kind": "object",
+        "properties": {
+          "ClearTrigger": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getClearTriggerProps"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useSelectContext"
+          },
+          "Control": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getControlProps"
+          },
+          "HiddenSelect": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getHiddenSelectProps",
+            "knownIncompatible": "also reads useFieldContext"
+          },
+          "Indicator": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getIndicatorProps"
+          },
+          "Item": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getItemProps",
+            "getterArgs": ["item", "persistFocus"],
+            "knownIncompatible": "provides SelectItemPropsProvider to its children; provides SelectItemProvider to its children"
+          },
+          "ItemContext": {
+            "kind": "contextConsumer",
+            "contextHook": "useSelectItemContext"
+          },
+          "ItemGroup": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getItemGroupProps",
+            "getterArgs": ["id"],
+            "knownIncompatible": "generates its own id with useId; provides SelectItemGroupPropsProvider to its children"
+          },
+          "ItemGroupLabel": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getItemGroupLabelProps",
+            "knownIncompatible": "also reads useSelectItemGroupPropsContext; builds its getter arguments inline"
+          },
+          "ItemIndicator": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getItemIndicatorProps",
+            "argsFrom": ["Item"]
+          },
+          "ItemText": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getItemTextProps",
+            "argsFrom": ["Item"]
+          },
+          "Label": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getLabelProps"
+          },
+          "List": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getListProps"
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/select",
+            "contextHook": "useSelectContext"
+          },
+          "ScrollArrow": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getScrollArrowProps",
+            "getterArgs": ["placement"]
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getTriggerProps"
+          },
+          "ValueText": {
+            "kind": "part",
+            "contextHook": "useSelectContext",
+            "propGetter": "getValueTextProps"
+          }
+        }
+      },
+      "SelectClearTrigger": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getClearTriggerProps"
+      },
+      "SelectContent": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "SelectContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useSelectContext"
+      },
+      "SelectControl": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getControlProps"
+      },
+      "SelectHiddenSelect": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getHiddenSelectProps",
+        "knownIncompatible": "also reads useFieldContext"
+      },
+      "SelectIndicator": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getIndicatorProps"
+      },
+      "SelectItem": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getItemProps",
+        "getterArgs": ["item", "persistFocus"],
+        "knownIncompatible": "provides SelectItemPropsProvider to its children; provides SelectItemProvider to its children"
+      },
+      "SelectItemContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useSelectItemContext"
+      },
+      "SelectItemGroup": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getItemGroupProps",
+        "getterArgs": ["id"],
+        "knownIncompatible": "generates its own id with useId; provides SelectItemGroupPropsProvider to its children"
+      },
+      "SelectItemGroupLabel": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getItemGroupLabelProps",
+        "knownIncompatible": "also reads useSelectItemGroupPropsContext; builds its getter arguments inline"
+      },
+      "SelectItemIndicator": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getItemIndicatorProps",
+        "argsFrom": ["SelectItem"]
+      },
+      "SelectItemText": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getItemTextProps",
+        "argsFrom": ["SelectItem"]
+      },
+      "SelectLabel": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getLabelProps"
+      },
+      "SelectList": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getListProps"
+      },
+      "SelectPositioner": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "SelectRoot": {
+        "kind": "root",
+        "machine": "@zag-js/select",
+        "contextHook": "useSelectContext"
+      },
+      "SelectScrollArrow": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getScrollArrowProps",
+        "getterArgs": ["placement"]
+      },
+      "SelectTrigger": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getTriggerProps"
+      },
+      "SelectValueText": {
+        "kind": "part",
+        "contextHook": "useSelectContext",
+        "propGetter": "getValueTextProps"
+      },
+      "useSelectContext": {
+        "kind": "hook",
+        "machine": "@zag-js/select"
+      },
+      "useSelectItemContext": {
+        "kind": "hook",
+        "machine": "@zag-js/select"
+      }
+    }
+  },
+  "switch": {
+    "kind": "object",
+    "properties": {
+      "Switch": {
+        "kind": "object",
+        "properties": {
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useSwitchContext"
+          },
+          "Control": {
+            "kind": "part",
+            "contextHook": "useSwitchContext",
+            "propGetter": "getControlProps"
+          },
+          "HiddenInput": {
+            "kind": "part",
+            "contextHook": "useSwitchContext",
+            "propGetter": "getHiddenInputProps",
+            "knownIncompatible": "also reads useFieldContext"
+          },
+          "Label": {
+            "kind": "part",
+            "contextHook": "useSwitchContext",
+            "propGetter": "getLabelProps"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/switch",
+            "contextHook": "useSwitchContext"
+          },
+          "Thumb": {
+            "kind": "part",
+            "contextHook": "useSwitchContext",
+            "propGetter": "getThumbProps"
+          }
+        }
+      },
+      "SwitchContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useSwitchContext"
+      },
+      "SwitchControl": {
+        "kind": "part",
+        "contextHook": "useSwitchContext",
+        "propGetter": "getControlProps"
+      },
+      "SwitchHiddenInput": {
+        "kind": "part",
+        "contextHook": "useSwitchContext",
+        "propGetter": "getHiddenInputProps",
+        "knownIncompatible": "also reads useFieldContext"
+      },
+      "SwitchLabel": {
+        "kind": "part",
+        "contextHook": "useSwitchContext",
+        "propGetter": "getLabelProps"
+      },
+      "SwitchRoot": {
+        "kind": "root",
+        "machine": "@zag-js/switch",
+        "contextHook": "useSwitchContext"
+      },
+      "SwitchThumb": {
+        "kind": "part",
+        "contextHook": "useSwitchContext",
+        "propGetter": "getThumbProps"
+      },
+      "useSwitchContext": {
+        "kind": "hook",
+        "machine": "@zag-js/switch"
+      }
+    }
+  },
+  "tabs": {
+    "kind": "object",
+    "properties": {
+      "Tabs": {
+        "kind": "object",
+        "properties": {
+          "Content": {
+            "kind": "part",
+            "contextHook": "useTabsContext",
+            "propGetter": "getContentProps",
+            "getterArgs": ["value"],
+            "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); runs usePresence; provides PresenceProvider to its children; renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useTabsContext"
+          },
+          "Indicator": {
+            "kind": "part",
+            "contextHook": "useTabsContext",
+            "propGetter": "getIndicatorProps"
+          },
+          "List": {
+            "kind": "part",
+            "contextHook": "useTabsContext",
+            "propGetter": "getListProps"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/tabs",
+            "contextHook": "useTabsContext"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useTabsContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["disabled", "value"]
+          }
+        }
+      },
+      "TabContent": {
+        "kind": "part",
+        "contextHook": "useTabsContext",
+        "propGetter": "getContentProps",
+        "getterArgs": ["value"],
+        "knownIncompatible": "renders through presence (useRenderStrategyPropsContext); runs usePresence; provides PresenceProvider to its children; renders PresenceGate"
+      },
+      "TabsContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useTabsContext"
+      },
+      "TabIndicator": {
+        "kind": "part",
+        "contextHook": "useTabsContext",
+        "propGetter": "getIndicatorProps"
+      },
+      "TabList": {
+        "kind": "part",
+        "contextHook": "useTabsContext",
+        "propGetter": "getListProps"
+      },
+      "TabsRoot": {
+        "kind": "root",
+        "machine": "@zag-js/tabs",
+        "contextHook": "useTabsContext"
+      },
+      "TabTrigger": {
+        "kind": "part",
+        "contextHook": "useTabsContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["disabled", "value"]
+      },
+      "useTabsContext": {
+        "kind": "hook",
+        "machine": "@zag-js/tabs"
+      }
+    }
+  },
+  "toggle-group": {
+    "kind": "object",
+    "properties": {
+      "ToggleGroup": {
+        "kind": "object",
+        "properties": {
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useToggleGroupContext"
+          },
+          "Item": {
+            "kind": "part",
+            "contextHook": "useToggleGroupContext",
+            "propGetter": "getItemProps",
+            "getterArgs": ["value", "disabled"]
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/toggle-group",
+            "contextHook": "useToggleGroupContext"
+          }
+        }
+      },
+      "ToggleGroupContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useToggleGroupContext"
+      },
+      "ToggleGroupItem": {
+        "kind": "part",
+        "contextHook": "useToggleGroupContext",
+        "propGetter": "getItemProps",
+        "getterArgs": ["value", "disabled"]
+      },
+      "ToggleGroupRoot": {
+        "kind": "root",
+        "machine": "@zag-js/toggle-group",
+        "contextHook": "useToggleGroupContext"
+      },
+      "useToggleGroupContext": {
+        "kind": "hook",
+        "machine": "@zag-js/toggle-group"
+      }
+    }
+  },
+  "tooltip": {
+    "kind": "object",
+    "properties": {
+      "Tooltip": {
+        "kind": "object",
+        "properties": {
+          "Arrow": {
+            "kind": "part",
+            "contextHook": "useTooltipContext",
+            "propGetter": "getArrowProps"
+          },
+          "ArrowTip": {
+            "kind": "part",
+            "contextHook": "useTooltipContext",
+            "propGetter": "getArrowTipProps"
+          },
+          "Content": {
+            "kind": "part",
+            "contextHook": "useTooltipContext",
+            "propGetter": "getContentProps",
+            "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+          },
+          "Context": {
+            "kind": "contextConsumer",
+            "contextHook": "useTooltipContext"
+          },
+          "Positioner": {
+            "kind": "part",
+            "contextHook": "useTooltipContext",
+            "propGetter": "getPositionerProps",
+            "knownIncompatible": "renders through presence (usePresenceContext)"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@zag-js/tooltip",
+            "contextHook": "useTooltipContext"
+          },
+          "Trigger": {
+            "kind": "part",
+            "contextHook": "useTooltipContext",
+            "propGetter": "getTriggerProps",
+            "getterArgs": ["value"]
+          }
+        }
+      },
+      "TooltipArrow": {
+        "kind": "part",
+        "contextHook": "useTooltipContext",
+        "propGetter": "getArrowProps"
+      },
+      "TooltipArrowTip": {
+        "kind": "part",
+        "contextHook": "useTooltipContext",
+        "propGetter": "getArrowTipProps"
+      },
+      "TooltipContent": {
+        "kind": "part",
+        "contextHook": "useTooltipContext",
+        "propGetter": "getContentProps",
+        "knownIncompatible": "renders through presence (usePresenceContext); renders PresenceGate"
+      },
+      "TooltipContext": {
+        "kind": "contextConsumer",
+        "contextHook": "useTooltipContext"
+      },
+      "TooltipPositioner": {
+        "kind": "part",
+        "contextHook": "useTooltipContext",
+        "propGetter": "getPositionerProps",
+        "knownIncompatible": "renders through presence (usePresenceContext)"
+      },
+      "TooltipRoot": {
+        "kind": "root",
+        "machine": "@zag-js/tooltip",
+        "contextHook": "useTooltipContext"
+      },
+      "TooltipTrigger": {
+        "kind": "part",
+        "contextHook": "useTooltipContext",
+        "propGetter": "getTriggerProps",
+        "getterArgs": ["value"]
+      },
+      "useTooltipContext": {
+        "kind": "hook",
+        "machine": "@zag-js/tooltip"
+      }
+    }
+  }
+}

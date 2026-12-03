@@ -2,8 +2,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use zag_compiler::{
-    Imported, MachineLoader, ManifestEntry, ModuleManifest, ModuleManifests, TransformOptions,
-    default_module_manifest_provider, transform_with, transform_with_options,
+    Imported, MachineLoader, ManifestEntry, ModuleManifest, ModuleManifests, Origin,
+    TransformOptions, default_module_manifest_provider, transform_with, transform_with_options,
 };
 
 const TABS_MANIFEST: &str = r#"{
@@ -90,24 +90,314 @@ fn parses_kind_tagged_camel_case_entries_and_writes_them_back() {
             context_hook: "useTabsContext".into(),
             prop_getter: "getTriggerProps".into(),
             getter_args: vec!["value".into(), "disabled".into()],
+            args_from: Vec::new(),
             pass_through: vec!["asChild".into()],
             known_incompatible: None,
         })
     );
-    let written = serde_json::to_value(module.as_ref()).unwrap();
+    let written = serde_json::to_value(module).unwrap();
     let read: serde_json::Value = serde_json::from_str(TABS_MANIFEST).unwrap();
     assert_eq!(written, read["@ark-ui/react"]);
-    assert!(manifests.module("@ark-ui/react/tabs", &version).is_none());
+    assert_eq!(
+        manifests.module("@ark-ui/react/tabs", &version),
+        default_module_manifest_provider("@ark-ui/react/tabs", &version)
+    );
     assert!(ModuleManifests::from_json("{}").unwrap().is_empty());
 }
 
+const ARK_MACHINES: [&str; 11] = [
+    "accordion",
+    "checkbox",
+    "combobox",
+    "dialog",
+    "menu",
+    "popover",
+    "select",
+    "switch",
+    "tabs",
+    "toggle-group",
+    "tooltip",
+];
+
+fn pascal(name: &str) -> String {
+    name.split('-')
+        .map(|word| word[..1].to_uppercase() + &word[1..])
+        .collect()
+}
+
+fn properties(manifest: &ModuleManifest) -> &indexmap::IndexMap<String, ModuleManifest> {
+    match manifest {
+        ModuleManifest::Object { properties } => properties,
+        other => panic!("not an object: {other:?}"),
+    }
+}
+
 #[test]
-fn ships_no_default_manifests_yet() {
+fn ships_ark_ui_react_manifests_for_every_in_scope_machine() {
+    let version = ark_version();
+    let defaults = ModuleManifests::default();
+    let all = default_module_manifest_provider("@ark-ui/react", &version).unwrap();
+    assert!(defaults.handles("@ark-ui/react"));
+    for component in ARK_MACHINES {
+        let module = format!("@ark-ui/react/{component}");
+        let name = pascal(component);
+        let machine = format!("@zag-js/{component}");
+        let manifest = default_module_manifest_provider(&module, &version)
+            .unwrap_or_else(|| panic!("{module}"));
+        assert!(defaults.handles(&module), "{module}");
+        ModuleManifests::new([(module.clone(), manifest.clone())].into_iter().collect()).unwrap();
+        let namespace = manifest.property(&name).unwrap();
+        assert_eq!(all.property(&name), Some(namespace), "{module}");
+        assert_eq!(
+            namespace.property("Root"),
+            Some(&ModuleManifest::Root {
+                machine: machine.clone(),
+                context_hook: format!("use{name}Context"),
+                known_incompatible: (component == "menu").then(|| {
+                    "connects nested menus through useMenuContext and useMenuMachineContext".into()
+                }),
+            }),
+            "{module}"
+        );
+        assert_eq!(
+            manifest.property(&format!("use{name}Context")),
+            Some(&ModuleManifest::Hook { machine }),
+            "{module}"
+        );
+        for (key, entry) in properties(manifest) {
+            assert_eq!(all.property(key), Some(entry), "{module} {key}");
+        }
+    }
     assert_eq!(
-        default_module_manifest_provider("@ark-ui/react", &ark_version()),
+        properties(all).len(),
+        ARK_MACHINES
+            .iter()
+            .map(|component| {
+                properties(
+                    default_module_manifest_provider(
+                        &format!("@ark-ui/react/{component}"),
+                        &version,
+                    )
+                    .unwrap(),
+                )
+                .len()
+            })
+            .sum::<usize>()
+    );
+    for module in [
+        "@ark-ui/react/factory",
+        "@ark-ui/react/collapsible",
+        "@ark-ui/react-x",
+        "@ark-ui/reactx",
+    ] {
+        assert!(!defaults.handles(module), "{module}");
+        assert_eq!(
+            default_module_manifest_provider(module, &version),
+            None,
+            "{module}"
+        );
+    }
+    assert_eq!(
+        default_module_manifest_provider("@ark-ui/react", "5.0.0"),
         None
     );
-    assert!(!ModuleManifests::default().handles("@ark-ui/react"));
+    assert_eq!(
+        default_module_manifest_provider("@ark-ui/react/tabs", "6.0.0"),
+        None
+    );
+}
+
+fn region(path: &Path) -> String {
+    let source = fs::read_to_string(path).unwrap();
+    let start = source.find("//#region").unwrap();
+    let end = source.find("//#endregion").unwrap();
+    source[start..end].to_string()
+}
+
+fn split_args(source: &str) -> Vec<String> {
+    let Some(start) = source.find("Props(props, [") else {
+        return Vec::new();
+    };
+    let list = &source[start + "Props(props, [".len()..];
+    list[..list.find(']').unwrap()]
+        .split(',')
+        .map(|arg| arg.trim().trim_matches('"').to_string())
+        .filter(|arg| !arg.is_empty())
+        .collect()
+}
+
+#[test]
+fn shipped_ark_manifests_match_the_installed_ark_parts() {
+    let version = ark_version();
+    let root = package_root();
+    let loader = MachineLoader::new();
+    let boundary =
+        |specifier: &str| !specifier.starts_with("@ark-ui/react") && !specifier.starts_with('.');
+    let exports = loader.export_map(&boundary);
+    for component in ARK_MACHINES {
+        let module = format!("@ark-ui/react/{component}");
+        let name = pascal(component);
+        let manifest = default_module_manifest_provider(&module, &version).unwrap();
+        let namespace = exports
+            .import(&root, &module, &Imported::Name(name.clone()))
+            .unwrap_or_else(|| panic!("{module} {name}"));
+        for (key, entry) in properties(manifest.property(&name).unwrap()) {
+            let at = format!("{module} {name}.{key}");
+            let Some(Origin::Local { path, .. }) = exports.member(&namespace, key) else {
+                panic!("{at} is not a local export");
+            };
+            let source = region(&path);
+            match entry {
+                ModuleManifest::Root { context_hook, .. } => {
+                    assert!(source.contains(&format!("use{name}(")), "{at}");
+                    let provider = context_hook
+                        .trim_start_matches("use")
+                        .replace("Context", "Provider");
+                    assert!(source.contains(&format!("jsx({provider}")), "{at}");
+                }
+                ModuleManifest::Part {
+                    context_hook,
+                    prop_getter,
+                    getter_args,
+                    args_from,
+                    known_incompatible,
+                    ..
+                } => {
+                    let reads = source.contains(&format!("{context_hook}()"));
+                    let spreads = source.contains(&format!(".{prop_getter}("));
+                    assert!(reads && spreads || known_incompatible.is_some(), "{at}");
+                    let mut expected = split_args(&source);
+                    let mut actual = getter_args.clone();
+                    expected.sort();
+                    actual.sort();
+                    assert_eq!(actual, expected, "{at}");
+                    assert_eq!(
+                        !args_from.is_empty(),
+                        source.contains("ItemPropsContext()"),
+                        "{at}"
+                    );
+                }
+                ModuleManifest::ContextConsumer { context_hook } => {
+                    assert!(source.contains(&format!("{context_hook}()")), "{at}");
+                }
+                other => panic!("{at}: {other:?}"),
+            }
+        }
+        for (key, entry) in properties(manifest) {
+            if let ModuleManifest::Hook { .. } = entry {
+                assert!(
+                    matches!(
+                        exports.import(&root, &module, &Imported::Name(key.clone())),
+                        Some(Origin::Local { .. })
+                    ),
+                    "{module} {key}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn resolves_ark_parts_through_the_shipped_manifests() {
+    let manifests = ModuleManifests::default();
+    let root = fixture(
+        "defaults",
+        &[(
+            "ui.ts",
+            "export { Accordion } from \"@ark-ui/react/accordion\";\n",
+        )],
+    );
+    let trigger = resolve(
+        &manifests,
+        &root,
+        "@ark-ui/react",
+        Imported::Name("Tabs".into()),
+        &["Trigger"],
+    )
+    .unwrap();
+    assert_eq!(trigger.module, "@ark-ui/react");
+    assert_eq!(trigger.version, ark_version());
+    assert_eq!(trigger.machine.as_deref(), Some("@zag-js/tabs"));
+    assert_eq!(
+        trigger.entry,
+        ModuleManifest::Part {
+            context_hook: "useTabsContext".into(),
+            prop_getter: "getTriggerProps".into(),
+            getter_args: vec!["disabled".into(), "value".into()],
+            args_from: Vec::new(),
+            pass_through: Vec::new(),
+            known_incompatible: None,
+        }
+    );
+    let flat = resolve(
+        &manifests,
+        &root,
+        "@ark-ui/react/tabs",
+        Imported::Name("TabTrigger".into()),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(flat.entry, trigger.entry);
+    assert_eq!(flat.module, "@ark-ui/react/tabs");
+    let indicator = resolve(
+        &manifests,
+        &root,
+        "./ui",
+        Imported::Name("Accordion".into()),
+        &["ItemIndicator"],
+    )
+    .unwrap();
+    assert_eq!(indicator.machine.as_deref(), Some("@zag-js/accordion"));
+    assert!(matches!(
+        &indicator.entry,
+        ModuleManifest::Part { args_from, known_incompatible: None, .. } if args_from == &["Item"]
+    ));
+    let item_text = resolve(
+        &manifests,
+        &root,
+        "@ark-ui/react",
+        Imported::Namespace,
+        &["Menu", "ItemText"],
+    )
+    .unwrap();
+    assert!(matches!(
+        &item_text.entry,
+        ModuleManifest::Part { args_from, .. }
+            if args_from == &["CheckboxItem", "Item", "RadioItem", "TriggerItem"]
+    ));
+    let item_context = resolve(
+        &manifests,
+        &root,
+        "@ark-ui/react",
+        Imported::Name("Select".into()),
+        &["ItemContext"],
+    )
+    .unwrap();
+    assert_eq!(
+        item_context.entry,
+        ModuleManifest::ContextConsumer {
+            context_hook: "useSelectItemContext".into()
+        }
+    );
+    assert_eq!(item_context.machine.as_deref(), Some("@zag-js/select"));
+    for (specifier, imported, members) in [
+        ("@ark-ui/react", "Tabs", &["RootProvider"][..]),
+        ("@ark-ui/react", "Select", &["Status"][..]),
+        ("@ark-ui/react", "Collapsible", &["Root"][..]),
+        ("@ark-ui/react", "useTabs", &[][..]),
+    ] {
+        assert_eq!(
+            resolve(
+                &manifests,
+                &root,
+                specifier,
+                Imported::Name(imported.into()),
+                members
+            ),
+            None,
+            "{imported}.{members:?}"
+        );
+    }
 }
 
 #[test]
@@ -151,6 +441,15 @@ fn rejects_malformed_manifests() {
         ),
         "moduleManifestProvider[\"x\"]: Trigger has an empty propGetter"
     );
+    assert_eq!(
+        error(
+            r#"{ "x": { "kind": "object", "properties": { "Accordion": { "kind": "object", "properties": {
+                "Root": { "kind": "root", "machine": "@zag-js/accordion", "contextHook": "useAccordionContext" },
+                "ItemText": { "kind": "part", "contextHook": "useAccordionContext", "propGetter": "getItemTextProps", "argsFrom": ["Item"] }
+            } }, "useAccordionContext": { "kind": "hook", "machine": "@zag-js/accordion" } } } }"#
+        ),
+        "moduleManifestProvider[\"x\"]: Accordion.ItemText takes its getter arguments from Item, which is not a { kind: \"part\" } next to it"
+    );
 }
 
 #[test]
@@ -176,6 +475,7 @@ fn resolves_parts_imported_directly_and_through_barrels() {
             context_hook: "useTabsContext".into(),
             prop_getter: "getTriggerProps".into(),
             getter_args: vec!["value".into(), "disabled".into()],
+            args_from: Vec::new(),
             pass_through: vec!["asChild".into()],
             known_incompatible: None,
         },
@@ -273,7 +573,6 @@ fn leaves_modules_and_members_without_an_entry_unresolved() {
         ("@ark-ui/react", "Tabs", &["Missing"][..]),
         ("@ark-ui/react", "Accordion", &["Item"][..]),
         ("@ark-ui/react", "Tabs", &["Trigger", "Deeper"][..]),
-        ("@ark-ui/react/tabs", "Tabs", &["Trigger"][..]),
         ("./local", "Tabs", &["Trigger"][..]),
         ("./nowhere", "Tabs", &["Trigger"][..]),
     ] {
@@ -289,16 +588,6 @@ fn leaves_modules_and_members_without_an_entry_unresolved() {
             "{specifier} {imported}.{members:?}"
         );
     }
-    assert_eq!(
-        resolve(
-            &ModuleManifests::default(),
-            &root,
-            "@ark-ui/react",
-            Imported::Name("Tabs".into()),
-            &["Trigger"]
-        ),
-        None
-    );
 }
 
 const RAW_TABS: &str = r#"import * as tabs from "@zag-js/tabs";

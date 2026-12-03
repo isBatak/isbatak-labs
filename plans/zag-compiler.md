@@ -739,7 +739,11 @@ shared module's key.
       `facebook/react/compiler/crates`, and align the manifest's naming with it. It is `moduleTypeProvider`; the
       manifest naming that follows from it is in the progress notes (iteration 62)
 - [x] Zag library manifest format and loader, named as in iteration 62 of the progress notes
-- [ ] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine
+- [x] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine. Split: `@ark-ui/react` is
+      done; `@isbatak/ark-caliper` below. See the progress notes (iteration 64)
+- [ ] Manifest for `@isbatak/ark-caliper/react` (the only `@isbatak/ark-*` package the compiler compiles): its parts
+      come from `@isbatak/ark-kit` `createParts`, which shares the api through an unexported context, so decide how the
+      manifest names that context hook, and read the getter arguments from `@isbatak/zag-caliper`'s prop lists
 - [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
 - [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the zag-shared and zag-shared-rc columns of

@@ -12,6 +12,7 @@ export type ModuleManifest =
       contextHook: string
       propGetter: string
       getterArgs?: string[]
+      argsFrom?: string[]
       passThrough?: string[]
       knownIncompatible?: string
     }

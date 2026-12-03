@@ -2347,3 +2347,68 @@
   without a manifest must return None), for every in-scope machine and both `@ark-ui/react` and its subpath entry
   points (`@ark-ui/react/tabs`, ...). Check that making `@ark-ui/react*` boundaries does not break cross-file folding
   of Ark's own files (they import relatively, so it should not).
+
+## Iteration 64: manifests for `@ark-ui/react` (done, split: `@isbatak/ark-caliper` below)
+
+- Shipped manifest: crates/zag_compiler/manifests/ark-ui-react@6.0.0-next.0.json, embedded with include_str!. Top-level
+  keys are Ark component subpaths (accordion, checkbox, combobox, dialog, menu, popover, select, switch, tabs,
+  toggle-group, tooltip: every in-scope machine). Each value is the `{ kind: "object" }` manifest of
+  `@ark-ui/react/<component>`: the namespace (`Tabs` → its members), the flat exports (`TabTrigger`, `TabsRoot`, ...)
+  with the same entries, and every exported `use*Context` as `{ kind: "hook", machine: "@zag-js/<component>" }`
+  (item-state hooks like `useMenuItemContext` too). `@ark-ui/react` itself is the union of all components.
+- manifest.rs: `default_module_manifest_provider(name, version) -> Option<&'static ModuleManifest>` (was an owned
+  clone; `ModuleManifests::module` now returns `Option<&ModuleManifest>`, the Cow is gone). Per Ark version an
+  `ArkManifest` parses and validates its JSON once (OnceLock) and builds the merged `@ark-ui/react` module once. Only
+  the exact version `6.0.0-next.0` matches; other versions return None (Phase 1). `has_default_module_manifest`
+  is true for `@ark-ui/react` and `@ark-ui/react/<component with a manifest>`, so those are ExportMap boundaries in
+  every transform now. That did not change any output: all Rust, JS, Vite build and differential tests pass, and
+  Ark's own files import relatively, so cross-file folding inside Ark is unaffected.
+- Format addition (within the iteration 62 naming): `part.argsFrom: string[]`, sibling part names (in the same
+  object) that provide this part's getter arguments through an Ark "item props" context
+  (`useAccordionItemPropsContext`, `useMenuItemPropsContext`, ...). E.g. `Accordion.ItemIndicator` has
+  `argsFrom: ["Item"]` and calls `getItemIndicatorProps(itemProps)` with Item's split props; Menu's
+  `ItemText`/`ItemIndicator` take them from the nearest of `CheckboxItem`, `Item`, `RadioItem`, `TriggerItem`. Flat
+  exports use flat names (`MenuItemText.argsFrom = ["MenuCheckboxItem", ...]`). Validation rejects a name that is not
+  a `{ kind: "part" }` next to it. TS type in src/index.ts updated.
+- What each part records, read from Ark's dist (`dist/components/<c>/*.js`):
+  - `contextHook` = `use<Name>Context`, `propGetter` = the `get*Props` it spreads, `getterArgs` = the list it passes to
+    `createSplitProps()(props, [...])` (Ark's split order, e.g. Tabs.Trigger `["disabled", "value"]`).
+  - `passThrough` is left empty everywhere: in Ark every prop that is not a getter argument goes to the element
+    through `mergeProps(getter(...), localProps)`, so there is no closed list to record.
+  - `knownIncompatible` lists why a part is more than "split args → getter → mergeProps → ark element": renders
+    through presence (`usePresenceContext`/`useRenderStrategyPropsContext`, `PresenceGate`), runs `usePresence`
+    (Tabs.Content, Dialog.Backdrop), drops `aria-controls` while content is unmounted (Popover/Dialog/Menu Trigger,
+    Accordion.ItemTrigger), reads `useFieldContext` (HiddenInput, HiddenSelect, Combobox.Input),
+    `useCollapsibleContext`, provides item contexts to children (`*Item`, `*ItemGroup`), registers item listeners in
+    an effect (Menu.Item), `useId` (ItemGroup), getter args built inline (`ItemGroupLabel` `{ htmlFor: group.id }`,
+    `Menu.RadioItemGroup`), renders `CollapsibleRoot`/`CollapsibleContent` (Accordion.Item/ItemContent run the
+    collapsible machine). `Menu.Root` is knownIncompatible (nested menus through useMenuContext/useMenuMachineContext);
+    `Menu.TriggerItem` is a part with `getTriggerItemProps`, knownIncompatible (its props come from the nested Root).
+  - Plain parts with no reason (pairing candidates): Tabs List/Trigger/Indicator, Checkbox and Switch
+    Control/Label/Indicator/Thumb, ToggleGroup.Item, Tooltip Trigger/Arrow/ArrowTip, Popover
+    Anchor/Arrow/ArrowTip/CloseTrigger/Title/Description/Indicator, Dialog CloseTrigger/Title/Description, Select and
+    Combobox Control/Label/List/Trigger/ClearTrigger/ValueText/ScrollArrow, Menu
+    Arrow/ArrowTip/ContextTrigger/Indicator/Separator, and the argsFrom parts (Accordion ItemHeader/ItemIndicator,
+    Select/Combobox/Menu ItemText/ItemIndicator).
+  - `Context` and `ItemContext` render props are `contextConsumer`s; so is `Combobox.Empty` (reads
+    `combobox.collection`, no getter). Omitted on purpose (resolve → None): `RootProvider` (takes an api from
+    outside, runs no machine), `Select.Status`/`Combobox.Status` (no context), `Checkbox.Group`/`GroupProvider`
+    (no machine), `use<Name>` hooks (Phase 1 already compiles them in Ark's files).
+- How the JSON was made: a throwaway script that regex-read each part file (not committed). The committed check is
+  Rust test `shipped_ark_manifests_match_the_installed_ark_parts`: for every namespace entry it follows
+  `@ark-ui/react/<c>` through an ExportMap whose boundary does NOT stop at `@ark-ui/react` to the part's own file,
+  then asserts the file calls the context hook and the getter (unless knownIncompatible), that `getterArgs` equals the
+  split list, that `argsFrom` is set exactly when the file reads an `*ItemPropsContext`, roots call `use<Name>(` and
+  render `<Name>Provider`, consumers call their hook, and every `hook` entry is a real export. A new Ark version must
+  get its own JSON file plus an `ArkManifest` entry; this test then checks it against the installed dist.
+- Other tests: shipped modules for every in-scope machine (Root entry, context hook, union = sum of components, no
+  manifest for `@ark-ui/react/factory`, `/collapsible`, other versions), resolution through defaults (namespace,
+  flat `TabTrigger` from `@ark-ui/react/tabs`, barrel re-export of `Accordion`, `Menu.ItemText` argsFrom,
+  `Select.ItemContext`, omitted members → None), argsFrom validation error. Rust manifest tests 8; JS 553 (unchanged
+  files, none skipped; iteration 63's note says 556, and this iteration did not change any JS test, so that
+  difference predates it and was not investigated).
+- Next item: the `@isbatak/ark-caliper` manifest (new item). ark-kit's `createParts` keeps the api in an anonymous
+  `createContext` with no exported hook, parts are `api.get<Part>Props(split(props, keys))` where `keys` are
+  `caliper.frameProps`/`boxProps`/... arrays from `@isbatak/zag-caliper`, `callout`/`iconGrid` render children from
+  the api (knownIncompatible), and Root is `standalone` (parts outside Root use a standalone api). The package exports
+  `./react` → src/react/index.ts (`Caliper` namespace via `export * as`, plus flat `Caliper*` names).

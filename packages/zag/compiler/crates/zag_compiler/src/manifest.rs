@@ -1,6 +1,6 @@
-use std::borrow::Cow;
 use std::fmt;
 use std::path::Path;
+use std::sync::OnceLock;
 
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -30,6 +30,8 @@ pub enum ModuleManifest {
         prop_getter: String,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         getter_args: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        args_from: Vec<String>,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         pass_through: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -122,15 +124,86 @@ impl fmt::Display for ManifestError {
 
 impl std::error::Error for ManifestError {}
 
-pub fn default_module_manifest_provider(
-    _module_name: &str,
-    _version: &str,
-) -> Option<ModuleManifest> {
-    None
+const ARK_UI_REACT: &str = "@ark-ui/react";
+
+struct ArkManifest {
+    version: &'static str,
+    json: &'static str,
+    components: OnceLock<IndexMap<String, ModuleManifest>>,
+    module: OnceLock<ModuleManifest>,
 }
 
-pub fn has_default_module_manifest(_module_name: &str) -> bool {
-    false
+impl ArkManifest {
+    const fn new(version: &'static str, json: &'static str) -> Self {
+        Self {
+            version,
+            json,
+            components: OnceLock::new(),
+            module: OnceLock::new(),
+        }
+    }
+
+    fn components(&self) -> &IndexMap<String, ModuleManifest> {
+        self.components.get_or_init(|| {
+            let components: IndexMap<String, ModuleManifest> = serde_json::from_str(self.json)
+                .unwrap_or_else(|error| {
+                    panic!("{ARK_UI_REACT}@{} manifest: {error}", self.version)
+                });
+            for (component, manifest) in &components {
+                if let Err(error) = validate(&format!("{ARK_UI_REACT}/{component}"), manifest) {
+                    panic!("{error}");
+                }
+            }
+            components
+        })
+    }
+
+    fn module(&self) -> &ModuleManifest {
+        self.module.get_or_init(|| {
+            let properties = self
+                .components()
+                .values()
+                .flat_map(|component| match component {
+                    ModuleManifest::Object { properties } => properties.clone(),
+                    _ => IndexMap::new(),
+                })
+                .collect();
+            ModuleManifest::Object { properties }
+        })
+    }
+}
+
+static ARK_UI_REACT_MANIFESTS: [ArkManifest; 1] = [ArkManifest::new(
+    "6.0.0-next.0",
+    include_str!("../manifests/ark-ui-react@6.0.0-next.0.json"),
+)];
+
+pub fn default_module_manifest_provider(
+    module_name: &str,
+    version: &str,
+) -> Option<&'static ModuleManifest> {
+    let ark = ARK_UI_REACT_MANIFESTS
+        .iter()
+        .find(|manifest| manifest.version == version)?;
+    if module_name == ARK_UI_REACT {
+        return Some(ark.module());
+    }
+    let component = module_name.strip_prefix(ARK_UI_REACT)?.strip_prefix('/')?;
+    ark.components().get(component)
+}
+
+pub fn has_default_module_manifest(module_name: &str) -> bool {
+    if module_name == ARK_UI_REACT {
+        return true;
+    }
+    module_name
+        .strip_prefix(ARK_UI_REACT)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .is_some_and(|component| {
+            ARK_UI_REACT_MANIFESTS
+                .iter()
+                .any(|manifest| manifest.components().contains_key(component))
+        })
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -162,11 +235,11 @@ impl ModuleManifests {
         self.provider.contains_key(module_name) || has_default_module_manifest(module_name)
     }
 
-    pub fn module(&self, module_name: &str, version: &str) -> Option<Cow<'_, ModuleManifest>> {
+    pub fn module(&self, module_name: &str, version: &str) -> Option<&ModuleManifest> {
         if let Some(manifest) = self.provider.get(module_name) {
-            return Some(Cow::Borrowed(manifest));
+            return Some(manifest);
         }
-        default_module_manifest_provider(module_name, version).map(Cow::Owned)
+        default_module_manifest_provider(module_name, version)
     }
 
     pub fn resolve(
@@ -192,7 +265,7 @@ impl ModuleManifests {
         let version = loader.package_version(&dir, &module)?;
         let manifest = self.module(&module, &version)?;
         let mut path = Vec::new();
-        let mut entry = manifest.as_ref();
+        let mut entry = manifest;
         if let Imported::Name(name) = &imported {
             entry = entry.property(name)?;
             path.push(name.clone());
@@ -265,6 +338,29 @@ fn validate(module: &str, manifest: &ModuleManifest) -> Result<(), ManifestError
             && prop_getter.is_empty()
         {
             result = Err(error(format!("{at} has an empty propGetter")));
+        }
+    });
+    result.clone()?;
+    manifest.walk(&mut |path, entry| {
+        if result.is_err() {
+            return;
+        }
+        let ModuleManifest::Object { properties } = entry else {
+            return;
+        };
+        for (name, property) in properties {
+            let ModuleManifest::Part { args_from, .. } = property else {
+                continue;
+            };
+            for from in args_from {
+                if !matches!(properties.get(from), Some(ModuleManifest::Part { .. })) {
+                    let at = path.iter().copied().chain([name.as_str()]).collect::<Vec<_>>().join(".");
+                    result = Err(error(format!(
+                        "{at} takes its getter arguments from {from}, which is not a {{ kind: \"part\" }} next to it"
+                    )));
+                    return;
+                }
+            }
         }
     });
     result
