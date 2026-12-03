@@ -2568,3 +2568,31 @@
 - Next item: inline paired Part getters. Ark's Part files are `split(props, getterArgs)` → `mergeProps(api.getXProps(
   args), local)` → `jsx(ark.<tag>, { ...merged, ref, state: api.getXState(args) })`. The manifest records neither the
   element tag nor the state getter (see iteration 65), so they have to come from the Part's file, as the copies do now.
+
+## Iteration 68: inline paired Part getters into the JSX (BLOCKED; nothing implemented)
+
+- BLOCKED item: "Inline each paired Part's prop getter into the JSX against the Root's api ..." (M3). Reason: the
+  Parity decision (render counts for Root/Part pairing) and apps/zag-bench tests/browser-bench.test.ts require zag-rc
+  mount renders to equal runtime + exactly { tabs-ark: 2, dashboard-ark: 4 } (+0 for every other fixture but
+  dashboard-raw), and the loop must not change those amounts. Inlining a Part's getter removes that Part's own
+  component fiber: today each paired Part is a `forwardRef` copy (fiber tag 11), and bench/render-counter.ts counts
+  tags 0, 1, 11 and 15, every one of them at mount. After inlining, the user component renders `ark.<tag>` directly
+  (a `memo(forwardRef)`, still counted once, same as before), so every paired Part instance is one mount render fewer.
+  - tabs-ark: List + 4 Triggers + Indicator pair, so -6 per instance (count=2: -12, mount delta +2 → -10).
+  - popover-ark, tooltip-ark and dashboard-ark pair parts too, so their deltas move below the expected amounts.
+  - This is inherent to the item (the Part component disappears), not a parity bug. Interaction parity is unaffected.
+    The follow-up item (Root as the inline state hook) removes the Root fiber as well and hits the same assertion.
+- Options for the user: allow fewer mount renders from paired Parts (e.g. an exact per-fixture delta recomputed
+  once the item is implemented, or "at most runtime + the paired-Root amount" for mount), or say how mount render
+  parity should be defined once Parts and Roots stop being separate components.
+- Implementation notes for when it is unblocked (from reading Ark's part files):
+  - Part shape: `split(props, getterArgs)` keeps only keys whose value is not undefined; `mergeProps(api.getXProps(
+    own), local)`; `jsx(ark.<tag>, { ...merged, ref, state: api.getXState(own) })` (state only for parts that split
+    args, e.g. TabTrigger, TooltipTrigger, ToggleGroupItem; List/Indicator/Control/Thumb/CloseTrigger have none and
+    call the getter with no argument).
+  - Inline form in the user module: `<ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "a" }), { local
+    attrs })} state={tabsApi.getTriggerState({ value: "a" })}>kids</ark.button>`, with `ref` and `key` kept as
+    element attributes after the spread and `state` after everything (Ark lets it override a user `state` prop).
+    `ark` and `mergeProps` must be imported from the absolute paths the Part file resolves (`../factory.js`,
+    `@zag-js/react`) so the compiled side shares Ark's module instances (see vitest.config.mts `?zag=compiled`).
+  - The tag and the state getter are not in the manifest; read them from the Part's file as the copies do now.
