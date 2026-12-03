@@ -2955,3 +2955,56 @@
 - Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (578), zag-bench build/typecheck/vitest,
   oxlint/oxfmt (they ignore the touched test files), root `pnpm test`.
 - Next item: differential tests for each Ark Root/Part pair (paired, split across components, escaped context).
+
+## Iteration 78: differential tests for each Ark Root/Part pair (done)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: still blocked (iteration 38, retried in the M3 comparison).
+- Pairable Ark Roots against the installed manifests: tabs, checkbox, switch, toggle-group, popover, dialog, tooltip and
+  ark-caliper. Accordion never pairs (Item is knownIncompatible and the other parts take `argsFrom`), select and
+  combobox Roots cannot be copied (`forwardRef(SelectImpl)`), and Menu.Root is knownIncompatible, so they have no pair.
+- New browser differential tests:
+  - tests/browser/ark-pairs.test.tsx + fixtures/ark-pairs.tsx: per machine (prop `pair`), a hooked Root alone in its own
+    component, a paired Root next to siblings (copy with inlined Parts), a split Root whose Parts sit partly in a user
+    component in the same file, and a Root escaped through `<X.Context>` (stays on Ark's Root and Parts, with
+    context-escape diagnostics). Caliper has hooked/paired and split only: ark-kit exports no context reader.
+  - tests/browser/ark-pairs-escaped.test.tsx + fixtures/ark-pairs-escaped.tsx: Roots whose context user code reads with
+    `use<X>Context()` in a child component (tabs, checkbox, switch, toggle-group, popover, dialog). A context hook call
+    anywhere in the module escapes every Root of that hook, so this is its own file; the hook module list shows only the
+    shared machine hooks.
+  - tests/browser/ark-pairs-tooltip.test.tsx (fake timeouts) and ark-pairs-escaped-tooltip.test.tsx: the same for
+    tooltip.
+- COMPILER BUG FOUND AND FIXED: a hooked Root (iteration 75) keeps its state in the user component, so every update of
+  it re-renders everything else that component renders. The runtime re-renders only the Root's own subtree. Zag mutates
+  some state without a setState (popover/dialog `checkRenderedElements` does `Object.assign(context.get(
+  "renderedElements"), ...)` in a raf), so a sibling popover re-rendered by another popover's hook lost
+  `aria-describedby` in the compiled variant only. New rule in transform/pairing.rs: a Root is hoisted only if it is
+  `isolated`: every JSX element in the return (or arrow body) other than the Root is a host element or a Part of this
+  Root (manifest Part with the same context hook whose `nearest_root` is this Root, inlined or not, e.g. Tabs.Content),
+  there is no JSX spread child, and every JSX child expression is `inert`. So two Roots in one component, a user
+  component (or `{label}` identifier) anywhere in the return, or a non-host element such as LocaleProvider all keep the
+  `zag$render` copy. A single isolated Root re-renders exactly when the runtime Root does (its own state, or its parent
+  rendering the component). `reads_context` still decides providers; the part inlining checks moved to
+  `inline_member`.
+- Consequences: Rust tests that put several Roots in one component were split into one component per Root where they
+  test the hooked form (pairs_every_shipped_plain_part, inlines_paired_parts_that_read_presence, the barrel test, the
+  hoisting test) and now expect copies where they test parts (inlines_paired_part_attributes: the Tooltip.Root in a
+  `title` attribute is a non-host element, keeps_parts_in_other_components: `<Triggers />`). The hoisting test gained
+  Labelled (`{label}`), Siblings, NextToComponent and ComponentInContent cases that all keep copies. Browser fixtures
+  ark-paired-hooks, ark-paired-presence and ark-paired-specialised now put each Root in its own section component so
+  they still test hooks; their tests are unchanged. zag-bench: build (4 variants), typecheck and vitest (79) pass, with
+  mount render counts within the upper bounds.
+- Harness change (tests/browser/harness.tsx `parkPointer`): before mounting each variant, the mouse is hovered over a
+  1px fixed element at the top-left corner. Without it the runtime variant started with the mouse where the previous
+  test left it and the compiled variant with the mouse where the runtime run left it; when that spot was a tooltip
+  trigger in the new layout, Chrome's pointer event at mount put only the runtime tooltip into "opening" and it fired
+  an extra `onOpenChange {open:false}` later. Both variants now start from the same mouse position.
+- Zag runtime quirk seen while debugging: tooltip `trackStore` subscribes inside `queueMicrotask`, so under StrictMode
+  the first mount's cleanup runs before the subscription exists and that subscription leaks. It did not turn out to
+  be the cause above, but keep it in mind for cross-test tooltip leaks.
+- Known flakes under load, unrelated (none of these machines pair): combobox "multiple keeps it open", select
+  "typeahead in the content", "defaultOpen renders it open" (select/menu/combobox). Each passed on rerun.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (595, three full runs, one load flake
+  each in two of them), zag-bench build/typecheck/vitest, oxlint/oxfmt (they ignore the touched test files), root
+  `pnpm test` 56/56 on the first run.
+- Next item: run `pnpm bench` and record the numbers (keep-or-drop check for Root/Part pairing). Expect fewer hooked
+  Roots in dashboard-ark now that hoisting needs an isolated component.

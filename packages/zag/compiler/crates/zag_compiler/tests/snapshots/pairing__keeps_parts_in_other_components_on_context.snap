@@ -3,10 +3,8 @@ source: crates/zag_compiler/tests/pairing.rs
 expression: normalize_paths(&output.code)
 ---
 import { Tabs } from "@ark-ui/react/tabs";
-import { TabsProvider } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs-context.js";
-import { RenderStrategyPropsProvider } from "<node_modules>/@ark-ui/react/dist/utils/render-strategy.js";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
-import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=72e1f527653258c9";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
 
@@ -19,11 +17,10 @@ function Triggers() {
 }
 
 export function App() {
-  const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ defaultValue: "a" });
   return (
-    <TabsProvider value={tabsApi}><RenderStrategyPropsProvider {...renderStrategyProps}><ark.div {...tabsRootProps}>
+    <TabsRoot defaultValue="a" zag$render={(tabsApi) => <>
       <Triggers />
       <ark.div {...mergeProps(tabsApi.getIndicatorProps(), {})} />
-    </ark.div></RenderStrategyPropsProvider></TabsProvider>
+    </>} />
   );
 }

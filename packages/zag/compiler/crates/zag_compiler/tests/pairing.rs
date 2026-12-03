@@ -136,8 +136,12 @@ export function App() {
 "#);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["useTabsRoot"]);
-    assert!(output.code.contains("<TabsProvider value={tabsApi}>"));
+    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    assert!(
+        output
+            .code
+            .contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi) => <>")
+    );
     assert!(output.code.contains("<Tabs.List>"));
     assert!(output.code.contains("<Tabs.Trigger value=\"a\">"));
     insta::assert_snapshot!(normalize_paths(&output.code));
@@ -238,33 +242,51 @@ import { Switch } from "@ark-ui/react/switch";
 import { ToggleGroup } from "@ark-ui/react/toggle-group";
 import { Tooltip } from "@ark-ui/react/tooltip";
 
-export function App({ open }: { open: boolean }) {
+export function CheckboxPart() {
   return (
-    <>
-      <Checkbox.Root>
-        <Checkbox.Label>Label</Checkbox.Label>
-        <Checkbox.Control>
-          <Checkbox.Indicator>x</Checkbox.Indicator>
-        </Checkbox.Control>
-      </Checkbox.Root>
-      <Switch.Root>
-        <Switch.Control>
-          <Switch.Thumb />
-        </Switch.Control>
-        {open && <Switch.Label>On</Switch.Label>}
-      </Switch.Root>
-      <ToggleGroup.Root>
-        {open ? <ToggleGroup.Item value="a">A</ToggleGroup.Item> : null}
-      </ToggleGroup.Root>
-      <Tooltip.Root>
-        <Tooltip.Trigger>Hover</Tooltip.Trigger>
-      </Tooltip.Root>
-      <Popover.Root>
-        <Popover.Anchor>
-          <Popover.Indicator />
-        </Popover.Anchor>
-      </Popover.Root>
-    </>
+    <Checkbox.Root>
+      <Checkbox.Label>Label</Checkbox.Label>
+      <Checkbox.Control>
+        <Checkbox.Indicator>x</Checkbox.Indicator>
+      </Checkbox.Control>
+    </Checkbox.Root>
+  );
+}
+
+export function SwitchPart({ open }: { open: boolean }) {
+  return (
+    <Switch.Root>
+      <Switch.Control>
+        <Switch.Thumb />
+      </Switch.Control>
+      {open && <Switch.Label>On</Switch.Label>}
+    </Switch.Root>
+  );
+}
+
+export function ToggleGroupPart({ open }: { open: boolean }) {
+  return (
+    <ToggleGroup.Root>
+      {open ? <ToggleGroup.Item value="a">A</ToggleGroup.Item> : null}
+    </ToggleGroup.Root>
+  );
+}
+
+export function TooltipPart() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger>Hover</Tooltip.Trigger>
+    </Tooltip.Root>
+  );
+}
+
+export function PopoverPart() {
+  return (
+    <Popover.Root>
+      <Popover.Anchor>
+        <Popover.Indicator />
+      </Popover.Anchor>
+    </Popover.Root>
   );
 }
 "#);
@@ -347,19 +369,22 @@ const BARREL_TABS: &str = r#"import { Tabs, TabsRoot, TabList, TabTrigger } from
 
 export function App() {
   return (
-    <>
-      <Tabs.Root defaultValue="a">
-        <Tabs.List>
-          <Tabs.Trigger value="a">A</Tabs.Trigger>
-        </Tabs.List>
-        <Tabs.Content value="a">A content</Tabs.Content>
-      </Tabs.Root>
-      <TabsRoot defaultValue="b">
-        <TabList>
-          <TabTrigger value="b">B</TabTrigger>
-        </TabList>
-      </TabsRoot>
-    </>
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Trigger value="a">A</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="a">A content</Tabs.Content>
+    </Tabs.Root>
+  );
+}
+
+export function Flat() {
+  return (
+    <TabsRoot defaultValue="b">
+      <TabList>
+        <TabTrigger value="b">B</TabTrigger>
+      </TabList>
+    </TabsRoot>
   );
 }
 "#;
@@ -528,7 +553,7 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
     assert_parses(&output.code);
     assert_eq!(
         hook_names(&output),
-        ["TabTrigger", "TooltipRoot", "splitPartProps", "useTabsRoot"]
+        ["TabTrigger", "TabsRoot", "TooltipRoot", "splitPartProps"]
     );
     let split = output
         .hooks
@@ -566,30 +591,45 @@ import { Menu } from "@ark-ui/react/menu";
 import { Popover } from "@ark-ui/react/popover";
 import { Tooltip } from "@ark-ui/react/tooltip";
 
-export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: string }) {
+export function CheckboxApp({ open, mixed }: { open: boolean; mixed: boolean }) {
+  return (
+    <Checkbox.Root>
+      <Checkbox.Control>
+        <Checkbox.Indicator>x</Checkbox.Indicator>
+        <Checkbox.Indicator indeterminate hidden={false}>-</Checkbox.Indicator>
+        <Checkbox.Indicator indeterminate={mixed}>?</Checkbox.Indicator>
+        <Checkbox.Indicator indeterminate={mixed || open}>!</Checkbox.Indicator>
+      </Checkbox.Control>
+    </Checkbox.Root>
+  );
+}
+
+export function PopoverApp({ open, id }: { open: boolean; id: string }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="trigger">Open</Popover.Trigger>
+      <Popover.Trigger value={id}>Dynamic</Popover.Trigger>
+      <Popover.Positioner>
+        <Popover.Content>Body</Popover.Content>
+      </Popover.Positioner>
+      {open && <Popover.Positioner key="second" />}
+    </Popover.Root>
+  );
+}
+
+export function TooltipApp() {
+  return (
+    <Tooltip.Root>
+      <Tooltip.Positioner>
+        <Tooltip.Content>Tip</Tooltip.Content>
+      </Tooltip.Positioner>
+    </Tooltip.Root>
+  );
+}
+
+export function App() {
   return (
     <>
-      <Checkbox.Root>
-        <Checkbox.Control>
-          <Checkbox.Indicator>x</Checkbox.Indicator>
-          <Checkbox.Indicator indeterminate hidden={false}>-</Checkbox.Indicator>
-          <Checkbox.Indicator indeterminate={mixed}>?</Checkbox.Indicator>
-          <Checkbox.Indicator indeterminate={mixed || open}>!</Checkbox.Indicator>
-        </Checkbox.Control>
-      </Checkbox.Root>
-      <Popover.Root>
-        <Popover.Trigger className="trigger">Open</Popover.Trigger>
-        <Popover.Trigger value={id}>Dynamic</Popover.Trigger>
-        <Popover.Positioner>
-          <Popover.Content>Body</Popover.Content>
-        </Popover.Positioner>
-        {open && <Popover.Positioner key="second" />}
-      </Popover.Root>
-      <Tooltip.Root>
-        <Tooltip.Positioner>
-          <Tooltip.Content>Tip</Tooltip.Content>
-        </Tooltip.Positioner>
-      </Tooltip.Root>
       <Popover.Root>
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
@@ -643,7 +683,7 @@ export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: st
         "{open && (popoverPresence.unmounted ? null : <ark.div key=\"second\" {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()} />)}"
     ));
     assert!(code.contains(
-        "<TooltipProvider value={tooltipApi}><PresenceProvider value={tooltipPresence}>\n        {tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>"
+        "<TooltipProvider value={tooltipApi}><PresenceProvider value={tooltipPresence}>\n      {tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>"
     ));
     assert!(code.contains("<PopoverTrigger zag$api={popoverApi2}>Nested</PopoverTrigger>"));
     let unmounted = output
@@ -676,17 +716,72 @@ import { Tabs } from "@ark-ui/react/tabs";
 import { Popover } from "@ark-ui/react/popover";
 import { LocaleProvider } from "@ark-ui/react/locale";
 
-export function Hoisted({ rest, label }: { rest: object; label: string }) {
+export function Hoisted({ rest }: { rest: object }) {
   const root = useRef(null);
   return (
     <div>
       <Tabs.Root key="k" ref={root} {...rest} defaultValue="a" className="tabs" data-x="1" loopFocus>
-        <Tabs.List>{label}</Tabs.List>
+        <Tabs.List />
+        <Tabs.Content value="a">A</Tabs.Content>
       </Tabs.Root>
+    </div>
+  );
+}
+
+export function KeyedPopover({ label }: { label: string }) {
+  return (
+    <div>
       <Popover.Root key="p">
         <Popover.Trigger>Open {1 + 1} {label ? "x" : `y`}</Popover.Trigger>
       </Popover.Root>
     </div>
+  );
+}
+
+export function Labelled({ label }: { label: string }) {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>{label}</Tabs.List>
+    </Tabs.Root>
+  );
+}
+
+export function Siblings() {
+  return (
+    <div>
+      <Tabs.Root defaultValue="a">
+        <Tabs.List />
+      </Tabs.Root>
+      <Tabs.Root defaultValue="b">
+        <Tabs.List />
+      </Tabs.Root>
+    </div>
+  );
+}
+
+function Panel() {
+  return <p>Panel</p>;
+}
+
+export function NextToComponent() {
+  return (
+    <div>
+      <Panel />
+      <Tabs.Root defaultValue="a">
+        <Tabs.List />
+      </Tabs.Root>
+    </div>
+  );
+}
+
+export function ComponentInContent() {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List />
+      <Tabs.Content value="a">
+        <Panel />
+      </Tabs.Content>
+    </Tabs.Root>
   );
 }
 
@@ -763,7 +858,7 @@ export const Inner = () => {
     assert_parses(&output.code);
     let code = normalize_paths(&output.code);
     assert!(code.contains(
-        "  const root = useRef(null);\n  const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ ...rest, defaultValue: \"a\", className: \"tabs\", \"data-x\": \"1\", loopFocus: true });\n  const [popoverApi, popoverPresence] = usePopoverRoot({});\n  return ("
+        "  const root = useRef(null);\n  const [tabsApi, , , renderStrategyProps, tabsRootProps] = useTabsRoot({ ...rest, defaultValue: \"a\", className: \"tabs\", \"data-x\": \"1\", loopFocus: true });\n  return ("
     ));
     assert!(code.contains(
         "<TabsProvider key=\"k\" value={tabsApi}><RenderStrategyPropsProvider {...renderStrategyProps}><ark.div {...tabsRootProps} ref={root}>"
@@ -772,13 +867,21 @@ export const Inner = () => {
         "<PopoverProvider key=\"p\" value={popoverApi}><PresenceProvider value={popoverPresence}>"
     ));
     assert!(code.contains(
-        "export const Arrow = () => {\n  const [tabsApi5, , , , tabsRootProps2] = useTabsRoot({ defaultValue: \"a\" });\n  return (\n  <ark.div {...tabsRootProps2}>"
+        "export const Arrow = () => {\n  const [tabsApi10, , , , tabsRootProps2] = useTabsRoot({ defaultValue: \"a\" });\n  return (\n  <ark.div {...tabsRootProps2}>"
     ));
     assert!(code.contains(
-        "export const Bare = memo(() => {\n  const [tabsApi6, , , , tabsRootProps3] = useTabsRoot({ defaultValue: \"b\" });\n  return <ark.div {...tabsRootProps3}>"
+        "export const Bare = memo(() => {\n  const [tabsApi11, , , , tabsRootProps3] = useTabsRoot({ defaultValue: \"b\" });\n  return <ark.div {...tabsRootProps3}>"
     ));
+    assert!(
+        code.contains("  const [popoverApi, popoverPresence] = usePopoverRoot({});\n  return (")
+    );
+    assert!(code.contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi2) => (<ark.div {...mergeProps(tabsApi2.getListProps(), {})}>{label}</ark.div>)} />"));
+    assert!(
+        code.contains("      <Panel />\n      <TabsRoot defaultValue=\"a\" zag$render={(tabsApi5)")
+    );
+    assert!(code.contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi6) => <>"));
     assert_eq!(code.matches("useTabsRoot(").count(), 3);
-    assert_eq!(code.matches("<TabsRoot ").count(), 6);
+    assert_eq!(code.matches("<TabsRoot ").count(), 11);
     for hook in &output.hooks {
         assert_parses(&hook.code);
     }

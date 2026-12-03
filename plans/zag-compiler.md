@@ -786,7 +786,9 @@ shared module's key.
 - [x] Root/Part pairing for Ark and ark-kit parts imported through user barrels (`import { Tabs } from "./ui"` where
       `./ui` re-exports `@ark-ui/react`): the transform gate (`ModuleManifests::mentioned_in`) and the unplugin code
       filter only look for handled module names in the source, and `Pairing::imports` only follows handled modules
-- [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
+- [x] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context. They
+      found a parity bug in hooked Roots (a hooked Root's updates re-render its siblings); hoisting now needs an
+      isolated component. See the progress notes (iteration 78)
 - [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the zag-shared and zag-shared-rc columns of
       the strategy comparison. Keep-or-drop check for Root/Part pairing: pairing stays only if the Ark fixtures beat the
       zag-shared and zag-shared-rc numbers on interaction commit time or interaction render counts, and are not worse on

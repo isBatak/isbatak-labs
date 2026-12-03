@@ -1,4 +1,5 @@
 import { expect } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { Fragment, StrictMode, type ComponentType } from "react"
 import { createRoot } from "react-dom/client"
 
@@ -106,6 +107,17 @@ const resetFocus = () => {
   else document.body.setAttribute("tabindex", tabIndex)
 }
 
+const parkPointer = async () => {
+  const corner = document.createElement("div")
+  corner.style.cssText = "position: fixed; top: 0; left: 0; width: 1px; height: 1px;"
+  document.body.append(corner)
+  try {
+    await userEvent.hover(page.elementLocator(corner))
+  } finally {
+    corner.remove()
+  }
+}
+
 const elementPath = (element: Element): string => {
   const parent = element.parentElement
   if (!parent || element === document.body) return describeNode(element)
@@ -130,6 +142,7 @@ export const runVariant = async <P extends FixtureProps>(
     calls.push(`${name} ${serializeValue(details)}`)
   }
   resetFocus()
+  await parkPointer()
   const container = document.createElement("div")
   document.body.append(container)
   const root = createRoot(container)

@@ -215,9 +215,12 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 }
                 continue;
             }
-            let hooked = self.hoist(tag, &tagged, edits).and_then(|hoist| {
-                Some((hoist, self.root_hook(&mut root_hooks, tag, context_hook)?))
-            });
+            let hooked = self
+                .hoist(tag, &tagged, edits)
+                .and_then(|hoist| {
+                    Some((hoist, self.root_hook(&mut root_hooks, tag, context_hook)?))
+                })
+                .filter(|(hoist, _)| self.isolated(hoist.ret, root, context_hook, &tagged));
             let root_copy = match hooked {
                 Some(_) => None,
                 None => match self.copy(output, &mut copies, tag, CopyKind::Root, context_hook) {
@@ -238,21 +241,14 @@ impl<'s, 'a> Pairing<'s, 'a> {
             let mut part_edits = Vec::new();
             for part in members {
                 let part_tag = &tagged[&part];
-                let nested = tagged.values().any(|other| {
-                    other.element.span != part_tag.element.span
-                        && contains(part_tag.element.opening_element.span, other.element.span)
-                });
-                let inline = self
-                    .inline_part(&mut shapes, part_tag, context_hook)
-                    .filter(|_| !nested)
-                    .filter(|shape| match &shape.presence {
-                        None => true,
-                        Some(presence) => {
-                            root_presence.as_ref() == Some(presence)
-                                && self.directly_under(part, root, &tagged)
-                        }
-                    })
-                    .and_then(|shape| self.inline_attributes(part_tag.element, &shape));
+                let inline = self.inline_member(
+                    &mut shapes,
+                    &tagged,
+                    part,
+                    root,
+                    context_hook,
+                    root_presence.as_ref(),
+                );
                 if let Some(mut inline) = inline {
                     inline.braces = matches!(
                         self.nodes.parent_kind(part),
@@ -274,14 +270,14 @@ impl<'s, 'a> Pairing<'s, 'a> {
             });
             let presence = match (hooked, root_copy) {
                 (Some((hoist, hook)), _) => {
+                    let keyed = tag.element.opening_element.attributes.iter().any(|attribute| {
+                        matches!(attribute, JSXAttributeItem::Attribute(attribute) if attribute.is_key())
+                    });
                     let inlined: Vec<Span> = part_edits
                         .iter()
                         .filter(|(_, part_edit)| matches!(part_edit, PartEdit::Inline(_)))
                         .map(|(element, _)| element.span)
                         .collect();
-                    let keyed = tag.element.opening_element.attributes.iter().any(|attribute| {
-                        matches!(attribute, JSXAttributeItem::Attribute(attribute) if attribute.is_key())
-                    });
                     let providers = self.reads_context(root, tag.element, &inlined)
                         || keyed && hook.levels.iter().all(|level| level.provider);
                     let presence = (parts_presence
@@ -379,6 +375,33 @@ impl<'s, 'a> Pairing<'s, 'a> {
             .entry(format!("{}\0{local}", path.display()))
             .or_insert_with(|| inline_shape(self.loader, path, local, context_hook))
             .clone()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn inline_member(
+        &self,
+        shapes: &mut HashMap<String, Option<InlineShape>>,
+        tagged: &HashMap<NodeId, Tagged<'a>>,
+        part: NodeId,
+        root: NodeId,
+        context_hook: &str,
+        root_presence: Option<&String>,
+    ) -> Option<InlinePart> {
+        let part_tag = &tagged[&part];
+        let nested = tagged.values().any(|other| {
+            other.element.span != part_tag.element.span
+                && contains(part_tag.element.opening_element.span, other.element.span)
+        });
+        if nested {
+            return None;
+        }
+        let shape = self.inline_part(shapes, part_tag, context_hook)?;
+        if let Some(presence) = &shape.presence
+            && (root_presence != Some(presence) || !self.directly_under(part, root, tagged))
+        {
+            return None;
+        }
+        self.inline_attributes(part_tag.element, &shape)
     }
 
     fn inline_attributes(
@@ -954,6 +977,42 @@ impl<'s, 'a> Pairing<'s, 'a> {
         }];
         modules.extend(output.hooks);
         Some(modules)
+    }
+
+    fn isolated(
+        &self,
+        scope: Span,
+        root: NodeId,
+        context_hook: &str,
+        tagged: &HashMap<NodeId, Tagged<'a>>,
+    ) -> bool {
+        let own_part = |id: NodeId| {
+            tagged.get(&id).is_some_and(|tag| {
+                matches!(&tag.resolved.entry.entry, ModuleManifest::Part { context_hook: hook, .. } if hook == context_hook)
+            }) && self.nearest_root(id, context_hook, tagged) == Some(root)
+        };
+        !self.nodes.iter().any(|node| {
+            let span = node.kind().span();
+            if node.id() == root || !contains(scope, span) {
+                return false;
+            }
+            match node.kind() {
+                AstKind::JSXElement(inner) => {
+                    !is_host(&inner.opening_element.name) && !own_part(node.id())
+                }
+                AstKind::JSXSpreadChild(_) => true,
+                AstKind::JSXExpressionContainer(container) => {
+                    matches!(
+                        self.nodes.parent_kind(node.id()),
+                        AstKind::JSXElement(_) | AstKind::JSXFragment(_)
+                    ) && container
+                        .expression
+                        .as_expression()
+                        .is_some_and(|expression| !inert(expression))
+                }
+                _ => false,
+            }
+        })
     }
 
     fn reads_context(&self, root: NodeId, element: &JSXElement<'_>, inlined: &[Span]) -> bool {
