@@ -1,0 +1,254 @@
+{
+  "@isbatak/ark-caliper/react": {
+    "kind": "object",
+    "properties": {
+      "Caliper": {
+        "kind": "object",
+        "properties": {
+          "Callout": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCalloutProps",
+            "getterArgs": [
+              "align",
+              "anchors",
+              "bend",
+              "delay",
+              "duration",
+              "enter",
+              "exit",
+              "exitOrder",
+              "order",
+              "to"
+            ],
+            "knownIncompatible": "renders an svg leader, path and anchors from the api as children"
+          },
+          "CalloutDescription": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCalloutDescriptionProps"
+          },
+          "CalloutLabel": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCalloutLabelProps"
+          },
+          "CalloutTitle": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCalloutTitleProps"
+          },
+          "Canvas": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCanvasProps"
+          },
+          "Caption": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getCaptionProps"
+          },
+          "Dimension": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getDimensionProps",
+            "getterArgs": [
+              "delay",
+              "distance",
+              "duration",
+              "enter",
+              "exit",
+              "exitOrder",
+              "extension",
+              "line",
+              "order",
+              "placement",
+              "reach",
+              "span",
+              "ticks"
+            ]
+          },
+          "DimensionLabel": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getDimensionLabelProps"
+          },
+          "Frame": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getFrameProps",
+            "getterArgs": ["animate", "annotated", "magnify", "stagger", "time"]
+          },
+          "Hatch": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getHatchProps",
+            "getterArgs": ["spanX", "spanY"]
+          },
+          "IconGrid": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getIconGridProps",
+            "getterArgs": ["spanX", "spanY", "trim", "units"],
+            "knownIncompatible": "renders an svg canvas and keyline layers from the api as children"
+          },
+          "Legend": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getLegendProps"
+          },
+          "LegendItem": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getLegendItemProps"
+          },
+          "LegendSwatch": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getLegendSwatchProps",
+            "getterArgs": ["kind"]
+          },
+          "Outline": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getOutlineProps",
+            "getterArgs": ["spanX", "spanY"]
+          },
+          "OverlayTrigger": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getOverlayTriggerProps"
+          },
+          "Root": {
+            "kind": "root",
+            "machine": "@isbatak/zag-caliper",
+            "contextHook": "useCaliperContext"
+          },
+          "Subject": {
+            "kind": "part",
+            "contextHook": "useCaliperContext",
+            "propGetter": "getSubjectProps"
+          }
+        }
+      },
+      "CaliperCallout": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCalloutProps",
+        "getterArgs": ["align", "anchors", "bend", "delay", "duration", "enter", "exit", "exitOrder", "order", "to"],
+        "knownIncompatible": "renders an svg leader, path and anchors from the api as children"
+      },
+      "CaliperCalloutDescription": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCalloutDescriptionProps"
+      },
+      "CaliperCalloutLabel": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCalloutLabelProps"
+      },
+      "CaliperCalloutTitle": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCalloutTitleProps"
+      },
+      "CaliperCanvas": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCanvasProps"
+      },
+      "CaliperCaption": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getCaptionProps"
+      },
+      "CaliperDimension": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getDimensionProps",
+        "getterArgs": [
+          "delay",
+          "distance",
+          "duration",
+          "enter",
+          "exit",
+          "exitOrder",
+          "extension",
+          "line",
+          "order",
+          "placement",
+          "reach",
+          "span",
+          "ticks"
+        ]
+      },
+      "CaliperDimensionLabel": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getDimensionLabelProps"
+      },
+      "CaliperFrame": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getFrameProps",
+        "getterArgs": ["animate", "annotated", "magnify", "stagger", "time"]
+      },
+      "CaliperHatch": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getHatchProps",
+        "getterArgs": ["spanX", "spanY"]
+      },
+      "CaliperIconGrid": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getIconGridProps",
+        "getterArgs": ["spanX", "spanY", "trim", "units"],
+        "knownIncompatible": "renders an svg canvas and keyline layers from the api as children"
+      },
+      "CaliperLegend": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getLegendProps"
+      },
+      "CaliperLegendItem": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getLegendItemProps"
+      },
+      "CaliperLegendSwatch": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getLegendSwatchProps",
+        "getterArgs": ["kind"]
+      },
+      "CaliperOutline": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getOutlineProps",
+        "getterArgs": ["spanX", "spanY"]
+      },
+      "CaliperOverlayTrigger": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getOverlayTriggerProps"
+      },
+      "CaliperRoot": {
+        "kind": "root",
+        "machine": "@isbatak/zag-caliper",
+        "contextHook": "useCaliperContext"
+      },
+      "CaliperSubject": {
+        "kind": "part",
+        "contextHook": "useCaliperContext",
+        "propGetter": "getSubjectProps"
+      },
+      "useCaliperContext": {
+        "kind": "hook",
+        "machine": "@isbatak/zag-caliper",
+        "internal": true
+      }
+    }
+  }
+}

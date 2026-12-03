@@ -16,7 +16,7 @@ export type ModuleManifest =
       passThrough?: string[]
       knownIncompatible?: string
     }
-  | { kind: "hook"; machine: string }
+  | { kind: "hook"; machine: string; internal?: boolean }
   | { kind: "contextConsumer"; contextHook: string }
 
 export type ModuleManifestProvider = Record<string, ModuleManifest>

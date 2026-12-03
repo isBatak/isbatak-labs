@@ -2412,3 +2412,47 @@
   `caliper.frameProps`/`boxProps`/... arrays from `@isbatak/zag-caliper`, `callout`/`iconGrid` render children from
   the api (knownIncompatible), and Root is `standalone` (parts outside Root use a standalone api). The package exports
   `./react` → src/react/index.ts (`Caliper` namespace via `export * as`, plus flat `Caliper*` names).
+
+## Iteration 65: manifest for `@isbatak/ark-caliper/react` (done)
+
+- Decision: the context hook is named `useCaliperContext` (Ark's `use<Name>Context` convention, so Root/Part pairing
+  can treat Ark and ark-kit parts alike) and declared as `{ kind: "hook", machine: "@isbatak/zag-caliper",
+  internal: true }`. Format addition: `hook.internal` (bool, default false, skipped when false; TS type has
+  `internal?: boolean`). An internal hook names a context the module does not export (ark-kit `createParts` keeps
+  the api in an anonymous `createContext`, read through its local `useScopeApi`). Validation still finds it for
+  `contextHook` lookups and part machines, but `ModuleManifests::resolve` returns None when an import or member path
+  ends on an internal hook, so `import { useCaliperContext }` is not a manifest entry. Consequence for the escape
+  rule: user code cannot read an ark-kit context, and createParts makes no Context render prop, so a caliper Root
+  never escapes through its context.
+- Shipped file crates/zag_compiler/manifests/isbatak-ark-caliper@0.2.0.json, a provider-shaped map
+  `{ "@isbatak/ark-caliper/react": { kind: "object", ... } }`: the `Caliper` namespace (Root + 17 parts, sorted), the
+  same entries as flat `Caliper*` exports, and the internal hook. manifest.rs: `PackageManifest { version, json }`
+  list (`PACKAGE_MANIFESTS`), parsed and validated once through `ModuleManifests::from_json`; consulted first by
+  `default_module_manifest_provider` (exact version match) and by `has_default_module_manifest` (any version), so
+  `@isbatak/ark-caliper/react` is now an ExportMap boundary. A new `@isbatak/ark-*` package that the compiler compiles
+  gets its own JSON plus a `PACKAGE_MANIFESTS` entry.
+- Entries: Root = `{ root, machine: "@isbatak/zag-caliper" }`. Each part = `get<Part>Props`, `getterArgs` = the
+  `@isbatak/zag-caliper` list named in createParts' `props:` (`frameProps` for Frame, `boxProps` for Outline/Hatch,
+  `dimensionProps`, `legendSwatchProps`, `calloutProps`, `iconGridProps`), none for string-tag parts. Callout and
+  IconGrid are knownIncompatible (their `children` config renders svg from the api). No `passThrough`, same reason as
+  Ark (every non-getter prop goes through `mergeProps(getter(own), local)`).
+- Version: matched exactly (0.2.0, the workspace version). Rust test `shipped_ark_caliper_manifest_matches_its_sources`
+  reads the installed package.json version and fails with "add manifests/isbatak-ark-caliper@<v>.json" when a release
+  bumps ark-caliper, then rebuilds the expected entries from caliper.tsx's createParts config, caliper.props.ts and
+  caliper.types.ts (getter exists), and checks namespace.ts / flat exports. `resolves_ark_caliper_parts_through_the_
+  shipped_manifest` covers namespace, flat, namespace-import and `export *` barrel resolution, the internal hook and
+  type-only names resolving to None. Note: fixtures under CARGO_TARGET_TMPDIR sit inside the compiler package, so
+  bare specifiers there DO resolve through its node_modules.
+- Things the pairing item must know about ark-kit parts (not in the manifest, derivable):
+  - ark-kit always calls the getter with an object (`api.getXProps(own)`, `{}` when there are no keys), where Ark
+    often calls `getXProps()` with no argument.
+  - Both Ark and ark-kit pass `state: api.get<X>State(args)` to the `ark.<tag>` element (Ark's factory uses it for
+    the `render` prop); the manifest does not record state getters for either, use the `get<X>Props` → `get<X>State`
+    naming and call it only if the api has it (ark-kit uses `?.`).
+  - The element tag is not in the manifest (Ark's neither). ark-kit's Root renders `renderPart(api, "root", "figure",
+    own, local)` inside the provider, i.e. Root itself spreads `getRootProps(own)` and `getRootState`.
+  - The primitive is `standalone: true`: a caliper Part outside any Root uses a standalone api instead of throwing.
+    Parts left in other components keep that behaviour since they stay untouched.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (553), zag-bench build, oxlint/oxfmt,
+  root pnpm test. No output changed.
+- Next item: Root/Part pairing in one JSX tree.

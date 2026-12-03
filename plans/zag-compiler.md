@@ -741,7 +741,7 @@ shared module's key.
 - [x] Zag library manifest format and loader, named as in iteration 62 of the progress notes
 - [x] Manifests for `@ark-ui/react` and `@isbatak/ark-*` covering every in-scope machine. Split: `@ark-ui/react` is
       done; `@isbatak/ark-caliper` below. See the progress notes (iteration 64)
-- [ ] Manifest for `@isbatak/ark-caliper/react` (the only `@isbatak/ark-*` package the compiler compiles): its parts
+- [x] Manifest for `@isbatak/ark-caliper/react` (the only `@isbatak/ark-*` package the compiler compiles): its parts
       come from `@isbatak/ark-kit` `createParts`, which shares the api through an unexported context, so decide how the
       manifest names that context hook, and read the getter arguments from `@isbatak/zag-caliper`'s prop lists
 - [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics

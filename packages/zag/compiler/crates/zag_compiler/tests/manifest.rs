@@ -161,7 +161,10 @@ fn ships_ark_ui_react_manifests_for_every_in_scope_machine() {
         );
         assert_eq!(
             manifest.property(&format!("use{name}Context")),
-            Some(&ModuleManifest::Hook { machine }),
+            Some(&ModuleManifest::Hook {
+                machine,
+                internal: false
+            }),
             "{module}"
         );
         for (key, entry) in properties(manifest) {
@@ -623,4 +626,246 @@ fn a_manifest_does_not_change_phase_1_output() {
     let with = transform_with_options(&loader, &options, &source, &use_tabs);
     assert!(with.changed());
     assert_eq!(with, transform_with(&loader, &source, &use_tabs));
+}
+
+const ARK_CALIPER: &str = "@isbatak/ark-caliper/react";
+
+fn ark_caliper_dir() -> PathBuf {
+    package_root()
+        .join("node_modules/@isbatak/ark-caliper")
+        .canonicalize()
+        .unwrap()
+}
+
+fn package_json_version(dir: &Path) -> String {
+    let json = fs::read_to_string(dir.join("package.json")).unwrap();
+    let value: serde_json::Value = serde_json::from_str(&json).unwrap();
+    value["version"].as_str().unwrap().to_string()
+}
+
+fn parts_config(source: &str) -> Vec<(String, String)> {
+    let start = source.find("createParts(primitive, {").unwrap();
+    let body = &source[start..];
+    let body = &body[body.find('\n').unwrap() + 1..body.find("\n})").unwrap()];
+    let mut parts: Vec<(String, String)> = Vec::new();
+    for line in body.lines() {
+        let key = line
+            .strip_prefix("  ")
+            .filter(|rest| !rest.starts_with(' '))
+            .and_then(|rest| rest.split_once(':'));
+        match key {
+            Some((name, rest)) => parts.push((name.to_string(), rest.to_string())),
+            None => {
+                let last = parts.last_mut().unwrap();
+                last.1.push('\n');
+                last.1.push_str(line);
+            }
+        }
+    }
+    parts
+}
+
+fn created_props(source: &str, name: &str) -> Vec<String> {
+    let start = source
+        .find(&format!("export const {name} = createProps"))
+        .unwrap_or_else(|| panic!("{name}"));
+    let list = &source[start..];
+    let list = &list[list.find("([").unwrap() + 2..list.find("])").unwrap()];
+    list.split(',')
+        .map(|arg| arg.trim().trim_matches('"').to_string())
+        .filter(|arg| !arg.is_empty())
+        .collect()
+}
+
+#[test]
+fn shipped_ark_caliper_manifest_matches_its_sources() {
+    let dir = ark_caliper_dir();
+    let version = package_json_version(&dir);
+    let manifest = default_module_manifest_provider(ARK_CALIPER, &version).unwrap_or_else(|| {
+        panic!("no shipped {ARK_CALIPER} manifest for {version}: add manifests/isbatak-ark-caliper@{version}.json")
+    });
+    let defaults = ModuleManifests::default();
+    assert!(defaults.handles(ARK_CALIPER));
+    for module in [
+        "@isbatak/ark-caliper",
+        "@isbatak/ark-kit/react",
+        "@isbatak/zag-caliper",
+    ] {
+        assert!(!defaults.handles(module), "{module}");
+    }
+    assert_eq!(default_module_manifest_provider(ARK_CALIPER, "0.0.0"), None);
+    ModuleManifests::new(
+        [(ARK_CALIPER.to_string(), manifest.clone())]
+            .into_iter()
+            .collect(),
+    )
+    .unwrap();
+
+    let caliper = fs::read_to_string(dir.join("src/react/caliper.tsx")).unwrap();
+    let namespace = fs::read_to_string(dir.join("src/react/namespace.ts")).unwrap();
+    let zag = dir.join("node_modules/@isbatak/zag-caliper/src");
+    let props = fs::read_to_string(zag.join("caliper.props.ts")).unwrap();
+    let api = fs::read_to_string(zag.join("caliper.types.ts")).unwrap();
+    let machine = "@isbatak/zag-caliper".to_string();
+    let hook = "useCaliperContext".to_string();
+
+    assert!(caliper.contains("machine: caliper.machine"));
+    assert_eq!(
+        manifest.property(&hook),
+        Some(&ModuleManifest::Hook {
+            machine: machine.clone(),
+            internal: true
+        })
+    );
+    let entries = properties(manifest.property("Caliper").unwrap());
+    let mut expected = vec![(
+        "Root".to_string(),
+        ModuleManifest::Root {
+            machine: machine.clone(),
+            context_hook: hook.clone(),
+            known_incompatible: None,
+        },
+    )];
+    for (key, config) in parts_config(&caliper) {
+        if key == "root" {
+            continue;
+        }
+        let name = key[..1].to_uppercase() + &key[1..];
+        let prop_getter = format!("get{name}Props");
+        assert!(api.contains(&format!("  {prop_getter}(")), "{name}");
+        let getter_args = config
+            .split_once("props: caliper.")
+            .map(|(_, rest)| {
+                let list = &rest[..rest.find(|c: char| !c.is_alphanumeric()).unwrap()];
+                created_props(&props, list)
+            })
+            .unwrap_or_default();
+        let known_incompatible = config.contains("children:").then(|| {
+            let ModuleManifest::Part {
+                known_incompatible, ..
+            } = &entries[&name]
+            else {
+                panic!("{name}");
+            };
+            known_incompatible
+                .clone()
+                .unwrap_or_else(|| panic!("{name} renders children"))
+        });
+        expected.push((
+            name,
+            ModuleManifest::Part {
+                context_hook: hook.clone(),
+                prop_getter,
+                getter_args,
+                args_from: Vec::new(),
+                pass_through: Vec::new(),
+                known_incompatible,
+            },
+        ));
+    }
+    expected.sort_by(|a, b| a.0.cmp(&b.0));
+    let actual: Vec<_> = entries
+        .iter()
+        .map(|(k, v)| (k.clone(), v.clone()))
+        .collect();
+    assert_eq!(actual, expected);
+
+    for (name, entry) in entries {
+        assert!(
+            namespace.contains(&format!("Caliper{name} as {name},")),
+            "{name}"
+        );
+        assert!(
+            caliper.contains(&format!("export const Caliper{name} = parts.{name}\n")),
+            "{name}"
+        );
+        assert_eq!(
+            manifest.property(&format!("Caliper{name}")),
+            Some(entry),
+            "{name}"
+        );
+    }
+    assert_eq!(properties(manifest).len(), entries.len() + 2);
+}
+
+#[test]
+fn resolves_ark_caliper_parts_through_the_shipped_manifest() {
+    let manifests = ModuleManifests::default();
+    let root = fixture(
+        "caliper",
+        &[("ui.ts", "export * from \"@isbatak/ark-caliper/react\";\n")],
+    );
+    let through_barrel = resolve(
+        &manifests,
+        &root,
+        "./ui",
+        Imported::Name("Caliper".into()),
+        &["Frame"],
+    )
+    .unwrap();
+    let root = package_root();
+    let frame = resolve(
+        &manifests,
+        &root,
+        ARK_CALIPER,
+        Imported::Name("Caliper".into()),
+        &["Frame"],
+    )
+    .unwrap();
+    assert_eq!(frame.module, ARK_CALIPER);
+    assert_eq!(frame.version, package_json_version(&ark_caliper_dir()));
+    assert_eq!(frame.path, ["Caliper", "Frame"]);
+    assert_eq!(frame.machine.as_deref(), Some("@isbatak/zag-caliper"));
+    assert!(matches!(
+        &frame.entry,
+        ModuleManifest::Part { prop_getter, getter_args, known_incompatible: None, .. }
+            if prop_getter == "getFrameProps" && getter_args.contains(&"magnify".to_string())
+    ));
+    let dimension = resolve(
+        &manifests,
+        &root,
+        ARK_CALIPER,
+        Imported::Name("CaliperDimension".into()),
+        &[],
+    )
+    .unwrap();
+    assert_eq!(dimension.path, ["CaliperDimension"]);
+    assert_eq!(dimension.machine.as_deref(), Some("@isbatak/zag-caliper"));
+    let caliper_root = resolve(
+        &manifests,
+        &root,
+        ARK_CALIPER,
+        Imported::Namespace,
+        &["Caliper", "Root"],
+    )
+    .unwrap();
+    assert!(matches!(caliper_root.entry, ModuleManifest::Root { .. }));
+    let callout = resolve(
+        &manifests,
+        &root,
+        ARK_CALIPER,
+        Imported::Name("CaliperCallout".into()),
+        &[],
+    )
+    .unwrap();
+    assert!(callout.entry.known_incompatible().is_some());
+    assert_eq!(through_barrel, frame);
+    for (imported, members) in [
+        ("useCaliperContext", &[][..]),
+        ("Caliper", &["useCaliperContext"][..]),
+        ("Caliper", &["Missing"][..]),
+        ("CaliperRootProps", &[][..]),
+    ] {
+        assert_eq!(
+            resolve(
+                &manifests,
+                &root,
+                ARK_CALIPER,
+                Imported::Name(imported.into()),
+                members
+            ),
+            None,
+            "{imported}.{members:?}"
+        );
+    }
 }

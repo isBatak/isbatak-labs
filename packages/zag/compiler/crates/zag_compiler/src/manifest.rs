@@ -39,10 +39,16 @@ pub enum ModuleManifest {
     },
     Hook {
         machine: String,
+        #[serde(default, skip_serializing_if = "is_false")]
+        internal: bool,
     },
     ContextConsumer {
         context_hook: String,
     },
+}
+
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 impl ModuleManifest {
@@ -79,7 +85,7 @@ impl ModuleManifest {
         self.walk(&mut |_, entry| {
             if let Self::Object { properties } = entry {
                 for (name, property) in properties {
-                    if let Self::Hook { machine } = property {
+                    if let Self::Hook { machine, .. } = property {
                         hooks.insert(name.as_str(), machine.as_str());
                     }
                 }
@@ -178,10 +184,46 @@ static ARK_UI_REACT_MANIFESTS: [ArkManifest; 1] = [ArkManifest::new(
     include_str!("../manifests/ark-ui-react@6.0.0-next.0.json"),
 )];
 
+struct PackageManifest {
+    version: &'static str,
+    json: &'static str,
+    modules: OnceLock<IndexMap<String, ModuleManifest>>,
+}
+
+impl PackageManifest {
+    const fn new(version: &'static str, json: &'static str) -> Self {
+        Self {
+            version,
+            json,
+            modules: OnceLock::new(),
+        }
+    }
+
+    fn modules(&self) -> &IndexMap<String, ModuleManifest> {
+        self.modules.get_or_init(|| {
+            let modules = ModuleManifests::from_json(self.json)
+                .unwrap_or_else(|error| panic!("{error} (shipped manifest {})", self.version));
+            modules.provider
+        })
+    }
+}
+
+static PACKAGE_MANIFESTS: [PackageManifest; 1] = [PackageManifest::new(
+    "0.2.0",
+    include_str!("../manifests/isbatak-ark-caliper@0.2.0.json"),
+)];
+
 pub fn default_module_manifest_provider(
     module_name: &str,
     version: &str,
 ) -> Option<&'static ModuleManifest> {
+    if let Some(manifest) = PACKAGE_MANIFESTS
+        .iter()
+        .filter(|manifest| manifest.version == version)
+        .find_map(|manifest| manifest.modules().get(module_name))
+    {
+        return Some(manifest);
+    }
     let ark = ARK_UI_REACT_MANIFESTS
         .iter()
         .find(|manifest| manifest.version == version)?;
@@ -193,7 +235,11 @@ pub fn default_module_manifest_provider(
 }
 
 pub fn has_default_module_manifest(module_name: &str) -> bool {
-    if module_name == ARK_UI_REACT {
+    if module_name == ARK_UI_REACT
+        || PACKAGE_MANIFESTS
+            .iter()
+            .any(|manifest| manifest.modules().contains_key(module_name))
+    {
         return true;
     }
     module_name
@@ -275,7 +321,8 @@ impl ModuleManifests {
             path.push((*member).to_string());
         }
         let machine = match entry {
-            ModuleManifest::Root { machine, .. } | ModuleManifest::Hook { machine } => {
+            ModuleManifest::Hook { internal: true, .. } => return None,
+            ModuleManifest::Root { machine, .. } | ModuleManifest::Hook { machine, .. } => {
                 Some(machine.clone())
             }
             _ => entry
