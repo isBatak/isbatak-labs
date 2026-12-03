@@ -115,6 +115,12 @@ Ark components work with no change to user code.
 
 - Full parity with the runtime: the same DOM attributes, SSR-safe ids for hydration, controlled and uncontrolled props,
   and the same callbacks fired in the same order.
+- Render counts for Root/Part pairing, decided by the user. A paired Root hands its parts the `api` through new
+  elements, so the Root's own memoised element re-renders once per `api` change where the runtime's skips. Paired Roots
+  may add mount renders only by an exact amount per fixture, set by the user in
+  `apps/zag-bench/tests/browser-bench.test.ts` (tabs-ark +2, dashboard-ark +4). Any other change still fails that test,
+  and the loop must not change those amounts. Interaction behaviour (DOM snapshots and callbacks after every step) must
+  still match the runtime exactly.
 
 ### Bailouts
 
@@ -747,7 +753,10 @@ shared module's key.
 - [ ] Root/Part pairing in one JSX tree; Parts in other components fall back to context; escape rule with diagnostics
 - [ ] Differential tests for each Ark Root/Part pair, covering paired, split across components and escaped context
 - [ ] Run `pnpm bench` and record the numbers against the M2 baseline and the zag-shared and zag-shared-rc columns of
-      the strategy comparison
+      the strategy comparison. Keep-or-drop check for Root/Part pairing: pairing stays only if the Ark fixtures beat the
+      zag-shared and zag-shared-rc numbers on interaction commit time or interaction render counts, and are not worse on
+      interaction scripting time beyond the 95% CIs. If it fails, record the result and leave the decision to the user;
+      do not remove pairing
 
 ### Later
 

@@ -86,11 +86,12 @@ test.each(fixtureNames)("counts renders for %s, with React Compiler skipping the
   const renders = (variant: Variant, phase: "mount" | "interact") =>
     result.renderCounts.find((count) => count.fixture === fixture && count.variant === variant && count.phase === phase)
       ?.renders ?? 0
+  const pairedMountRenders: Partial<Record<FixtureName, number>> = { "tabs-ark": 2, "dashboard-ark": 4 }
   expect(renders("runtime", "mount")).toBeGreaterThan(0)
   if (fixture === "dashboard-raw") {
     expect(renders("zag-rc", "mount")).toBeLessThan(renders("runtime", "mount"))
   } else {
-    expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount"))
+    expect(renders("zag-rc", "mount")).toBe(renders("runtime", "mount") + (pairedMountRenders[fixture] ?? 0))
   }
   expect(renders("zag-rc", "interact")).toBeLessThan(renders("runtime", "interact"))
 })
