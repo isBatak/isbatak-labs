@@ -48,6 +48,26 @@ test("rewrites a raw tabs call site to an imported shared hook module and inline
   expect(hookMap.sourcesContent[0]).toContain("export function useTabsMachine(")
 })
 
+test("follows barrels to the machine package and lists them as dependencies", () => {
+  const barrels = fileURLToPath(new URL("browser/fixtures/barrels/", import.meta.url))
+  const fixture = fileURLToPath(new URL("browser/fixtures/tabs-barrel.tsx", import.meta.url))
+  const source = `import { normalizeProps, useMachine } from "./barrels/index.ts";
+import * as tabs from "./barrels/tabs.ts";
+
+export function Tabs() {
+  const service = useMachine(tabs.machine, { id: "t", defaultValue: "a" });
+  const api = tabs.connect(service, normalizeProps);
+  return <div {...api.getRootProps()} />;
+}
+`
+  const result = transform(source, fixture)
+  expect(result.diagnostics).toEqual([])
+  expect(result.hooks.map((hook) => hook.id)).toEqual(transform(tabsApp, id).hooks.map((hook) => hook.id))
+  expect(result.code).not.toContain("useMachine(")
+  expect(result.dependencies).toEqual([`${barrels}index.ts`, `${barrels}react.ts`, `${barrels}tabs.ts`])
+  expect(transform(tabsApp, id).dependencies).toEqual([])
+})
+
 test("strips the query from the module id", () => {
   const result = transform(tabsApp, `${id}?v=1`)
   expect(result.diagnostics).toEqual([])

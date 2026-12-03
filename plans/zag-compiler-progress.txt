@@ -2204,3 +2204,56 @@
 - Counts: Rust 114 tests; compiler JS 545; zag-bench 79 and `pnpm build` builds all 4 variants; root `pnpm test`
   56/56 tasks.
 - Next item: "Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`".
+
+## Iteration 61: cross-file import folding (done)
+
+- New core module crates/zag_compiler/src/cross_file.rs: `ExportMap<'r>` (public, with `Origin` and `Imported`),
+  built by `MachineLoader::export_map(&boundary)` so it shares the loader's `oxc_resolver` (extensions now include
+  `.jsx`). One map per `transform_with` call; parsed module summaries (`ModuleExports`: local exports, imports,
+  indirect exports, `export *` requests, bundler namespace objects) are cached per path inside that call only, so a
+  barrel edited in dev is never stale.
+  - `import(from_dir, specifier, imported)`, `export(path, name)`, `member(origin, key)`. Origins:
+    `Package { specifier, dir, imported }` when the chain reaches a BOUNDARY specifier (the transform passes
+    `is_boundary`: machine packages, `@zag-js/react`, `@isbatak/ark-kit/react`), `Local { path, local }` for a
+    declaration, `Module(path)` for a namespace of a non-boundary module (`import * as x from "./barrel"`).
+  - Follows `export { a as b } from`, `import x; export { x }`, `export * as ns from`, and `export *` (non-boundary
+    stars first, in order; a boundary star only as a fallback, since we cannot know whether a package exports a name
+    without loading it). `default` never goes through stars. Type-only entries are skipped. Depth limit 32 (cycles
+    return None). Files with parse errors or that fail to resolve count as having no exports.
+  - Bundled namespace objects: `var x_exports = __exportAll({ Key: () => Local, get Key() { return Local } })`
+    (rolldown `__exportAll`, esbuild `__export`) are recorded, so `member(Local{tabs.js, tabs_exports}, "Trigger")`
+    follows the arrow's identifier through that module's imports. This is how Ark's `Tabs` namespace resolves:
+    `@ark-ui/react` → components/tabs/index.js `tabs_exports as Tabs` → tabs.js `__exportAll({ Trigger: () =>
+    TabTrigger })` → tab-trigger.js `TabTrigger`. Tested against the installed Ark (Root/List/Trigger/Content and
+    `useTabs` from `@ark-ui/react/tabs`). The manifest and Root/Part items should build on this.
+  - `files()` lists every module it parsed.
+- Transform: `transform_with` now runs if the source contains any of `@zag-js/`, `@isbatak/zag-`, `useMachine` or
+  `definePrimitive` (CANDIDATE_MARKERS), and the body moved into `transform_module`. `Bindings::collect` takes the
+  scoping, nodes, export map and the importer's dir:
+  - imports from a boundary specifier go through `Bindings::add` exactly as before (namespace of a machine package,
+    `useMachine` from `@zag-js/react`, `definePrimitive` from ark-kit);
+  - any other import is resolved only when worth it: its imported name is `useMachine`/`definePrimitive`, or its
+    local is used as `x.machine`/`x.connect` or as a call argument (`used_as_machine_module`). That keeps
+    react/relative imports in Ark's own files from being followed.
+  - A namespace binding is recorded when the origin is a machine package's namespace, or when `member(origin,
+    "machine")` and `member(origin, "connect")` are both `Package{same specifier, same dir}` with names `machine` and
+    `connect` (so `import * as tabs from "./star-barrel"` works, and a barrel mixing two packages, or with a local
+    `machine`, is left alone).
+  - `Bindings::dirs` keeps the directory the barrel imported the package from (first wins); `effective_spec`,
+    `compile_hook` and `prepare` load the machine from `bindings.dir(package, from_dir)`, so a barrel in another
+    workspace package resolves the package where it is actually installed.
+- `TransformOutput::dependencies: Vec<PathBuf>`: every module the export map read except the file itself and
+  anything under node_modules, set on changed and unchanged outputs alike. napi `TransformResult.dependencies:
+  string[]`; the Vite plugin calls `this.addWatchFile` for each, and its transform `code` filter gained
+  `useMachine|definePrimitive` to match the Rust markers.
+- Generated code is unchanged; a barrel call site produces the same hook ids and the same user code as the direct one
+  (asserted in Rust and in transform.test.ts). No snapshot changed.
+- Tests: Rust tests/cross_file.rs (8: barrels and stars, namespaces and `__exportAll` members incl. getters and a
+  rejected non-identifier body, cycles/missing/broken modules, Ark parts, barrel call sites vs direct, named machine
+  modules from barrels, mixed barrels left alone, `"use no zag"`). Fixtures are written to `CARGO_TARGET_TMPDIR`
+  (target/tmp under the package, so `@zag-js/*` resolves from packages/zag/compiler/node_modules). JS:
+  transform.test.ts (barrel ids + dependencies), browser fixtures/tabs-barrel.tsx with fixtures/barrels/*.ts (a
+  folder, so the `.tsx` fixture listings skip it) and 2 differential tests in tabs.test.tsx;
+  react-compiler.test.ts now also picks fixtures importing `./barrels/` and lists tabs-barrel.tsx.
+- Counts: Rust 122 tests; compiler JS 550; zag-bench builds all 4 variants.
+- Next item: "Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?)".

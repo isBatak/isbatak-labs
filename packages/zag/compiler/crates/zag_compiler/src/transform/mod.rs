@@ -6,7 +6,7 @@ mod specialise;
 
 use std::collections::hash_map::Entry;
 use std::collections::{HashMap, HashSet};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
 use oxc_ast::AstKind;
@@ -29,6 +29,7 @@ use self::sourcemap::Edit;
 use self::specialise::{EventNames, PropNames};
 pub use self::specialise::{Literal, Spec};
 use crate::codegen::{GeneratedHook, HookOptions, generate_hook_with};
+use crate::cross_file::{ExportMap, Imported, Origin};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 use crate::directives::{arrow_opts_out, function_opts_out, module_opts_out};
 use crate::ir::{MachineIr, build_machine_ir};
@@ -40,8 +41,16 @@ pub const COMPILED_MACHINE_KEY: &str = "useCompiledMachine";
 const ZAG_SCOPE: &str = "@zag-js/";
 const ISBATAK_ZAG_PREFIX: &str = "@isbatak/zag-";
 
+const CANDIDATE_MARKERS: [&str; 4] = [ZAG_SCOPE, ISBATAK_ZAG_PREFIX, USE_MACHINE, DEFINE_PRIMITIVE];
+const USE_MACHINE: &str = "useMachine";
+const DEFINE_PRIMITIVE: &str = "definePrimitive";
+
 fn is_machine_package(source: &str) -> bool {
     (source.starts_with(ZAG_SCOPE) && source != ZAG_REACT) || source.starts_with(ISBATAK_ZAG_PREFIX)
+}
+
+fn is_boundary(source: &str) -> bool {
+    is_machine_package(source) || source == ZAG_REACT || source == ARK_KIT
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,6 +67,7 @@ pub struct TransformOutput {
     pub map: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
     pub hooks: Vec<HookModule>,
+    pub dependencies: Vec<PathBuf>,
 }
 
 impl TransformOutput {
@@ -67,6 +77,7 @@ impl TransformOutput {
             map: None,
             diagnostics,
             hooks: Vec::new(),
+            dependencies: Vec::new(),
         }
     }
 
@@ -80,9 +91,34 @@ pub fn transform(source: &str, path: &Path) -> TransformOutput {
 }
 
 pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
-    if !source.contains(ZAG_SCOPE) && !source.contains(ISBATAK_ZAG_PREFIX) {
+    if !CANDIDATE_MARKERS
+        .iter()
+        .any(|marker| source.contains(marker))
+    {
         return TransformOutput::unchanged(source, Vec::new());
     }
+    let boundary = is_boundary;
+    let exports = loader.export_map(&boundary);
+    let mut output = transform_module(loader, &exports, source, path);
+    output.dependencies = exports
+        .files()
+        .into_iter()
+        .filter(|file| {
+            file != path
+                && !file
+                    .components()
+                    .any(|component| component.as_os_str() == "node_modules")
+        })
+        .collect();
+    output
+}
+
+fn transform_module(
+    loader: &MachineLoader,
+    exports: &ExportMap<'_>,
+    source: &str,
+    path: &Path,
+) -> TransformOutput {
     let allocator = Allocator::default();
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let parsed = Parser::new(&allocator, source, source_type).parse();
@@ -105,7 +141,13 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         .with_build_nodes(true)
         .build(program)
         .semantic;
-    let bindings = Bindings::collect(program);
+    let from_dir = path.parent().unwrap_or(Path::new("."));
+    let bindings = Bindings::collect(
+        program,
+        (semantic.scoping(), semantic.nodes()),
+        exports,
+        from_dir,
+    );
     if (bindings.use_machine.is_empty() && bindings.define_primitive.is_empty())
         || bindings.namespaces.is_empty()
     {
@@ -146,7 +188,6 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         .filter(|site| matches!(&site.kind, SiteKind::Pair(pair) if pair.escapes))
         .map(|site| site.package.clone())
         .collect();
-    let from_dir = path.parent().unwrap_or(Path::new("."));
     let mut output = SharedHooks::new(loader, scoping);
     let mut hooks: HashMap<HookKey, Option<Prepared>> = HashMap::new();
     let mut specs: HashMap<(String, String), Spec> = HashMap::new();
@@ -162,7 +203,14 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         let literals = site.literals();
         let spec = specs
             .entry((site.package.clone(), spec_key(&literals)))
-            .or_insert_with(|| effective_spec(loader, from_dir, &site.package, &literals))
+            .or_insert_with(|| {
+                effective_spec(
+                    loader,
+                    bindings.dir(&site.package, from_dir),
+                    &site.package,
+                    &literals,
+                )
+            })
             .clone();
         let key = spec_key(&spec);
         let fallback = if escaping.contains(&site.package) {
@@ -182,8 +230,9 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
                     let options = HookOptions {
                         expose_service: false,
                     };
+                    let dir = bindings.dir(&site.package, from_dir);
                     let (loaded, hook) =
-                        compile_hook(loader, from_dir, &site.package, options, &spec).ok()?;
+                        compile_hook(loader, dir, &site.package, options, &spec).ok()?;
                     match inline::prepare(&hook) {
                         Ok(inlined) => Some((loaded, inlined)),
                         Err(reason) => {
@@ -228,7 +277,7 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
             &mut hooks,
             &mut output,
             &mut diagnostics,
-            (loader, from_dir),
+            (loader, bindings.dir(&site.package, from_dir)),
             site,
             variant,
             &spec,
@@ -277,6 +326,7 @@ pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> Tran
         map: Some(map),
         diagnostics,
         hooks: hook_modules,
+        dependencies: Vec::new(),
     }
 }
 
@@ -438,10 +488,16 @@ struct Bindings {
     namespaces: HashMap<SymbolId, String>,
     use_machine: HashSet<SymbolId>,
     define_primitive: HashSet<SymbolId>,
+    dirs: HashMap<String, PathBuf>,
 }
 
 impl Bindings {
-    fn collect(program: &Program<'_>) -> Self {
+    fn collect(
+        program: &Program<'_>,
+        (scoping, nodes): (&Scoping, &AstNodes<'_>),
+        exports: &ExportMap<'_>,
+        from_dir: &Path,
+    ) -> Self {
         let mut bindings = Self::default();
         for statement in &program.body {
             let Statement::ImportDeclaration(declaration) = statement else {
@@ -457,31 +513,104 @@ impl Bindings {
                 {
                     continue;
                 }
-                let local = specifier.local();
-                match specifier {
-                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(_)
-                        if is_machine_package(source) =>
-                    {
-                        bindings
-                            .namespaces
-                            .insert(local.symbol_id(), source.to_string());
+                let symbol = specifier.local().symbol_id();
+                let imported = match specifier {
+                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(_) => Imported::Namespace,
+                    ImportDeclarationSpecifier::ImportDefaultSpecifier(_) => {
+                        Imported::Name("default".to_string())
                     }
-                    ImportDeclarationSpecifier::ImportSpecifier(named)
-                        if source == ZAG_REACT && named.imported.name() == "useMachine" =>
-                    {
-                        bindings.use_machine.insert(local.symbol_id());
+                    ImportDeclarationSpecifier::ImportSpecifier(named) => {
+                        Imported::Name(named.imported.name().to_string())
                     }
-                    ImportDeclarationSpecifier::ImportSpecifier(named)
-                        if source == ARK_KIT && named.imported.name() == "definePrimitive" =>
-                    {
-                        bindings.define_primitive.insert(local.symbol_id());
+                };
+                if is_boundary(source) {
+                    bindings.add(
+                        symbol,
+                        &Origin::Package {
+                            specifier: source.to_string(),
+                            dir: from_dir.to_path_buf(),
+                            imported,
+                        },
+                        exports,
+                    );
+                    continue;
+                }
+                let wanted = match &imported {
+                    Imported::Name(name) => {
+                        name == USE_MACHINE
+                            || name == DEFINE_PRIMITIVE
+                            || used_as_machine_module(scoping, nodes, symbol)
                     }
-                    _ => {}
+                    Imported::Namespace => used_as_machine_module(scoping, nodes, symbol),
+                };
+                if wanted && let Some(origin) = exports.import(from_dir, source, &imported) {
+                    bindings.add(symbol, &origin, exports);
                 }
             }
         }
         bindings
     }
+
+    fn add(&mut self, symbol: SymbolId, origin: &Origin, exports: &ExportMap<'_>) {
+        let Origin::Package {
+            specifier,
+            dir,
+            imported,
+        } = origin
+        else {
+            if let Some((specifier, dir)) = machine_module(origin, exports) {
+                self.namespace(symbol, specifier, dir);
+            }
+            return;
+        };
+        match imported {
+            Imported::Namespace if is_machine_package(specifier) => {
+                self.namespace(symbol, specifier.clone(), dir.clone());
+            }
+            Imported::Name(name) if specifier == ZAG_REACT && name == USE_MACHINE => {
+                self.use_machine.insert(symbol);
+            }
+            Imported::Name(name) if specifier == ARK_KIT && name == DEFINE_PRIMITIVE => {
+                self.define_primitive.insert(symbol);
+            }
+            _ => {}
+        }
+    }
+
+    fn namespace(&mut self, symbol: SymbolId, specifier: String, dir: PathBuf) {
+        self.dirs.entry(specifier.clone()).or_insert(dir);
+        self.namespaces.insert(symbol, specifier);
+    }
+
+    fn dir<'p>(&'p self, package: &str, from_dir: &'p Path) -> &'p Path {
+        self.dirs.get(package).map_or(from_dir, PathBuf::as_path)
+    }
+}
+
+fn machine_module(origin: &Origin, exports: &ExportMap<'_>) -> Option<(String, PathBuf)> {
+    let part = |key: &str| match exports.member(origin, key)? {
+        Origin::Package {
+            specifier,
+            dir,
+            imported: Imported::Name(name),
+        } if name == key && is_machine_package(&specifier) => Some((specifier, dir)),
+        _ => None,
+    };
+    let machine = part("machine")?;
+    (part("connect")? == machine).then_some(machine)
+}
+
+fn used_as_machine_module(scoping: &Scoping, nodes: &AstNodes<'_>, symbol: SymbolId) -> bool {
+    scoping.get_resolved_references(symbol).any(|reference| {
+        let node = reference.node_id();
+        match nodes.parent_kind(node) {
+            AstKind::StaticMemberExpression(member) => {
+                matches!(member.property.name.as_str(), "machine" | "connect")
+            }
+            AstKind::CallExpression(call) => call.callee.span() != nodes.kind(node).span(),
+            _ => false,
+        }
+    })
 }
 
 struct Site {

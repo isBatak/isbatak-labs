@@ -35,7 +35,7 @@ const fixturesDir = fileURLToPath(new URL("browser/fixtures/", import.meta.url))
 const fixtures = readdirSync(fixturesDir)
   .filter((name) => name.endsWith(".tsx"))
   .map((name) => ({ id: `${fixturesDir}${name}`, name, source: readFileSync(`${fixturesDir}${name}`, "utf8") }))
-  .filter((fixture) => fixture.source.includes(`from "@zag-js/`))
+  .filter((fixture) => fixture.source.includes(`from "@zag-js/`) || fixture.source.includes(`from "./barrels/`))
 
 const escapeSuffix = ", so it escapes and its prop getters stay behind the generated hook"
 
@@ -107,6 +107,7 @@ test("finds the differential fixtures that use Zag", () => {
     "select.tsx",
     "switch-controlled.tsx",
     "switch.tsx",
+    "tabs-barrel.tsx",
     "tabs-controlled.tsx",
     "tabs-specialised.tsx",
     "tabs.tsx",

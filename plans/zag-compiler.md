@@ -734,7 +734,7 @@ shared module's key.
 - [x] Literal-prop specialisation, unused events: drop transition cases (and the actions only they reach) for events
       that nothing can send any more once literal props have folded their senders away. Only when the service and `api`
       stay local, since an escaping service or `api.send` can send any event
-- [ ] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`
+- [x] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`
 - [ ] Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?) in
       `facebook/react/compiler/crates`, and align the manifest's naming with it
 - [ ] Zag library manifest format and loader

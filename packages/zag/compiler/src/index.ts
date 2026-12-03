@@ -30,6 +30,7 @@ export interface TransformResult {
   map?: string
   diagnostics: Diagnostic[]
   hooks: HookModule[]
+  dependencies: string[]
 }
 
 export const hookModulePrefix = "zag:hook/"

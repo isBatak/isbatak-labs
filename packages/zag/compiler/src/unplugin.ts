@@ -91,11 +91,12 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     transform: {
       filter: {
         id: { include: /\.[cm]?[jt]sx?(?:$|\?)/, exclude: nodeModulesOutsideHandledPackages },
-        code: /@zag-js\/|@isbatak\/zag-/,
+        code: /@zag-js\/|@isbatak\/zag-|useMachine|definePrimitive/,
       },
       handler(code, id) {
         const result = transform(code, id)
         for (const hook of result.hooks) hookModules.set(hook.id, hook)
+        for (const dependency of result.dependencies) this.addWatchFile(dependency)
         const panic = result.diagnostics.find((diagnostic) => panics(diagnostic.severity, threshold))
         for (const diagnostic of result.diagnostics) {
           if (diagnostic === panic) continue

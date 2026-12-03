@@ -4,12 +4,15 @@ import Tabs from "./fixtures/tabs.tsx"
 import CompiledTabs from "./fixtures/tabs.tsx?zag=compiled"
 import ControlledTabs from "./fixtures/tabs-controlled.tsx"
 import CompiledControlledTabs from "./fixtures/tabs-controlled.tsx?zag=compiled"
+import BarrelTabs from "./fixtures/tabs-barrel.tsx"
+import CompiledBarrelTabs from "./fixtures/tabs-barrel.tsx?zag=compiled"
 import SpecialisedTabs from "./fixtures/tabs-specialised.tsx"
 import CompiledSpecialisedTabs from "./fixtures/tabs-specialised.tsx?zag=compiled"
 import { expectParity, type Step } from "./harness.tsx"
 
 const tabs = { runtime: Tabs, compiled: CompiledTabs as typeof Tabs }
 const controlledTabs = { runtime: ControlledTabs, compiled: CompiledControlledTabs as typeof ControlledTabs }
+const barrelTabs = { runtime: BarrelTabs, compiled: CompiledBarrelTabs as typeof BarrelTabs }
 const specialisedTabs = {
   runtime: SpecialisedTabs,
   compiled: CompiledSpecialisedTabs as typeof SpecialisedTabs,
@@ -109,6 +112,33 @@ describe("raw tabs", () => {
 
   test("starts with no selected tab", async () => {
     await expectParity(tabs, { defaultValue: null }, [press("Tab"), click("D")])
+  })
+})
+
+describe("raw tabs imported through barrels", () => {
+  test("click, arrow keys, Home and End match the runtime", async () => {
+    const snapshots = await expectParity(barrelTabs, {}, [
+      click("B"),
+      press("ArrowRight"),
+      press("ArrowRight"),
+      press("Home"),
+      press("End"),
+      click("A"),
+    ])
+    expect(calls(snapshots)[1]).toEqual([
+      "click B",
+      ['onFocusChange {"focusedValue":"b"}', 'onValueChange {"value":"b"}'],
+    ])
+  })
+
+  test("manual activation selects on Enter", async () => {
+    await expectParity(barrelTabs, { activationMode: "manual" }, [
+      click("A"),
+      press("ArrowRight"),
+      press("Enter"),
+      press("ArrowLeft"),
+      press(" "),
+    ])
   })
 })
 

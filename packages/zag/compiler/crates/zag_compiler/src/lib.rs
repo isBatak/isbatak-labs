@@ -1,4 +1,5 @@
 pub mod codegen;
+pub mod cross_file;
 pub mod diagnostics;
 pub mod directives;
 pub mod ir;
@@ -9,6 +10,7 @@ pub use codegen::{
     ConnectInput, GeneratedHook, HookOptions, generate_hook, generate_hook_from_source,
     generate_hook_with, hook_name,
 };
+pub use cross_file::{ExportMap, Imported, Origin};
 pub use diagnostics::{
     Diagnostic, DiagnosticCode, InvalidPanicThreshold, Location, PanicThreshold, Severity,
 };

@@ -15,6 +15,7 @@ use oxc_syntax::module_record::{
 };
 use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
 
+use crate::cross_file::ExportMap;
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
 
 pub const ZAG_CORE: &str = "@zag-js/core";
@@ -87,6 +88,7 @@ impl MachineLoader {
                     ".mts".into(),
                     ".ts".into(),
                     ".tsx".into(),
+                    ".jsx".into(),
                     ".json".into(),
                 ],
                 ..ResolveOptions::default()
@@ -132,6 +134,10 @@ impl MachineLoader {
             connect_module: connect.module,
             connect: connect_span,
         })
+    }
+
+    pub fn export_map<'r>(&'r self, boundary: &'r dyn Fn(&str) -> bool) -> ExportMap<'r> {
+        ExportMap::new(&self.resolver, boundary)
     }
 
     pub fn resolve(&self, from_dir: &Path, specifier: &str) -> Option<PathBuf> {

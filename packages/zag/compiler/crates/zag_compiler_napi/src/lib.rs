@@ -25,6 +25,7 @@ pub struct TransformResult {
     pub map: Option<String>,
     pub diagnostics: Vec<JsDiagnostic>,
     pub hooks: Vec<JsHookModule>,
+    pub dependencies: Vec<String>,
 }
 
 #[napi(object, js_name = "HookModule")]
@@ -111,6 +112,11 @@ pub fn transform(
                 code: hook.code,
                 map: hook.map,
             })
+            .collect(),
+        dependencies: output
+            .dependencies
+            .iter()
+            .map(|path| path.to_string_lossy().into_owned())
             .collect(),
     })
 }
