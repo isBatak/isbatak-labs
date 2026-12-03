@@ -26,7 +26,7 @@ use self::inline::{InlineApi, Use};
 use self::shared::SharedHooks;
 pub use self::shared::{HOOK_MODULE_PREFIX, HookVariant, hook_module_id};
 use self::sourcemap::Edit;
-use self::specialise::PropNames;
+use self::specialise::{EventNames, PropNames};
 pub use self::specialise::{Literal, Spec};
 use crate::codegen::{GeneratedHook, HookOptions, generate_hook_with};
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
@@ -322,6 +322,7 @@ fn effective_spec(loader: &MachineLoader, from_dir: &Path, package: &str, litera
     let names = PropNames {
         props: &hook.props,
         props_ref: &hook.props_ref,
+        events: None,
     };
     specialise::relevant(&hook.code, &names, &safe).unwrap_or_default()
 }
@@ -400,6 +401,10 @@ fn compile_hook(
         let names = PropNames {
             props: &hook.props,
             props_ref: &hook.props_ref,
+            events: (!options.expose_service).then_some(EventNames {
+                send: &hook.send,
+                transition: &hook.transition,
+            }),
         };
         hook.code = specialise::specialise(&hook.code, &names, spec).map_err(|message| {
             vec![Diagnostic::new(

@@ -731,7 +731,7 @@ shared module's key.
 - [x] Inline prop getters into the JSX for raw Zag, starting with tabs, then every machine
 - [x] Literal-prop specialisation: fold guards, remove dead branches, events and handlers. Split: guards, dead branches
       and dead machine functions are done; unused events below. See the progress notes.
-- [ ] Literal-prop specialisation, unused events: drop transition cases (and the actions only they reach) for events
+- [x] Literal-prop specialisation, unused events: drop transition cases (and the actions only they reach) for events
       that nothing can send any more once literal props have folded their senders away. Only when the service and `api`
       stay local, since an escaping service or `api.send` can send any event
 - [ ] Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`

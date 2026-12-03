@@ -41,6 +41,8 @@ pub struct GeneratedHook {
     pub code: String,
     pub props: String,
     pub props_ref: String,
+    pub send: String,
+    pub transition: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -142,6 +144,8 @@ pub fn generate_hook_from_source(
         code,
         props: generator.n.props.clone(),
         props_ref: generator.n.props_ref.clone(),
+        send: generator.n.send.clone(),
+        transition: generator.n.transition.clone(),
     })
 }
 

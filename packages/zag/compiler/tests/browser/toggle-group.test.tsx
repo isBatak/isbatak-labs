@@ -2,11 +2,17 @@ import { page, userEvent } from "vitest/browser"
 
 import ControlledToggleGroup from "./fixtures/toggle-group-controlled.tsx"
 import CompiledControlledToggleGroup from "./fixtures/toggle-group-controlled.tsx?zag=compiled"
+import SpecialisedToggleGroup from "./fixtures/toggle-group-specialised.tsx"
+import CompiledSpecialisedToggleGroup from "./fixtures/toggle-group-specialised.tsx?zag=compiled"
 import ToggleGroup from "./fixtures/toggle-group.tsx"
 import CompiledToggleGroup from "./fixtures/toggle-group.tsx?zag=compiled"
 import { expectParity, type Step } from "./harness.tsx"
 
 const toggleGroupFixture = { runtime: ToggleGroup, compiled: CompiledToggleGroup as typeof ToggleGroup }
+const specialisedToggleGroup = {
+  runtime: SpecialisedToggleGroup,
+  compiled: CompiledSpecialisedToggleGroup as typeof SpecialisedToggleGroup,
+}
 const controlledToggleGroup = {
   runtime: ControlledToggleGroup,
   compiled: CompiledControlledToggleGroup as typeof ControlledToggleGroup,
@@ -122,6 +128,41 @@ describe("raw toggle-group", () => {
 
   test("a disabled group ignores clicks and keys", async () => {
     await expectParity(toggleGroupFixture, { disabled: true }, [click("Bold", true), click("Set"), tab, tab])
+  })
+})
+
+describe("raw toggle-group specialised on literal props", () => {
+  test("without roving focus, Tab visits every item and arrow keys do nothing", async () => {
+    const snapshots = await expectParity(specialisedToggleGroup, { kind: "static-focus" }, [
+      click("Bold"),
+      press("ArrowRight"),
+      press("End"),
+      tab,
+      press("Enter"),
+      tab,
+      press("Home"),
+      shiftTab,
+      press("ArrowLeft"),
+      click("Set"),
+      click("Underline"),
+    ])
+    expect(snapshots.flatMap((snapshot) => snapshot.calls)).toEqual([
+      'onValueChange {"value":["bold"]}',
+      'onValueChange {"value":["bold","italic"]}',
+      'onValueChange {"value":["italic"]}',
+      'onValueChange {"value":["italic","underline"]}',
+    ])
+  })
+
+  test("a disabled group ignores clicks and keys but still takes setValue", async () => {
+    const snapshots = await expectParity(specialisedToggleGroup, { kind: "disabled" }, [
+      click("Bold", true),
+      click("Italic", true),
+      tab,
+      press("ArrowRight"),
+      click("Set"),
+    ])
+    expect(snapshots.flatMap((snapshot) => snapshot.calls)).toEqual(['onValueChange {"value":["italic"]}'])
   })
 })
 

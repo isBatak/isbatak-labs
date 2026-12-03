@@ -2162,3 +2162,45 @@
   that the service does not escape and `api.send`-like members are unused; the current fixtures never produce a fully
   unsent event (tabs still sends every event in every spec).
 - Next item: "Literal-prop specialisation, unused events".
+
+## Iteration 60: literal-prop specialisation, unused events (done)
+
+- specialise.rs `run` now takes `PropNames { props, props_ref, events: Option<EventNames { send, transition }> }`.
+  When a fold pass finds nothing left to fold and `events` is set, `unsent_events` runs: if it drops any case the loop
+  continues, so the existing unused-local removal then deletes the actions only those cases reached (toggle-group
+  `rovingFocus: false` loses `focusNextToggle`, `focusPrevToggle`, `focusLastToggle`; `focusFirstToggle` stays
+  because `ROOT.FOCUS` still uses it).
+- `GeneratedHook` gained `send` and `transition` (the fresh names). `compile_hook` passes `events` only for non-Service
+  variants (`!options.expose_service`) and only when the spec is non-empty (`specialise` is not called otherwise), so
+  unspecialised modules and every existing snapshot are unchanged. `relevant()` passes `events: None`: a key that
+  removes a sender already changes the folded text, so relevance does not need pruning.
+- Soundness rule (`Senders` visitor): every resolved reference named `send` (both the factory's inner `const send` and
+  the outer `[[send, …]]` binding share the name) must be either the callee of `send({ type: <string literal or a
+  conditional of string literals>, … })` with exactly one object argument, no spread and no computed key, or an
+  element of a returned array (the factory's `return [send, …]`, whose outer binding is checked under the same name).
+  Any other reference (object property in the `machineServiceBase` facade or the free-form machine params object,
+  argument, alias) means `send` leaves the hook and nothing is pruned. `transition` is only ever called from `send`
+  (checked in codegen), so the sent set is complete.
+- Why the Api variant (api escapes but service does not) is pruned too: the hook only exposes the api object, and the
+  check above covers every api member's sends; an escaping api can only call members, never send arbitrary events.
+  The Service variant exposes the service facade and is never pruned, nor is menu (its `machineServiceBase` facade puts
+  `send` in an object for nested menus), which the analysis rejects on its own.
+- `UnsentCases` removes `case "X": {…}` from every `switch (<transition's param>.type)` inside the `transition` arrow
+  when X is not sent. Safe because codegen ends every case body with `return;` (no fall-through). An emptied inner
+  switch stays as `switch (event.type) {}`; harmless.
+- What literal props prune today (found with a throwaway transform loop over every boolean prop): combobox
+  `disabled: true` (INPUT.BLUR), `disableLayer: true` (LAYER.*), `openOnClick: false` (INPUT.CLICK), `readOnly: true`
+  (INPUT.CLICK/END/ENTER/ESCAPE/HOME, TRIGGER.CLICK); select `disabled: true` (14 TRIGGER.*/CONTENT.* events);
+  toggle-group `disabled: true` (ROOT.BLUR/FOCUS/MOUSE_DOWN), `rovingFocus: false` (TOGGLE.FOCUS_*); tooltip
+  `disabled: true` (POINTER_MOVE/LEAVE), `interactive: false` (SAFE_AREA.EXIT). Menu never prunes (facade).
+  Accordion, checkbox, collapsible, dialog, popover, switch and tabs never fold a sender away.
+- Tests: Rust tests/specialise.rs: toggle-group `rovingFocus: false` (snapshot reviewed: only the four TOGGLE.FOCUS_*
+  cases and three actions gone), tooltip `interactive: false` / `disabled: true` (drops only the unsent cases, keeps
+  OPEN/CLOSE), an escaping service (`track(service)`) keeps every case, menu `typeahead: false` folds but keeps every
+  case. Browser: fixtures/toggle-group-specialised.tsx (`static-focus`: rovingFocus false + multiple; `disabled`), two
+  differential tests in toggle-group.test.tsx, and the fixture is listed in react-compiler.test.ts (compiles with no
+  bailouts). Checked through the napi binding that the two specs import modules without TOGGLE.FOCUS_NEXT and without
+  ROOT.FOCUS respectively.
+- Counts: Rust 114 tests; compiler JS 545; zag-bench 79 and `pnpm build` builds all 4 variants; root `pnpm test`
+  56/56 tasks.
+- Next item: "Cross-file import folding: export map with barrels and `export *`, resolved through `oxc_resolver`".

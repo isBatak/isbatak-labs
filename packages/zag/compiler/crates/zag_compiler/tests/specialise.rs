@@ -204,3 +204,98 @@ export function Tooltip({{ id }}) {{
     assert_eq!(tooltip(r#"id, closeOnClick: false"#), tooltip("id"));
     assert_ne!(tooltip(r#"id, interactive: true"#), tooltip("id"));
 }
+
+fn machine_hooks(package: &str, props: &str, body: &str) -> Vec<(String, String)> {
+    let output = run(&format!(
+        r#"import * as machine from "@zag-js/{package}";
+import {{ normalizeProps, useMachine }} from "@zag-js/react";
+
+export function Widget({{ id, track }}) {{
+  const service = useMachine(machine.machine, {{ {props} }});
+  const api = machine.connect(service, normalizeProps);
+  {body}
+  return <div {{...api.getRootProps()}} />;
+}}
+"#
+    ));
+    output
+        .hooks
+        .iter()
+        .map(|hook| (hook.id.clone(), hook.code.clone()))
+        .collect()
+}
+
+fn only_hook(package: &str, props: &str, body: &str) -> String {
+    let hooks = machine_hooks(package, props, body);
+    let [(_, code)] = hooks.as_slice() else {
+        panic!("{hooks:?}");
+    };
+    code.clone()
+}
+
+const ROVING_FOCUS_EVENTS: [&str; 4] = [
+    r#"case "TOGGLE.FOCUS_NEXT""#,
+    r#"case "TOGGLE.FOCUS_PREV""#,
+    r#"case "TOGGLE.FOCUS_FIRST""#,
+    r#"case "TOGGLE.FOCUS_LAST""#,
+];
+
+#[test]
+fn drops_events_that_literal_props_leave_unsent() {
+    let plain = only_hook("toggle-group", "id", "");
+    let code = only_hook("toggle-group", "id, rovingFocus: false", "");
+    for case in ROVING_FOCUS_EVENTS {
+        assert!(plain.contains(case), "{case}");
+        assert!(!code.contains(case), "{case}\n{code}");
+    }
+    for action in ["focusNextToggle", "focusPrevToggle", "focusLastToggle"] {
+        assert!(plain.contains(action), "{action}");
+        assert!(!code.contains(action), "{action}\n{code}");
+    }
+    for kept in [
+        r#"case "TOGGLE.CLICK""#,
+        r#"case "ROOT.FOCUS""#,
+        "focusFirstToggle",
+    ] {
+        assert!(code.contains(kept), "{kept}\n{code}");
+    }
+    insta::assert_snapshot!(normalize_paths(&code));
+}
+
+#[test]
+fn drops_only_events_that_no_sender_reaches() {
+    let plain = only_hook("tooltip", "id", "");
+    let code = only_hook("tooltip", "id, interactive: false", "");
+    assert!(plain.contains(r#"case "SAFE_AREA.EXIT""#));
+    assert!(!code.contains(r#"case "SAFE_AREA.EXIT""#), "{code}");
+    let disabled = only_hook("tooltip", "id, disabled: true", "");
+    for case in [r#"case "POINTER_MOVE""#, r#"case "POINTER_LEAVE""#] {
+        assert!(plain.contains(case), "{case}");
+        assert!(!disabled.contains(case), "{case}\n{disabled}");
+    }
+    for case in [r#"case "CLOSE""#, r#"case "OPEN""#] {
+        assert!(disabled.contains(case), "{case}\n{disabled}");
+    }
+}
+
+#[test]
+fn keeps_every_event_when_the_service_escapes() {
+    let hooks = machine_hooks("toggle-group", "id, rovingFocus: false", "track(service);");
+    let [(_, code)] = hooks.as_slice() else {
+        panic!("{hooks:?}");
+    };
+    assert!(code.contains("machineService"), "{code}");
+    for case in ROVING_FOCUS_EVENTS {
+        assert!(code.contains(case), "{case}\n{code}");
+    }
+}
+
+#[test]
+fn keeps_every_event_when_send_leaves_the_hook() {
+    let plain = only_hook("menu", "id", "");
+    let code = only_hook("menu", "id, typeahead: false", "");
+    let cases = |code: &str| code.matches("case \"").count();
+    assert!(code.contains("machineServiceBase"), "{code}");
+    assert_ne!(code, plain);
+    assert_eq!(cases(&code), cases(&plain));
+}

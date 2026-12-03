@@ -1,9 +1,10 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use oxc_allocator::Allocator;
 use oxc_ast::ast::{
-    BinaryExpression, BindingPattern, CallExpression, Expression, IdentifierReference, IfStatement,
-    ObjectProperty, Statement, StaticMemberExpression, VariableDeclarationKind,
+    Argument, BinaryExpression, BindingPattern, CallExpression, Expression, IdentifierReference,
+    IfStatement, ObjectProperty, ObjectPropertyKind, ReturnStatement, Statement,
+    StaticMemberExpression, SwitchStatement, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_codegen::Codegen;
@@ -95,6 +96,12 @@ impl Literal {
 pub struct PropNames<'n> {
     pub props: &'n str,
     pub props_ref: &'n str,
+    pub events: Option<EventNames<'n>>,
+}
+
+pub struct EventNames<'n> {
+    pub send: &'n str,
+    pub transition: &'n str,
 }
 
 pub fn relevant(code: &str, names: &PropNames<'_>, candidates: &Spec) -> Result<Spec, String> {
@@ -122,7 +129,13 @@ fn run(code: &str, names: &PropNames<'_>, spec: &Spec, fold: bool) -> Result<Str
         .collect();
     let mut code = code.to_string();
     for _ in 0..MAX_PASSES {
-        let edits = pass(&code, names, &literals, fold)?;
+        let mut edits = pass(&code, names, &literals, fold)?;
+        if edits.is_empty()
+            && fold
+            && let Some(events) = &names.events
+        {
+            edits = unsent_events(&code, events)?;
+        }
         if edits.is_empty() {
             return format(&code);
         }
@@ -538,5 +551,181 @@ impl<'a> Visit<'a> for Folder<'_> {
             }
             self.visit_statement(statement);
         }
+    }
+}
+
+fn unsent_events(code: &str, names: &EventNames<'_>) -> Result<Vec<Edit>, String> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, code, SourceType::mjs()).parse();
+    if let Some(error) = parsed.diagnostics.first() {
+        return Err(format!("specialised hook does not parse: {error}"));
+    }
+    let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
+    let scoping = semantic.scoping();
+    let mut senders = Senders {
+        scoping,
+        send: names.send,
+        types: BTreeSet::new(),
+        dynamic: false,
+    };
+    senders.visit_program(&parsed.program);
+    if senders.dynamic {
+        return Ok(Vec::new());
+    }
+    let mut cases = UnsentCases {
+        scoping,
+        transition: names.transition,
+        sent: &senders.types,
+        event: None,
+        edits: Vec::new(),
+    };
+    cases.visit_program(&parsed.program);
+    Ok(cases.edits)
+}
+
+struct Senders<'s> {
+    scoping: &'s Scoping,
+    send: &'s str,
+    types: BTreeSet<String>,
+    dynamic: bool,
+}
+
+impl Senders<'_> {
+    fn is_send(&self, expression: &Expression<'_>) -> bool {
+        matches!(
+            expression.without_parentheses(),
+            Expression::Identifier(id)
+                if id.name == self.send
+                    && self.scoping.get_reference(id.reference_id()).symbol_id().is_some()
+        )
+    }
+
+    fn event_types(&mut self, arguments: &[Argument<'_>]) -> Option<()> {
+        let [Argument::ObjectExpression(event)] = arguments else {
+            return None;
+        };
+        let mut found = None;
+        for property in &event.properties {
+            let ObjectPropertyKind::ObjectProperty(property) = property else {
+                return None;
+            };
+            if property.computed {
+                return None;
+            }
+            if property.key.static_name().as_deref() == Some("type") {
+                found = Some(&property.value);
+            }
+        }
+        self.collect(found?)
+    }
+
+    fn collect(&mut self, value: &Expression<'_>) -> Option<()> {
+        match value.without_parentheses() {
+            Expression::StringLiteral(literal) => {
+                self.types.insert(literal.value.to_string());
+                Some(())
+            }
+            Expression::ConditionalExpression(conditional) => {
+                self.collect(&conditional.consequent)?;
+                self.collect(&conditional.alternate)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl<'a> Visit<'a> for Senders<'_> {
+    fn visit_call_expression(&mut self, call: &CallExpression<'a>) {
+        if self.is_send(&call.callee) {
+            if self.event_types(&call.arguments).is_none() {
+                self.dynamic = true;
+            }
+            for argument in &call.arguments {
+                self.visit_argument(argument);
+            }
+            return;
+        }
+        walk::walk_call_expression(self, call);
+    }
+
+    fn visit_return_statement(&mut self, statement: &ReturnStatement<'a>) {
+        if let Some(Expression::ArrayExpression(array)) = &statement.argument {
+            for element in &array.elements {
+                if !element
+                    .as_expression()
+                    .is_some_and(|expression| self.is_send(expression))
+                {
+                    self.visit_array_expression_element(element);
+                }
+            }
+            return;
+        }
+        walk::walk_return_statement(self, statement);
+    }
+
+    fn visit_identifier_reference(&mut self, id: &IdentifierReference<'a>) {
+        if id.name == self.send
+            && self
+                .scoping
+                .get_reference(id.reference_id())
+                .symbol_id()
+                .is_some()
+        {
+            self.dynamic = true;
+        }
+    }
+}
+
+struct UnsentCases<'u> {
+    scoping: &'u Scoping,
+    transition: &'u str,
+    sent: &'u BTreeSet<String>,
+    event: Option<SymbolId>,
+    edits: Vec<Edit>,
+}
+
+impl<'a> Visit<'a> for UnsentCases<'_> {
+    fn visit_variable_declarator(&mut self, declarator: &VariableDeclarator<'a>) {
+        if let (
+            BindingPattern::BindingIdentifier(id),
+            Some(Expression::ArrowFunctionExpression(arrow)),
+        ) = (&declarator.id, &declarator.init)
+            && id.name == self.transition
+            && let [param] = arrow.params.items.as_slice()
+            && let BindingPattern::BindingIdentifier(event) = &param.pattern
+        {
+            let outer = self.event.replace(event.symbol_id());
+            walk::walk_variable_declarator(self, declarator);
+            self.event = outer;
+            return;
+        }
+        walk::walk_variable_declarator(self, declarator);
+    }
+
+    fn visit_switch_statement(&mut self, statement: &SwitchStatement<'a>) {
+        let on_event_type = matches!(
+            &statement.discriminant,
+            Expression::StaticMemberExpression(member)
+                if member.property.name == "type"
+                    && matches!(
+                        &member.object,
+                        Expression::Identifier(id)
+                            if self.event.is_some()
+                                && self.scoping.get_reference(id.reference_id()).symbol_id() == self.event
+                    )
+        );
+        if on_event_type {
+            for case in &statement.cases {
+                if let Some(Expression::StringLiteral(event)) = &case.test
+                    && !self.sent.contains(event.value.as_str())
+                {
+                    self.edits.push(Edit {
+                        span: case.span,
+                        text: String::new(),
+                    });
+                }
+            }
+        }
+        walk::walk_switch_statement(self, statement);
     }
 }
