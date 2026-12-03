@@ -2257,3 +2257,41 @@
   react-compiler.test.ts now also picks fixtures importing `./barrels/` and lists tabs-barrel.tsx.
 - Counts: Rust 122 tests; compiler JS 550; zag-bench builds all 4 variants.
 - Next item: "Check the name of React Compiler's module-type declaration option (`moduleTypeProvider`?)".
+
+## Iteration 62: React Compiler's module-type option name (done; research only, no code)
+
+- Source checked: facebook/react main at d27a4db0 (2026-12-02), sparse clone of compiler/crates and
+  babel-plugin-react-compiler/src/HIR.
+- The option is `moduleTypeProvider`, an `environment` config field.
+  - Babel plugin (Environment.ts): `moduleTypeProvider: (moduleName: string) => TypeConfig | null`, default
+    `defaultModuleTypeProvider`. Called once per imported module name, result validated with zod `TypeSchema`, cached
+    per module name.
+  - Rust port (react_compiler_hir/src/environment_config.rs): `module_type_provider:
+    Option<IndexMap<String, TypeConfig>>`, serde camelCase, so the JSON key is `moduleTypeProvider`. A callback
+    cannot cross the JS/Rust boundary, so the port takes "pre-resolved provider results": a map from module name to
+    `TypeConfig`. `Environment::resolve_module_type` looks the module up in that map, then falls back to the
+    hard-coded `default_module_type_provider(module_name)` (react-hook-form, @tanstack/react-table/-virtual, ...).
+  - `TypeConfig` (type_config.rs, ported from TypeSchema.ts) is internally tagged by `kind`: `"object"`
+    (`properties`), `"function"`, `"hook"` (`positionalParams`, `restParam`, `returnType`, `returnValueKind`,
+    `noAlias`, `aliasing`, `knownIncompatible`), `"type"` (`name`). Fields are camelCase.
+  - oxc-transform-react 0.156 (what `@vitejs/plugin-react` `compiler: true` uses here) does NOT expose it:
+    `ReactCompilerEnvironmentOptions` says "Callback-valued providers ... are intentionally not exposed". So our
+    generated hooks cannot be declared to RC through it today, and we do not need to; the manifest is our own input.
+- Naming the manifest item must use (aligned with the Rust port, since our core is Rust and napi cannot take a
+  callback either):
+  - Option `moduleManifestProvider` (core `module_manifest_provider: Option<IndexMap<String, ModuleManifest>>`, napi
+    and Vite option of the same camelCase name): pre-resolved map keyed by the module specifier as written in imports
+    (`"@ark-ui/react"`, `"@ark-ui/react/tabs"`, `"@isbatak/ark-tabs"`). Lookup order mirrors RC: user map first, then
+    the shipped `default_module_manifest_provider(module_name, version)` for known `@ark-ui/react` versions and
+    `@isbatak/ark-*`. No entry → Phase 1 only (Decisions).
+  - Manifest entries are `kind`-tagged with camelCase fields, like `TypeConfig`: `{ kind: "object", properties }`
+    for namespaces (`Tabs` → `{ Root, List, Trigger, Content, Context }`), `{ kind: "root", machine, contextHook }`,
+    `{ kind: "part", contextHook, propGetter, getterArgs, passThrough }`, `{ kind: "hook", machine }` for context hooks
+    such as `useTabsContext`, and `{ kind: "contextConsumer" }` for `Tabs.Context` render props (escape rule).
+    Field names: `contextHook`, `propGetter` (e.g. `getTriggerProps`), `getterArgs` (`["value", "disabled"]`),
+    `passThrough`. A reason string for parts that must stay on Phase 1 is `knownIncompatible`, as in RC.
+  - Serde: `#[serde(tag = "kind", rename_all = "camelCase")]` on the Rust enum, so the JSON a library ships and the
+    Rust structs match RC's style.
+- Checks: no code changed; ran cargo fmt/clippy/test, oxfmt on the plan files and root `pnpm test`.
+- Next item: "Zag library manifest format and loader". Build it on cross_file.rs `ExportMap` (iteration 61):
+  resolve `Tabs.Trigger` to its Ark part module, then look the part up in the manifest.
