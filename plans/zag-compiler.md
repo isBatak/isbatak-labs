@@ -763,7 +763,7 @@ shared module's key.
       and Parts with logic beyond the plain shape (`usePresenceContext` in PopoverTrigger and the positioners, `hidden`
       in CheckboxIndicator, `indeterminate` splitting). Split: non-literal arguments are done; Parts with extra logic
       below. See the progress notes (iteration 73)
-- [ ] Inline the paired Parts with logic beyond the plain shape: `usePresenceContext` in PopoverTrigger and the
+- [x] Inline the paired Parts with logic beyond the plain shape: `usePresenceContext` in PopoverTrigger and the
       positioners (the presence api lives in the Root, so the Root has to hand it to the user module along with the
       machine api), `hidden` in CheckboxIndicator and its `indeterminate` prop
 - [ ] Paired Root as the specialised inline state hook: no `api` object handed through `zag$render`, Root's literal

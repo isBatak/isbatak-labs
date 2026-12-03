@@ -1,0 +1,12 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: unmounted.code
+---
+export function unmountedProps(props, presence, keys) {
+	const result = { ...props };
+	for (let i = 0; i < keys.length; i++) {
+		const key = keys[i];
+		result[key] = presence.unmounted ? void 0 : props[key];
+	}
+	return result;
+}

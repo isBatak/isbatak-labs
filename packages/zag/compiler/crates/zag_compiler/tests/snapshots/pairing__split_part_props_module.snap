@@ -4,7 +4,7 @@ expression: normalize_paths(&split.code)
 ---
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
-export function splitPartProps(api, getter, state, keys, props) {
+export function splitPartProps(api, getter, state, keys, props, presence, unmounted) {
 	const target = {};
 	const rest = { ...props };
 	for (let i = 0; i < keys.length; i++) {
@@ -13,6 +13,15 @@ export function splitPartProps(api, getter, state, keys, props) {
 		if (value !== void 0) target[key] = value;
 		delete rest[key];
 	}
-	const merged = mergeProps(api[getter](target), rest);
+	let raw = api[getter](target);
+	if (unmounted !== void 0) {
+		const blanked = { ...raw };
+		for (let i = 0; i < unmounted.length; i++) {
+			const key = unmounted[i];
+			blanked[key] = presence.unmounted ? void 0 : raw[key];
+		}
+		raw = blanked;
+	}
+	const merged = mergeProps(raw, rest);
 	return state === void 0 ? merged : { ...merged, state: api[state](target) };
 }

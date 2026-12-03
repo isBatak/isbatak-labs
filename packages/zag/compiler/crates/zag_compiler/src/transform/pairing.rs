@@ -16,6 +16,7 @@ use oxc_parser::Parser;
 use oxc_semantic::{AstNodes, Scoping, SemanticBuilder};
 use oxc_span::{GetSpan, SourceType, Span};
 use oxc_syntax::node::NodeId;
+use oxc_syntax::operator::UnaryOperator;
 use oxc_syntax::symbol::SymbolId;
 
 use super::shared::{HOOK_MODULE_PREFIX, SharedHooks, fnv1a, resolve_import};
@@ -163,7 +164,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
 
         let mut roots: Vec<(NodeId, Vec<NodeId>)> = parts.into_iter().collect();
         roots.sort_by_key(|(root, _)| tagged[root].element.span.start);
-        let mut copies: HashMap<String, Option<String>> = HashMap::new();
+        let mut copies: HashMap<String, Option<Copied>> = HashMap::new();
         let mut shapes: HashMap<String, Option<InlineShape>> = HashMap::new();
         for (root, mut members) in roots {
             let tag = &tagged[&root];
@@ -211,11 +212,11 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 }
                 continue;
             }
-            let Some(root_local) =
-                self.copy(output, &mut copies, tag, CopyKind::Root, context_hook)
+            let Some(root_copy) = self.copy(output, &mut copies, tag, CopyKind::Root, context_hook)
             else {
                 continue;
             };
+            let single = single_child(tag.element);
             members.sort_by_key(|part| tagged[part].element.span.start);
             let mut part_edits = Vec::new();
             for part in members {
@@ -227,20 +228,48 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 let inline = self
                     .inline_part(&mut shapes, part_tag, context_hook)
                     .filter(|_| !nested)
+                    .filter(|shape| match &shape.presence {
+                        None => true,
+                        Some(presence) => {
+                            root_copy.presence.as_ref() == Some(presence)
+                                && self.directly_under(part, root, &tagged)
+                        }
+                    })
                     .and_then(|shape| self.inline_attributes(part_tag.element, &shape));
-                if let Some(inline) = inline {
+                if let Some(mut inline) = inline {
+                    inline.braces = matches!(
+                        self.nodes.parent_kind(part),
+                        AstKind::JSXElement(_) | AstKind::JSXFragment(_)
+                    ) && single != Some(part_tag.element.span);
                     part_edits.push((part_tag.element, PartEdit::Inline(Box::new(inline))));
-                } else if let Some(local) =
+                } else if let Some(copied) =
                     self.copy(output, &mut copies, part_tag, CopyKind::Part, context_hook)
                 {
-                    part_edits.push((part_tag.element, PartEdit::Copy(local)));
+                    part_edits.push((part_tag.element, PartEdit::Copy(copied.local)));
                 }
             }
             if part_edits.is_empty() {
                 continue;
             }
             let param = output.fresh(&api_name(context_hook));
-            edits.extend(self.root_edits(tag.element, closing.span, &root_local, &param));
+            let presence = part_edits
+                .iter()
+                .any(|(_, part_edit)| {
+                    matches!(part_edit, PartEdit::Inline(inline) if inline.shape.presence.is_some())
+                })
+                .then(|| output.fresh(&presence_name(&param)));
+            let params = match &presence {
+                Some(presence) => format!("{param}, {presence}"),
+                None => param.clone(),
+            };
+            edits.extend(self.root_edits(
+                tag.element,
+                closing.span,
+                &root_copy.local,
+                &params,
+                single,
+            ));
+            let presence = presence.unwrap_or_default();
             for (element, part_edit) in part_edits {
                 match part_edit {
                     PartEdit::Copy(local) => {
@@ -256,7 +285,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
                         }
                     }
                     PartEdit::Inline(inline) => {
-                        edits.extend(inline.edits(element, output, &param));
+                        edits.extend(inline.edits(element, output, &param, &presence));
                     }
                 }
             }
@@ -287,6 +316,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
         let mut dynamic = false;
         let mut key = None;
         let mut reference = None;
+        let mut omitted = Vec::new();
         for attribute in &element.opening_element.attributes {
             let JSXAttributeItem::Attribute(attribute) = attribute else {
                 return None;
@@ -308,6 +338,35 @@ impl<'s, 'a> Pairing<'s, 'a> {
                     continue;
                 }
                 _ => {}
+            }
+            if shape.omit.contains(&name) {
+                let value = match &attribute.value {
+                    None => "true".to_string(),
+                    Some(JSXAttributeValue::StringLiteral(literal))
+                        if !literal.value.contains('&') =>
+                    {
+                        js_string(&literal.value)
+                    }
+                    Some(JSXAttributeValue::ExpressionContainer(container)) => {
+                        let expression = container.expression.as_expression()?;
+                        if !is_literal(expression)
+                            && !matches!(
+                                expression.without_parentheses(),
+                                Expression::Identifier(_)
+                            )
+                        {
+                            return None;
+                        }
+                        self.text(expression.without_parentheses().span())
+                            .to_string()
+                    }
+                    _ => return None,
+                };
+                if omitted.iter().any(|(omit, _)| *omit == name) {
+                    return None;
+                }
+                omitted.push((name, value));
+                continue;
             }
             let is_arg = shape.args.as_ref().is_some_and(|keys| keys.contains(&name));
             let value = match &attribute.value {
@@ -351,9 +410,23 @@ impl<'s, 'a> Pairing<'s, 'a> {
         Some(InlinePart {
             shape: shape.clone(),
             props,
+            omitted,
             key,
             reference,
+            braces: false,
         })
+    }
+
+    fn directly_under(
+        &self,
+        part: NodeId,
+        root: NodeId,
+        tagged: &HashMap<NodeId, Tagged<'a>>,
+    ) -> bool {
+        self.nodes
+            .ancestor_ids(part)
+            .take_while(|&ancestor| ancestor != root)
+            .all(|ancestor| !tagged.contains_key(&ancestor))
     }
 
     fn imports(&self) -> HashMap<SymbolId, (String, Imported)> {
@@ -539,20 +612,28 @@ impl<'s, 'a> Pairing<'s, 'a> {
     fn copy(
         &self,
         output: &mut SharedHooks<'_>,
-        copies: &mut HashMap<String, Option<String>>,
+        copies: &mut HashMap<String, Option<Copied>>,
         tag: &Tagged<'_>,
         kind: CopyKind,
         context_hook: &str,
-    ) -> Option<String> {
+    ) -> Option<Copied> {
         let resolved = &tag.resolved;
         let (path, local) = resolved.file.as_ref()?;
         let kit = copies
             .entry(format!("{}\0{local}", path.display()))
-            .or_insert_with(|| ark_kit_part(path, local).then(String::new))
+            .or_insert_with(|| {
+                ark_kit_part(path, local).then(|| Copied {
+                    local: String::new(),
+                    presence: None,
+                })
+            })
             .is_some();
         if kit {
             let name = self.text(tag.element.opening_element.name.span());
-            return Some(format!("{name}.{PAIRED}"));
+            return Some(Copied {
+                local: format!("{name}.{PAIRED}"),
+                presence: None,
+            });
         }
         let package = package_name(&resolved.entry.module);
         let id = format!(
@@ -565,13 +646,16 @@ impl<'s, 'a> Pairing<'s, 'a> {
         copies
             .entry(id.clone())
             .or_insert_with(|| {
-                let (code, map) = patch(self.loader, path, local, kind, context_hook).ok()?;
-                Some(output.add_module(HookModule {
-                    id,
-                    name: local.clone(),
-                    code,
-                    map,
-                }))
+                let patched = patch(self.loader, path, local, kind, context_hook).ok()?;
+                Some(Copied {
+                    local: output.add_module(HookModule {
+                        id,
+                        name: local.clone(),
+                        code: patched.code,
+                        map: patched.map,
+                    }),
+                    presence: patched.presence,
+                })
             })
             .clone()
     }
@@ -582,33 +666,13 @@ impl<'s, 'a> Pairing<'s, 'a> {
         closing: Span,
         local: &str,
         param: &str,
+        single: Option<Span>,
     ) -> Vec<Edit> {
         let opening = &element.opening_element;
         let mut edits = vec![Edit {
             span: opening.name.span(),
             text: local.to_string(),
         }];
-        let children: Vec<&JSXChild<'_>> = element
-            .children
-            .iter()
-            .filter(|child| match child {
-                JSXChild::Text(text) => {
-                    !(text.value.contains('\n') && text.value.trim().is_empty())
-                }
-                JSXChild::ExpressionContainer(container) => {
-                    !matches!(container.expression, JSXExpression::EmptyExpression(_))
-                }
-                _ => true,
-            })
-            .collect();
-        let single = match children.as_slice() {
-            [JSXChild::Element(child)] => Some(child.span),
-            [JSXChild::Fragment(child)] => Some(child.span),
-            [JSXChild::ExpressionContainer(container)] => {
-                container.expression.as_expression().map(GetSpan::span)
-            }
-            _ => None,
-        };
         let open = Span::new(opening.span.end - 1, opening.span.end);
         match single {
             Some(child) => {
@@ -638,6 +702,68 @@ impl<'s, 'a> Pairing<'s, 'a> {
     fn text(&self, span: Span) -> &'a str {
         span.source_text(self.source)
     }
+}
+
+#[derive(Clone)]
+struct Copied {
+    local: String,
+    presence: Option<String>,
+}
+
+struct Patched {
+    code: String,
+    map: String,
+    presence: Option<String>,
+}
+
+fn single_child(element: &JSXElement<'_>) -> Option<Span> {
+    let children: Vec<&JSXChild<'_>> = element
+        .children
+        .iter()
+        .filter(|child| match child {
+            JSXChild::Text(text) => !(text.value.contains('\n') && text.value.trim().is_empty()),
+            JSXChild::ExpressionContainer(container) => {
+                !matches!(container.expression, JSXExpression::EmptyExpression(_))
+            }
+            _ => true,
+        })
+        .collect();
+    match children.as_slice() {
+        [JSXChild::Element(child)] => Some(child.span),
+        [JSXChild::Fragment(child)] => Some(child.span),
+        [JSXChild::ExpressionContainer(container)] => {
+            container.expression.as_expression().map(GetSpan::span)
+        }
+        _ => None,
+    }
+}
+
+fn presence_name(api: &str) -> String {
+    match api.strip_suffix("Api") {
+        Some(name) if !name.is_empty() => format!("{name}Presence"),
+        _ => "presence".to_string(),
+    }
+}
+
+fn named_imports<'p>(program: &'p Program<'p>) -> HashMap<&'p str, (&'p str, &'p str)> {
+    let mut imports = HashMap::new();
+    for statement in &program.body {
+        let Statement::ImportDeclaration(declaration) = statement else {
+            continue;
+        };
+        for specifier in declaration.specifiers.iter().flatten() {
+            if let ImportDeclarationSpecifier::ImportSpecifier(named) = specifier {
+                imports.insert(
+                    named.local.name.as_str(),
+                    (
+                        declaration.source.value.as_str(),
+                        named.imported.name().as_str(),
+                    ),
+                );
+            }
+        }
+    }
+    imports
 }
 
 fn api_name(context_hook: &str) -> String {
@@ -682,7 +808,7 @@ fn patch(
     local: &str,
     kind: CopyKind,
     context_hook: &str,
-) -> Result<(String, String), String> {
+) -> Result<Patched, String> {
     let source = fs::read_to_string(path).map_err(|error| error.to_string())?;
     if source.contains("zag$") {
         return Err(format!("{} already uses zag$ names", path.display()));
@@ -746,8 +872,17 @@ fn patch(
         span: param.pattern.span(),
         text: format!("{{ {prop}, ...{} }}", props.name),
     });
+    let mut presence = None;
     match kind {
-        CopyKind::Root => edits.extend(root_children(arrow, context_hook)?),
+        CopyKind::Root => {
+            let (children, provider) = root_children(arrow, context_hook, &named_imports(program))?;
+            edits.extend(children);
+            if let Some(source) = provider {
+                presence = Some(
+                    resolve_import(loader, source, dir).map_err(|diagnostic| diagnostic.message)?,
+                );
+            }
+        }
         CopyKind::Part => {
             let semantic = SemanticBuilder::new()
                 .with_build_nodes(true)
@@ -780,7 +915,12 @@ fn patch(
         }
     }
     edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
-    Ok(sourcemap::apply(&source, path, &edits))
+    let (code, map) = sourcemap::apply(&source, path, &edits);
+    Ok(Patched {
+        code,
+        map,
+        presence,
+    })
 }
 
 fn ark_kit_part(path: &Path, local: &str) -> bool {
@@ -882,10 +1022,13 @@ fn component<'p>(program: &'p Program<'p>, local: &str) -> Option<&'p ArrowFunct
     })
 }
 
-fn root_children(
+type RootChildren<'p> = ([Edit; 2], Option<&'p str>);
+
+fn root_children<'p>(
     arrow: &ArrowFunctionExpression<'_>,
     context_hook: &str,
-) -> Result<[Edit; 2], String> {
+    imports: &HashMap<&str, (&'p str, &str)>,
+) -> Result<RootChildren<'p>, String> {
     let provider = provider_name(context_hook)
         .ok_or_else(|| format!("{context_hook} is not named use<Name>Context"))?;
     let returned = arrow
@@ -901,14 +1044,12 @@ fn root_children(
         })
         .ok_or("the root returns nothing")?;
     let (ret, returned) = returned;
-    let (callee, mut props) = jsx_call(returned).ok_or("the root does not return jsx()")?;
+    let (callee, props) = jsx_call(returned).ok_or("the root does not return jsx()")?;
     if !matches!(callee, Expression::Identifier(id) if id.name == provider.as_str()) {
         return Err(format!("the root does not render {provider} first"));
     }
-    let api = props
-        .properties
-        .iter()
-        .find_map(|property| match property {
+    let value = |props: &ObjectExpression<'_>| {
+        props.properties.iter().find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
                 if property.key.static_name().as_deref() == Some("value") =>
             {
@@ -919,8 +1060,18 @@ fn root_children(
             }
             _ => None,
         })
-        .ok_or_else(|| format!("{provider} has no identifier value"))?;
+    };
+    let api = value(props).ok_or_else(|| format!("{provider} has no identifier value"))?;
+    let mut presence: Option<(String, &'p str)> = None;
+    let mut level = (callee, props);
     loop {
+        let (callee, props) = level;
+        if let Expression::Identifier(callee) = callee
+            && let Some((source, "PresenceProvider")) = imports.get(callee.name.as_str()).copied()
+            && let Some(value) = value(props)
+        {
+            presence = Some((value, source));
+        }
         let children = props.properties.iter().find_map(|property| match property {
             ObjectPropertyKind::ObjectProperty(property)
                 if property.key.static_name().as_deref() == Some("children") =>
@@ -929,33 +1080,36 @@ fn root_children(
             }
             _ => None,
         });
-        match children {
+        let edit = match children {
             Some(property) => match jsx_call(&property.value) {
-                Some((_, inner)) => props = inner,
-                None => {
-                    return Ok([
-                        children_binding(ret, &api),
-                        Edit {
-                            span: property.span,
-                            text: format!("children: {CHILDREN}"),
-                        },
-                    ]);
+                Some(inner) => {
+                    level = inner;
+                    continue;
                 }
+                None => Edit {
+                    span: property.span,
+                    text: format!("children: {CHILDREN}"),
+                },
             },
             None => {
                 let last = props
                     .properties
                     .last()
                     .ok_or("the innermost element has no props")?;
-                return Ok([
-                    children_binding(ret, &api),
-                    Edit {
-                        span: Span::empty(last.span().end),
-                        text: format!(", children: {CHILDREN}"),
-                    },
-                ]);
+                Edit {
+                    span: Span::empty(last.span().end),
+                    text: format!(", children: {CHILDREN}"),
+                }
             }
-        }
+        };
+        let args = match &presence {
+            Some((presence, _)) => format!("{api}, {presence}"),
+            None => api,
+        };
+        return Ok((
+            [children_binding(ret, &args), edit],
+            presence.map(|(_, source)| source),
+        ));
     }
 }
 
@@ -992,6 +1146,148 @@ enum PartEdit {
 }
 
 #[derive(Clone)]
+enum Piece {
+    Text(String),
+    Api,
+    Presence,
+    Prop(String),
+}
+
+#[derive(Clone, Default)]
+struct Template(Vec<Piece>);
+
+impl Template {
+    fn text(text: &str) -> Self {
+        Self(vec![Piece::Text(text.to_string())])
+    }
+
+    fn push(mut self, text: &str) -> Self {
+        self.0.push(Piece::Text(text.to_string()));
+        self
+    }
+
+    fn join(mut self, other: Template) -> Self {
+        self.0.extend(other.0);
+        self
+    }
+
+    fn uses_presence(&self) -> bool {
+        self.0.iter().any(|piece| matches!(piece, Piece::Presence))
+    }
+
+    fn render(&self, api: &str, presence: &str, omitted: &[(String, String)]) -> String {
+        self.0
+            .iter()
+            .map(|piece| match piece {
+                Piece::Text(text) => text.clone(),
+                Piece::Api => api.to_string(),
+                Piece::Presence => presence.to_string(),
+                Piece::Prop(name) => match omitted.iter().find(|(omit, _)| omit == name) {
+                    Some((_, value))
+                        if is_identifier(value)
+                            || matches!(value.as_str(), "true" | "false" | "null") =>
+                    {
+                        value.clone()
+                    }
+                    Some((_, value)) => format!("({value})"),
+                    None => "(void 0)".to_string(),
+                },
+            })
+            .collect()
+    }
+}
+
+struct Scope<'s> {
+    source: &'s str,
+    api: &'s str,
+    presence: Option<&'s str>,
+    presence_hook: Option<&'s str>,
+    omit: &'s [String],
+    consts: &'s HashMap<String, Template>,
+}
+
+impl Scope<'_> {
+    fn is_presence(&self, expression: &Expression<'_>) -> bool {
+        match expression.without_parentheses() {
+            Expression::Identifier(id) => Some(id.name.as_str()) == self.presence,
+            Expression::CallExpression(call) => {
+                !call.optional
+                    && call.arguments.is_empty()
+                    && identifier_name(&call.callee).is_some()
+                    && identifier_name(&call.callee) == self.presence_hook
+            }
+            _ => false,
+        }
+    }
+
+    fn template(&self, expression: &Expression<'_>) -> Option<Template> {
+        if self.is_presence(expression) {
+            return Some(Template(vec![Piece::Presence]));
+        }
+        match expression.without_parentheses() {
+            Expression::Identifier(id) => {
+                let name = id.name.as_str();
+                if name == self.api {
+                    Some(Template(vec![Piece::Api]))
+                } else if self.omit.iter().any(|omit| omit == name) {
+                    Some(Template(vec![Piece::Prop(name.to_string())]))
+                } else if let Some(template) = self.consts.get(name) {
+                    Some(template.clone())
+                } else if name == "undefined" {
+                    Some(Template::text("(void 0)"))
+                } else {
+                    None
+                }
+            }
+            Expression::BooleanLiteral(_)
+            | Expression::NumericLiteral(_)
+            | Expression::StringLiteral(_)
+            | Expression::NullLiteral(_) => {
+                Some(Template::text(expression.span().source_text(self.source)))
+            }
+            Expression::StaticMemberExpression(member) if !member.optional => Some(
+                self.template(&member.object)?
+                    .push(&format!(".{}", member.property.name)),
+            ),
+            Expression::ComputedMemberExpression(member) if !member.optional => {
+                let Expression::StringLiteral(key) = &member.expression else {
+                    return None;
+                };
+                Some(
+                    self.template(&member.object)?
+                        .push(&format!("[{}]", js_string(&key.value))),
+                )
+            }
+            Expression::UnaryExpression(unary) => {
+                let operator = match unary.operator {
+                    UnaryOperator::LogicalNot => "!",
+                    UnaryOperator::Void => "void ",
+                    _ => return None,
+                };
+                Some(Template::text(operator).join(self.template(&unary.argument)?))
+            }
+            Expression::ConditionalExpression(conditional) => Some(
+                Template::text("(")
+                    .join(self.template(&conditional.test)?)
+                    .push(" ? ")
+                    .join(self.template(&conditional.consequent)?)
+                    .push(" : ")
+                    .join(self.template(&conditional.alternate)?)
+                    .push(")"),
+            ),
+            Expression::LogicalExpression(logical) => Some(
+                Template::text("(")
+                    .join(self.template(&logical.left)?)
+                    .push(&format!(" {} ", logical.operator.as_str()))
+                    .join(self.template(&logical.right)?)
+                    .push(")"),
+            ),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone)]
 struct InlineShape {
     ark: (String, String),
     merge: (String, String),
@@ -999,13 +1295,20 @@ struct InlineShape {
     getter: String,
     state: Option<String>,
     args: Option<Vec<String>>,
+    omit: Vec<String>,
+    presence: Option<String>,
+    unmounted: Vec<String>,
+    gate: Option<Template>,
+    extras: Vec<(String, Template)>,
 }
 
 struct InlinePart {
     shape: InlineShape,
     props: InlineProps,
+    omitted: Vec<(String, String)>,
     key: Option<String>,
     reference: Option<String>,
+    braces: bool,
 }
 
 enum InlineProps {
@@ -1022,10 +1325,31 @@ impl InlinePart {
         element: &JSXElement<'_>,
         output: &mut SharedHooks<'_>,
         api: &str,
+        presence: &str,
     ) -> Vec<Edit> {
         let ark = output.import(&self.shape.ark.0, &self.shape.ark.1);
         let tag = format!("{ark}.{}", self.shape.tag);
-        let mut text = format!("<{tag}");
+        let unmounted = (!self.shape.unmounted.is_empty()).then(|| {
+            let keys: Vec<String> = self
+                .shape
+                .unmounted
+                .iter()
+                .map(|key| js_string(key))
+                .collect();
+            format!("[{}]", keys.join(", "))
+        });
+        let (open, close) = match (&self.shape.gate, self.braces) {
+            (Some(gate), true) => (
+                format!("{{{} ? null : ", gate.render(api, presence, &self.omitted)),
+                "}",
+            ),
+            (Some(gate), false) => (
+                format!("({} ? null : ", gate.render(api, presence, &self.omitted)),
+                ")",
+            ),
+            (None, _) => (String::new(), ""),
+        };
+        let mut text = format!("{open}<{tag}");
         if let Some(key) = &self.key {
             text.push_str(&format!(" {key}"));
         }
@@ -1033,10 +1357,12 @@ impl InlinePart {
             InlineProps::Merged { args, locals } => {
                 let merge = output.import(&self.shape.merge.0, &self.shape.merge.1);
                 let args = args.as_deref().unwrap_or("");
-                text.push_str(&format!(
-                    " {{...{merge}({api}.{}({args}), {locals})}}",
-                    self.shape.getter
-                ));
+                let mut getter = format!("{api}.{}({args})", self.shape.getter);
+                if let Some(keys) = &unmounted {
+                    let helper = output.module(unmounted_module());
+                    getter = format!("{helper}({getter}, {presence}, {keys})");
+                }
+                text.push_str(&format!(" {{...{merge}({getter}, {locals})}}"));
                 self.shape
                     .state
                     .as_ref()
@@ -1056,14 +1382,24 @@ impl InlinePart {
                     .state
                     .as_deref()
                     .map_or_else(|| "undefined".to_string(), js_string);
+                let presence = match &unmounted {
+                    Some(unmounted) => format!(", {presence}, {unmounted}"),
+                    None => String::new(),
+                };
                 text.push_str(&format!(
-                    " {{...{helper}({api}, {}, {state}, [{}], {props})}}",
+                    " {{...{helper}({api}, {}, {state}, [{}], {props}{presence})}}",
                     js_string(&self.shape.getter),
                     keys.join(", ")
                 ));
                 None
             }
         };
+        for (name, template) in &self.shape.extras {
+            text.push_str(&format!(
+                " {name}={{{}}}",
+                template.render(api, presence, &self.omitted)
+            ));
+        }
         if let Some(reference) = &self.reference {
             text.push_str(&format!(" {reference}"));
         }
@@ -1080,11 +1416,11 @@ impl InlinePart {
                 });
                 edits.push(Edit {
                     span: closing.span,
-                    text: format!("</{tag}>"),
+                    text: format!("</{tag}>{close}"),
                 });
             }
             None => {
-                text.push_str(" />");
+                text.push_str(&format!(" />{close}"));
                 edits.push(Edit {
                     span: element.opening_element.span,
                     text,
@@ -1096,6 +1432,7 @@ impl InlinePart {
 }
 
 const SPLIT_PART: &str = "splitPartProps";
+const UNMOUNTED: &str = "unmountedProps";
 
 fn split_part_module(merge: &str) -> HookModule {
     let id = format!(
@@ -1103,14 +1440,29 @@ fn split_part_module(merge: &str) -> HookModule {
         fnv1a(&format!("{SPLIT_PART}\0{merge}"))
     );
     let code = format!(
-        "import {{ mergeProps }} from {};\n\nexport function {SPLIT_PART}(api, getter, state, keys, props) {{\n\tconst target = {{}};\n\tconst rest = {{ ...props }};\n\tfor (let i = 0; i < keys.length; i++) {{\n\t\tconst key = keys[i];\n\t\tconst value = rest[key];\n\t\tif (value !== void 0) target[key] = value;\n\t\tdelete rest[key];\n\t}}\n\tconst merged = mergeProps(api[getter](target), rest);\n\treturn state === void 0 ? merged : {{ ...merged, state: api[state](target) }};\n}}\n",
+        "import {{ mergeProps }} from {};\n\nexport function {SPLIT_PART}(api, getter, state, keys, props, presence, unmounted) {{\n\tconst target = {{}};\n\tconst rest = {{ ...props }};\n\tfor (let i = 0; i < keys.length; i++) {{\n\t\tconst key = keys[i];\n\t\tconst value = rest[key];\n\t\tif (value !== void 0) target[key] = value;\n\t\tdelete rest[key];\n\t}}\n\tlet raw = api[getter](target);\n\tif (unmounted !== void 0) {{\n\t\tconst blanked = {{ ...raw }};\n\t\tfor (let i = 0; i < unmounted.length; i++) {{\n\t\t\tconst key = unmounted[i];\n\t\t\tblanked[key] = presence.unmounted ? void 0 : raw[key];\n\t\t}}\n\t\traw = blanked;\n\t}}\n\tconst merged = mergeProps(raw, rest);\n\treturn state === void 0 ? merged : {{ ...merged, state: api[state](target) }};\n}}\n",
         js_string(merge)
     );
+    virtual_module(id, SPLIT_PART, &code)
+}
+
+fn unmounted_module() -> HookModule {
+    let id = format!(
+        "{HOOK_MODULE_PREFIX}{UNMOUNTED}.js?spec={:016x}",
+        fnv1a(UNMOUNTED)
+    );
+    let code = format!(
+        "export function {UNMOUNTED}(props, presence, keys) {{\n\tconst result = {{ ...props }};\n\tfor (let i = 0; i < keys.length; i++) {{\n\t\tconst key = keys[i];\n\t\tresult[key] = presence.unmounted ? void 0 : props[key];\n\t}}\n\treturn result;\n}}\n"
+    );
+    virtual_module(id, UNMOUNTED, &code)
+}
+
+fn virtual_module(id: String, name: &str, code: &str) -> HookModule {
     let path = id.split('?').next().unwrap_or(&id).to_string();
-    let (code, map) = sourcemap::apply(&code, Path::new(&path), &[]);
+    let (code, map) = sourcemap::apply(code, Path::new(&path), &[]);
     HookModule {
         id,
-        name: SPLIT_PART.to_string(),
+        name: name.to_string(),
         code,
         map,
     }
@@ -1187,6 +1539,98 @@ fn api_call<'p>(call: &'p CallExpression<'p>, api: &str, args: Option<&str>) -> 
     matches.then_some(member.property.name.as_str())
 }
 
+fn returns_null(statement: &Statement<'_>) -> bool {
+    match statement {
+        Statement::ReturnStatement(ret) => matches!(
+            ret.argument.as_ref().map(Expression::without_parentheses),
+            Some(Expression::NullLiteral(_))
+        ),
+        Statement::BlockStatement(block) => {
+            matches!(block.body.as_slice(), [only] if returns_null(only))
+        }
+        _ => false,
+    }
+}
+
+fn destructure_props(statement: &Statement<'_>, props: &str) -> Option<(Vec<String>, String)> {
+    let (pattern, init) = single_const(statement)?;
+    if identifier_name(init)? != props {
+        return None;
+    }
+    let BindingPattern::ObjectPattern(pattern) = pattern else {
+        return None;
+    };
+    let rest = binding_name(&pattern.rest.as_ref()?.argument)?.to_string();
+    let keys = pattern
+        .properties
+        .iter()
+        .map(|property| {
+            let key = property.key.static_name()?;
+            (!property.computed && binding_name(&property.value)? == key).then(|| key.to_string())
+        })
+        .collect::<Option<Vec<String>>>()?;
+    Some((keys, rest))
+}
+
+fn unmounted_keys(
+    object: &ObjectExpression<'_>,
+    raw: &str,
+    scope: &Scope<'_>,
+) -> Option<Vec<String>> {
+    let [ObjectPropertyKind::SpreadProperty(spread), overrides @ ..] = object.properties.as_slice()
+    else {
+        return None;
+    };
+    if identifier_name(&spread.argument)? != raw || overrides.is_empty() {
+        return None;
+    }
+    overrides
+        .iter()
+        .map(|property| {
+            let ObjectPropertyKind::ObjectProperty(property) = property else {
+                return None;
+            };
+            if property.computed || property.method || property.shorthand {
+                return None;
+            }
+            let key = property.key.static_name()?.to_string();
+            let Expression::ConditionalExpression(conditional) = &property.value else {
+                return None;
+            };
+            let Expression::StaticMemberExpression(test) = conditional.test.without_parentheses()
+            else {
+                return None;
+            };
+            if test.optional || test.property.name != "unmounted" || !scope.is_presence(&test.object)
+            {
+                return None;
+            }
+            let blank = match conditional.consequent.without_parentheses() {
+                Expression::UnaryExpression(unary) => {
+                    unary.operator == UnaryOperator::Void
+                        && matches!(unary.argument, Expression::NumericLiteral(_))
+                }
+                Expression::Identifier(id) => id.name == "undefined",
+                _ => false,
+            };
+            let kept = match conditional.alternate.without_parentheses() {
+                Expression::ComputedMemberExpression(member) => {
+                    !member.optional
+                        && identifier_name(&member.object) == Some(raw)
+                        && matches!(&member.expression, Expression::StringLiteral(name) if name.value == key.as_str())
+                }
+                Expression::StaticMemberExpression(member) => {
+                    !member.optional
+                        && identifier_name(&member.object) == Some(raw)
+                        && member.property.name == key.as_str()
+                }
+                _ => false,
+            };
+            (blank && kept).then_some(key)
+        })
+        .collect()
+}
+
 fn inline_shape(
     loader: &MachineLoader,
     path: &Path,
@@ -1200,23 +1644,7 @@ fn inline_shape(
         return None;
     }
     let program = &parsed.program;
-    let mut imports: HashMap<&str, (&str, &str)> = HashMap::new();
-    for statement in &program.body {
-        let Statement::ImportDeclaration(declaration) = statement else {
-            continue;
-        };
-        for specifier in declaration.specifiers.iter().flatten() {
-            if let ImportDeclarationSpecifier::ImportSpecifier(named) = specifier {
-                imports.insert(
-                    named.local.name.as_str(),
-                    (
-                        declaration.source.value.as_str(),
-                        named.imported.name().as_str(),
-                    ),
-                );
-            }
-        }
-    }
+    let imports = named_imports(program);
     let arrow = component(program, local)?;
     let [props, reference] = arrow.params.items.as_slice() else {
         return None;
@@ -1228,46 +1656,110 @@ fn inline_shape(
     let props = binding_name(&props.pattern)?;
     let reference = binding_name(&reference.pattern)?;
     let statements = arrow.body.as_function_body()?.statements.as_slice();
-    let (split, rest) = match statements {
-        [first, rest @ ..] if rest.len() == 3 => {
-            (Some(split_props(program, &imports, first, props)?), rest)
+    let (returned, mut body) = statements.split_last()?;
+    let mut split = None;
+    let mut omit = Vec::new();
+    let mut locals = props.to_string();
+    if let Some((first, rest)) = body.split_first() {
+        if let Some(found) = split_props(program, &imports, first, props) {
+            locals = found.1.clone();
+            split = Some(found);
+            body = rest;
+        } else if let Some((keys, rest_name)) = destructure_props(first, props) {
+            omit = keys;
+            locals = rest_name;
+            body = rest;
         }
-        rest => (None, rest),
-    };
-    let [context, merged, returned] = rest else {
-        return None;
-    };
-    let (api, init) = single_const(context)?;
-    let api = binding_name(api)?;
-    let Expression::CallExpression(call) = init else {
-        return None;
-    };
-    if identifier_name(&call.callee)? != context_hook || !call.arguments.is_empty() {
-        return None;
-    }
-    let (merged_name, init) = single_const(merged)?;
-    let merged_name = binding_name(merged_name)?;
-    let Expression::CallExpression(call) = init else {
-        return None;
-    };
-    let merge_local = identifier_name(&call.callee)?;
-    let (merge_source, merge_imported) = *imports.get(merge_local)?;
-    if merge_source != "@zag-js/react" || merge_imported != "mergeProps" {
-        return None;
     }
     let target = split.as_ref().map(|(target, _, _)| target.as_str());
-    let [
-        Argument::CallExpression(getter),
-        Argument::Identifier(locals),
-    ] = call.arguments.as_slice()
-    else {
-        return None;
-    };
-    let getter = api_call(getter, api, target)?.to_string();
-    let expected_locals = split.as_ref().map_or(props, |(_, rest, _)| rest.as_str());
-    if locals.name != expected_locals {
-        return None;
+    let presence_hook = imports
+        .iter()
+        .find(|(_, (_, imported))| *imported == "usePresenceContext")
+        .map(|(local, _)| *local);
+    let mut api: Option<&str> = None;
+    let mut presence: Option<&str> = None;
+    let mut raw: Option<(&str, &str)> = None;
+    let mut merged: Option<(&str, String, Vec<String>, &str)> = None;
+    let mut consts: HashMap<String, Template> = HashMap::new();
+    let mut gate = None;
+    for statement in body {
+        let scope = |api| Scope {
+            source: &source,
+            api,
+            presence,
+            presence_hook,
+            omit: &omit,
+            consts: &consts,
+        };
+        if let Statement::IfStatement(condition) = statement {
+            if gate.is_some()
+                || condition.alternate.is_some()
+                || !returns_null(&condition.consequent)
+            {
+                return None;
+            }
+            gate = Some(scope(api?).template(&condition.test)?);
+            continue;
+        }
+        let (pattern, init) = single_const(statement)?;
+        let name = binding_name(pattern)?;
+        let Some(api_name) = api else {
+            let Expression::CallExpression(call) = init else {
+                return None;
+            };
+            if identifier_name(&call.callee)? != context_hook || !call.arguments.is_empty() {
+                return None;
+            }
+            api = Some(name);
+            continue;
+        };
+        if let Expression::CallExpression(call) = init {
+            if presence.is_none() && scope(api_name).is_presence(init) {
+                presence = Some(name);
+                continue;
+            }
+            if raw.is_none()
+                && merged.is_none()
+                && let Some(getter) = api_call(call, api_name, target)
+            {
+                raw = Some((name, getter));
+                continue;
+            }
+            if merged.is_none()
+                && let Some(callee) = identifier_name(&call.callee)
+                && imports.get(callee) == Some(&("@zag-js/react", "mergeProps"))
+            {
+                let [first, Argument::Identifier(rest)] = call.arguments.as_slice() else {
+                    return None;
+                };
+                if rest.name != locals.as_str() {
+                    return None;
+                }
+                let (getter, unmounted) = match first {
+                    Argument::CallExpression(getter) if raw.is_none() => {
+                        (api_call(getter, api_name, target)?.to_string(), Vec::new())
+                    }
+                    Argument::Identifier(id) if raw.is_some_and(|(raw, _)| raw == id.name) => {
+                        (raw?.1.to_string(), Vec::new())
+                    }
+                    Argument::ObjectExpression(object) => {
+                        let (raw, getter) = raw?;
+                        (
+                            getter.to_string(),
+                            unmounted_keys(object, raw, &scope(api_name))?,
+                        )
+                    }
+                    _ => return None,
+                };
+                merged = Some((name, getter, unmounted, callee));
+                continue;
+            }
+        }
+        let template = scope(api_name).template(init)?;
+        consts.insert(name.to_string(), template);
     }
+    let api = api?;
+    let (merged, getter, unmounted, merge_local) = merged?;
     let Statement::ReturnStatement(ret) = returned else {
         return None;
     };
@@ -1280,40 +1772,67 @@ fn inline_shape(
     if ark_imported != "ark" {
         return None;
     }
+    let [ObjectPropertyKind::SpreadProperty(spread), properties @ ..] =
+        jsx_props.properties.as_slice()
+    else {
+        return None;
+    };
+    if identifier_name(&spread.argument)? != merged {
+        return None;
+    }
+    let scope = Scope {
+        source: &source,
+        api,
+        presence,
+        presence_hook,
+        omit: &omit,
+        consts: &consts,
+    };
     let mut state = None;
-    let properties = jsx_props.properties.as_slice();
-    let (spread, ref_property, state_property) = match properties {
-        [spread, reference] => (spread, reference, None),
-        [spread, reference, state] => (spread, reference, Some(state)),
-        _ => return None,
-    };
-    let ObjectPropertyKind::SpreadProperty(spread) = spread else {
-        return None;
-    };
-    if identifier_name(&spread.argument)? != merged_name {
-        return None;
-    }
-    let ObjectPropertyKind::ObjectProperty(ref_property) = ref_property else {
-        return None;
-    };
-    if ref_property.key.static_name().as_deref() != Some("ref")
-        || identifier_name(&ref_property.value)? != reference
-    {
-        return None;
-    }
-    if let Some(state_property) = state_property {
-        let ObjectPropertyKind::ObjectProperty(state_property) = state_property else {
+    let mut has_ref = false;
+    let mut extras = Vec::new();
+    for property in properties {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
             return None;
         };
-        if state_property.key.static_name().as_deref() != Some("state") || state_property.computed {
+        if property.computed || property.method {
             return None;
         }
-        let Expression::CallExpression(call) = &state_property.value else {
-            return None;
-        };
-        state = Some(api_call(call, api, target)?.to_string());
+        let key = property.key.static_name()?;
+        match key.as_ref() {
+            "ref" if !has_ref && identifier_name(&property.value) == Some(reference) => {
+                has_ref = true;
+            }
+            "state" if state.is_none() => {
+                let Expression::CallExpression(call) = &property.value else {
+                    return None;
+                };
+                state = Some(api_call(call, api, target)?.to_string());
+            }
+            "key" | "ref" | "state" | "children" => return None,
+            name if is_identifier(name) || name.contains('-') => {
+                if extras.iter().any(|(extra, _)| extra == name) {
+                    return None;
+                }
+                extras.push((name.to_string(), scope.template(&property.value)?));
+            }
+            _ => return None,
+        }
+    }
+    if !has_ref {
+        return None;
     }
     let dir = path.parent().unwrap_or(Path::new("."));
+    let needs_presence = !unmounted.is_empty()
+        || gate.as_ref().is_some_and(Template::uses_presence)
+        || extras.iter().any(|(_, template)| template.uses_presence());
+    let presence = if needs_presence {
+        let (presence_source, _) = *imports.get(presence_hook?)?;
+        Some(resolve_import(loader, presence_source, dir).ok()?)
+    } else {
+        None
+    };
+    let (merge_source, merge_imported) = *imports.get(merge_local)?;
     let ark = resolve_import(loader, ark_source, dir).ok()?;
     let merge = resolve_import(loader, merge_source, dir).ok()?;
     Some(InlineShape {
@@ -1323,6 +1842,11 @@ fn inline_shape(
         getter,
         state,
         args: split.map(|(_, _, keys)| keys),
+        omit,
+        presence,
+        unmounted,
+        gate,
+        extras,
     })
 }
 

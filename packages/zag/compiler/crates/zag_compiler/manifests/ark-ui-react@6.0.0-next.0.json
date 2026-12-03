@@ -272,8 +272,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "useComboboxContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "Root": {
             "kind": "root",
@@ -367,8 +366,7 @@
       "ComboboxPositioner": {
         "kind": "part",
         "contextHook": "useComboboxContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "ComboboxRoot": {
         "kind": "root",
@@ -426,8 +424,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "useDialogContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "Root": {
             "kind": "root",
@@ -443,8 +440,7 @@
             "kind": "part",
             "contextHook": "useDialogContext",
             "propGetter": "getTriggerProps",
-            "getterArgs": ["value"],
-            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+            "getterArgs": ["value"]
           }
         }
       },
@@ -477,8 +473,7 @@
       "DialogPositioner": {
         "kind": "part",
         "contextHook": "useDialogContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "DialogRoot": {
         "kind": "root",
@@ -494,8 +489,7 @@
         "kind": "part",
         "contextHook": "useDialogContext",
         "propGetter": "getTriggerProps",
-        "getterArgs": ["value"],
-        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+        "getterArgs": ["value"]
       },
       "useDialogContext": {
         "kind": "hook",
@@ -585,8 +579,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "useMenuContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "RadioItem": {
             "kind": "part",
@@ -617,8 +610,7 @@
             "kind": "part",
             "contextHook": "useMenuContext",
             "propGetter": "getTriggerProps",
-            "getterArgs": ["value"],
-            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+            "getterArgs": ["value"]
           },
           "TriggerItem": {
             "kind": "part",
@@ -704,8 +696,7 @@
       "MenuPositioner": {
         "kind": "part",
         "contextHook": "useMenuContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "MenuRadioItem": {
         "kind": "part",
@@ -736,8 +727,7 @@
         "kind": "part",
         "contextHook": "useMenuContext",
         "propGetter": "getTriggerProps",
-        "getterArgs": ["value"],
-        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+        "getterArgs": ["value"]
       },
       "MenuTriggerItem": {
         "kind": "part",
@@ -804,8 +794,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "usePopoverContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "Root": {
             "kind": "root",
@@ -821,8 +810,7 @@
             "kind": "part",
             "contextHook": "usePopoverContext",
             "propGetter": "getTriggerProps",
-            "getterArgs": ["value"],
-            "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+            "getterArgs": ["value"]
           }
         }
       },
@@ -869,8 +857,7 @@
       "PopoverPositioner": {
         "kind": "part",
         "contextHook": "usePopoverContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "PopoverRoot": {
         "kind": "root",
@@ -886,8 +873,7 @@
         "kind": "part",
         "contextHook": "usePopoverContext",
         "propGetter": "getTriggerProps",
-        "getterArgs": ["value"],
-        "knownIncompatible": "renders through presence (usePresenceContext); drops aria-controls while the content is unmounted"
+        "getterArgs": ["value"]
       },
       "usePopoverContext": {
         "kind": "hook",
@@ -981,8 +967,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "useSelectContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "Root": {
             "kind": "root",
@@ -1087,8 +1072,7 @@
       "SelectPositioner": {
         "kind": "part",
         "contextHook": "useSelectContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "SelectRoot": {
         "kind": "root",
@@ -1346,8 +1330,7 @@
           "Positioner": {
             "kind": "part",
             "contextHook": "useTooltipContext",
-            "propGetter": "getPositionerProps",
-            "knownIncompatible": "renders through presence (usePresenceContext)"
+            "propGetter": "getPositionerProps"
           },
           "Root": {
             "kind": "root",
@@ -1385,8 +1368,7 @@
       "TooltipPositioner": {
         "kind": "part",
         "contextHook": "useTooltipContext",
-        "propGetter": "getPositionerProps",
-        "knownIncompatible": "renders through presence (usePresenceContext)"
+        "propGetter": "getPositionerProps"
       },
       "TooltipRoot": {
         "kind": "root",

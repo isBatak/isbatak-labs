@@ -8,7 +8,6 @@ import { Switch } from "@ark-ui/react/switch";
 import { ToggleGroup } from "@ark-ui/react/toggle-group";
 import { Tooltip } from "@ark-ui/react/tooltip";
 import { CheckboxRoot } from "zag:hook/CheckboxRoot.js?spec=0cbda0caf26596f9";
-import { CheckboxIndicator } from "zag:hook/CheckboxIndicator.js?spec=123dc612557764d2";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 import { SwitchRoot } from "zag:hook/SwitchRoot.js?spec=0c460ea8d794945c";
@@ -23,7 +22,7 @@ export function App({ open }: { open: boolean }) {
       <CheckboxRoot zag$render={(checkboxApi) => <>
         <ark.span {...mergeProps(checkboxApi.getLabelProps(), {})}>Label</ark.span>
         <ark.div {...mergeProps(checkboxApi.getControlProps(), {})}>
-          <CheckboxIndicator zag$api={checkboxApi}>x</CheckboxIndicator>
+          <ark.div {...mergeProps(checkboxApi.getIndicatorProps(), {})} hidden={!((void 0) ? checkboxApi.indeterminate : checkboxApi.checked)}>x</ark.div>
         </ark.div>
       </>} />
       <SwitchRoot zag$render={(switchApi) => <>

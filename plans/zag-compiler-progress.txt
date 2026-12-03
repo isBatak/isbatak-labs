@@ -2774,3 +2774,57 @@
 - Next item: Parts with extra logic (PopoverTrigger and the positioners read `usePresenceContext`, which the Root
   provides from its own `usePresence`; CheckboxIndicator computes `hidden` from `indeterminate`). Then the paired Root
   as the inline state hook.
+
+## Iteration 74: inline paired Parts with logic beyond the plain shape (done)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: still blocked (iteration 38, retried in the M3 comparison).
+- Root copies hand their presence to the render prop: `root_children` (transform/pairing.rs) walks the Root's
+  provider chain and, when one level is `jsx(PresenceProvider, { value: <ident>, ... })` with `PresenceProvider`
+  imported by name, the copy calls `zag$render(api, presence)` (innermost provider wins). `patch` returns
+  `Patched { code, map, presence }` where presence is the resolved path of the PresenceProvider module; the copy cache
+  holds `Copied { local, presence }`. The user's render param becomes `(popoverApi, popoverPresence)` only when an
+  inlined Part of that Root needs presence.
+- `inline_shape` is now a small statement interpreter over the Part's forwardRef body instead of a fixed 3/4-statement
+  match. Accepted, in order: optional `createSplitProps` split or `const { k, ...rest } = props` (the `omit` keys);
+  `const api = use<X>Context()`; then any of `const presence = usePresenceContext()`, `const raw = api.getY(target)`,
+  `const merged = mergeProps(api.getY(target) | raw | { ...raw, "k": presence.unmounted ? void 0 : raw["k"] }, rest)`,
+  `const v = <pure expression>`, `if (<pure>) return null;`; and `return jsx(ark.<tag>, { ...merged, <extra props>,
+  ref, state? })`. Pure expressions become a `Template` of pieces (text, Api, Presence, Prop(name)) built from
+  identifiers in scope (api, presence binding or a bare `usePresenceContext()` call, omitted props, earlier consts
+  inlined), literals, `undefined`, static/string-computed member access, `!`, `void`, `?:` and `&&`/`||`/`??`
+  (compound forms parenthesised). Anything else gives None and the Part keeps its copy module.
+- Inline output:
+  - CheckboxIndicator: `<ark.div {...mergeProps(api.getIndicatorProps(), locals)} hidden={!(<indeterminate> ?
+    api.indeterminate : api.checked)} ref>`. An omitted prop's attribute must be a literal or an identifier (it may be
+    duplicated in templates); absent → `(void 0)`; anything else keeps the copy. Extras go after the spread so they
+    override user attributes, as in Ark.
+  - Triggers with `aria-controls`: `mergeProps(unmountedProps(api.getTriggerProps(args), presence, ["aria-controls"]),
+    locals)` through a new virtual module `zag:hook/unmountedProps.js` (no imports). With non-literal args,
+    `splitPartProps(api, getter, state, keys, props, presence, ["aria-controls"])`: splitPartProps gained two optional
+    params and blanks those keys itself.
+  - Positioners: `{presence.unmounted ? null : <ark.div ...>}` as a JSX child, or `(… ? null : …)` in expression
+    position (inside `&&`/`?:`, or when the Part is the Root's single child, since root_edits already wraps that child
+    in `(...)`; `single_child` is shared for that check).
+- Presence parts inline only when the Root copy provides presence from the same resolved module and no other tagged
+  element (Root or Part of any library) sits between the Part and its Root (`directly_under`), because the presence
+  context is shared by every presence-providing Ark component: e.g. a Popover.Trigger inside Tooltip.Trigger reads the
+  tooltip's presence, so it keeps its copy (the copy reads real context).
+- Manifest change (ark-ui-react@6.0.0-next.0.json): removed `knownIncompatible` from the 18 entries whose only reasons
+  were "renders through presence (usePresenceContext)" and/or "drops aria-controls while the content is unmounted"
+  (Popover/Dialog/Menu Trigger, Popover/Tooltip/Dialog/Menu/Select/Combobox Positioner, namespace and flat). Content
+  parts (PresenceGate), Accordion.ItemTrigger (collapsible) and Menu.Root stay flagged, so menu still never pairs, and
+  Select/Combobox roots (`forwardRef(SelectImpl)`) cannot be copied, so they do not pair either. The manifest test
+  still passes (these files call the context hook and getter).
+- Tests: Rust `inlines_paired_parts_that_read_presence_or_omit_props` (literal, absent, identifier and `||`
+  indeterminate; static and dynamic popover triggers; positioner as JSX child and inside `&&`; tooltip positioner as
+  the Root's single child; nested Popover.Trigger under Tooltip.Trigger keeps its copy; menu untouched; snapshots of
+  the user module and unmountedProps); CheckboxIndicator no longer in the plain-part test's hook list. Browser
+  differential tests ark-paired-presence.test.tsx (checkbox indicators with controlled checked/indeterminate and a
+  dynamic `indeterminate`; popover triggers incl. a dynamic `value`, positioner, with and without lazyMount/
+  unmountOnExit; asserts no aria-controls while unmounted) and ark-tooltip-paired.test.tsx (fake timers, positioner
+  with lazyMount/unmountOnExit), each also asserting the hook-module list (no Part copies).
+- Gotcha: Ark's CloseTrigger has the accessible name "close" (aria-label), not its text.
+- zag-bench: build, typecheck and vitest (79) pass with no test change; render counts stay within the upper bounds.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (569), zag-bench build/typecheck/vitest,
+  oxlint/oxfmt (they ignore the touched test and manifest files), root `pnpm test` 56/56 on the first run.
+- Next item: the paired Root as the specialised inline state hook.

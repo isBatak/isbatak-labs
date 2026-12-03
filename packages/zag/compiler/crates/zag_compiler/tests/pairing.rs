@@ -273,7 +273,6 @@ export function App({ open }: { open: boolean }) {
     assert_eq!(
         hook_names(&output),
         [
-            "CheckboxIndicator",
             "CheckboxRoot",
             "PopoverRoot",
             "SwitchRoot",
@@ -555,4 +554,107 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
             .contains("<TabTrigger zag$api={tabsApi} value=\"&amp;\">Entity</TabTrigger>")
     );
     insta::assert_snapshot!(normalize_paths(&output.code));
+}
+
+#[test]
+fn inlines_paired_parts_that_read_presence_or_omit_props() {
+    let output = run(r#"import { Checkbox } from "@ark-ui/react/checkbox";
+import { Menu } from "@ark-ui/react/menu";
+import { Popover } from "@ark-ui/react/popover";
+import { Tooltip } from "@ark-ui/react/tooltip";
+
+export function App({ open, mixed, id }: { open: boolean; mixed: boolean; id: string }) {
+  return (
+    <>
+      <Checkbox.Root>
+        <Checkbox.Control>
+          <Checkbox.Indicator>x</Checkbox.Indicator>
+          <Checkbox.Indicator indeterminate hidden={false}>-</Checkbox.Indicator>
+          <Checkbox.Indicator indeterminate={mixed}>?</Checkbox.Indicator>
+          <Checkbox.Indicator indeterminate={mixed || open}>!</Checkbox.Indicator>
+        </Checkbox.Control>
+      </Checkbox.Root>
+      <Popover.Root>
+        <Popover.Trigger className="trigger">Open</Popover.Trigger>
+        <Popover.Trigger value={id}>Dynamic</Popover.Trigger>
+        <Popover.Positioner>
+          <Popover.Content>Body</Popover.Content>
+        </Popover.Positioner>
+        {open && <Popover.Positioner key="second" />}
+      </Popover.Root>
+      <Tooltip.Root>
+        <Tooltip.Positioner>
+          <Tooltip.Content>Tip</Tooltip.Content>
+        </Tooltip.Positioner>
+      </Tooltip.Root>
+      <Popover.Root>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild>
+            <Popover.Trigger>Nested</Popover.Trigger>
+          </Tooltip.Trigger>
+        </Tooltip.Root>
+      </Popover.Root>
+      <Menu.Root>
+        <Menu.Trigger>Menu</Menu.Trigger>
+        <Menu.Positioner>
+          <Menu.Content>
+            <Menu.Item value="a">A</Menu.Item>
+          </Menu.Content>
+        </Menu.Positioner>
+      </Menu.Root>
+    </>
+  );
+}
+"#);
+    assert_parses(&output.code);
+    for hook in &output.hooks {
+        assert_parses(&hook.code);
+    }
+    let code = normalize_paths(&output.code);
+    assert!(code.contains(
+        "<ark.div {...mergeProps(checkboxApi.getIndicatorProps(), {})} hidden={!((void 0) ? checkboxApi.indeterminate : checkboxApi.checked)}>x</ark.div>"
+    ));
+    assert!(code.contains(
+        "<ark.div {...mergeProps(checkboxApi.getIndicatorProps(), { hidden: false })} hidden={!(true ? checkboxApi.indeterminate : checkboxApi.checked)}>-</ark.div>"
+    ));
+    assert!(code.contains(
+        "hidden={!(mixed ? checkboxApi.indeterminate : checkboxApi.checked)}>?</ark.div>"
+    ));
+    assert!(
+        code.contains("<CheckboxIndicator zag$api={checkboxApi} indeterminate={mixed || open}>")
+    );
+    assert!(code.contains("<PopoverRoot zag$render={(popoverApi, popoverPresence) => <>"));
+    assert!(code.contains(
+        "<ark.button {...mergeProps(unmountedProps(popoverApi.getTriggerProps({}), popoverPresence, [\"aria-controls\"]), { className: \"trigger\" })} state={popoverApi.getTriggerState({})}>Open</ark.button>"
+    ));
+    assert!(code.contains(
+        "<ark.button {...splitPartProps(popoverApi, \"getTriggerProps\", \"getTriggerState\", [\"value\"], { value: id }, popoverPresence, [\"aria-controls\"])}>Dynamic</ark.button>"
+    ));
+    assert!(code.contains(
+        "{popoverPresence.unmounted ? null : <ark.div {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()}>"
+    ));
+    assert!(code.contains(
+        "{open && (popoverPresence.unmounted ? null : <ark.div key=\"second\" {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()} />)}"
+    ));
+    assert!(code.contains(
+        "<TooltipRoot zag$render={(tooltipApi, tooltipPresence) => ((tooltipPresence.unmounted ? null : <ark.div {...mergeProps(tooltipApi.getPositionerProps(), {})}>"
+    ));
+    assert!(code.contains("<PopoverTrigger zag$api={popoverApi2}>Nested</PopoverTrigger>"));
+    let unmounted = output
+        .hooks
+        .iter()
+        .find(|hook| hook.name == "unmountedProps")
+        .unwrap();
+    insta::assert_snapshot!("unmounted_props_module", unmounted.code);
+    let popover_root = output
+        .hooks
+        .iter()
+        .find(|hook| hook.name == "PopoverRoot")
+        .unwrap();
+    assert!(
+        popover_root
+            .code
+            .contains("const zag$children = zag$render(popover, presence);")
+    );
+    insta::assert_snapshot!(code);
 }
