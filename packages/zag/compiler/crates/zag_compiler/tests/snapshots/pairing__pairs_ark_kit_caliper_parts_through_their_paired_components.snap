@@ -1,9 +1,9 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
-expression: output.code
+expression: normalize_paths(&output.code)
 ---
 import { Caliper, CaliperRoot, CaliperCaption } from "@isbatak/ark-caliper/react";
-
+import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";
 
 
 function Outside() {
@@ -13,7 +13,7 @@ function Outside() {
 export function App() {
   return (
     <>
-      <Caliper.Root.zag$paired id="caliper" zag$render={(caliperApi) => <>
+      <Caliper.Root.zag$paired id="caliper" zag$render={((caliperSlots) => (caliperApi) => <>
         <Caliper.OverlayTrigger.zag$paired zag$api={caliperApi} />
         <Caliper.Canvas.zag$paired zag$api={caliperApi}>
           <Caliper.Frame.zag$paired zag$api={caliperApi} magnify={2}>
@@ -22,9 +22,9 @@ export function App() {
               <Caliper.CalloutLabel.zag$paired zag$api={caliperApi}>Label</Caliper.CalloutLabel.zag$paired>
             </Caliper.Callout>
           </Caliper.Frame.zag$paired>
-          <Outside />
+          {slot(caliperSlots, 0, () => (<Outside />))}
         </Caliper.Canvas.zag$paired>
-      </>} />
+      </>)({})} />
       <CaliperRoot.zag$paired zag$render={(caliperApi2) => (<CaliperCaption.zag$paired zag$api={caliperApi2}>Caption</CaliperCaption.zag$paired>)} />
       <Caliper.Legend />
     </>

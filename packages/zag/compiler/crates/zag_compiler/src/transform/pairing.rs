@@ -169,6 +169,8 @@ impl<'s, 'a> Pairing<'s, 'a> {
         let mut shapes: HashMap<String, Option<InlineShape>> = HashMap::new();
         let mut root_hooks = RootHooks::default();
         let mut hoisted: HashMap<u32, (Hoist, Vec<String>)> = HashMap::new();
+        let mut copied_roots: Vec<CopiedRoot<'a>> = Vec::new();
+        let mut edited: Vec<(Span, Span)> = Vec::new();
         for (root, mut members) in roots {
             let tag = &tagged[&root];
             let ModuleManifest::Root {
@@ -312,19 +314,21 @@ impl<'s, 'a> Pairing<'s, 'a> {
                         Some(presence) => format!("{param}, {presence}"),
                         None => param.clone(),
                     };
-                    edits.extend(self.root_edits(
-                        tag.element,
-                        closing.span,
-                        &root_copy.local,
-                        &params,
+                    copied_roots.push(CopiedRoot {
+                        element: tag.element,
+                        closing: closing.span,
+                        local: root_copy.local,
+                        param: param.clone(),
+                        params,
                         single,
-                    ));
+                    });
                     presence
                 }
                 (None, None) => continue,
             };
             let presence = presence.unwrap_or_default();
             for (element, part_edit) in part_edits {
+                edited.push((element.span, tag.element.span));
                 match part_edit {
                     PartEdit::Copy(local) => {
                         edits.push(Edit {
@@ -343,6 +347,27 @@ impl<'s, 'a> Pairing<'s, 'a> {
                     }
                 }
             }
+        }
+        let mut taken: Vec<Span> = Vec::new();
+        for copied in copied_roots {
+            let mut slots = Vec::new();
+            slot_children(&copied.element.children, &edited, &mut slots);
+            slots.retain(|slot| {
+                let free = !taken.contains(&slot.span());
+                if free {
+                    taken.push(slot.span());
+                }
+                free
+            });
+            let token = (!slots.is_empty()).then(|| {
+                let helper = output.module(slot_module());
+                let token = output.fresh(&slots_name(&copied.param));
+                for (index, slot) in slots.iter().enumerate() {
+                    edits.extend(slot.edits(&helper, &token, index));
+                }
+                token
+            });
+            edits.extend(self.root_edits(&copied, token.as_deref()));
         }
         for (start, (Hoist { indent, body, .. }, declarations)) in hoisted {
             let declarations = declarations.join(&format!("\n{indent}"));
@@ -1169,39 +1194,37 @@ impl<'s, 'a> Pairing<'s, 'a> {
         ))
     }
 
-    fn root_edits(
-        &self,
-        element: &JSXElement<'_>,
-        closing: Span,
-        local: &str,
-        param: &str,
-        single: Option<Span>,
-    ) -> Vec<Edit> {
-        let opening = &element.opening_element;
+    fn root_edits(&self, copied: &CopiedRoot<'_>, token: Option<&str>) -> Vec<Edit> {
+        let opening = &copied.element.opening_element;
         let mut edits = vec![Edit {
             span: opening.name.span(),
-            text: local.to_string(),
+            text: copied.local.clone(),
         }];
+        let params = &copied.params;
+        let (render, end) = match token {
+            Some(token) => (format!("(({token}) => ({params}) => "), ")({})"),
+            None => (format!("({params}) => "), ""),
+        };
         let open = Span::new(opening.span.end - 1, opening.span.end);
-        match single {
+        match copied.single {
             Some(child) => {
                 edits.push(Edit {
                     span: Span::new(open.start, child.start),
-                    text: format!(" {RENDER_PROP}={{({param}) => ("),
+                    text: format!(" {RENDER_PROP}={{{render}("),
                 });
                 edits.push(Edit {
-                    span: Span::new(child.end, closing.end),
-                    text: ")} />".to_string(),
+                    span: Span::new(child.end, copied.closing.end),
+                    text: format!("){end}}} />"),
                 });
             }
             None => {
                 edits.push(Edit {
                     span: open,
-                    text: format!(" {RENDER_PROP}={{({param}) => <>"),
+                    text: format!(" {RENDER_PROP}={{{render}<>"),
                 });
                 edits.push(Edit {
-                    span: closing,
-                    text: "</>} />".to_string(),
+                    span: copied.closing,
+                    text: format!("</>{end}}} />"),
                 });
             }
         }
@@ -1211,6 +1234,96 @@ impl<'s, 'a> Pairing<'s, 'a> {
     fn text(&self, span: Span) -> &'a str {
         span.source_text(self.source)
     }
+}
+
+struct CopiedRoot<'a> {
+    element: &'a JSXElement<'a>,
+    closing: Span,
+    local: String,
+    param: String,
+    params: String,
+    single: Option<Span>,
+}
+
+enum Slot {
+    Element(Span),
+    Expression(Span),
+}
+
+impl Slot {
+    fn span(&self) -> Span {
+        match self {
+            Slot::Element(span) | Slot::Expression(span) => *span,
+        }
+    }
+
+    fn edits(&self, helper: &str, token: &str, index: usize) -> [Edit; 2] {
+        let (open, close) = match self {
+            Slot::Element(_) => ("{", "}"),
+            Slot::Expression(_) => ("", ""),
+        };
+        let span = self.span();
+        [
+            Edit {
+                span: Span::empty(span.start),
+                text: format!("{open}{helper}({token}, {index}, () => ("),
+            },
+            Edit {
+                span: Span::empty(span.end),
+                text: format!(")){close}"),
+            },
+        ]
+    }
+}
+
+fn slot_children(children: &[JSXChild<'_>], edited: &[(Span, Span)], slots: &mut Vec<Slot>) {
+    let blocked = |span: Span| {
+        edited
+            .iter()
+            .any(|&(part, owner)| contains(span, part) && !contains(span, owner))
+    };
+    for child in children {
+        match child {
+            JSXChild::Element(element) if blocked(element.span) => {
+                slot_children(&element.children, edited, slots);
+            }
+            JSXChild::Element(element) => slots.push(Slot::Element(element.span)),
+            JSXChild::Fragment(fragment) if blocked(fragment.span) => {
+                slot_children(&fragment.children, edited, slots);
+            }
+            JSXChild::Fragment(fragment) => slots.push(Slot::Element(fragment.span)),
+            JSXChild::ExpressionContainer(container) => {
+                if let Some(expression) = container.expression.as_expression()
+                    && !is_literal(expression)
+                    && !matches!(expression, Expression::Identifier(id) if id.name == "undefined")
+                    && !blocked(container.span)
+                {
+                    slots.push(Slot::Expression(expression.span()));
+                }
+            }
+            JSXChild::Text(_) | JSXChild::Spread(_) => {}
+        }
+    }
+}
+
+fn slots_name(param: &str) -> String {
+    match param
+        .trim_end_matches(|c: char| c.is_ascii_digit())
+        .strip_suffix("Api")
+    {
+        Some(name) if !name.is_empty() => format!("{name}Slots"),
+        _ => "slots".to_string(),
+    }
+}
+
+const SLOT: &str = "slot";
+
+fn slot_module() -> HookModule {
+    let id = format!("{HOOK_MODULE_PREFIX}{SLOT}.js?spec={:016x}", fnv1a(SLOT));
+    let code = format!(
+        "const cache = new WeakMap();\n\nexport function {SLOT}(token, index, make) {{\n\tlet slots = cache.get(token);\n\tif (slots === void 0) {{\n\t\tslots = [];\n\t\tcache.set(token, slots);\n\t}}\n\tif (!(index in slots)) slots[index] = make();\n\treturn slots[index];\n}}\n"
+    );
+    virtual_module(id, SLOT, &code)
 }
 
 struct Hoist {

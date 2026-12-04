@@ -6,6 +6,7 @@ import { Tabs } from "@ark-ui/react/tabs";
 import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";
 
 
 function Triggers() {
@@ -18,9 +19,9 @@ function Triggers() {
 
 export function App() {
   return (
-    <TabsRoot defaultValue="a" zag$render={(tabsApi) => <>
-      <Triggers />
+    <TabsRoot defaultValue="a" zag$render={((tabsSlots) => (tabsApi) => <>
+      {slot(tabsSlots, 0, () => (<Triggers />))}
       <ark.div {...mergeProps(tabsApi.getIndicatorProps(), {})} />
-    </>} />
+    </>)({})} />
   );
 }

@@ -3050,3 +3050,43 @@
 - The M2 "zag-rc gzip no bigger than rc" target is replaced by a tracked size budget that fails only when the gap grows.
 - New items are under "M3 follow-ups" in the plan. The loop script now only stops on a line that is exactly
   `<promise>COMPLETE</promise>`; never write that tag except as the final completion line.
+
+## Iteration 80: `zag$render` Root copies no longer re-render their non-Part subtrees (done)
+
+- transform/pairing.rs: copy-mode Roots (`zag$render`) now defer their edits until every Root's Part edits are known
+  (`CopiedRoot`, plus `edited: Vec<(part span, owning Root span)>` for every edited Part of every Root). For each copy
+  Root, `slot_children` walks its JSX children: a child element/fragment/expression container that contains no edited
+  Part whose owning Root lies outside the child is a slot (the maximal such subtree); otherwise it recurses into
+  element/fragment children (Parts included, so an inlined Trigger's `{label}` or a copied Content's children are
+  slotted). Text, literal containers, `{undefined}` and spread children are not slotted. Expression containers with a
+  Part inside (e.g. `{open && <Tabs.Trigger/>}`) are not descended into.
+- Emitted form: `<TabsRoot zag$render={((tabsSlots) => (tabsApi) => <>...{slot(tabsSlots, 0, () => (<Row />))}...</>)({})} />`
+  (single-child form: `((tabsSlots) => (tabsApi) => (...))({})`). The `({})` token is created on every user render
+  (the attribute is evaluated in the user component), and `zag:hook/slot.js` caches each thunk's result per token in a
+  module WeakMap, so a Root-only re-render of the copy calls the callback again but gets the same element objects back
+  and React bails out on them, as with plain Ark children. Text stays in place: only empty-span inserts, so nested
+  edits inside a slot (other Roots, Parts of inner Roots) still apply. No change to the copy modules or to ark-kit
+  `zag$paired` components; the protocol is unchanged when a Root has no slots.
+- Why not move the children into a prop: moving text would drop nested edits; why not mutate a captured array in the
+  callback: React Compiler rejects mutating a frozen local after render. The WeakMap helper call is opaque to RC; the
+  RC test and the zag-rc build pass with no bailouts.
+- Nested Roots: tokens are fresh per Root (`tabsSlots`, `tabsSlots2`, ...) because an outer slot can sit inside an
+  inner Root's callback. A child slotted by an outer Root is not slotted again by an inner Root (`taken`, same span);
+  this is valid because "no edited Part whose Root lies outside" for the outer implies it for the inner. A child that
+  contains an inner Root's Part is blocked for the outer Root (it depends on the inner api).
+- Slot thunks run during the copy's render, once per user render (StrictMode double render reuses the cache), not
+  during the user component's render; JSX creation is pure, so only side-effecting child expressions see this, and
+  they now run once per user render like plain Ark instead of once per Root render.
+- Tests: Rust `copied_roots_build_non_part_children_outside_the_render_callback` (dashboard-shaped tabs with a mapped
+  Content, `{label}` in a trigger and as a Root child, a nested popover holding a tabs trigger and user rows; slot
+  indexes and no popover slots asserted; snapshot); four existing tests/snapshots updated for the slot form and the
+  `slot` hook module. Browser differential test ark-slots.test.tsx + fixtures/ark-slots.tsx: user `Row`/`Label`
+  components log every render, so the call log compares render counts against Ark; tab clicks, arrow keys, the nested
+  popover and user-state updates (adding rows) all match. With slots disabled the same test fails with doubled Row
+  renders, so it guards the fix. ark-pairs and ark-tabs-barrel module lists gained `zag:hook/slot.js`.
+- Gotcha: a Popover.Root in a parity fixture needs an `id`, otherwise useId differs between the variants.
+- zag-bench: build (4 variants), typecheck and vitest (79) pass with no test change.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (599), zag-bench build/typecheck/vitest,
+  oxlint/oxfmt (they ignore the touched test files), root `pnpm test` 56/56 (the first run had one compiler load flake
+  that passed on rerun).
+- Next item: shared base for literal-prop specialisation (size threshold), then the tracked size budget and the bench.

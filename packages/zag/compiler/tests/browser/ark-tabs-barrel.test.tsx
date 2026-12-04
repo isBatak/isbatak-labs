@@ -18,6 +18,7 @@ describe("ark tabs through a user barrel", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
       "zag:hook/TabsRoot.js",
       "zag:hook/presence.js",
+      "zag:hook/slot.js",
       "zag:hook/tabs.js",
     ])
   })

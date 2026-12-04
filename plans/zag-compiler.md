@@ -911,11 +911,12 @@ shared module's key.
 
 #### M3 follow-ups, decided by the user (2026-12-04)
 
-- [ ] Fix the `zag$render` Root copy re-render: only the inlined Parts' JSX runs inside the `zag$render` callback. Every
+- [x] Fix the `zag$render` Root copy re-render: only the inlined Parts' JSX runs inside the `zag$render` callback. Every
       other subtree under a paired Root (user components, `{label}`, rows, panels) is built as elements in the user
       component and passed in, so it keeps its identity and React skips it on Root updates, as with plain Ark. DOM
       snapshots and callbacks must still match the runtime after every step; add a differential fixture with a user
-      component under a paired Root and a Rust snapshot
+      component under a paired Root and a Rust snapshot. Done through per-render element slots; see the progress notes
+      (iteration 80)
 - [ ] Shared base for literal-prop specialisation: emit a specialised hook module only when folding the literals makes
       it meaningfully smaller than the unspecialised module for that machine (pick and record a threshold); otherwise
       reuse the unspecialised module, so a machine ships one module unless specialising pays off. Record per-machine

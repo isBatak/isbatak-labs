@@ -136,12 +136,18 @@ export function App() {
 "#);
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_parses(&output.code);
-    assert_eq!(hook_names(&output), ["TabsRoot"]);
+    assert_eq!(hook_names(&output), ["TabsRoot", "slot"]);
     assert!(
         output
             .code
-            .contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi) => <>")
+            .contains("<TabsRoot defaultValue=\"a\" zag$render={((tabsSlots) => (tabsApi) => <>")
     );
+    assert!(
+        output
+            .code
+            .contains("{slot(tabsSlots, 0, () => (<Triggers />))}")
+    );
+    assert!(output.code.contains("</>)({})} />"));
     assert!(output.code.contains("<Tabs.List>"));
     assert!(output.code.contains("<Tabs.Trigger value=\"a\">"));
     insta::assert_snapshot!(normalize_paths(&output.code));
@@ -343,7 +349,7 @@ export function App() {
     );
     assert_eq!(messages(&output), Vec::<String>::new());
     assert_parses(&output.code);
-    assert!(output.hooks.is_empty());
+    assert_eq!(hook_names(&output), ["slot"]);
     assert!(output.code.contains("<Caliper.Callout anchors="));
     assert!(output.code.contains("return <Caliper.Legend />;"));
     insta::assert_snapshot!(normalize_paths(&output.code));
@@ -553,7 +559,13 @@ export function App({ id, onTab }: { id: string; onTab: () => void }) {
     assert_parses(&output.code);
     assert_eq!(
         hook_names(&output),
-        ["TabTrigger", "TabsRoot", "TooltipRoot", "splitPartProps"]
+        [
+            "TabTrigger",
+            "TabsRoot",
+            "TooltipRoot",
+            "slot",
+            "splitPartProps"
+        ]
     );
     let split = output
         .hooks
@@ -875,11 +887,14 @@ export const Inner = () => {
     assert!(
         code.contains("  const [popoverApi, popoverPresence] = usePopoverRoot({});\n  return (")
     );
-    assert!(code.contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi2) => (<ark.div {...mergeProps(tabsApi2.getListProps(), {})}>{label}</ark.div>)} />"));
+    assert!(code.contains("<TabsRoot defaultValue=\"a\" zag$render={((tabsSlots) => (tabsApi2) => (<ark.div {...mergeProps(tabsApi2.getListProps(), {})}>{slot(tabsSlots, 0, () => (label))}</ark.div>))({})} />"));
     assert!(
         code.contains("      <Panel />\n      <TabsRoot defaultValue=\"a\" zag$render={(tabsApi5)")
     );
-    assert!(code.contains("<TabsRoot defaultValue=\"a\" zag$render={(tabsApi6) => <>"));
+    assert!(
+        code.contains("<TabsRoot defaultValue=\"a\" zag$render={((tabsSlots2) => (tabsApi6) => <>")
+    );
+    assert!(code.contains("{slot(tabsSlots2, 0, () => (<Tabs.Content value=\"a\">"));
     assert_eq!(code.matches("useTabsRoot(").count(), 3);
     assert_eq!(code.matches("<TabsRoot ").count(), 11);
     for hook in &output.hooks {
@@ -1004,4 +1019,69 @@ export function Modal() {
     );
     insta::assert_snapshot!(code);
     insta::assert_snapshot!("specialised_use_tabs_copy", normalize_paths(&use_tabs.code));
+}
+
+#[test]
+fn copied_roots_build_non_part_children_outside_the_render_callback() {
+    let output = run(r#"import { Tabs } from "@ark-ui/react/tabs";
+import { Popover } from "@ark-ui/react/popover";
+
+function Row({ id }: { id: string }) {
+  return <p>{id}</p>;
+}
+
+export function Dashboard({ rows, label }: { rows: string[]; label: string }) {
+  return (
+    <Tabs.Root defaultValue="a">
+      <Tabs.List>
+        <Tabs.Trigger value="a">{label}</Tabs.Trigger>
+        <Tabs.Trigger value="b">B</Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="a">
+        {rows.map((id) => (
+          <Row key={id} id={id} />
+        ))}
+      </Tabs.Content>
+      <div className="aside">
+        <Popover.Root>
+          <Popover.Trigger>Open</Popover.Trigger>
+          <Tabs.Trigger value="c">C</Tabs.Trigger>
+          <Row id="nested" />
+          <Popover.Positioner>
+            <Popover.Content>
+              <Row id="content" />
+            </Popover.Content>
+          </Popover.Positioner>
+        </Popover.Root>
+        <span>{"literal"}</span>
+      </div>
+      {label}
+    </Tabs.Root>
+  );
+}
+"#);
+    assert_eq!(messages(&output), Vec::<String>::new());
+    assert_parses(&output.code);
+    let code = normalize_paths(&output.code);
+    assert_eq!(code.matches("zag$render={((").count(), 1);
+    assert!(code.contains("<PopoverRoot zag$render={(popoverApi, popoverPresence) => <>"));
+    assert!(code.contains("{slot(tabsSlots, 0, () => (label))}</ark.button>"));
+    assert!(code.contains(
+        "{slot(tabsSlots, 1, () => (<Tabs.Content value=\"a\">\n        {rows.map((id) => ("
+    ));
+    assert!(code.contains("{slot(tabsSlots, 2, () => (<Row id=\"nested\" />))}"));
+    assert!(code.contains("{slot(tabsSlots, 3, () => (<Popover.Content>"));
+    assert!(code.contains("{slot(tabsSlots, 4, () => (<span>{\"literal\"}</span>))}"));
+    assert!(code.contains("{slot(tabsSlots, 5, () => (label))}\n    </>)({})} />"));
+    assert!(!code.contains("popoverSlots"));
+    assert!(code.contains(">Open</ark.button>"));
+    assert!(code.contains(">C</ark.button>"));
+    let slot = output
+        .hooks
+        .iter()
+        .find(|hook| hook.name == "slot")
+        .expect("slot module");
+    assert_parses(&slot.code);
+    assert!(slot.code.contains("new WeakMap()"));
+    insta::assert_snapshot!(code);
 }

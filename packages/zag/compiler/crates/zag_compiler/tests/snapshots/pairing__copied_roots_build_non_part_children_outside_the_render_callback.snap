@@ -1,0 +1,47 @@
+---
+source: crates/zag_compiler/tests/pairing.rs
+expression: code
+---
+import { Tabs } from "@ark-ui/react/tabs";
+import { Popover } from "@ark-ui/react/popover";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
+import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
+import { PopoverRoot } from "zag:hook/PopoverRoot.js?spec=f08bef67ab7fff9d";
+import { unmountedProps } from "zag:hook/unmountedProps.js?spec=68773e32e11c90f0";
+import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";
+
+
+function Row({ id }: { id: string }) {
+  return <p>{id}</p>;
+}
+
+export function Dashboard({ rows, label }: { rows: string[]; label: string }) {
+  return (
+    <TabsRoot defaultValue="a" zag$render={((tabsSlots) => (tabsApi) => <>
+      <ark.div {...mergeProps(tabsApi.getListProps(), {})}>
+        <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "a" }), {})} state={tabsApi.getTriggerState({ value: "a" })}>{slot(tabsSlots, 0, () => (label))}</ark.button>
+        <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "b" }), {})} state={tabsApi.getTriggerState({ value: "b" })}>B</ark.button>
+      </ark.div>
+      {slot(tabsSlots, 1, () => (<Tabs.Content value="a">
+        {rows.map((id) => (
+          <Row key={id} id={id} />
+        ))}
+      </Tabs.Content>))}
+      <div className="aside">
+        <PopoverRoot zag$render={(popoverApi, popoverPresence) => <>
+          <ark.button {...mergeProps(unmountedProps(popoverApi.getTriggerProps({}), popoverPresence, ["aria-controls"]), {})} state={popoverApi.getTriggerState({})}>Open</ark.button>
+          <ark.button {...mergeProps(tabsApi.getTriggerProps({ value: "c" }), {})} state={tabsApi.getTriggerState({ value: "c" })}>C</ark.button>
+          {slot(tabsSlots, 2, () => (<Row id="nested" />))}
+          {popoverPresence.unmounted ? null : <ark.div {...mergeProps(popoverApi.getPositionerProps(), {})} state={popoverApi.getPositionerState()}>
+            {slot(tabsSlots, 3, () => (<Popover.Content>
+              <Row id="content" />
+            </Popover.Content>))}
+          </ark.div>}
+        </>} />
+        {slot(tabsSlots, 4, () => (<span>{"literal"}</span>))}
+      </div>
+      {slot(tabsSlots, 5, () => (label))}
+    </>)({})} />
+  );
+}

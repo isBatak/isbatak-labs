@@ -37,6 +37,7 @@ describe("ark Root/Part pairs: hooked, paired, split across components and escap
       "zag:hook/dialog.js",
       "zag:hook/popover.js",
       "zag:hook/presence.js",
+      "zag:hook/slot.js",
       "zag:hook/switch.js",
       "zag:hook/tabs.js",
       "zag:hook/toggle-group.js",
