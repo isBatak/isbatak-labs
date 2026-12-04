@@ -3040,3 +3040,13 @@
 - Next: every non-wasm item outside ### Later is ticked except the blocked M2 zag-rc size item. The user has to decide
   on pairing (keep as is, fix the `zag$render` subtree re-render, or drop) and whether the specialisation size cost is
   acceptable.
+
+## User decisions on the M3 bench (2026-12-04)
+
+- Root/Part pairing: fix the `zag$render` re-render (only Part JSX inside the callback, other subtrees built in the user
+  component), then rerun the keep-or-drop check. Do not drop pairing.
+- Specialisation size: specialise only when the folded module is meaningfully smaller; otherwise reuse the
+  unspecialised module.
+- The M2 "zag-rc gzip no bigger than rc" target is replaced by a tracked size budget that fails only when the gap grows.
+- New items are under "M3 follow-ups" in the plan. The loop script now only stops on a line that is exactly
+  `<promise>COMPLETE</promise>`; never write that tag except as the final completion line.

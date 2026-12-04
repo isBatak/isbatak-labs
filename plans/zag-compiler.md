@@ -803,10 +803,8 @@ Each machine item covers IR and codegen gaps, an insta snapshot, and differentia
 - [x] zag-rc is 7.7 kB gzip bigger than rc, because of React Compiler memo caches over the generated hooks. Measure the
       cause before changing anything. Measured, and the machine functions now sit in one lazy `useState` factory that
       React Compiler memoises as one closure: zag-rc 124.2 → 121.6 kB gzip. See the progress notes.
-- [ ] zag-rc gzip no bigger than rc (121.6 vs 116.6 kB), with the compiled micro transition still no slower than the
-      runtime for every machine and every differential and React Compiler test passing. Blocked under `"call-site"`: see
-      the progress notes. Retried under `"shared"` in the M3 strategy comparison: zag-shared-rc 187.9 vs rc 165.3 kB,
-      still blocked.
+- [x] ~~zag-rc gzip no bigger than rc~~: replaced by the user (2026-12-04) with the tracked size budget item under M3.
+      Last measured: zag-shared-rc 187.9 vs rc 165.3 kB gzip.
 - [x] Re-run `pnpm bench` and add the numbers under Results as a second run. No browser metric may be worse than the
       first run; if one is, measure the cause and fix it in the compiler. Mount heap was worse; fixed by folding `send`
       and machine-only refs into the machine factory. See the progress notes.
@@ -910,6 +908,24 @@ shared module's key.
       interaction scripting time beyond the 95% CIs. If it fails, record the result and leave the decision to the user;
       do not remove pairing. Recorded under "M3, Root/Part pairing": the single-machine Ark fixtures pass, dashboard-ark
       fails (a `zag$render` Root copy re-renders its whole non-Part subtree); the decision is the user's
+
+#### M3 follow-ups, decided by the user (2026-12-04)
+
+- [ ] Fix the `zag$render` Root copy re-render: only the inlined Parts' JSX runs inside the `zag$render` callback. Every
+      other subtree under a paired Root (user components, `{label}`, rows, panels) is built as elements in the user
+      component and passed in, so it keeps its identity and React skips it on Root updates, as with plain Ark. DOM
+      snapshots and callbacks must still match the runtime after every step; add a differential fixture with a user
+      component under a paired Root and a Rust snapshot
+- [ ] Shared base for literal-prop specialisation: emit a specialised hook module only when folding the literals makes
+      it meaningfully smaller than the unspecialised module for that machine (pick and record a threshold); otherwise
+      reuse the unspecialised module, so a machine ships one module unless specialising pays off. Record per-machine
+      sizes before and after in the progress notes
+- [ ] Tracked size budget replacing the M2 "zag-rc gzip no bigger than rc" target: `pnpm bench` records the zag-rc vs rc
+      gzip gap in a committed budget file in `apps/zag-bench`, and a test fails when the gap grows beyond the last
+      recorded number. Lowering the recorded number is allowed; raising it is the user's decision
+- [ ] Run `pnpm bench` and record the numbers under Results as "M3, follow-ups". Redo the Root/Part pairing keep-or-drop
+      check against zag-shared and zag-shared-rc; if it still fails, record the result and leave the decision to the
+      user
 
 ### Later
 

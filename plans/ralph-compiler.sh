@@ -52,12 +52,12 @@ Wasm toolchain available: $wasm. If it is no, skip every item marked [wasm].
 4. Append your progress to $progress: what you did, what you learned about Zag internals or OXC APIs, and anything the next iteration must know.
 5. Make a git commit of that item on the current branch ($branch). Do not push.
 ONLY WORK ON A SINGLE ITEM.
-If every item under ## Todo is ticked, except [wasm] items you were told to skip and items under ### Later, output <promise>COMPLETE</promise>.
+If every item under ## Todo is ticked, except [wasm] items you were told to skip and items under ### Later, output <promise>COMPLETE</promise> on a line by itself. Never write that tag anywhere else in your answer.
 ")
 
   echo "$result"
 
-  if [[ "$result" == *"<promise>COMPLETE</promise>"* ]]; then
+  if grep -qx '[[:space:]]*<promise>COMPLETE</promise>[[:space:]]*' <<<"$result"; then
     echo "Plan complete after $i iterations, exiting."
     osascript -e "display notification \"Zag compiler plan complete after $i iterations\" with title \"Ralph\"" || true
     exit 0
