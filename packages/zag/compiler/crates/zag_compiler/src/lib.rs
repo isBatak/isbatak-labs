@@ -32,8 +32,9 @@ pub use manifest::{
     ManifestEntry, ManifestError, ModuleManifest, ModuleManifests, default_module_manifest_provider,
 };
 pub use transform::{
-    HOOK_MODULE_PREFIX, HookModule, HookVariant, Literal, Spec, TransformOptions, TransformOutput,
-    ZAG_REACT, hook_module_id, transform, transform_with, transform_with_options,
+    DEFAULT_SPECIALISE_MIN_SAVING_PERCENT, HOOK_MODULE_PREFIX, HookModule, HookVariant, Literal,
+    Spec, TransformOptions, TransformOutput, ZAG_REACT, hook_module_id, transform, transform_with,
+    transform_with_options,
 };
 
 use oxc_allocator::Allocator;

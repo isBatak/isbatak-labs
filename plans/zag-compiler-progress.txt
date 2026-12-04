@@ -3090,3 +3090,51 @@
   oxlint/oxfmt (they ignore the touched test files), root `pnpm test` 56/56 (the first run had one compiler load flake
   that passed on rerun).
 - Next item: shared base for literal-prop specialisation (size threshold), then the tracked size budget and the bench.
+
+## Iteration 81: shared base for literal-prop specialisation (done)
+
+- Skipped the M2 "zag-rc gzip no bigger than rc" item: replaced by the tracked size budget (next item).
+- `effective_spec` (transform/mod.rs, used by raw call sites and by hooked Ark Roots through root_spec/pairing) now
+  gates the relevant spec on size: it folds the Api hook with the spec (events pruning on, as `compile_hook` does for
+  non-Service variants) and compares `specialise::minified_len` (oxc Codegen with `CodegenOptions::minify()`:
+  whitespace only, no mangling) of the folded and the unspecialised hook. The spec is kept only when
+  `folded * 100 <= base * (100 - min_saving)`; otherwise it is empty and the site uses the shared unspecialised module
+  (and a paired Root makes no use-hook copy).
+- Threshold: 5% (`DEFAULT_SPECIALISE_MIN_SAVING_PERCENT`, public `TransformOptions::specialise_min_saving_percent`,
+  Rust only; the napi binding uses the default). Reason: a specialised module next to the unspecialised one costs a
+  whole extra module, so only folds that remove a real behaviour (disabled/readOnly event sets, roving focus, focus
+  trap, modal layers, two tabs modes together) are worth splitting for. The measurement uses one variant (Api) for all
+  variants; the spec is keyed per (package, literals), not per variant.
+- TransformOptions lost `derive(Default)` for a manual impl; `transform_module` and `Pairing` now take
+  `&TransformOptions` (Pairing's `manifests` field became `options`; use `options.module_manifest_provider`).
+- Per-machine sizes, minified bytes of the Api hook, unspecialised -> specialised (saving), from a throwaway sweep:
+  tabs orientation=vertical 15383 -> 15011 (2.4%, now shared), activationMode=manual -> 14750 (4.1%, shared), both ->
+  14378 (6.5%, kept), deselectable -> 15321 (0.4%); accordion collapsible 9607 -> 9219 (4.0%), multiple -> 9134 (4.9%),
+  both -> 9060 (5.7%, kept), orientation=horizontal -> 8983 (6.5%, kept); toggle-group rovingFocus=false 11397 -> 9372
+  (17.8%), disabled -> 10338 (9.3%), multiple -> 11068 (2.9%); tooltip interactive=false 24389 -> 23348 (4.3%),
+  interactive=true -> 23646 (3.0%), disabled -> 20690 (15.2%); select disabled 47525 -> 38460 (19.1%), multiple ->
+  45495 (4.3%), readOnly -> 46954 (1.2%), loopFocus -> 46889 (1.3%); combobox readOnly 52426 -> 44697 (14.7%),
+  disableLayer -> 49265 (6.0%), openOnClick=false -> 51146 (2.4%), disabled -> 51962 (0.9%), multiple -> 52058 (0.7%);
+  menu typeahead=false 60223 -> 60040 (0.3%); popover modal 18829 -> 17710 (6.1%), closeOnEscape=false -> 18623 (1.1%),
+  closeOnInteractOutside=false -> 18618 (1.1%); dialog trapFocus=false 14953 -> 13933 (6.8%), modal=false -> 14635
+  (2.1%), preventScroll=false -> 14720 (1.6%), closeOnEscape=false -> 14795 (1.1%); checkbox disabled 11804 -> 10849
+  (8.1%), readOnly -> 11430 (3.2%); collapsible disabled 11810 -> 11789 (0.2%). No relevant spec at all: tabs dir,
+  accordion disabled, toggle-group deselectable, menu loopFocus/closeOnSelect, popover portalled/autoFocus, dialog role,
+  switch disabled/readOnly (raw).
+- zag-bench bundle before/after: identical (zag entry 181685 B gzip, zag-rc 216500 B). Its only specialised module is
+  dashboard-raw's accordion (multiple + collapsible, 5.7%), which clears the threshold.
+- FINDING, corrects iteration 79: the "10 of 12 machines ship two spec modules" were not specs. fnv1a of
+  `<pkg>@<version>\0<variant>` matches every id: each pair is the Inline variant (raw fixtures) plus the Api or Service
+  variant (Ark sites, unspecialised), because the bench bundles raw and Ark fixtures together. Noted under Results in
+  the plan. The size budget item should treat this as a bench artifact, not a specialisation cost. Measuring trick:
+  a scratch vite config with a `generateBundle` plugin printing `chunk.modules[id].renderedLength` for `zag:hook/` ids,
+  then hashing candidate keys in node to name each id.
+- Tests: Rust specialise.rs `run` now uses `specialise_min_saving_percent: 0` (those tests are about folding, not the
+  gate; snapshots unchanged) and new `specialises_only_when_the_folded_module_is_meaningfully_smaller` (vertical tabs
+  shares the plain module at the default and with a plain site in the same module, specialises at 0; vertical+manual
+  specialises at the default, not at 100). manifest.rs uses `..TransformOptions::default()`. Browser module lists:
+  ark-paired-hooks no longer loads `useToggleGroup.js` (`multiple` alone saves 2.9%), ark-paired-specialised no longer
+  loads `useSwitch.js` (readOnly switch is under 5%); their parity steps are unchanged and pass.
+- Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (599), zag-bench build (4 variants),
+  typecheck and vitest (79), oxlint/oxfmt on the touched test files, root `pnpm test`.
+- Next item: tracked size budget for the zag-rc vs rc gzip gap.

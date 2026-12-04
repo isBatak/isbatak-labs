@@ -7,7 +7,7 @@ use oxc_ast::ast::{
     StaticMemberExpression, SwitchStatement, VariableDeclarationKind, VariableDeclarator,
 };
 use oxc_ast_visit::{Visit, walk};
-use oxc_codegen::Codegen;
+use oxc_codegen::{Codegen, CodegenOptions};
 use oxc_parser::Parser;
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::{GetSpan, SourceType, Span};
@@ -120,6 +120,19 @@ pub fn relevant(code: &str, names: &PropNames<'_>, candidates: &Spec) -> Result<
 
 pub fn specialise(code: &str, names: &PropNames<'_>, spec: &Spec) -> Result<String, String> {
     run(code, names, spec, true)
+}
+
+pub fn minified_len(code: &str) -> Result<usize, String> {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, code, SourceType::mjs()).parse();
+    if let Some(error) = parsed.diagnostics.first() {
+        return Err(format!("hook does not parse: {error}"));
+    }
+    Ok(Codegen::new()
+        .with_options(CodegenOptions::minify())
+        .build(&parsed.program)
+        .code
+        .len())
 }
 
 fn run(code: &str, names: &PropNames<'_>, spec: &Spec, fold: bool) -> Result<String, String> {

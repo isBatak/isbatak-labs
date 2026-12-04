@@ -24,7 +24,7 @@ const text = (name: string): Step => ({ name: `click ${name}`, run: () => userEv
 const press = (key: string): Step => ({ name: key, run: () => userEvent.keyboard(`{${key}}`) })
 
 describe("ark Roots hooked with literal props", () => {
-  test("literal props specialise each Root's machine hook through a copy of its use hook", () => {
+  test("literal props specialise a Root's machine hook through a copy of its use hook only when it saves enough", () => {
     expect([...(globalThis.__zagHookModules ?? [])].sort()).toEqual([
       "zag:hook/popover.js",
       "zag:hook/presence.js",
@@ -34,7 +34,6 @@ describe("ark Roots hooked with literal props", () => {
       "zag:hook/unmountedProps.js",
       "zag:hook/usePopover.js",
       "zag:hook/usePopoverRoot.js",
-      "zag:hook/useSwitch.js",
       "zag:hook/useSwitchRoot.js",
       "zag:hook/useTabs.js",
       "zag:hook/useTabsRoot.js",

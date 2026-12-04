@@ -105,10 +105,22 @@ pub fn transform(source: &str, path: &Path) -> TransformOutput {
     transform_with(&MachineLoader::new(), source, path)
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransformOptions {
     pub module_manifest_provider: ModuleManifests,
+    pub specialise_min_saving_percent: u8,
 }
+
+impl Default for TransformOptions {
+    fn default() -> Self {
+        Self {
+            module_manifest_provider: ModuleManifests::default(),
+            specialise_min_saving_percent: DEFAULT_SPECIALISE_MIN_SAVING_PERCENT,
+        }
+    }
+}
+
+pub const DEFAULT_SPECIALISE_MIN_SAVING_PERCENT: u8 = 5;
 
 pub fn transform_with(loader: &MachineLoader, source: &str, path: &Path) -> TransformOutput {
     transform_with_options(loader, &TransformOptions::default(), source, path)
@@ -131,7 +143,7 @@ pub fn transform_with_options(
     }
     let boundary = |specifier: &str| is_boundary(specifier) || manifests.handles(specifier);
     let exports = loader.export_map(&boundary);
-    let mut output = transform_module(loader, manifests, &exports, source, path);
+    let mut output = transform_module(loader, options, &exports, source, path);
     output.dependencies = exports
         .files()
         .into_iter()
@@ -147,7 +159,7 @@ pub fn transform_with_options(
 
 fn transform_module(
     loader: &MachineLoader,
-    manifests: &ModuleManifests,
+    options: &TransformOptions,
     exports: &ExportMap<'_>,
     source: &str,
     path: &Path,
@@ -198,6 +210,7 @@ fn transform_module(
                 source,
                 from_dir,
                 bindings: &bindings,
+                min_saving: options.specialise_min_saving_percent,
             },
             &mut output,
             &mut edits,
@@ -206,7 +219,7 @@ fn transform_module(
     }
     pairing::Pairing {
         loader,
-        manifests,
+        options,
         exports,
         program,
         scoping,
@@ -243,6 +256,7 @@ struct Module<'s, 'a> {
     source: &'a str,
     from_dir: &'s Path,
     bindings: &'s Bindings,
+    min_saving: u8,
 }
 
 fn compile_sites(
@@ -259,6 +273,7 @@ fn compile_sites(
         source,
         from_dir,
         bindings,
+        min_saving,
     } = module;
     let finder = SiteFinder {
         scoping,
@@ -311,6 +326,7 @@ fn compile_sites(
                     bindings.dir(&site.package, from_dir),
                     &site.package,
                     &literals,
+                    min_saving,
                 )
             })
             .clone();
@@ -432,7 +448,13 @@ fn safe_prop(ir: &MachineIr, key: &str) -> bool {
     }
 }
 
-fn effective_spec(loader: &MachineLoader, from_dir: &Path, package: &str, literals: &Spec) -> Spec {
+fn effective_spec(
+    loader: &MachineLoader,
+    from_dir: &Path,
+    package: &str,
+    literals: &Spec,
+    min_saving: u8,
+) -> Spec {
     if literals.is_empty() {
         return Vec::new();
     }
@@ -458,7 +480,24 @@ fn effective_spec(loader: &MachineLoader, from_dir: &Path, package: &str, litera
         props_ref: &hook.props_ref,
         events: None,
     };
-    specialise::relevant(&hook.code, &names, &safe).unwrap_or_default()
+    let spec = specialise::relevant(&hook.code, &names, &safe).unwrap_or_default();
+    if spec.is_empty() {
+        return spec;
+    }
+    let names = PropNames {
+        events: Some(EventNames {
+            send: &hook.send,
+            transition: &hook.transition,
+        }),
+        ..names
+    };
+    let pays_off = specialise::specialise(&hook.code, &names, &spec)
+        .and_then(|folded| specialise::minified_len(&folded))
+        .and_then(|folded| Ok((folded, specialise::minified_len(&hook.code)?)))
+        .is_ok_and(|(folded, base)| {
+            folded * 100 <= base * (100 - usize::from(min_saving.min(100)))
+        });
+    if pays_off { spec } else { Vec::new() }
 }
 
 struct Prepared {

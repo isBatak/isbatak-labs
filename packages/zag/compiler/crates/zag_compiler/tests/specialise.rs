@@ -4,7 +4,10 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use zag_compiler::{Severity, TransformOutput, transform};
+use zag_compiler::{
+    DEFAULT_SPECIALISE_MIN_SAVING_PERCENT, MachineLoader, Severity, TransformOptions,
+    TransformOutput, transform_with_options,
+};
 
 fn package_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -14,7 +17,20 @@ fn package_root() -> PathBuf {
 }
 
 fn run(source: &str) -> TransformOutput {
-    let output = transform(source, &package_root().join("App.tsx"));
+    run_with(source, 0)
+}
+
+fn run_with(source: &str, min_saving: u8) -> TransformOutput {
+    let options = TransformOptions {
+        specialise_min_saving_percent: min_saving,
+        ..TransformOptions::default()
+    };
+    let output = transform_with_options(
+        &MachineLoader::new(),
+        &options,
+        source,
+        &package_root().join("App.tsx"),
+    );
     for code in std::iter::once(&output.code).chain(output.hooks.iter().map(|hook| &hook.code)) {
         let allocator = Allocator::default();
         let parsed = Parser::new(&allocator, code, SourceType::tsx()).parse();
@@ -298,4 +314,27 @@ fn keeps_every_event_when_send_leaves_the_hook() {
     assert!(code.contains("machineServiceBase"), "{code}");
     assert_ne!(code, plain);
     assert_eq!(cases(&code), cases(&plain));
+}
+
+#[test]
+fn specialises_only_when_the_folded_module_is_meaningfully_smaller() {
+    let ids = |props: &str, min_saving: u8| -> Vec<String> {
+        run_with(&tabs_app(&[("Tabs", props)]), min_saving)
+            .hooks
+            .iter()
+            .map(|hook| hook.id.clone())
+            .collect()
+    };
+    let plain = ids("id", DEFAULT_SPECIALISE_MIN_SAVING_PERCENT);
+    let small = r#"id, orientation: "vertical""#;
+    assert_eq!(ids(small, DEFAULT_SPECIALISE_MIN_SAVING_PERCENT), plain);
+    assert_ne!(ids(small, 0), plain);
+    let large = r#"id, orientation: "vertical", activationMode: "manual""#;
+    assert_ne!(ids(large, DEFAULT_SPECIALISE_MIN_SAVING_PERCENT), plain);
+    assert_eq!(ids(large, 100), plain);
+
+    let app = tabs_app(&[("Small", small), ("Plain", "id")]);
+    let output = run_with(&app, DEFAULT_SPECIALISE_MIN_SAVING_PERCENT);
+    assert_eq!(output.hooks.len(), 1, "{}", output.code);
+    assert!(!output.code.contains("useTabsMachine2"), "{}", output.code);
 }

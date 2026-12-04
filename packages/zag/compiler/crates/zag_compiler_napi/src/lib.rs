@@ -24,6 +24,7 @@ fn transform_options(
         .map_err(|error| Error::new(Status::InvalidArg.as_ref().to_string(), error.to_string()))?;
     let options = Arc::new(zag_compiler::TransformOptions {
         module_manifest_provider,
+        ..zag_compiler::TransformOptions::default()
     });
     *cached = Some((json.to_string(), options.clone()));
     Ok(options)

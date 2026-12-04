@@ -22,13 +22,15 @@ use oxc_syntax::symbol::SymbolId;
 use super::root_spec::{UseFlow, resolved_imports, root_literals, use_flow};
 use super::shared::{HOOK_MODULE_PREFIX, SharedHooks, fnv1a, resolve_import};
 use super::sourcemap::{self, Edit};
-use super::{ARK_KIT, HookModule, Spec, effective_spec, spec_key, transform_module};
+use super::{
+    ARK_KIT, HookModule, Spec, TransformOptions, effective_spec, spec_key, transform_module,
+};
 use crate::codegen::rewrite::{is_identifier, js_string};
 use crate::cross_file::{ExportMap, Imported, Origin};
 use crate::diagnostics::{Diagnostic, DiagnosticCode, Severity};
 use crate::directives::{arrow_opts_out, function_opts_out};
 use crate::machine_loader::MachineLoader;
-use crate::manifest::{ManifestEntry, ModuleManifest, ModuleManifests};
+use crate::manifest::{ManifestEntry, ModuleManifest};
 
 const RENDER_PROP: &str = "zag$render";
 const API_PROP: &str = "zag$api";
@@ -37,7 +39,7 @@ const PAIRED: &str = "zag$paired";
 
 pub(super) struct Pairing<'s, 'a> {
     pub loader: &'s MachineLoader,
-    pub manifests: &'s ModuleManifests,
+    pub options: &'s TransformOptions,
     pub exports: &'s ExportMap<'s>,
     pub program: &'s Program<'a>,
     pub scoping: &'s Scoping,
@@ -86,7 +88,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
         let file_boundary = |specifier: &str| {
             !specifier.starts_with('.')
                 && !specifier.starts_with('/')
-                && !self.manifests.handles(specifier)
+                && !self.options.module_manifest_provider.handles(specifier)
         };
         let files = self.loader.export_map(&file_boundary);
         let cache: RefCell<ResolveCache> = RefCell::default();
@@ -97,7 +99,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 .entry((symbol, members.clone()))
                 .or_insert_with(|| {
                     let names: Vec<&str> = members.iter().map(String::as_str).collect();
-                    let entry = self.manifests.resolve(
+                    let entry = self.options.module_manifest_provider.resolve(
                         self.loader,
                         self.exports,
                         self.from_dir,
@@ -562,7 +564,8 @@ impl<'s, 'a> Pairing<'s, 'a> {
             let source = declaration.source.value.as_str();
             if declaration.import_kind != ImportOrExportKind::Value
                 || declaration.phase.is_some()
-                || !(self.manifests.handles(source) || source.starts_with('.'))
+                || !(self.options.module_manifest_provider.handles(source)
+                    || source.starts_with('.'))
             {
                 continue;
             }
@@ -935,6 +938,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
                         flow.path.parent().unwrap_or(Path::new(".")),
                         &flow.package,
                         &admitted,
+                        self.options.specialise_min_saving_percent,
                     )
                 })
                 .clone();
@@ -974,7 +978,7 @@ impl<'s, 'a> Pairing<'s, 'a> {
         let patched = flow.patched(spec)?;
         let output = transform_module(
             self.loader,
-            self.manifests,
+            self.options,
             self.exports,
             &patched,
             &flow.path,

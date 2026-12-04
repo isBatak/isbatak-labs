@@ -668,6 +668,10 @@ pairing stays in until then.**
   each pre-minify; the growth is literal-prop specialisation: 10 of the 12 machines now ship 2 shared hook modules (a
   raw call-site spec plus the Ark spec, or two Ark specs), each a full machine hook (menu 144 kB, select 105 kB
   pre-minify for the pair). React Compiler memoises each copy, hence the larger zag-rc growth.
+  - Correction (iteration 81, 2026-12-04): the pairs are not two specs. Hashing the hook module keys shows every pair is
+    one machine's Inline variant (raw fixtures, inlined prop getters) next to its Api or Service variant (Ark sites),
+    both unspecialised; the only specialised module in the bundle is dashboard-raw's accordion. The bench app mixes raw
+    and Ark fixtures in one bundle, so it ships both variants; an app using only one of them ships one.
 - dashboard-raw, with only raw prop-getter inlining and specialisation, matches zag-shared on every metric within CIs.
 
 ## Checks
@@ -917,10 +921,11 @@ shared module's key.
       snapshots and callbacks must still match the runtime after every step; add a differential fixture with a user
       component under a paired Root and a Rust snapshot. Done through per-render element slots; see the progress notes
       (iteration 80)
-- [ ] Shared base for literal-prop specialisation: emit a specialised hook module only when folding the literals makes
+- [x] Shared base for literal-prop specialisation: emit a specialised hook module only when folding the literals makes
       it meaningfully smaller than the unspecialised module for that machine (pick and record a threshold); otherwise
       reuse the unspecialised module, so a machine ships one module unless specialising pays off. Record per-machine
-      sizes before and after in the progress notes
+      sizes before and after in the progress notes. Threshold: at least 5% fewer minified bytes
+      (`TransformOptions::specialise_min_saving_percent`); sizes in the progress notes (iteration 81)
 - [ ] Tracked size budget replacing the M2 "zag-rc gzip no bigger than rc" target: `pnpm bench` records the zag-rc vs rc
       gzip gap in a committed budget file in `apps/zag-bench`, and a test fails when the gap grows beyond the last
       recorded number. Lowering the recorded number is allowed; raising it is the user's decision

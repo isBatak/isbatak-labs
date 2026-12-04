@@ -614,6 +614,7 @@ fn a_manifest_does_not_change_phase_1_output() {
     let loader = MachineLoader::new();
     let options = TransformOptions {
         module_manifest_provider: ModuleManifests::from_json(TABS_MANIFEST).unwrap(),
+        ..TransformOptions::default()
     };
     let root = package_root();
     let app = root.join("App.tsx");
