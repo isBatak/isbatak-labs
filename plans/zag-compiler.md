@@ -926,9 +926,10 @@ shared module's key.
       reuse the unspecialised module, so a machine ships one module unless specialising pays off. Record per-machine
       sizes before and after in the progress notes. Threshold: at least 5% fewer minified bytes
       (`TransformOptions::specialise_min_saving_percent`); sizes in the progress notes (iteration 81)
-- [ ] Tracked size budget replacing the M2 "zag-rc gzip no bigger than rc" target: `pnpm bench` records the zag-rc vs rc
+- [x] Tracked size budget replacing the M2 "zag-rc gzip no bigger than rc" target: `pnpm bench` records the zag-rc vs rc
       gzip gap in a committed budget file in `apps/zag-bench`, and a test fails when the gap grows beyond the last
-      recorded number. Lowering the recorded number is allowed; raising it is the user's decision
+      recorded number. Lowering the recorded number is allowed; raising it is the user's decision. Budget file
+      `apps/zag-bench/size-budget.json` (gap 50583 B gzip at 2026-12-04); see the progress notes (iteration 82)
 - [ ] Run `pnpm bench` and record the numbers under Results as "M3, follow-ups". Redo the Root/Part pairing keep-or-drop
       check against zag-shared and zag-shared-rc; if it still fails, record the result and leave the decision to the
       user

@@ -9,6 +9,7 @@ import { runBrowserBench, type BrowserBenchResult } from "../bench/browser.ts"
 import { buildVariants, defaultOutDir } from "../bench/build.ts"
 import { measureBundle } from "../bench/bundle-size.ts"
 import { browserOptions, checked, positiveInteger } from "../bench/cli.ts"
+import { describeOutcome, measuredGap, recordSizeBudget } from "../bench/size-budget.ts"
 import { buildReport, readMicroResults, renderReport, type MicroResult } from "../bench/report.ts"
 import { isFixtureName, type FixtureName } from "../src/fixtures/names.ts"
 import { isVariant, variants as allVariants, type Variant } from "../src/variants.ts"
@@ -41,6 +42,10 @@ const bundles = await Promise.all(
 for (const { variant, size } of bundles) {
   console.log(`${variant}: ${(size.total.gzipBytes / 1024).toFixed(1)} kB gzip`)
 }
+
+const gap = measuredGap(bundles)
+const budget = gap && (await recordSizeBudget(gap))
+if (budget) console.log(describeOutcome(budget))
 
 let browser: BrowserBenchResult | undefined
 if (!values["skip-browser"]) {
@@ -84,3 +89,7 @@ await writeFile(
 )
 await writeFile(resolve(outDir, "report.html"), renderReport(report))
 console.log(`Wrote ${resolve(outDir, "bench.json")} and ${resolve(outDir, "report.html")}`)
+if (budget?.over) {
+  console.error(describeOutcome(budget))
+  process.exitCode = 1
+}

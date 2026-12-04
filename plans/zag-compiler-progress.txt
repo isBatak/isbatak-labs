@@ -3138,3 +3138,23 @@
 - Checks: cargo fmt/clippy/test, build:native, compiler typecheck and vitest (599), zag-bench build (4 variants),
   typecheck and vitest (79), oxlint/oxfmt on the touched test files, root `pnpm test`.
 - Next item: tracked size budget for the zag-rc vs rc gzip gap.
+
+## Iteration 82: tracked size budget for the zag-rc vs rc gzip gap (done)
+
+- `apps/zag-bench/size-budget.json` (committed) holds `zagRcVsRcGzipBytes` plus the two totals it came from. Measured
+  as `measureBundle(...).total.gzipBytes` (every JS and CSS asset gzipped at level 9, summed per file) of zag-rc minus
+  rc: 215883 - 165300 = 50583 B on 2026-12-04. This is the whole bundle, not the entry chunk iteration 81 quoted.
+- `bench/size-budget.ts`: `measuredGap(bundles)`, `compareToBudget`, `describeOutcome`, `recordSizeBudget(measured)`
+  which rewrites the file only when the gap is equal or smaller. `scripts/bench.ts` calls it whenever both rc and
+  zag-rc were measured (also with `--skip-build`), prints the outcome, and when the gap grew it leaves the file alone,
+  writes the results anyway and exits with code 1. There is no flag to raise the budget: the user edits the file.
+- `tests/size-budget.test.ts` builds rc and zag-rc into a temp dir and fails when the gap is over the recorded budget
+  (checked by lowering the file by 1 B: it fails); two unit tests cover lower-only recording and `measuredGap`.
+- GOTCHA: Vitest sets `NODE_ENV=test`, so a `vite build` inside a test makes development React bundles (rc 227 kB
+  instead of 165 kB gzip, gap 51466 B). The size test stubs `NODE_ENV=production` with `vi.stubEnv`. The browser bench
+  test (tests/browser-bench.test.ts) builds without that stub, so its builds are development builds; it only checks
+  render counts and events, not times, so it was left as is.
+- oxlint/oxfmt ignore apps/zag-bench, as noted before.
+- Checks: cargo fmt/clippy/test (no Rust change), zag-bench build (4 variants), typecheck, vitest, root `pnpm test`.
+- Next item: run `pnpm bench`, record "M3, follow-ups" under Results, and redo the Root/Part pairing keep-or-drop check.
+  That run will rewrite size-budget.json if the gap is not larger; commit it with the results.
