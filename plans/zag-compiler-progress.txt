@@ -3158,3 +3158,23 @@
 - Checks: cargo fmt/clippy/test (no Rust change), zag-bench build (4 variants), typecheck, vitest, root `pnpm test`.
 - Next item: run `pnpm bench`, record "M3, follow-ups" under Results, and redo the Root/Part pairing keep-or-drop check.
   That run will rewrite size-budget.json if the gap is not larger; commit it with the results.
+
+## Iteration 83: M3 follow-ups bench run (done)
+
+- `pnpm bench --out results/m3-followups` (all 4 variants, all 8 fixtures, micro; ~45 min) after `pnpm build:native`.
+  Recorded under Results as "M3, follow-ups" with the zag-shared / zag-shared-rc columns from the strategy comparison.
+- Keep-or-drop check for Root/Part pairing now passes everywhere. dashboard-ark under zag: interaction renders 226369 ->
+  104175 (shared 109565), scripting 1573.1 -> 1193.7 ms (shared 1221.2, CIs overlap at the edge, so not worse), commit
+  664.1 -> 443.2 ms (shared 444.1), mount renders 2218 -> 1193. zag-rc dashboard-ark renders 16502, below both shared-rc
+  (18769) and rc (19316). The iteration 80 slots fixed the regression; no decision is pending from the user on pairing.
+- Bundle: zag 181.1 kB, zag-rc 215.9 kB gzip (+0.1 / +0.3 kB over the pairing run: slot helper and thunks). The size
+  budget measured 50583 B, equal to the recorded number, so size-budget.json was rewritten with identical content (no
+  diff).
+- Heap after interaction reads 0.2-0.5 MB lower for every variant, runtime included, than in earlier runs: environment
+  drift, noted in the plan so nobody compares heap across runs.
+- bench.log progress lines loop over every fixture once per iteration (10 passes), so watching for "dashboard-ark" does
+  not mean the run is nearly done. A throwaway script that prints the Results tables from bench.json (report.browser
+  summaries by fixture/phase/variant/metric, report.renderCounts, report.micro) reproduced the earlier tables exactly;
+  heap is `heapBytes` / 1024^2, bundle kB is bytes / 1000.
+- Every M3 item is now ticked. Left under ## Todo: the [wasm] playground items (skipped without the toolchain) and
+  ### Later.

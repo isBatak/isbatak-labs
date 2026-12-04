@@ -674,6 +674,117 @@ pairing stays in until then.**
     and Ark fixtures in one bundle, so it ships both variants; an app using only one of them ships one.
 - dashboard-raw, with only raw prop-getter inlining and specialisation, matches zag-shared on every metric within CIs.
 
+### M3, follow-ups (2026-12-04)
+
+Same machine (Apple M5, Chromium 158), defaults (10 iterations, `count` 20, `rounds` 10) and fixtures as the Root/Part
+pairing run, one `pnpm bench` run of the 4 variants (~45 min). zag and zag-rc now also build the non-Part children of
+`zag$render` Root copies through per-render slots (iteration 80) and specialise a machine's hook only when folding saves
+at least 5% of its minified bytes (iteration 81). The `shared` and `shared-rc` columns are still zag-shared and
+zag-shared-rc from the strategy comparison.
+
+Bundle size, all fixtures in one bundle:
+
+| Variant | JS raw   | JS gzip  | vs M3 Root/Part pairing | vs M3 strategy comparison |
+| ------- | -------- | -------- | ----------------------- | ------------------------- |
+| runtime | 554.2 kB | 158.9 kB | same                    | same                      |
+| rc      | 575.9 kB | 165.3 kB | same                    | same                      |
+| zag     | 680.3 kB | 181.1 kB | +0.1 kB                 | +16.8 kB vs zag-shared    |
+| zag-rc  | 765.8 kB | 215.9 kB | +0.3 kB                 | +28.0 kB vs zag-shared-rc |
+
+The slot helper and slot thunks add 0.1–0.3 kB gzip; the specialisation threshold changes nothing in this bundle (its
+only specialised module, dashboard-raw's accordion, clears it). The growth over the strategy comparison is still the
+Inline variant (raw fixtures) next to the Api or Service variant (Ark fixtures) for each machine, a bench artifact of
+mixing raw and Ark fixtures in one bundle. Tracked size budget: zag-rc vs rc gap 50583 B gzip, equal to the recorded
+budget, so `size-budget.json` is unchanged.
+
+Interaction scripting time, ms, median [95% CI]:
+
+| Fixture       | runtime                | rc                  | zag                    | zag-rc              | shared                 | shared-rc           |
+| ------------- | ---------------------- | ------------------- | ---------------------- | ------------------- | ---------------------- | ------------------- |
+| tabs-raw      | 40.5 [38.4–42.8]       | 35.7 [33.9–40.3]    | 38.0 [34.9–40.5]       | 33.2 [28.5–35.1]    | 36.8 [32.8–39.2]       | 31.8 [26.7–36.5]    |
+| tabs-ark      | 88.4 [82.3–91.2]       | 57.7 [53.1–58.5]    | 65.9 [65.0–68.9]       | 47.7 [41.2–50.7]    | 73.0 [71.8–75.0]       | 50.2 [47.0–51.4]    |
+| popover-raw   | 35.6 [26.2–38.7]       | 25.6 [22.3–27.0]    | 30.6 [24.4–35.6]       | 23.6 [18.8–25.0]    | 31.7 [23.0–35.8]       | 23.7 [15.9–25.4]    |
+| popover-ark   | 53.8 [52.0–57.1]       | 36.3 [31.5–39.4]    | 48.0 [46.2–49.1]       | 34.1 [28.7–36.6]    | 49.4 [47.8–52.2]       | 34.7 [30.8–37.2]    |
+| tooltip-raw   | 116.5 [108.8–120.9]    | 102.6 [95.2–109.0]  | 107.8 [101.6–115.5]    | 91.3 [89.0–93.2]    | 107.2 [101.0–110.8]    | 92.7 [86.2–96.4]    |
+| tooltip-ark   | 183.6 [176.3–189.4]    | 143.9 [138.0–148.3] | 153.1 [141.7–158.2]    | 129.1 [123.6–135.1] | 165.6 [154.4–169.6]    | 131.0 [122.6–138.8] |
+| dashboard-raw | 955.2 [928.6–974.3]    | 519.5 [506.9–537.9] | 818.0 [789.6–845.5]    | 481.8 [424.9–500.8] | 821.2 [779.9–838.3]    | 483.4 [467.1–495.8] |
+| dashboard-ark | 1316.0 [1272.4–1371.6] | 855.4 [813.9–886.1] | 1193.7 [1157.0–1210.6] | 798.2 [735.4–827.0] | 1221.2 [1206.0–1240.1] | 812.1 [802.9–851.3] |
+
+Interaction React commit time (Profiler `actualDuration` sum), ms, median [95% CI]:
+
+| Fixture       | runtime             | rc                  | zag                 | zag-rc              | shared              | shared-rc           |
+| ------------- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- | ------------------- |
+| tabs-raw      | 10.4 [8.8–12.7]     | 4.7 [3.2–6.1]       | 6.7 [5.4–7.2]       | 3.5 [2.5–4.4]       | 6.5 [5.1–7.3]       | 3.8 [2.4–4.4]       |
+| tabs-ark      | 38.3 [36.4–41.0]    | 17.9 [16.0–19.3]    | 26.3 [25.3–27.9]    | 13.1 [11.5–14.2]    | 28.1 [27.2–29.4]    | 14.1 [12.5–14.8]    |
+| popover-raw   | 10.8 [7.4–12.6]     | 3.2 [2.6–3.8]       | 7.6 [5.5–8.5]       | 2.2 [1.8–2.6]       | 7.3 [5.1–8.8]       | 2.4 [1.5–3.2]       |
+| popover-ark   | 20.9 [19.5–24.7]    | 8.3 [7.5–10.6]      | 16.9 [15.3–17.4]    | 7.3 [6.2–8.7]       | 16.5 [14.8–17.5]    | 7.3 [6.3–8.5]       |
+| tooltip-raw   | 21.0 [20.2–22.5]    | 10.0 [9.1–11.7]     | 15.2 [14.2–16.0]    | 6.5 [5.2–7.0]       | 15.9 [15.2–16.6]    | 6.4 [5.6–6.9]       |
+| tooltip-ark   | 54.2 [53.2–56.4]    | 29.2 [27.6–31.0]    | 39.1 [34.8–40.1]    | 23.7 [22.6–25.9]    | 41.8 [38.1–45.8]    | 24.4 [22.3–27.0]    |
+| dashboard-raw | 379.5 [361.3–387.8] | 93.2 [89.6–97.4]    | 256.2 [245.8–264.0] | 69.7 [63.3–72.8]    | 252.6 [242.7–265.3] | 70.7 [68.6–73.9]    |
+| dashboard-ark | 528.8 [512.8–545.9] | 201.4 [194.7–206.7] | 443.2 [427.6–446.2] | 177.1 [160.8–181.3] | 444.1 [438.4–448.8] | 177.2 [171.9–185.0] |
+
+Mount scripting time, ms, median [95% CI]:
+
+| Fixture       | runtime          | rc               | zag              | zag-rc           | shared           | shared-rc        |
+| ------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- | ---------------- |
+| tabs-raw      | 19.7 [18.5–20.3] | 20.0 [19.6–20.1] | 18.4 [17.2–18.8] | 18.8 [18.4–19.3] | 18.0 [17.8–18.1] | 18.2 [17.9–18.7] |
+| tabs-ark      | 27.4 [26.6–27.8] | 27.1 [26.9–28.1] | 23.8 [23.5–24.3] | 25.0 [24.5–25.4] | 24.8 [23.6–27.3] | 24.9 [24.6–25.2] |
+| popover-raw   | 17.0 [16.6–17.3] | 17.3 [16.5–17.8] | 16.9 [16.5–19.3] | 17.3 [16.9–17.7] | 16.0 [15.7–18.6] | 16.6 [16.0–17.3] |
+| popover-ark   | 20.4 [20.2–21.0] | 20.4 [20.1–23.1] | 19.5 [18.9–19.7] | 20.4 [19.9–20.5] | 19.1 [18.5–19.4] | 19.5 [18.9–19.7] |
+| tooltip-raw   | 16.6 [16.1–16.7] | 16.7 [16.4–16.9] | 15.7 [15.1–15.9] | 16.6 [16.5–16.7] | 15.2 [15.1–15.4] | 15.8 [15.7–15.9] |
+| tooltip-ark   | 19.1 [18.8–21.6] | 19.2 [18.8–19.4] | 17.9 [17.0–18.0] | 18.9 [17.9–19.0] | 17.7 [17.6–20.2] | 18.4 [18.0–18.6] |
+| dashboard-raw | 29.2 [28.4–32.0] | 25.0 [24.6–28.9] | 28.7 [28.2–32.0] | 27.4 [27.1–28.3] | 28.1 [26.7–29.0] | 26.5 [26.2–27.2] |
+| dashboard-ark | 35.3 [34.7–35.9] | 35.2 [34.3–35.5] | 35.4 [34.0–36.4] | 36.7 [36.2–37.0] | 35.4 [35.0–36.0] | 36.0 [35.4–37.0] |
+
+Heap after interaction, MB. Every variant, runtime included, reads 0.2–0.5 MB lower than in the earlier runs, so the
+shift is the environment, not the compiler; compare columns within this table only:
+
+| Fixture       | runtime | rc   | zag   | zag-rc |
+| ------------- | ------- | ---- | ----- | ------ |
+| tabs-raw      | 4.15    | 4.05 | 3.67  | 3.67   |
+| tabs-ark      | 5.98    | 5.76 | 4.80  | 4.80   |
+| popover-raw   | 4.13    | 3.88 | 3.69  | 3.57   |
+| popover-ark   | 5.01    | 4.65 | 4.41  | 4.22   |
+| tooltip-raw   | 4.38    | 4.20 | 3.92  | 3.83   |
+| tooltip-ark   | 5.09    | 4.81 | 4.42  | 4.29   |
+| dashboard-raw | 8.16    | 7.42 | 7.56  | 7.40   |
+| dashboard-ark | 11.08   | 9.63 | 10.04 | 9.21   |
+
+Render counts, mount / interaction run:
+
+| Fixture       | runtime       | rc           | zag           | zag-rc       | shared        | shared-rc    |
+| ------------- | ------------- | ------------ | ------------- | ------------ | ------------- | ------------ |
+| tabs-raw      | 43 / 310      | 43 / 100     | 43 / 310      | 43 / 100     | 43 / 310      | 43 / 101     |
+| tabs-ark      | 1043 / 8424   | 1043 / 3014  | 803 / 6474    | 803 / 2464   | 1043 / 8449   | 1043 / 3014  |
+| popover-raw   | 43 / 480      | 43 / 70      | 43 / 480      | 43 / 70      | 43 / 480      | 43 / 70      |
+| popover-ark   | 443 / 4860    | 443 / 1050   | 403 / 4340    | 403 / 930    | 443 / 4860    | 443 / 1050   |
+| tooltip-raw   | 23 / 260      | 23 / 50      | 23 / 260      | 23 / 50      | 23 / 260      | 23 / 50      |
+| tooltip-ark   | 263 / 3580    | 263 / 970    | 163 / 2260    | 163 / 650    | 263 / 3580    | 263 / 970    |
+| dashboard-raw | 314 / 32530   | 159 / 2459   | 314 / 32530   | 159 / 2405   | 314 / 32530   | 159 / 2415   |
+| dashboard-ark | 1252 / 109637 | 1252 / 19316 | 1193 / 104175 | 1193 / 16502 | 1252 / 109565 | 1252 / 18769 |
+
+Micro suite p50, ms (runtime / rc / zag / zag-rc): tabs 0.084 / 0.083 / 0.082 / 0.082, popover 0.037 / 0.037 / 0.035 /
+0.035, tooltip 0.168 / 0.169 / 0.162 / 0.159, accordion 0.028 / 0.028 / 0.027 / 0.027, checkbox 0.077 / 0.075 / 0.074 /
+0.075, switch 0.076 / 0.075 / 0.075 / 0.074, toggle-group 0.023 / 0.023 / 0.021 / 0.021, collapsible 0.013 / 0.013 /
+0.010 / 0.010. Same as the earlier runs within 0.003 ms.
+
+Keep-or-drop check for Root/Part pairing: **passes on every Ark fixture under both zag and zag-rc; pairing stays.**
+
+- dashboard-ark, which failed in the Root/Part pairing run, now passes. Interaction renders drop from 226369 to 104175
+  under zag (5% under shared's 109565) and to 16502 under zag-rc (12% under shared-rc's 18769, and 15% under rc's
+  19316). Commit time is equal to shared and shared-rc (443.2 vs 444.1, 177.1 vs 177.2 ms) and scripting is lower, not
+  worse: zag 1193.7 [1157.0–1210.6] vs shared 1221.2 [1206.0–1240.1] ms (down from 1573.1), zag-rc 798.2 [735.4–827.0]
+  vs shared-rc 812.1 [802.9–851.3] ms. zag is now faster than runtime (1316.0) on dashboard-ark again. Mount renders
+  drop from 2218 to 1193 (shared 1252), and mount scripting is back to 35.4 ms (shared 35.4).
+- tabs-ark, popover-ark and tooltip-ark pass as before. Interaction renders drop 23% / 11% / 37% (zag vs shared) and 18%
+  / 11% / 33% (zag-rc vs shared-rc); popover-ark zag-rc went from 990 to 930 with the slots. Scripting is lower or
+  within CIs (tabs-ark zag 65.9 vs 73.0 ms with disjoint CIs; tooltip-ark 153.1 vs 165.6 ms). Commit time is lower on
+  tabs-ark and tooltip-ark and equal on popover-ark.
+- dashboard-raw, with no pairing, matches zag-shared on every metric within CIs.
+- Cost: bundle size. zag is 16.8 kB and zag-rc 28.0 kB gzip over zag-shared and zag-shared-rc. Most of it is the bench
+  shipping both the Inline and Api/Service variant of each machine (see the iteration 81 correction above); the tracked
+  budget holds the zag-rc vs rc gap at 50583 B.
+
 ## Checks
 
 Run these after every todo item, and fix everything they report before ticking the item.
@@ -930,9 +1041,9 @@ shared module's key.
       gzip gap in a committed budget file in `apps/zag-bench`, and a test fails when the gap grows beyond the last
       recorded number. Lowering the recorded number is allowed; raising it is the user's decision. Budget file
       `apps/zag-bench/size-budget.json` (gap 50583 B gzip at 2026-12-04); see the progress notes (iteration 82)
-- [ ] Run `pnpm bench` and record the numbers under Results as "M3, follow-ups". Redo the Root/Part pairing keep-or-drop
+- [x] Run `pnpm bench` and record the numbers under Results as "M3, follow-ups". Redo the Root/Part pairing keep-or-drop
       check against zag-shared and zag-shared-rc; if it still fails, record the result and leave the decision to the
-      user
+      user. Recorded under "M3, follow-ups": the check passes on every Ark fixture, dashboard-ark included
 
 ### Later
 
