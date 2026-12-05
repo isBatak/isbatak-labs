@@ -25,10 +25,13 @@
     ".": "./src/index.ts",
     "./vite": "./src/vite.ts",
     "./unplugin": "./src/unplugin.ts",
+    "./wasm": "./wasm/zag_compiler_wasm.js",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "node scripts/build-native.ts",
+    "build": "node scripts/build-native.ts && node scripts/build-wasm.ts",
+    "build:native": "node scripts/build-native.ts",
+    "build:wasm": "node scripts/build-wasm.ts",
     "test": "pnpm test:rust && vitest run",
     "test:rust": "cargo test --workspace",
     "typecheck": "tsc --noEmit"

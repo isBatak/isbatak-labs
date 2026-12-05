@@ -5,6 +5,8 @@ pub mod directives;
 pub mod ir;
 pub mod machine_loader;
 pub mod manifest;
+pub mod passes;
+pub mod source_fs;
 mod source_reads;
 pub mod transform;
 
@@ -32,6 +34,8 @@ pub use machine_loader::{
 pub use manifest::{
     ManifestEntry, ManifestError, ModuleManifest, ModuleManifests, default_module_manifest_provider,
 };
+pub use passes::{MachinePasses, Passes, passes};
+pub use source_fs::{MemoryFs, SourceFs, SourceResolver};
 pub use transform::{
     DEFAULT_SPECIALISE_MIN_SAVING_PERCENT, HOOK_MODULE_PREFIX, HookModule, HookVariant, Literal,
     Spec, TransformOptions, TransformOutput, ZAG_REACT, hook_module_id, transform, transform_with,

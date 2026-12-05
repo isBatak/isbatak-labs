@@ -60,7 +60,7 @@ fn may_pair_through_barrel(source: &str) -> bool {
         })
 }
 
-fn is_machine_package(source: &str) -> bool {
+pub(crate) fn is_machine_package(source: &str) -> bool {
     (source.starts_with(ZAG_SCOPE) && source != ZAG_REACT) || source.starts_with(ISBATAK_ZAG_PREFIX)
 }
 
@@ -143,8 +143,8 @@ pub fn transform_with_options(
     }
     let boundary = |specifier: &str| is_boundary(specifier) || manifests.handles(specifier);
     let exports = loader.export_map(&boundary);
-    let (mut output, reads) = crate::source_reads::recording(|| {
-        transform_module(loader, options, &exports, source, path)
+    let (mut output, reads) = loader.reading(|| {
+        crate::source_reads::recording(|| transform_module(loader, options, &exports, source, path))
     });
     let files: BTreeSet<PathBuf> = exports.files().into_iter().chain(reads).collect();
     output.dependencies = files

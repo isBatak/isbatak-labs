@@ -9,12 +9,12 @@ use oxc_ast::ast::{
     ObjectPropertyKind, PropertyKind, Statement, VariableDeclaration,
 };
 use oxc_parser::Parser;
-use oxc_resolver::Resolver;
 use oxc_span::SourceType;
 use oxc_syntax::module_record::{
     ExportExportName, ExportImportName, ExportLocalName, ImportImportName,
 };
 
+use crate::source_fs::SourceResolver;
 use crate::source_reads::read_source;
 
 const MAX_DEPTH: usize = 32;
@@ -50,14 +50,14 @@ struct ModuleExports {
 }
 
 pub struct ExportMap<'r> {
-    resolver: &'r Resolver,
+    resolver: &'r SourceResolver,
     boundary: &'r dyn Fn(&str) -> bool,
     modules: RefCell<HashMap<PathBuf, Option<Rc<ModuleExports>>>>,
     read: RefCell<BTreeSet<PathBuf>>,
 }
 
 impl<'r> ExportMap<'r> {
-    pub fn new(resolver: &'r Resolver, boundary: &'r dyn Fn(&str) -> bool) -> Self {
+    pub fn new(resolver: &'r SourceResolver, boundary: &'r dyn Fn(&str) -> bool) -> Self {
         Self {
             resolver,
             boundary,

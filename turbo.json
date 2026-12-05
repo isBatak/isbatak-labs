@@ -25,7 +25,7 @@
     },
     "@isbatak/zag-compiler#build": {
       "dependsOn": ["^build", "^codegen"],
-      "outputs": ["*.node"]
+      "outputs": ["*.node", "wasm/**"]
     },
     "@isbatak/storybook-shared#build": {
       "dependsOn": ["^build", "^codegen"],

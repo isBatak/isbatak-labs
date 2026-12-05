@@ -3194,3 +3194,44 @@
 - Wasm toolchain installed for the [wasm] items: Homebrew `rustup` (keg-only; plans/ralph-compiler.ts puts its bin and
   ~/.cargo/bin first on PATH), stable with the wasm32-unknown-unknown target, and wasm-bindgen-cli 0.2.130. Pin the
   `wasm-bindgen` crate to `=0.2.130` so it matches the CLI.
+
+## Iteration 84: wasm build of the core crate (done)
+
+- New crate `crates/zag_compiler_wasm` (cdylib + rlib; `wasm-bindgen = "=0.2.130"` to match the CLI, plus
+  `serde-wasm-bindgen 0.6`). JS API: `new Compiler(files: Record<path, source>)`, `compiler.transform(code, id,
+  options?)` (same result shape and panic-threshold error message as the napi binding; throws on the threshold),
+  `compiler.passes(code, id, options?)` -> `{ machines: [{ specifier, package, version, machinePath, ir, hook,
+  diagnostics }], transform }` (never throws on the threshold, so the playground can show bailouts), and `version()`.
+  TS types come from a `typescript_custom_section`; `options?: Options` needs an `extern "C"` type with
+  `typescript_type = "Options"` (an `unchecked_param_type` on `Option<JsValue>` makes the param required).
+  Rust-level `Compiler::from_files`, `run_transform` and `run_passes` are what the native tests call.
+- Core: `source_fs.rs` has `SourceFs { Os, Memory(Arc<MemoryFs>) }`, an `oxc_resolver::FileSystem` (dirs are derived
+  from file ancestors, no symlinks, paths normalised for `.`/`..`). `MachineLoader` now holds a
+  `SourceResolver = ResolverGeneric<SourceFs>`; `MachineLoader::with_fs(fs)`, `new()` is `with_fs(SourceFs::Os)`.
+  `read_source` reads through a thread-local fs that `MachineLoader::reading(|| ..)` installs; `load` and
+  `transform_with_options` install it, so every read in pairing/root_spec/cross_file goes through the loader's fs
+  without threading it through their signatures. Any new entry point that reads files outside those two must wrap
+  itself in `loader.reading`.
+- Core `passes.rs`: `passes(loader, options, source, path)` dumps, per direct `@zag-js/*` or `@isbatak/zag-*` import
+  that imports `machine` (named or namespace), the Machine IR dump (`MachineIr::dump`) and the unspecialised Phase 1 hook
+  (`generate_hook`), plus the full transform output (call-site code and hook modules, specialised ones included). An
+  Ark-only input has no direct machine import, so it gets only the transform output; the playground output-tabs item may
+  want machines named by hook modules too. There is no structured (JSON) IR yet; the statechart view needs one.
+- oxc_resolver 11.24 and the whole core already compile for wasm32-unknown-unknown; std::fs just fails at runtime
+  there, hence the memory fs. File maps use absolute virtual paths (`/node_modules/@zag-js/tabs/package.json`,
+  `/node_modules/@zag-js/tabs/dist/*.mjs`, the same for every `@zag-js/*` dependency, `/src/App.tsx` for the input).
+  The machine's package needs `@zag-js/core`'s package.json reachable for the version check.
+- Generated hook modules import leaf helpers by resolved absolute path, so in the wasm build they import
+  `/node_modules/@zag-js/dom-query/dist/index.mjs` etc. The live preview must map those virtual paths to real modules.
+- `scripts/build-wasm.ts`: release build for wasm32 with `CARGO_PROFILE_RELEASE_STRIP=debuginfo` (with the workspace's
+  `strip = "symbols"` wasm-bindgen warns that the target_features section is gone), then `wasm-bindgen --target web
+  --remove-name-section --out-dir wasm`. Output is `wasm/` (gitignored, turbo output), 3.66 MB uncompressed; no
+  wasm-opt. Package export `@isbatak/zag-compiler/wasm`. `build` now runs native then wasm; `build:native` and
+  `build:wasm` run one. rust-toolchain.toml lists the wasm32 target so rustup installs it.
+- NOTE for CI: the release workflow's `pnpm build` now needs `wasm-bindgen` 0.2.130 on PATH (and the wasm32 target,
+  which rust-toolchain.toml covers for rustup). The workflow was not changed.
+- Tests: Rust `crates/zag_compiler_wasm/tests/compiler.rs` builds a file map from the installed packages (following
+  `@zag-js/*` dependencies through the pnpm store) and checks memory-fs output equals disk output (hook import paths
+  mapped), the pass dumps, a missing machine, and a bad threshold; `source_fs` unit test. Node
+  `tests/wasm.test.ts` loads the real `.wasm` with `initSync` and compares it with the napi binding.
+- Next item: `apps/zag-playground` Vite app.

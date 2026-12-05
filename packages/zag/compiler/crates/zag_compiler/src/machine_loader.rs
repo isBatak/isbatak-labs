@@ -6,7 +6,7 @@ use oxc_ast::ast::{
 };
 use oxc_codegen::Codegen;
 use oxc_parser::Parser;
-use oxc_resolver::{ResolveOptions, Resolver};
+use oxc_resolver::ResolveOptions;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
 use oxc_syntax::module_record::{
@@ -16,7 +16,8 @@ use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
 
 use crate::cross_file::ExportMap;
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
-use crate::source_reads::read_source;
+use crate::source_fs::{SourceFs, SourceResolver};
+use crate::source_reads::{read_source, reading_from};
 
 pub const ZAG_CORE: &str = "@zag-js/core";
 pub const SUPPORTED_CORE_VERSION: &str = "2.0.0-next.3";
@@ -57,7 +58,8 @@ impl LoadedMachine {
 }
 
 pub struct MachineLoader {
-    resolver: Resolver,
+    fs: SourceFs,
+    resolver: SourceResolver,
 }
 
 impl Default for MachineLoader {
@@ -78,25 +80,45 @@ enum Lookup {
 
 impl MachineLoader {
     pub fn new() -> Self {
+        Self::with_fs(SourceFs::Os)
+    }
+
+    pub fn with_fs(fs: SourceFs) -> Self {
         Self {
-            resolver: Resolver::new(ResolveOptions {
-                condition_names: vec!["import".into(), "module".into(), "default".into()],
-                main_fields: vec!["module".into(), "main".into()],
-                extensions: vec![
-                    ".mjs".into(),
-                    ".js".into(),
-                    ".mts".into(),
-                    ".ts".into(),
-                    ".tsx".into(),
-                    ".jsx".into(),
-                    ".json".into(),
-                ],
-                ..ResolveOptions::default()
-            }),
+            fs: fs.clone(),
+            resolver: SourceResolver::new_with_file_system(
+                fs,
+                ResolveOptions {
+                    condition_names: vec!["import".into(), "module".into(), "default".into()],
+                    main_fields: vec!["module".into(), "main".into()],
+                    extensions: vec![
+                        ".mjs".into(),
+                        ".js".into(),
+                        ".mts".into(),
+                        ".ts".into(),
+                        ".tsx".into(),
+                        ".jsx".into(),
+                        ".json".into(),
+                    ],
+                    ..ResolveOptions::default()
+                },
+            ),
         }
     }
 
+    pub fn fs(&self) -> &SourceFs {
+        &self.fs
+    }
+
+    pub fn reading<T>(&self, run: impl FnOnce() -> T) -> T {
+        reading_from(&self.fs, run)
+    }
+
     pub fn load(&self, from_dir: &Path, specifier: &str) -> Result<LoadedMachine, Diagnostic> {
+        self.reading(|| self.load_machine(from_dir, specifier))
+    }
+
+    fn load_machine(&self, from_dir: &Path, specifier: &str) -> Result<LoadedMachine, Diagnostic> {
         let entry = self
             .resolver
             .resolve(from_dir, specifier)
