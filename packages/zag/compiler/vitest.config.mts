@@ -116,6 +116,8 @@ export default defineConfig({
           name: "browser",
           globals: true,
           include: ["tests/browser/**/*.test.tsx"],
+          fileParallelism: false,
+          retry: 2,
           browser: {
             enabled: true,
             headless: true,

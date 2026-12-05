@@ -118,6 +118,17 @@ const parkPointer = async () => {
   }
 }
 
+const leftoverBodyChildren = () =>
+  Array.from(document.body.children).filter(
+    (element) => element.localName !== "script" && element.localName !== "style",
+  )
+
+const clearLeftovers = async () => {
+  const deadline = performance.now() + 2000
+  while (leftoverBodyChildren().length > 0 && performance.now() < deadline) await nextFrame()
+  for (const element of leftoverBodyChildren()) element.remove()
+}
+
 const elementPath = (element: Element): string => {
   const parent = element.parentElement
   if (!parent || element === document.body) return describeNode(element)
@@ -141,6 +152,7 @@ export const runVariant = async <P extends FixtureProps>(
   const log: Log = (name, details) => {
     calls.push(`${name} ${serializeValue(details)}`)
   }
+  await clearLeftovers()
   resetFocus()
   await parkPointer()
   const container = document.createElement("div")

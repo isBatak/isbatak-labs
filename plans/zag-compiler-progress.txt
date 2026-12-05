@@ -3178,3 +3178,19 @@
   heap is `heapBytes` / 1024^2, bundle kB is bytes / 1000.
 - Every M3 item is now ticked. Left under ## Todo: the [wasm] playground items (skipped without the toolchain) and
   ### Later.
+
+## Browser test flake fixed (2026-12-05, outside the loop)
+
+- Cause: Chrome and Floating UI timing under CPU load, not the compiler. With 10 busy processes on 10 cores, the
+  menu/select/combobox browser suites failed in 5 of 8 runs. A control that compared the runtime build against itself
+  failed in 5 of 5 runs with the same kinds of diffs: an extra onHighlightChange from Chrome's synthetic mousemove
+  under a still cursor, and a closed positioner's --x of 24px vs 16px depending on when Floating UI last measured.
+- Fix, decided by the user: the browser project in vitest.config.mts runs files one at a time (fileParallelism: false)
+  and retries a failed test up to 2 times. A real parity bug is deterministic and fails every try.
+- harness.tsx clears leftover body children (e.g. a Zag live-region span from a failed attempt) before each run,
+  waiting up to 2 s for them to go away first. Without that, a retry started on a dirty page and shifted focus paths.
+- Under full CPU saturation the closed combobox positioner can still differ on all 3 tries; root `pnpm test --force`
+  passed 57/57 twice.
+- Wasm toolchain installed for the [wasm] items: Homebrew `rustup` (keg-only; plans/ralph-compiler.ts puts its bin and
+  ~/.cargo/bin first on PATH), stable with the wasm32-unknown-unknown target, and wasm-bindgen-cli 0.2.130. Pin the
+  `wasm-bindgen` crate to `=0.2.130` so it matches the CLI.
