@@ -1,9 +1,10 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
+assertion_line: 153
 expression: normalize_paths(&output.code)
 ---
 import { Tabs } from "@ark-ui/react/tabs";
-import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=7df958803e2bd8dd";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";

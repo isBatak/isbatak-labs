@@ -1,16 +1,17 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
+assertion_line: 596
 expression: normalize_paths(&output.code)
 ---
 import { useRef } from "react";
 import { Tabs } from "@ark-ui/react/tabs";
 import { Tooltip } from "@ark-ui/react/tooltip";
-import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
-import { TabTrigger } from "zag:hook/TabTrigger.js?spec=8e5c180f2166daa1";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=7df958803e2bd8dd";
+import { TabTrigger } from "zag:hook/TabTrigger.js?spec=899c971b150cf902";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 import { splitPartProps } from "zag:hook/splitPartProps.js?spec=675a8b9cb7ce8c16";
-import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=cc7a45ecc6310487";
+import { TooltipRoot } from "zag:hook/TooltipRoot.js?spec=06fb7cd9ead6488a";
 import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";
 
 

@@ -5,6 +5,7 @@ pub mod directives;
 pub mod ir;
 pub mod machine_loader;
 pub mod manifest;
+mod source_reads;
 pub mod transform;
 
 pub use codegen::{

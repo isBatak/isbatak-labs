@@ -1,5 +1,6 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
+assertion_line: 314
 expression: normalize_paths(&output.code)
 ---
 import { Checkbox } from "@ark-ui/react/checkbox";
@@ -8,12 +9,12 @@ import { Switch } from "@ark-ui/react/switch";
 import { ToggleGroup } from "@ark-ui/react/toggle-group";
 import { Tooltip } from "@ark-ui/react/tooltip";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
-import { useCheckboxRoot } from "zag:hook/useCheckboxRoot.js?spec=9f59afb10c5ce364";
+import { useCheckboxRoot } from "zag:hook/useCheckboxRoot.js?spec=4540bec573f771bb";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
-import { useSwitchRoot } from "zag:hook/useSwitchRoot.js?spec=4fc82e19ad8fb09d";
-import { useToggleGroupRoot } from "zag:hook/useToggleGroupRoot.js?spec=17cb4a5332ae4a60";
-import { useTooltipRoot } from "zag:hook/useTooltipRoot.js?spec=861708f0eb39bc8c";
-import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=483efb81e4d481da";
+import { useSwitchRoot } from "zag:hook/useSwitchRoot.js?spec=1f70fa8d4acaea04";
+import { useToggleGroupRoot } from "zag:hook/useToggleGroupRoot.js?spec=00b508b4521f8497";
+import { useTooltipRoot } from "zag:hook/useTooltipRoot.js?spec=af73fd056dbc5b69";
+import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=b32afeac284e5da7";
 
 
 export function CheckboxPart() {

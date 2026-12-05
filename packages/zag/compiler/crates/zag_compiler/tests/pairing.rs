@@ -1085,3 +1085,22 @@ export function Dashboard({ rows, label }: { rows: string[]; label: string }) {
     assert!(slot.code.contains("new WeakMap()"));
     insta::assert_snapshot!(code);
 }
+
+#[test]
+fn lists_workspace_machine_sources_as_dependencies() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../ark/caliper/src/react/caliper.tsx")
+        .canonicalize()
+        .unwrap();
+    let output = transform(&fs::read_to_string(&path).unwrap(), &path);
+    assert!(output.changed());
+    let dependencies: Vec<String> = output
+        .dependencies
+        .iter()
+        .map(|path| normalize_paths(&path.to_string_lossy()))
+        .collect();
+    for file in ["caliper.machine.ts", "caliper.connect.ts"] {
+        let file = format!("<root>/packages/zag/caliper/src/{file}");
+        assert!(dependencies.contains(&file), "{file} in {dependencies:#?}");
+    }
+}

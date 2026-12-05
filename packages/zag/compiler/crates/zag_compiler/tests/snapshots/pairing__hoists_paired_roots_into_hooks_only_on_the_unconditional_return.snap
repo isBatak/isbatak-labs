@@ -1,5 +1,6 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
+assertion_line: 903
 expression: code
 ---
 import { memo, useRef } from "react";
@@ -9,13 +10,13 @@ import { LocaleProvider } from "@ark-ui/react/locale";
 import { TabsProvider } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs-context.js";
 import { RenderStrategyPropsProvider } from "<node_modules>/@ark-ui/react/dist/utils/render-strategy.js";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
-import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=72e1f527653258c9";
+import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=fa76d87114c6ab74";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 import { PopoverProvider } from "<node_modules>/@ark-ui/react/dist/components/popover/use-popover-context.js";
 import { PresenceProvider } from "<node_modules>/@ark-ui/react/dist/components/presence/use-presence-context.js";
-import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=483efb81e4d481da";
+import { usePopoverRoot } from "zag:hook/usePopoverRoot.js?spec=b32afeac284e5da7";
 import { unmountedProps } from "zag:hook/unmountedProps.js?spec=68773e32e11c90f0";
-import { TabsRoot } from "zag:hook/TabsRoot.js?spec=e382578f2395f894";
+import { TabsRoot } from "zag:hook/TabsRoot.js?spec=7df958803e2bd8dd";
 import { slot } from "zag:hook/slot.js?spec=6a771618f6fe31d1";
 
 

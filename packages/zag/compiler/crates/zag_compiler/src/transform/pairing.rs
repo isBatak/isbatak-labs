@@ -1,6 +1,5 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
@@ -31,6 +30,7 @@ use crate::diagnostics::{Diagnostic, DiagnosticCode, Severity};
 use crate::directives::{arrow_opts_out, function_opts_out};
 use crate::machine_loader::MachineLoader;
 use crate::manifest::{ManifestEntry, ModuleManifest};
+use crate::source_reads::read_source;
 
 const RENDER_PROP: &str = "zag$render";
 const API_PROP: &str = "zag$api";
@@ -762,13 +762,12 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 presence: None,
             });
         }
-        let package = package_name(&resolved.entry.module);
-        let id = format!(
-            "{HOOK_MODULE_PREFIX}{local}.js?spec={:016x}",
-            fnv1a(&format!(
-                "{package}@{}\0pair\0{local}",
-                resolved.entry.version
-            ))
+        let id = copy_id(
+            package_name(&resolved.entry.module),
+            &resolved.entry.version,
+            kind,
+            path,
+            local,
         );
         copies
             .entry(id.clone())
@@ -944,9 +943,13 @@ impl<'s, 'a> Pairing<'s, 'a> {
                 .clone();
             (!spec.is_empty()).then_some((flow, spec))
         });
+        let source = package_relative(path);
         let key = match &specialised {
-            Some((_, spec)) => format!("{package}@{version}\0hook\0{local}\0{}", spec_key(spec)),
-            None => format!("{package}@{version}\0hook\0{local}"),
+            Some((_, spec)) => format!(
+                "{package}@{version}\0hook\0{source}\0{local}\0{}",
+                spec_key(spec)
+            ),
+            None => format!("{package}@{version}\0hook\0{source}\0{local}"),
         };
         let id = format!(
             "{HOOK_MODULE_PREFIX}use{local}.js?spec={:016x}",
@@ -1456,6 +1459,30 @@ fn provider_name(context_hook: &str) -> Option<String> {
     Some(format!("{name}Provider"))
 }
 
+fn copy_id(package: &str, version: &str, kind: CopyKind, path: &Path, local: &str) -> String {
+    let kind = match kind {
+        CopyKind::Root => "root",
+        CopyKind::Part => "part",
+    };
+    format!(
+        "{HOOK_MODULE_PREFIX}{local}.js?spec={:016x}",
+        fnv1a(&format!(
+            "{package}@{version}\0pair\0{kind}\0{}\0{local}",
+            package_relative(path)
+        ))
+    )
+}
+
+fn package_relative(path: &Path) -> String {
+    path.ancestors()
+        .skip(1)
+        .find(|dir| dir.join("package.json").is_file())
+        .and_then(|dir| path.strip_prefix(dir).ok())
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/")
+}
+
 fn package_name(module: &str) -> &str {
     let segments = if module.starts_with('@') { 2 } else { 1 };
     match module.match_indices('/').nth(segments - 1) {
@@ -1482,7 +1509,7 @@ fn patch(
     kind: CopyKind,
     context_hook: &str,
 ) -> Result<Patched, String> {
-    let source = fs::read_to_string(path).map_err(|error| error.to_string())?;
+    let source = read_source(path).map_err(|error| error.to_string())?;
     if source.contains("zag$") {
         return Err(format!("{} already uses zag$ names", path.display()));
     }
@@ -1639,7 +1666,7 @@ fn root_hook(
     id: String,
     replaced: Option<(&Path, &str)>,
 ) -> Result<RootHook, String> {
-    let source = fs::read_to_string(path).map_err(|error| error.to_string())?;
+    let source = read_source(path).map_err(|error| error.to_string())?;
     if source.contains("zag$") {
         return Err(format!("{} already uses zag$ names", path.display()));
     }
@@ -1860,7 +1887,7 @@ fn root_hook(
 }
 
 fn ark_kit_part(path: &Path, local: &str) -> bool {
-    let Ok(source) = fs::read_to_string(path) else {
+    let Ok(source) = read_source(path) else {
         return false;
     };
     let allocator = Allocator::default();
@@ -2576,7 +2603,7 @@ fn inline_shape(
     local: &str,
     context_hook: &str,
 ) -> Option<InlineShape> {
-    let source = fs::read_to_string(path).ok()?;
+    let source = read_source(path).ok()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::mjs()).parse();
     if !parsed.diagnostics.is_empty() {
@@ -2860,4 +2887,36 @@ pub(super) fn created_splitter(
                 .and_then(|callee| imports.get(callee))
                 .is_some_and(|(_, imported)| *imported == "createSplitProps")
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+
+    use super::*;
+
+    #[test]
+    fn copy_ids_differ_for_same_named_exports_in_different_files() {
+        let root = std::env::temp_dir().join(format!("zag-copy-id-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("tabs")).unwrap();
+        fs::create_dir_all(root.join("dialog")).unwrap();
+        fs::write(root.join("package.json"), "{}").unwrap();
+        let tabs = root.join("tabs/root.tsx");
+        let dialog = root.join("dialog/root.tsx");
+        let id = |path: &Path, kind| copy_id("@acme/ui", "1.0.0", kind, path, "Root");
+        assert_ne!(id(&tabs, CopyKind::Root), id(&dialog, CopyKind::Root));
+        assert_ne!(id(&tabs, CopyKind::Root), id(&tabs, CopyKind::Part));
+        assert_eq!(id(&tabs, CopyKind::Root), id(&tabs, CopyKind::Root));
+        let moved = std::env::temp_dir().join(format!("zag-copy-id-moved-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&moved);
+        fs::create_dir_all(moved.join("tabs")).unwrap();
+        fs::write(moved.join("package.json"), "{}").unwrap();
+        assert_eq!(
+            id(&tabs, CopyKind::Root),
+            id(&moved.join("tabs/root.tsx"), CopyKind::Root)
+        );
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&moved);
+    }
 }

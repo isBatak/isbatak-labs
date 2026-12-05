@@ -225,3 +225,18 @@ fn locates_byte_offsets_as_utf16_lines_and_columns() {
         }
     );
 }
+
+#[test]
+fn parse_errors_point_at_the_failing_code() {
+    let source = "import * as tabs from \"@zag-js/tabs\";\n\nconst broken = (;\n";
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("App.tsx");
+    let output = zag_compiler::transform(source, &path);
+    let [diagnostic] = output.diagnostics.as_slice() else {
+        panic!("one diagnostic: {:?}", output.diagnostics);
+    };
+    assert_eq!(diagnostic.code, DiagnosticCode::ParseError);
+    assert_eq!(
+        diagnostic.span.start as usize,
+        source.find("(;").unwrap() + 1
+    );
+}

@@ -1,6 +1,5 @@
 use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -15,6 +14,8 @@ use oxc_span::SourceType;
 use oxc_syntax::module_record::{
     ExportExportName, ExportImportName, ExportLocalName, ImportImportName,
 };
+
+use crate::source_reads::read_source;
 
 const MAX_DEPTH: usize = 32;
 const NAMESPACE_HELPERS: [&str; 2] = ["__exportAll", "__export"];
@@ -186,7 +187,7 @@ impl<'r> ExportMap<'r> {
 
 fn parse_exports(path: &Path) -> Option<ModuleExports> {
     let source_type = SourceType::from_path(path).ok()?.with_module(true);
-    let source = fs::read_to_string(path).ok()?;
+    let source = read_source(path).ok()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, source_type).parse();
     if !parsed.diagnostics.is_empty() {

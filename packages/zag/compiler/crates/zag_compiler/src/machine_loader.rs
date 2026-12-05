@@ -1,4 +1,3 @@
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
@@ -17,6 +16,7 @@ use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
 
 use crate::cross_file::ExportMap;
 use crate::diagnostics::{Diagnostic, DiagnosticCode};
+use crate::source_reads::read_source;
 
 pub const ZAG_CORE: &str = "@zag-js/core";
 pub const SUPPORTED_CORE_VERSION: &str = "2.0.0-next.3";
@@ -316,7 +316,7 @@ fn unresolved(message: String) -> Diagnostic {
 }
 
 fn read_module(path: &Path) -> Result<SourceModule, Diagnostic> {
-    let source = fs::read_to_string(path)
+    let source = read_source(path)
         .map_err(|error| unresolved(format!("cannot read {}: {error}", path.display())))?;
     let source_type = SourceType::from_path(path).unwrap_or_default();
     let source = if source_type.is_typescript() {

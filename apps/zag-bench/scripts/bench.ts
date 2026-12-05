@@ -9,7 +9,13 @@ import { runBrowserBench, type BrowserBenchResult } from "../bench/browser.ts"
 import { buildVariants, defaultOutDir } from "../bench/build.ts"
 import { measureBundle } from "../bench/bundle-size.ts"
 import { browserOptions, checked, positiveInteger } from "../bench/cli.ts"
-import { describeOutcome, measuredGap, recordSizeBudget } from "../bench/size-budget.ts"
+import {
+  compareToBudget,
+  describeOutcome,
+  measuredGap,
+  readSizeBudget,
+  recordSizeBudget,
+} from "../bench/size-budget.ts"
 import { buildReport, readMicroResults, renderReport, type MicroResult } from "../bench/report.ts"
 import { isFixtureName, type FixtureName } from "../src/fixtures/names.ts"
 import { isVariant, variants as allVariants, type Variant } from "../src/variants.ts"
@@ -44,7 +50,8 @@ for (const { variant, size } of bundles) {
 }
 
 const gap = measuredGap(bundles)
-const budget = gap && (await recordSizeBudget(gap))
+const budget =
+  gap && (values["skip-build"] ? compareToBudget(gap, await readSizeBudget()) : await recordSizeBudget(gap))
 if (budget) console.log(describeOutcome(budget))
 
 let browser: BrowserBenchResult | undefined

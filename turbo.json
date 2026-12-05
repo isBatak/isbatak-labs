@@ -23,6 +23,10 @@
       "dependsOn": ["^build", "^codegen"],
       "outputs": ["storybook-static/**"]
     },
+    "@isbatak/zag-compiler#build": {
+      "dependsOn": ["^build", "^codegen"],
+      "outputs": ["*.node"]
+    },
     "@isbatak/storybook-shared#build": {
       "dependsOn": ["^build", "^codegen"],
       "inputs": [

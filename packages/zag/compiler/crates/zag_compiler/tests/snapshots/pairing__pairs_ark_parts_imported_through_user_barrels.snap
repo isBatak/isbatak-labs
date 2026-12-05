@@ -1,12 +1,13 @@
 ---
 source: crates/zag_compiler/tests/pairing.rs
+assertion_line: 426
 expression: normalize_paths(&output.code)
 ---
 import { Tabs, TabsRoot, TabList, TabTrigger } from "./ui";
 import { TabsProvider } from "<node_modules>/@ark-ui/react/dist/components/tabs/use-tabs-context.js";
 import { RenderStrategyPropsProvider } from "<node_modules>/@ark-ui/react/dist/utils/render-strategy.js";
 import { ark } from "<node_modules>/@ark-ui/react/dist/components/factory.js";
-import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=72e1f527653258c9";
+import { useTabsRoot } from "zag:hook/useTabsRoot.js?spec=fa76d87114c6ab74";
 import { mergeProps } from "<node_modules>/@zag-js/react/dist/index.mjs";
 
 

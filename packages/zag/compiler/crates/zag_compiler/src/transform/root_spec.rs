@@ -1,5 +1,4 @@
 use std::collections::{BTreeSet, HashMap};
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
@@ -20,6 +19,7 @@ use super::sourcemap::{self, Edit};
 use super::specialise::{Literal, Spec};
 use crate::codegen::rewrite::js_string;
 use crate::machine_loader::MachineLoader;
+use crate::source_reads::read_source;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Keys {
@@ -83,7 +83,7 @@ impl UseFlow {
     }
 
     pub fn patched(&self, spec: &Spec) -> Option<String> {
-        let source = fs::read_to_string(&self.path).ok()?;
+        let source = read_source(&self.path).ok()?;
         let argument = self.argument;
         let props = source.get(argument.start as usize..argument.end as usize)?;
         let entries: Vec<String> = spec
@@ -137,7 +137,7 @@ pub(super) fn root_literals(element: &JSXElement<'_>) -> Spec {
 }
 
 pub(super) fn use_flow(loader: &MachineLoader, root: &Path, local: &str) -> Option<UseFlow> {
-    let source = fs::read_to_string(root).ok()?;
+    let source = read_source(root).ok()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::mjs()).parse();
     if !parsed.diagnostics.is_empty() {
@@ -265,7 +265,7 @@ fn splitter_call<'p>(
 }
 
 fn imported_splitter(path: &Path, name: &str) -> Option<Vec<String>> {
-    let source = fs::read_to_string(path).ok()?;
+    let source = read_source(path).ok()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::mjs()).parse();
     if !parsed.diagnostics.is_empty() {
@@ -316,7 +316,7 @@ fn string_keys(elements: &[ArrayExpressionElement<'_>]) -> Option<Vec<String>> {
 }
 
 fn use_file(path: &Path, name: &str) -> Option<(String, Span)> {
-    let source = fs::read_to_string(path).ok()?;
+    let source = read_source(path).ok()?;
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, &source, SourceType::mjs()).parse();
     if !parsed.diagnostics.is_empty() {

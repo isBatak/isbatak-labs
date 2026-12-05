@@ -7,7 +7,7 @@ mod sourcemap;
 mod specialise;
 
 use std::collections::hash_map::Entry;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use oxc_allocator::Allocator;
@@ -143,9 +143,11 @@ pub fn transform_with_options(
     }
     let boundary = |specifier: &str| is_boundary(specifier) || manifests.handles(specifier);
     let exports = loader.export_map(&boundary);
-    let mut output = transform_module(loader, options, &exports, source, path);
-    output.dependencies = exports
-        .files()
+    let (mut output, reads) = crate::source_reads::recording(|| {
+        transform_module(loader, options, &exports, source, path)
+    });
+    let files: BTreeSet<PathBuf> = exports.files().into_iter().chain(reads).collect();
+    output.dependencies = files
         .into_iter()
         .filter(|file| {
             file != path
@@ -172,11 +174,14 @@ fn transform_module(
             .diagnostics
             .iter()
             .map(|error| {
-                Diagnostic::new(
-                    DiagnosticCode::ParseError,
-                    error.to_string(),
-                    Span::default(),
-                )
+                let span = error
+                    .labels
+                    .iter()
+                    .find(|label| label.primary())
+                    .or_else(|| error.labels.first())
+                    .map(|label| label.span())
+                    .unwrap_or_default();
+                Diagnostic::new(DiagnosticCode::ParseError, error.to_string(), span)
             })
             .collect();
         return TransformOutput::unchanged(source, diagnostics);

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 import { join, resolve } from "node:path"
 
 import { createUnplugin, type UnpluginOptions } from "unplugin"
+import type { ViteDevServer } from "vite"
 
 import {
   hookModulePrefix,
@@ -79,6 +80,15 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
     ? { moduleManifestProvider: options.moduleManifestProvider }
     : {}
   const hookModules = new Map<string, HookModule>()
+  let server: ViteDevServer | undefined
+  const invalidateHook = (id: string) => {
+    if (!server) return
+    const timestamp = Date.now()
+    for (const environment of Object.values(server.environments)) {
+      const module = environment.moduleGraph.getModuleById(`\0${id}`)
+      if (module) environment.moduleGraph.invalidateModule(module, new Set(), timestamp, true)
+    }
+  }
   const codeFilter = new RegExp(
     [
       String.raw`@zag-js\/|@isbatak\/zag-|@isbatak\/ark-|@ark-ui\/react|useMachine|definePrimitive|from\s*["']\.`,
@@ -109,7 +119,11 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
       },
       handler(code, id) {
         const result = transform(code, id, transformOptions)
-        for (const hook of result.hooks) hookModules.set(hook.id, hook)
+        for (const hook of result.hooks) {
+          const previous = hookModules.get(hook.id)
+          hookModules.set(hook.id, hook)
+          if (previous && previous.code !== hook.code) invalidateHook(hook.id)
+        }
         for (const dependency of result.dependencies) this.addWatchFile(dependency)
         const panic = result.diagnostics.find((diagnostic) => panics(diagnostic.severity, threshold))
         for (const diagnostic of result.diagnostics) {
@@ -123,6 +137,9 @@ export const zagCompiler = createUnplugin<ZagCompilerOptions | undefined, false>
       },
     },
     vite: {
+      configureServer(devServer) {
+        server = devServer
+      },
       config(config) {
         const unbundled = [...handledPackages(resolve(config.root ?? process.cwd())), ...sharedPackages]
         const optimizeDeps = config.optimizeDeps

@@ -804,7 +804,7 @@ Run these after every todo item, and fix everything they report before ticking t
 - Before the commit, run `pnpm test` at the root once.
 
 Wasm items are marked **[wasm]**. They need `rustup` with the `wasm32-unknown-unknown` target and `wasm-bindgen-cli`.
-`plans/ralph-compiler.sh` tells each iteration whether these are installed. When they aren't, skip [wasm] items.
+`plans/ralph-compiler.ts` tells each iteration whether these are installed. When they aren't, skip [wasm] items.
 
 ## Todo
 
