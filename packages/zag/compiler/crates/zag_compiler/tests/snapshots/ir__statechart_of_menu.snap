@@ -1,0 +1,768 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+expression: "statechart(\"@zag-js/menu\")"
+---
+{
+  "effects": [
+    "trackMenubarOpenRequest"
+  ],
+  "states": [
+    {
+      "name": "idle",
+      "tags": [
+        "closed"
+      ],
+      "effects": []
+    },
+    {
+      "name": "opening:contextmenu",
+      "tags": [
+        "closed"
+      ],
+      "effects": [
+        "waitForLongPress"
+      ]
+    },
+    {
+      "name": "opening",
+      "tags": [
+        "closed"
+      ],
+      "effects": [
+        "waitForOpenDelay"
+      ]
+    },
+    {
+      "name": "closing",
+      "tags": [
+        "open"
+      ],
+      "effects": [
+        "trackPointerMove",
+        "trackInteractOutside",
+        "waitForCloseDelay"
+      ]
+    },
+    {
+      "name": "closed",
+      "tags": [
+        "closed"
+      ],
+      "entry": "[setInstant, clearHighlightedItem, unlockParentOnClose, clearAnchorPoint, dispatchMenubarClose]",
+      "effects": []
+    },
+    {
+      "name": "open",
+      "tags": [
+        "open"
+      ],
+      "entry": "[setInstant, focusMenu, unlockParentOnOpen, dispatchMenubarOpen]",
+      "effects": [
+        "trackInteractOutside",
+        "trackFocusVisible",
+        "trackPositioning",
+        "scrollToHighlightedItem",
+        "trackMenubarSiblings"
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "event": "TRIGGER_VALUE.SET",
+      "actions": "[setTriggerValue, setAnchorPoint, reposition, focusMenu]",
+      "reenter": false
+    },
+    {
+      "event": "PARENT.SET",
+      "actions": "[setParentMenu]",
+      "reenter": false
+    },
+    {
+      "event": "CHILD.SET",
+      "actions": "[setChildMenu]",
+      "reenter": false
+    },
+    {
+      "event": "OPEN_AUTOFOCUS",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "event": "OPEN_AUTOFOCUS",
+      "target": "open",
+      "actions": "[setTriggerValue, highlightFirstItem, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "event": "HIGHLIGHTED.RESTORE",
+      "actions": "[restoreHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "event": "HIGHLIGHTED.SET",
+      "actions": "[setHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "event": "HIGHLIGHTED.SUGGEST",
+      "actions": "[suggestHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "CONTEXT_MENU_START",
+      "target": "opening:contextmenu",
+      "actions": "[setAnchorPoint, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "CONTEXT_MENU",
+      "guard": "isOpenControlled",
+      "actions": "[setAnchorPoint, setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "CONTEXT_MENU",
+      "target": "open",
+      "actions": "[setAnchorPoint, setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TRIGGER_CLICK",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnOpen, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TRIGGER_CLICK",
+      "target": "open",
+      "actions": "[invokeOnOpen, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TRIGGER_FOCUS",
+      "target": "closed",
+      "guard": "not(isSubmenu)",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TRIGGER_POINTERMOVE",
+      "target": "opening",
+      "guard": "isSubmenu",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CLOSE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CLOSE",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "actions": "[reposition]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "actions": "[focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CONTEXT_MENU_CANCEL",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "CONTEXT_MENU_CANCEL",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "LONG_PRESS.OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening:contextmenu",
+      "event": "LONG_PRESS.OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen, reposition]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "CLOSE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "CLOSE",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "actions": "[focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "BLUR",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "BLUR",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "TRIGGER_POINTERLEAVE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "TRIGGER_POINTERLEAVE",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "DELAY.OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "opening",
+      "event": "DELAY.OPEN",
+      "target": "open",
+      "actions": "[invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "CLOSE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "CLOSE",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "actions": "[focusParentMenu, restoreParentHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "MENU_POINTERENTER",
+      "target": "open",
+      "actions": "[clearIntentPolygon]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "POINTER_MOVED_AWAY_FROM_SUBMENU",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "POINTER_MOVED_AWAY_FROM_SUBMENU",
+      "target": "closed",
+      "actions": "[focusParentMenu, restoreParentHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "DELAY.CLOSE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "closing",
+      "event": "DELAY.CLOSE",
+      "target": "closed",
+      "actions": "[focusParentMenu, restoreParentHighlightedItem, invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "OPEN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "OPEN",
+      "target": "open",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "guard": "or(isOpenAutoFocusEvent, isArrowDownEvent)",
+      "actions": "[highlightFirstItem]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "guard": "isArrowUpEvent",
+      "actions": "[highlightLastItem]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTROLLED.OPEN",
+      "target": "open",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTEXT_MENU_START",
+      "target": "opening:contextmenu",
+      "actions": "[setAnchorPoint, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTEXT_MENU",
+      "guard": "isOpenControlled",
+      "actions": "[setAnchorPoint, setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "CONTEXT_MENU",
+      "target": "open",
+      "actions": "[setAnchorPoint, setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "TRIGGER_CLICK",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnOpen, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "TRIGGER_CLICK",
+      "target": "open",
+      "actions": "[invokeOnOpen, setTriggerValue]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "TRIGGER_POINTERMOVE",
+      "target": "opening",
+      "guard": "isTriggerItem",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "TRIGGER_BLUR",
+      "target": "idle",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "ARROW_DOWN",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "ARROW_DOWN",
+      "target": "open",
+      "actions": "[setTriggerValue, highlightFirstItem, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "ARROW_UP",
+      "guard": "isOpenControlled",
+      "actions": "[setTriggerValue, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "ARROW_UP",
+      "target": "open",
+      "actions": "[setTriggerValue, highlightLastItem, invokeOnOpen]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "CLOSE",
+      "guard": "isOpenControlled",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "CLOSE",
+      "target": "closed",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "guard": "isArrowLeftEvent",
+      "actions": "[focusParentMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "CONTROLLED.CLOSE",
+      "target": "closed",
+      "actions": "[focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "TRIGGER_CLICK",
+      "guard": "and(not(isTriggerItem), isOpenControlled)",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "TRIGGER_CLICK",
+      "target": "closed",
+      "guard": "not(isTriggerItem)",
+      "actions": "[invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "CONTEXT_MENU",
+      "actions": "[setAnchorPoint, setTriggerValue, focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ARROW_UP",
+      "actions": "[highlightPrevItem, focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ARROW_DOWN",
+      "actions": "[highlightNextItem, focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ARROW_LEFT",
+      "guard": "and(isSubmenu, isOpenControlled)",
+      "actions": "[invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ARROW_LEFT",
+      "target": "closed",
+      "guard": "isSubmenu",
+      "actions": "[focusParentMenu, invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "HOME",
+      "actions": "[highlightFirstItem, focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "END",
+      "actions": "[highlightLastItem, focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ARROW_RIGHT",
+      "guard": "isTriggerItemHighlighted",
+      "actions": "[openSubmenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ENTER",
+      "guard": "isTriggerItemHighlighted",
+      "actions": "[openSubmenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ENTER",
+      "actions": "[clickHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_POINTERMOVE",
+      "guard": "not(isPointerRoutingLocked)",
+      "actions": "[setHighlightedItem, focusMenu, closeSiblingMenus]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_POINTERMOVE",
+      "actions": "[setLastHighlightedItem, closeSiblingMenus]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_POINTERLEAVE",
+      "guard": "and(not(isPointerRoutingLocked), not(isTriggerItem))",
+      "actions": "[clearHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_CLICK",
+      "guard": "and(not(isTriggerItemHighlighted), not(isHighlightedItemEditable), closeOnSelect, isOpenControlled)",
+      "actions": "[invokeOnSelect, setOptionState, closeRootMenu, invokeOnClose, releaseParentRoutingLock]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_CLICK",
+      "target": "closed",
+      "guard": "and(not(isTriggerItemHighlighted), not(isHighlightedItemEditable), closeOnSelect)",
+      "actions": "[invokeOnSelect, setOptionState, closeRootMenu, invokeOnClose, releaseParentRoutingLock, focusTrigger]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_CLICK",
+      "guard": "and(not(isTriggerItemHighlighted), not(isHighlightedItemEditable))",
+      "actions": "[invokeOnSelect, setOptionState]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_CLICK",
+      "actions": "[setHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "TRIGGER_POINTERMOVE",
+      "guard": "isTriggerItem",
+      "actions": "[setIntentPolygon]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "TRIGGER_POINTERLEAVE",
+      "target": "closing",
+      "actions": "[setIntentPolygon]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "ITEM_POINTERDOWN",
+      "actions": "[setHighlightedItem]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "TYPEAHEAD",
+      "actions": "[highlightMatchedItem]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "FOCUS_MENU",
+      "actions": "[focusMenu]",
+      "reenter": false
+    },
+    {
+      "source": "open",
+      "event": "POSITIONING.SET",
+      "actions": "[reposition]",
+      "reenter": false
+    }
+  ],
+  "bindables": [
+    {
+      "key": "layer",
+      "onChange": false
+    },
+    {
+      "key": "highlightedValue",
+      "controlledBy": "highlightedValue",
+      "onChange": true
+    },
+    {
+      "key": "lastHighlightedValue",
+      "onChange": false
+    },
+    {
+      "key": "currentPlacement",
+      "onChange": false
+    },
+    {
+      "key": "intentPolygon",
+      "onChange": false
+    },
+    {
+      "key": "anchorPoint",
+      "onChange": false
+    },
+    {
+      "key": "isSubmenu",
+      "onChange": false
+    },
+    {
+      "key": "triggerValue",
+      "controlledBy": "triggerValue",
+      "onChange": true
+    },
+    {
+      "key": "pointerRoutingMode",
+      "onChange": false
+    },
+    {
+      "key": "instant",
+      "onChange": false
+    }
+  ]
+}

@@ -39,3 +39,38 @@ export function formatOutput({ transform }: Passes): string {
   for (const hook of transform.hooks) modules.push(`// ${hook.id.replace("\0", "")}\n${hook.code}`)
   return modules.join("\n\n")
 }
+
+export interface PassDump {
+  id: string
+  label: string
+  code: string
+}
+
+export function passDumps(passes: Passes): PassDump[] {
+  const dumps: PassDump[] = []
+  for (const machine of passes.machines) {
+    const name = machine.package ?? machine.specifier
+    if (machine.ir !== undefined) dumps.push({ id: `ir:${name}`, label: `Machine IR · ${name}`, code: machine.ir })
+    if (machine.statechart !== undefined) {
+      dumps.push({
+        id: `statechart:${name}`,
+        label: `Statechart JSON · ${name}`,
+        code: JSON.stringify(machine.statechart, null, 2),
+      })
+    }
+    if (machine.hook !== undefined) {
+      dumps.push({ id: `hook:${name}`, label: `Phase 1 hook (unspecialised) · ${name}`, code: machine.hook })
+    }
+  }
+  dumps.push({ id: "transform", label: `Call site · ${inputPath}`, code: passes.transform.code })
+  for (const hook of passes.transform.hooks) {
+    const id = hook.id.replace("\0", "")
+    dumps.push({ id: `module:${id}`, label: `Hook module · ${id}`, code: hook.code })
+  }
+  return dumps
+}
+
+export const allDiagnostics = (passes: Passes) => [
+  ...passes.machines.flatMap((machine) => machine.diagnostics),
+  ...passes.transform.diagnostics,
+]

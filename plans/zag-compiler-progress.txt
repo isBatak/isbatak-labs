@@ -3275,3 +3275,34 @@
 - Next item: output tabs (Machine IR with a statechart view, pass dumps, JS, JS after React Compiler, diagnostics). The
   statechart view needs a structured IR from the wasm crate (only the text dump exists); JS after React Compiler needs
   a browser-side React Compiler (`babel-plugin-react-compiler` on `@babel/standalone`, or similar).
+
+## Iteration 86: playground output tabs (done, split: JS after React Compiler below)
+
+- Core: `ir/statechart.rs` adds `MachineIr::statechart(source) -> Statechart` (serde, camelCase, `None` fields
+  skipped so the JSON matches the TS `?:` types): `initial` (the static initial state resolved to its leaf, absent when
+  `initialState` is dynamic), machine `entry`/`exit`/`effects`, `states` (full dotted name, `parent`, `initial`, tags,
+  entry/exit/effects), a flat `transitions` list (`source` absent for root `on`, `target` resolved with
+  `resolve_target` so it is always a leaf, falling back to the raw text; `guard`/`actions` as the same text the IR dump
+  prints, via `guard_text`/`actions_text`, now `pub(super)` in dump.rs) and `bindables` (`key`, `controlledBy`,
+  `onChange`). `MachinePasses.statechart` carries it; the wasm `MachinePasses` type has `statechart?: Statechart`.
+  Insta snapshots: tabs, menu, and a hand-written nested machine (compound state, root transition, reenter).
+- Playground output panel is now tabs: Statechart (default), JS (the old combined view), Passes (a select over
+  `passDumps(passes)`: Machine IR text, Statechart JSON, unspecialised Phase 1 hook per machine, then the call-site
+  code and every hook module) and Diagnostics (count in the trigger; info/warning/error colours).
+- `src/statechart.ts` is a pure layout: nodes are the leaf states only (targets are leaves); a compound state's
+  transitions fan out to all its leaves; targetless transitions draw no edge, and a self edge only for `reenter`. Columns
+  come from BFS depth from the initial leaf (first leaf when dynamic), unreachable leaves in a last column. Edges are
+  grouped per source/target pair, labelled "FIRST +n" with every event in the SVG `<title>`. Forward edges are curves
+  between columns, same-column edges arc out on the right, backward edges dip below. `src/statechart-view.tsx` draws it
+  as inline SVG with Panda CSS vars (`var(--colors-...)`) and lists bindables, machine-level and per-state transitions
+  under it. Menu's graph is busy (11 edges, overlapping labels near `idle`); the list under it is the full detail.
+- Fixed a layout bug from iteration 85: the editor grid used `1fr` tracks, which grow with wide content (the SVG pushed
+  the page into horizontal scroll); it is `minmax(0, 1fr)` now.
+- An Ark-only input still has no `machines` (only direct machine imports get passes); the Statechart tab says so.
+- Next item: JS after React Compiler. `oxc-transform-react@0.156.0` ships `browser.js` re-exporting
+  `@oxc-transform-react/binding-wasm32-wasip1` (a napi-rs wasip1 package, not installed today; it needs
+  `@napi-rs/wasm-runtime`, and threads need cross-origin isolation headers in Vite dev/preview). The main package also
+  ships `transform-react.wasm32-wasip1.wasm` (4.3 MB). `transformSync(id, code, { reactCompiler: { panicThreshold:
+  "none", reportDiagnostics: true } })` returns `{ code, errors }`, as in tests/react-compiler.test.ts.
+- Checks: cargo fmt/clippy/test, insta snapshots reviewed, build:wasm, compiler typecheck and vitest, playground
+  typecheck, vitest (34) and build, oxlint/oxfmt, root `pnpm test`. Checked by hand in Chromium at 1400 and 390 px.

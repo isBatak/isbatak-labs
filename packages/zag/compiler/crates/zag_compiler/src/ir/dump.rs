@@ -267,7 +267,7 @@ fn dump_lifecycle(
     }
 }
 
-fn guard_text(guard: &GuardIr, text: &dyn Fn(Span) -> String) -> String {
+pub(super) fn guard_text(guard: &GuardIr, text: &dyn Fn(Span) -> String) -> String {
     let list = |guards: &[GuardIr]| {
         guards
             .iter()
@@ -284,7 +284,7 @@ fn guard_text(guard: &GuardIr, text: &dyn Fn(Span) -> String) -> String {
     }
 }
 
-fn actions_text(actions: &ActionsIr, text: &dyn Fn(Span) -> String) -> String {
+pub(super) fn actions_text(actions: &ActionsIr, text: &dyn Fn(Span) -> String) -> String {
     match actions {
         ActionsIr::List(names) => format!("[{}]", names.join(", ")),
         ActionsIr::Choose(choose) => {

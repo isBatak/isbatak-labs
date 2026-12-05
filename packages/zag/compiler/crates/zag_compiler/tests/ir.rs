@@ -63,6 +63,50 @@ fn dumps_tooltip() {
     insta::assert_snapshot!(dump("@zag-js/tooltip"));
 }
 
+fn statechart(specifier: &str) -> String {
+    let loaded = MachineLoader::new()
+        .load(&package_root(), specifier)
+        .unwrap();
+    let ir = build_machine_ir(&loaded).unwrap();
+    serde_json::to_string_pretty(&ir.statechart(&loaded.machine_module.source)).unwrap()
+}
+
+#[test]
+fn statechart_of_tabs() {
+    insta::assert_snapshot!(statechart("@zag-js/tabs"));
+}
+
+#[test]
+fn statechart_of_menu() {
+    insta::assert_snapshot!(statechart("@zag-js/menu"));
+}
+
+#[test]
+fn statechart_resolves_nested_targets_and_lists_root_transitions() {
+    let (ir, source) = build_module(
+        r#"import { createGuards } from "@zag-js/core"; var { not } = createGuards();"#,
+        r#"{
+  initialState: () => "open",
+  on: { RESET: { target: "closed", actions: ["clear"] } },
+  states: {
+    closed: { on: { OPEN: { target: "open", guard: not("disabled") } } },
+    open: {
+      initial: "idle",
+      tags: ["open"],
+      entry: ["focus"],
+      states: {
+        idle: { on: { HOVER: { target: "hovered" } } },
+        hovered: { on: { LEAVE: { target: "idle", reenter: true } } },
+      },
+    },
+  },
+  implementations: { guards: { disabled: () => false }, actions: { clear() {}, focus() {} } },
+}"#,
+    )
+    .unwrap();
+    insta::assert_snapshot!(serde_json::to_string_pretty(&ir.statechart(&source)).unwrap());
+}
+
 #[test]
 fn tabs_value_is_controlled_by_the_value_prop() {
     let loaded = MachineLoader::new()

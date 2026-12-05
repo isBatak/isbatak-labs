@@ -9,9 +9,10 @@ import { Text } from "@isbatak/react-ui/text"
 import { useEffect, useMemo, useState } from "react"
 
 import { CodeEditor } from "./code-editor.tsx"
-import { compile, formatOutput, machinePathOf } from "./compile.ts"
+import { allDiagnostics, compile, formatOutput, machinePathOf, passDumps } from "./compile.ts"
 import { loadCompiler } from "./load-compiler.ts"
 import { isPresetName } from "./presets.ts"
+import { StatechartView } from "./statechart-view.tsx"
 import { decodeState, encodeState, presetState, type PlaygroundState } from "./share.ts"
 
 type Output = { passes: Passes } | { error: string }
@@ -26,17 +27,14 @@ const describe = (diagnostic: Diagnostic) => {
   return `${diagnostic.severity}[${diagnostic.code}]${at} ${diagnostic.message}`
 }
 
-const outputDiagnostics = (passes: Passes) => [
-  ...passes.machines.flatMap((machine) => machine.diagnostics),
-  ...passes.transform.diagnostics,
-]
-
 export function App() {
   const [state, setState] = useState(initialState)
   const [files, setFiles] = useState<Files | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [output, setOutput] = useState<Output | null>(null)
   const [copied, setCopied] = useState(false)
+  const [outputTab, setOutputTab] = useState("statechart")
+  const [passId, setPassId] = useState<string | null>(null)
 
   useEffect(() => {
     loadCompiler().then(setFiles, (error: unknown) => setLoadError(String(error)))
@@ -87,7 +85,10 @@ export function App() {
     setTimeout(() => setCopied(false), 1500)
   }
 
-  const diagnostics = output !== null && "passes" in output ? outputDiagnostics(output.passes) : []
+  const passes = output !== null && "passes" in output ? output.passes : null
+  const diagnostics = passes === null ? [] : allDiagnostics(passes)
+  const dumps = passes === null ? [] : passDumps(passes)
+  const selectedDump = dumps.find((dump) => dump.id === passId) ?? dumps[0]
 
   return (
     <Flex direction="column" h="100dvh" bg="bg" color="fg">
@@ -143,8 +144,8 @@ export function App() {
       <Grid
         flex="1"
         minH="0"
-        gridTemplateColumns={{ base: "1fr", md: "1fr 1fr" }}
-        gridTemplateRows={{ base: "1fr 1fr", md: "1fr" }}
+        gridTemplateColumns={{ base: "minmax(0, 1fr)", md: "minmax(0, 1fr) minmax(0, 1fr)" }}
+        gridTemplateRows={{ base: "minmax(0, 1fr) minmax(0, 1fr)", md: "minmax(0, 1fr)" }}
         gap="0"
       >
         <Tabs.Root
@@ -179,53 +180,98 @@ export function App() {
             )}
           </Tabs.Content>
         </Tabs.Root>
-        <Flex direction="column" minH="0">
-          <Flex align="center" justify="space-between" px="4" h="10" borderBottomWidth="1px" borderColor="border">
-            <Text textStyle="sm" fontWeight="medium">
-              Output
+        <Tabs.Root
+          value={outputTab}
+          onValueChange={(details) => setOutputTab(details.value)}
+          size="sm"
+          variant="line"
+          display="flex"
+          flexDirection="column"
+          minH="0"
+        >
+          <Tabs.List px="4">
+            <Tabs.Trigger value="statechart">Statechart</Tabs.Trigger>
+            <Tabs.Trigger value="js">JS</Tabs.Trigger>
+            <Tabs.Trigger value="passes">Passes</Tabs.Trigger>
+            <Tabs.Trigger value="diagnostics">
+              Diagnostics{diagnostics.length === 0 ? "" : ` (${diagnostics.length})`}
+            </Tabs.Trigger>
+          </Tabs.List>
+          {loadError !== null ? (
+            <Text p="4" color="fg.error">
+              {loadError}
             </Text>
-            <Text textStyle="xs" color="fg.muted" fontFamily="mono">
-              {machinePath ?? ""}
+          ) : output === null ? (
+            <Text p="4" color="fg.muted">
+              Loading compiler…
             </Text>
-          </Flex>
-          <Box flex="1" minH="0">
-            {loadError !== null ? (
-              <Text p="4" color="fg.error">
-                {loadError}
-              </Text>
-            ) : output === null ? (
-              <Text p="4" color="fg.muted">
-                Loading compiler…
-              </Text>
-            ) : "error" in output ? (
-              <Text p="4" color="fg.error" fontFamily="mono" whiteSpace="pre-wrap">
-                {output.error}
-              </Text>
-            ) : (
-              <CodeEditor label="Generated code" value={formatOutput(output.passes)} />
-            )}
-          </Box>
-          {diagnostics.length > 0 ? (
-            <Box
-              as="ul"
-              maxH="40"
-              overflow="auto"
-              px="4"
-              py="2"
-              borderTopWidth="1px"
-              borderColor="border"
-              bg="bg.subtle"
-              fontFamily="mono"
-              textStyle="xs"
-            >
-              {diagnostics.map((diagnostic, index) => (
-                <Box as="li" key={index} color={diagnostic.severity === "info" ? "fg.muted" : "fg.warning"}>
-                  {describe(diagnostic)}
+          ) : "error" in output ? (
+            <Text p="4" color="fg.error" fontFamily="mono" whiteSpace="pre-wrap">
+              {output.error}
+            </Text>
+          ) : (
+            <>
+              <Tabs.Content value="statechart" flex="1" minH="0" p="0" overflow="auto">
+                {output.passes.machines.length === 0 ? (
+                  <Text p="4" color="fg.muted">
+                    No direct @zag-js machine import in the component, so there is no Machine IR to show.
+                  </Text>
+                ) : (
+                  output.passes.machines.map((machine) => <StatechartView key={machine.specifier} machine={machine} />)
+                )}
+              </Tabs.Content>
+              <Tabs.Content value="js" flex="1" minH="0" p="0">
+                <CodeEditor label="Generated code" value={formatOutput(output.passes)} />
+              </Tabs.Content>
+              <Tabs.Content value="passes" flex="1" minH="0" p="0" display="flex" flexDirection="column">
+                <Box px="4" py="2" borderBottomWidth="1px" borderColor="border">
+                  <NativeSelect.Root size="sm">
+                    <NativeSelect.Field
+                      aria-label="Pass"
+                      value={selectedDump?.id ?? ""}
+                      onChange={(event) => setPassId(event.currentTarget.value)}
+                    >
+                      {dumps.map((dump) => (
+                        <option key={dump.id} value={dump.id}>
+                          {dump.label}
+                        </option>
+                      ))}
+                    </NativeSelect.Field>
+                  </NativeSelect.Root>
                 </Box>
-              ))}
-            </Box>
-          ) : null}
-        </Flex>
+                <Box flex="1" minH="0">
+                  <CodeEditor label="Pass output" value={selectedDump?.code ?? ""} />
+                </Box>
+              </Tabs.Content>
+              <Tabs.Content value="diagnostics" flex="1" minH="0" p="0" overflow="auto">
+                {diagnostics.length === 0 ? (
+                  <Text p="4" color="fg.muted">
+                    No diagnostics.
+                  </Text>
+                ) : (
+                  <Box as="ul" px="4" py="2" fontFamily="mono" textStyle="xs">
+                    {diagnostics.map((diagnostic, index) => (
+                      <Box
+                        as="li"
+                        key={index}
+                        py="1"
+                        color={
+                          diagnostic.severity === "info"
+                            ? "fg.muted"
+                            : diagnostic.severity === "warning"
+                              ? "fg.warning"
+                              : "fg.error"
+                        }
+                      >
+                        {describe(diagnostic)}
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </Tabs.Content>
+            </>
+          )}
+        </Tabs.Root>
       </Grid>
     </Flex>
   )

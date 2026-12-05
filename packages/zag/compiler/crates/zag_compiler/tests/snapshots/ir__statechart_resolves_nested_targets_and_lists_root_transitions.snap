@@ -1,0 +1,64 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+expression: "serde_json::to_string_pretty(&ir.statechart(&source)).unwrap()"
+---
+{
+  "initial": "open.idle",
+  "effects": [],
+  "states": [
+    {
+      "name": "closed",
+      "tags": [],
+      "effects": []
+    },
+    {
+      "name": "open",
+      "initial": "idle",
+      "tags": [
+        "open"
+      ],
+      "entry": "[focus]",
+      "effects": []
+    },
+    {
+      "name": "open.idle",
+      "parent": "open",
+      "tags": [],
+      "effects": []
+    },
+    {
+      "name": "open.hovered",
+      "parent": "open",
+      "tags": [],
+      "effects": []
+    }
+  ],
+  "transitions": [
+    {
+      "event": "RESET",
+      "target": "closed",
+      "actions": "[clear]",
+      "reenter": false
+    },
+    {
+      "source": "closed",
+      "event": "OPEN",
+      "target": "open.idle",
+      "guard": "not(disabled)",
+      "reenter": false
+    },
+    {
+      "source": "open.idle",
+      "event": "HOVER",
+      "target": "open.hovered",
+      "reenter": false
+    },
+    {
+      "source": "open.hovered",
+      "event": "LEAVE",
+      "target": "open.idle",
+      "reenter": true
+    }
+  ],
+  "bindables": []
+}

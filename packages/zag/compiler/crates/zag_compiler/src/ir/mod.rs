@@ -1,10 +1,12 @@
 mod build;
 mod dump;
 mod helpers;
+mod statechart;
 
 use oxc_span::Span;
 
 pub use build::{build_machine_ir, build_machine_ir_from_source};
+pub use statechart::{ChartBindable, ChartState, ChartTransition, Statechart};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MachineIr {

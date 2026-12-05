@@ -7,7 +7,7 @@ use oxc_span::SourceType;
 
 use crate::codegen::generate_hook;
 use crate::diagnostics::Diagnostic;
-use crate::ir::build_machine_ir;
+use crate::ir::{Statechart, build_machine_ir};
 use crate::machine_loader::MachineLoader;
 use crate::transform::{
     TransformOptions, TransformOutput, is_machine_package, transform_with_options,
@@ -20,6 +20,7 @@ pub struct MachinePasses {
     pub version: Option<String>,
     pub machine_path: Option<String>,
     pub ir: Option<String>,
+    pub statechart: Option<Statechart>,
     pub hook: Option<String>,
     pub diagnostics: Vec<Diagnostic>,
 }
@@ -54,6 +55,7 @@ fn machine_passes(loader: &MachineLoader, from_dir: &Path, specifier: String) ->
         version: None,
         machine_path: None,
         ir: None,
+        statechart: None,
         hook: None,
         diagnostics: Vec::new(),
     };
@@ -75,6 +77,7 @@ fn machine_passes(loader: &MachineLoader, from_dir: &Path, specifier: String) ->
         }
     };
     passes.ir = Some(ir.dump(&loaded.machine_module.source));
+    passes.statechart = Some(ir.statechart(&loaded.machine_module.source));
     match generate_hook(&loaded, &ir) {
         Ok(hook) => passes.hook = Some(hook.code),
         Err(diagnostics) => passes.diagnostics = diagnostics,

@@ -155,6 +155,13 @@ fn dumps_every_pass_for_each_imported_machine() {
     let ir = tabs.ir.as_deref().unwrap();
     assert!(ir.contains("idle"), "{ir}");
     assert!(ir.contains("focused"), "{ir}");
+    let statechart = tabs.statechart.as_ref().unwrap();
+    assert_eq!(statechart.initial.as_deref(), Some("idle"));
+    assert!(statechart.transitions.iter().any(|transition| {
+        transition.source.as_deref() == Some("idle")
+            && transition.event == "TAB_CLICK"
+            && transition.target.as_deref() == Some("focused")
+    }));
     let hook = tabs.hook.as_deref().unwrap();
     assert!(hook.contains("function useTabsMachine"), "{hook}");
     assert_eq!(passes.transform.hooks.len(), 1);

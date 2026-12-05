@@ -1,0 +1,157 @@
+---
+source: crates/zag_compiler/tests/ir.rs
+expression: "statechart(\"@zag-js/tabs\")"
+---
+{
+  "initial": "idle",
+  "entry": "[syncPrevValue, syncIndicatorRect, syncTabIndex, syncSsr]",
+  "exit": "[cleanupObserver]",
+  "effects": [],
+  "states": [
+    {
+      "name": "idle",
+      "tags": [],
+      "effects": []
+    },
+    {
+      "name": "focused",
+      "tags": [],
+      "effects": []
+    }
+  ],
+  "transitions": [
+    {
+      "event": "SET_VALUE",
+      "actions": "[setValue]",
+      "reenter": false
+    },
+    {
+      "event": "CLEAR_VALUE",
+      "actions": "[clearValue]",
+      "reenter": false
+    },
+    {
+      "event": "SET_INDICATOR_RECT",
+      "actions": "[setIndicatorRect]",
+      "reenter": false
+    },
+    {
+      "event": "SYNC_TAB_INDEX",
+      "actions": "[syncTabIndex]",
+      "reenter": false
+    },
+    {
+      "event": "INDICATOR_TRANSITION_END",
+      "actions": "[clearIndicatorAnimation]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TAB_FOCUS",
+      "target": "focused",
+      "actions": "[setFocusedValue]",
+      "reenter": false
+    },
+    {
+      "source": "idle",
+      "event": "TAB_CLICK",
+      "target": "focused",
+      "actions": "[setFocusedValue, setValue]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "TAB_CLICK",
+      "actions": "[setFocusedValue, setValue]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "ARROW_PREV",
+      "guard": "selectOnFocus",
+      "actions": "[focusPrevTab, selectFocusedTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "ARROW_PREV",
+      "actions": "[focusPrevTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "ARROW_NEXT",
+      "guard": "selectOnFocus",
+      "actions": "[focusNextTab, selectFocusedTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "ARROW_NEXT",
+      "actions": "[focusNextTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "HOME",
+      "guard": "selectOnFocus",
+      "actions": "[focusFirstTab, selectFocusedTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "HOME",
+      "actions": "[focusFirstTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "END",
+      "guard": "selectOnFocus",
+      "actions": "[focusLastTab, selectFocusedTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "END",
+      "actions": "[focusLastTab]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "TAB_FOCUS",
+      "actions": "[setFocusedValue]",
+      "reenter": false
+    },
+    {
+      "source": "focused",
+      "event": "TAB_BLUR",
+      "target": "idle",
+      "actions": "[clearFocusedValue]",
+      "reenter": false
+    }
+  ],
+  "bindables": [
+    {
+      "key": "value",
+      "controlledBy": "value",
+      "onChange": true
+    },
+    {
+      "key": "focusedValue",
+      "onChange": true
+    },
+    {
+      "key": "ssr",
+      "onChange": false
+    },
+    {
+      "key": "indicatorRect",
+      "onChange": false
+    },
+    {
+      "key": "animateIndicator",
+      "onChange": false
+    }
+  ]
+}

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 use zag_compiler::{
     Diagnostic, Location, MachineLoader, MachinePasses, ModuleManifests, PanicThreshold, SourceFs,
-    TransformOptions, TransformOutput,
+    Statechart, TransformOptions, TransformOutput,
 };
 
 #[wasm_bindgen(typescript_custom_section)]
@@ -48,8 +48,44 @@ export interface MachinePasses {
   version?: string
   machinePath?: string
   ir?: string
+  statechart?: Statechart
   hook?: string
   diagnostics: Diagnostic[]
+}
+
+export interface Statechart {
+  initial?: string
+  entry?: string
+  exit?: string
+  effects: string[]
+  states: ChartState[]
+  transitions: ChartTransition[]
+  bindables: ChartBindable[]
+}
+
+export interface ChartState {
+  name: string
+  parent?: string
+  initial?: string
+  tags: string[]
+  entry?: string
+  exit?: string
+  effects: string[]
+}
+
+export interface ChartTransition {
+  source?: string
+  event: string
+  target?: string
+  guard?: string
+  actions?: string
+  reenter: boolean
+}
+
+export interface ChartBindable {
+  key: string
+  controlledBy?: string
+  onChange: boolean
 }
 
 export interface Passes {
@@ -166,6 +202,8 @@ pub struct JsMachinePasses {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ir: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub statechart: Option<Statechart>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub hook: Option<String>,
     pub diagnostics: Vec<JsDiagnostic>,
 }
@@ -183,6 +221,7 @@ impl From<MachinePasses> for JsMachinePasses {
             version: passes.version,
             machine_path: passes.machine_path,
             ir: passes.ir,
+            statechart: passes.statechart,
             hook: passes.hook,
         }
     }
