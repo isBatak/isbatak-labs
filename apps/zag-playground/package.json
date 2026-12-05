@@ -16,6 +16,7 @@
     "@isbatak/panda-ds": "workspace:*",
     "@isbatak/react-ui": "workspace:*",
     "@isbatak/zag-compiler": "workspace:*",
+    "@oxc-transform-react/binding-wasm32-wasip1": "catalog:",
     "@zag-js/accordion": "catalog:",
     "@zag-js/checkbox": "catalog:",
     "@zag-js/collapsible": "catalog:",
@@ -40,6 +41,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "oxc-transform-react": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"
   }

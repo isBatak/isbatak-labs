@@ -3306,3 +3306,35 @@
   "none", reportDiagnostics: true } })` returns `{ code, errors }`, as in tests/react-compiler.test.ts.
 - Checks: cargo fmt/clippy/test, insta snapshots reviewed, build:wasm, compiler typecheck and vitest, playground
   typecheck, vitest (34) and build, oxlint/oxfmt, root `pnpm test`. Checked by hand in Chromium at 1400 and 390 px.
+
+## Iteration 87: playground "JS after React Compiler" tab (done)
+
+- New dependency `@oxc-transform-react/binding-wasm32-wasip1` (catalog `~0.156.0`, next to `oxc-transform-react`) in
+  the playground; `oxc-transform-react` is a playground devDependency for the parity test.
+- GOTCHA: the published wasip1 binding pins `@emnapi/core`/`@emnapi/runtime` 2.0.0-alpha.6, but the
+  `@napi-rs/wasm-runtime` 1.2.6 it resolves needs emnapi's newer plugin context (`emnapi_shared.addonModule`), so
+  instantiating throws "Cannot set properties of undefined (setting 'initWorker')". Fixed with two scoped pnpm
+  overrides in pnpm-workspace.yaml (`@oxc-transform-react/binding-wasm32-wasip1>@emnapi/core` and `>@emnapi/runtime`
+  -> 2.0.0-beta.2, the version Panda already uses). Drop them once a binding release pins a working emnapi.
+- Loader: the `./workerd` export (the "deferred" loader) with `instantiate(WebAssembly.compileStreaming(fetch(url)))`,
+  the wasm URL from `@oxc-transform-react/binding-wasm32-wasip1/wasm.wasm?url`. The default browser entry fetches the
+  wasm with top-level await on import; the deferred one lets the app load it lazily and lets Node tests pass a
+  compiled module. Neither uses threads or shared memory (asyncWorkPoolSize 0, unshared Memory), so no COOP/COEP
+  headers are needed; only `transform` (async) would want workers, and the playground uses `transformSync`.
+- `src/react-compiler.ts` is pure: `reactCompileModules(transformReact, transform)` runs the call-site code (filename
+  `/src/App.tsx`) and every hook module (filename = hook id without its query, as tests/react-compiler.test.ts in the
+  compiler does) through `transformSync` with `jsx: "preserve"` and `reactCompiler: { panicThreshold: "none",
+  reportDiagnostics: true }`, so output survives bailouts and bailouts become `react-compiler` diagnostics (severity
+  Error/Warning/Advice -> error/warning/info, message prefixed with the module id, line/column from the first label's
+  start offset). `formatReactCompiled` joins them like `formatOutput`.
+- App: `load-react-compiler.ts` is a dynamic import started next to the zag compiler load (its own 249 kB chunk plus
+  the 4.3 MB wasm, 1.47 MB gzip); a new "React Compiler" output tab after JS; its diagnostics are merged into the
+  Diagnostics tab.
+- Tests (26 new): every preset gets no React Compiler diagnostics and every module imports `react/compiler-runtime`;
+  the wasm output (code, fatal, diagnostics) equals the native `oxc-transform-react` output on every preset; a ref read
+  during render becomes an error diagnostic at 4:3; output ordering and cleaned ids. Checked by hand in Chromium via
+  `vite preview`: the tab fills, a bailout component loaded through the URL hash shows 3 react-compiler diagnostics,
+  and the page has no horizontal scroll at 390 px.
+- Next item: live preview (runtime and compiled side by side, interaction log, render-count overlay). Hook modules
+  import leaf helpers by virtual absolute path (`/node_modules/@zag-js/dom-query/dist/index.mjs`), so the preview must
+  map those to real modules (e.g. an import map or a blob-URL module graph over the file map).

@@ -904,7 +904,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 - [x] [wasm] Output tabs: Machine IR with a statechart view, every pass dump, generated JS, JS after React Compiler,
       diagnostics. Split: everything but JS after React Compiler is done; that is below. See the progress notes
       (iteration 86)
-- [ ] [wasm] Output tab "JS after React Compiler": run the generated call-site code and hook modules through
+- [x] [wasm] Output tab "JS after React Compiler": run the generated call-site code and hook modules through
       `oxc_react_compiler` in the browser (`oxc-transform-react`'s `@oxc-transform-react/binding-wasm32-wasip1` build,
       matching the catalog version) and show its output and any React Compiler bailouts as diagnostics
 - [ ] [wasm] Live preview: runtime and compiled side by side, with an interaction log and a render-count overlay

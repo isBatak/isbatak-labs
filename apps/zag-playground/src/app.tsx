@@ -12,6 +12,7 @@ import { CodeEditor } from "./code-editor.tsx"
 import { allDiagnostics, compile, formatOutput, machinePathOf, passDumps } from "./compile.ts"
 import { loadCompiler } from "./load-compiler.ts"
 import { isPresetName } from "./presets.ts"
+import { formatReactCompiled, reactCompileModules, type TransformReact } from "./react-compiler.ts"
 import { StatechartView } from "./statechart-view.tsx"
 import { decodeState, encodeState, presetState, type PlaygroundState } from "./share.ts"
 
@@ -35,9 +36,17 @@ export function App() {
   const [copied, setCopied] = useState(false)
   const [outputTab, setOutputTab] = useState("statechart")
   const [passId, setPassId] = useState<string | null>(null)
+  const [transformReact, setTransformReact] = useState<TransformReact | null>(null)
+  const [reactLoadError, setReactLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     loadCompiler().then(setFiles, (error: unknown) => setLoadError(String(error)))
+    import("./load-react-compiler.ts")
+      .then((module) => module.loadReactCompiler())
+      .then(
+        (loaded) => setTransformReact(() => loaded),
+        (error: unknown) => setReactLoadError(String(error)),
+      )
   }, [])
 
   useEffect(() => {
@@ -86,7 +95,14 @@ export function App() {
   }
 
   const passes = output !== null && "passes" in output ? output.passes : null
-  const diagnostics = passes === null ? [] : allDiagnostics(passes)
+  const reactCompiled = useMemo(
+    () => (passes === null || transformReact === null ? null : reactCompileModules(transformReact, passes.transform)),
+    [passes, transformReact],
+  )
+  const diagnostics = [
+    ...(passes === null ? [] : allDiagnostics(passes)),
+    ...(reactCompiled ?? []).flatMap((module) => module.diagnostics),
+  ]
   const dumps = passes === null ? [] : passDumps(passes)
   const selectedDump = dumps.find((dump) => dump.id === passId) ?? dumps[0]
 
@@ -192,6 +208,7 @@ export function App() {
           <Tabs.List px="4">
             <Tabs.Trigger value="statechart">Statechart</Tabs.Trigger>
             <Tabs.Trigger value="js">JS</Tabs.Trigger>
+            <Tabs.Trigger value="react-compiler">React Compiler</Tabs.Trigger>
             <Tabs.Trigger value="passes">Passes</Tabs.Trigger>
             <Tabs.Trigger value="diagnostics">
               Diagnostics{diagnostics.length === 0 ? "" : ` (${diagnostics.length})`}
@@ -222,6 +239,19 @@ export function App() {
               </Tabs.Content>
               <Tabs.Content value="js" flex="1" minH="0" p="0">
                 <CodeEditor label="Generated code" value={formatOutput(output.passes)} />
+              </Tabs.Content>
+              <Tabs.Content value="react-compiler" flex="1" minH="0" p="0">
+                {reactCompiled !== null ? (
+                  <CodeEditor label="Generated code after React Compiler" value={formatReactCompiled(reactCompiled)} />
+                ) : reactLoadError !== null ? (
+                  <Text p="4" color="fg.error">
+                    {reactLoadError}
+                  </Text>
+                ) : (
+                  <Text p="4" color="fg.muted">
+                    Loading React Compiler…
+                  </Text>
+                )}
               </Tabs.Content>
               <Tabs.Content value="passes" flex="1" minH="0" p="0" display="flex" flexDirection="column">
                 <Box px="4" py="2" borderBottomWidth="1px" borderColor="border">
