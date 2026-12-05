@@ -8,6 +8,7 @@ import { playgroundPackages } from "./src/presets.ts"
 export default defineConfig({
   plugins: [react(), zagFiles(playgroundPackages)],
   css: { postcss: { plugins: [pandacss()] } },
+  resolve: { alias: [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] },
   optimizeDeps: { exclude: ["@isbatak/zag-compiler"] },
   build: { chunkSizeWarningLimit: 1000 },
 })

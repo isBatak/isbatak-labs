@@ -29,9 +29,11 @@ export interface MachineOverride {
   source: string
 }
 
+export const withMachine = (files: Files, machine: MachineOverride | null): Files =>
+  machine === null ? files : { ...files, [machine.path]: machine.source }
+
 export function compile(files: Files, component: string, machine: MachineOverride | null): Passes {
-  const input = machine === null ? files : { ...files, [machine.path]: machine.source }
-  return withCompiler(input, (compiler) => compiler.passes(component, inputPath))
+  return withCompiler(withMachine(files, machine), (compiler) => compiler.passes(component, inputPath))
 }
 
 export function formatOutput({ transform }: Passes): string {

@@ -9,14 +9,15 @@ import { Text } from "@isbatak/react-ui/text"
 import { useEffect, useMemo, useState } from "react"
 
 import { CodeEditor } from "./code-editor.tsx"
-import { allDiagnostics, compile, formatOutput, machinePathOf, passDumps } from "./compile.ts"
+import { allDiagnostics, compile, formatOutput, machinePathOf, passDumps, withMachine } from "./compile.ts"
 import { loadCompiler } from "./load-compiler.ts"
+import { PreviewPanel } from "./preview-panel.tsx"
 import { isPresetName } from "./presets.ts"
 import { formatReactCompiled, reactCompileModules, type TransformReact } from "./react-compiler.ts"
 import { StatechartView } from "./statechart-view.tsx"
 import { decodeState, encodeState, presetState, type PlaygroundState } from "./share.ts"
 
-type Output = { passes: Passes } | { error: string }
+type Output = { passes: Passes; files: Files; component: string } | { error: string }
 
 const initialState = (): PlaygroundState => decodeState(window.location.hash) ?? presetState("tabs")
 
@@ -75,7 +76,11 @@ export function App() {
       const machine =
         machinePath === undefined || state.machine === null ? null : { path: machinePath, source: state.machine }
       try {
-        setOutput({ passes: compile(files, state.component, machine) })
+        setOutput({
+          passes: compile(files, state.component, machine),
+          files: withMachine(files, machine),
+          component: state.component,
+        })
       } catch (error) {
         setOutput({ error: String(error) })
       }
@@ -205,11 +210,12 @@ export function App() {
           flexDirection="column"
           minH="0"
         >
-          <Tabs.List px="4">
+          <Tabs.List px="4" flexWrap="wrap">
             <Tabs.Trigger value="statechart">Statechart</Tabs.Trigger>
             <Tabs.Trigger value="js">JS</Tabs.Trigger>
             <Tabs.Trigger value="react-compiler">React Compiler</Tabs.Trigger>
             <Tabs.Trigger value="passes">Passes</Tabs.Trigger>
+            <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
             <Tabs.Trigger value="diagnostics">
               Diagnostics{diagnostics.length === 0 ? "" : ` (${diagnostics.length})`}
             </Tabs.Trigger>
@@ -272,6 +278,24 @@ export function App() {
                 <Box flex="1" minH="0">
                   <CodeEditor label="Pass output" value={selectedDump?.code ?? ""} />
                 </Box>
+              </Tabs.Content>
+              <Tabs.Content value="preview" flex="1" minH="0" p="0">
+                {outputTab !== "preview" ? null : transformReact !== null ? (
+                  <PreviewPanel
+                    files={output.files}
+                    component={output.component}
+                    transform={output.passes.transform}
+                    transformReact={transformReact}
+                  />
+                ) : reactLoadError !== null ? (
+                  <Text p="4" color="fg.error">
+                    {reactLoadError}
+                  </Text>
+                ) : (
+                  <Text p="4" color="fg.muted">
+                    Loading the JSX transform…
+                  </Text>
+                )}
               </Tabs.Content>
               <Tabs.Content value="diagnostics" flex="1" minH="0" p="0" overflow="auto">
                 {diagnostics.length === 0 ? (

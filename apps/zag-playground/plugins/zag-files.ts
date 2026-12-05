@@ -6,7 +6,7 @@ import type { Plugin } from "vite"
 
 export type Files = Record<string, string>
 
-const appRoot = fileURLToPath(new URL("..", import.meta.url))
+const appRoot = dirname(dirname(fileURLToPath(import.meta.url)))
 
 export const filesModuleId = "virtual:zag-playground/files"
 

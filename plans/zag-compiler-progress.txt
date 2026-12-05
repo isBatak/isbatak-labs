@@ -3338,3 +3338,63 @@
 - Next item: live preview (runtime and compiled side by side, interaction log, render-count overlay). Hook modules
   import leaf helpers by virtual absolute path (`/node_modules/@zag-js/dom-query/dist/index.mjs`), so the preview must
   map those to real modules (e.g. an import map or a blob-URL module graph over the file map).
+
+## Iteration 88: playground live preview (done)
+
+- New "Preview" output tab (rendered only while it is the active tab): the component on the Zag runtime and as
+  compiled, side by side (stacked below `lg`), each with a render-count badge and its own interaction log, plus
+  "Clear log" and "Remount".
+- Module graph (`src/preview-graph.ts`, pure): each side is built as its own blob-URL module graph over the compiler's
+  file map, so both sides use an edited machine and each side gets separate module instances (the tooltip global store,
+  focus-visible listeners etc. are not shared between the sides). Imports are found with `es-module-lexer` (2.3.2;
+  `await init` first) and rewritten in place: relative and `/node_modules/...` paths resolve in the file map (exact, then
+  `.mjs`/`.js`/`index`), bare `@zag-js/*` through the package.json `exports` (`import` -> `default`, falling back to
+  `module`/`main`), `zag:hook/...` to the transform's hook modules, and `react`, `react/jsx-runtime`, `react-dom`,
+  `@floating-ui/dom` and `proxy-compare` (the only non-Zag bare imports in the dist files) to host shims. Anything else
+  fails with `Cannot resolve "x" from <file>`. The entry (component or call-site code) and hook modules go through
+  `oxc-transform-react` `transformSync` with `{ lang, jsx: { runtime: "automatic" }, reactCompiler: false }` (the wasm
+  binding the React Compiler tab already loads; `TransformReact` now takes either options shape).
+- GOTCHA: `@zag-js/utils` (guard.mjs, warning.mjs) and `@zag-js/store` read `process.env.NODE_ENV`, which Vite replaces
+  for the host but nothing replaced in blob modules: the runtime side threw `process is not defined` in effects and
+  never re-rendered. The graph now replaces `process.env.NODE_ENV` with `nodeEnv` (the app passes
+  `import.meta.env.PROD`). jsdom tests can't catch this because Node has `process`; a test asserts no `process.` is left.
+- Host shims (`src/preview-host.ts`): `installHost` puts the host's real module namespaces on
+  `globalThis.__zagPlaygroundHost`; each shim is `const m = globalThis.__zagPlaygroundHost["react"]; export { ... }`,
+  so the preview shares the host's React. `zag-playground:console/<side>` is a per-side `console` object; the entry gets
+  `import { console } from <that shim>` prepended, so `console.log` in user code logs to that side (and still forwards
+  to the real console). Blob URLs are revoked once both entries are imported.
+- Mounting (`src/preview-mount.tsx`): one `createRoot` per side with `identifierPrefix: "runtime-"`/`"compiled-"` (two
+  roots in one document would otherwise give the same `useId` ids and Zag's `getById` would find the other side). The
+  component is the default export, else the alphabetically first capitalised function export. Renders are counted by a
+  `Counted` wrapper that calls the component as a function (so it counts the component's own renders, not its parent's;
+  class components are rendered as elements and only commits count); commits come from `<Profiler onRender>`.
+  Interactions are logged through capture handlers (`click`, `keydown`, `focus`) on a `display: contents` wrapper: React
+  synthetic events bubble through portals, so portalled popover/dialog content is attributed to the right side. An error
+  boundary shows render errors per side; module load errors show in the side's container.
+- GOTCHA: `<Profiler>` does nothing in production React. vite.config.ts aliases `react-dom/client` to
+  `react-dom/profiling` (React's documented profiling build) so `vite preview`/build counts commits too.
+- `PreviewSession` (`src/preview-session.ts`) is the external store (useSyncExternalStore); updates are batched into a
+  microtask, because renders are counted during another root's render. The panel creates fresh child containers per
+  build and unmounts the old roots in a microtask (unmounting synchronously from effect cleanup warns).
+- Zag 2.0.0-next.3 marks parts as `data-<scope>-<part>="<id>"` (e.g. `data-tabs-trigger`), not `data-scope`/`data-part`,
+  and the host's Ark (react-ui) tabs use the same attributes. Portalled preview content is styled with `globalCss` in
+  panda.config.ts scoped to `body > [data-<x>-positioner]` / `[data-dialog-*]` (the host portals nothing today); in-pane
+  content is styled through a `css` prop on the container.
+- New deps in the playground: `es-module-lexer` 2.3.2, `@floating-ui/dom` 1.8.0 and `proxy-compare` 3.0.1 (the versions
+  the Zag packages resolve), jsdom (catalog) for the tests. plugins/zag-files.ts derives appRoot with
+  `dirname(fileURLToPath(import.meta.url))` because jsdom's `URL` is rejected by `fileURLToPath`.
+- Tests (tests/preview.test.tsx, jsdom, 20): every preset mounts with the same DOM (body included, so portals count;
+  ids normalised by first appearance) on both sides; an edited machine reaches both sides; separate instances per side;
+  `process.env` replacement; unresolved import and syntax errors; the tabs preset logs identical events and callbacks
+  on both sides after a click, counts renders and commits, and clears; a throwing component shows its error on both
+  sides; log formatting and component picking. Vitest's module runner can't import files outside the project, so the
+  test writes the graph's modules to `node_modules/.cache/preview-test-*` (removed after the run) and imports by path;
+  jsdom needs a stub `ResizeObserver` (tabs indicator).
+- Checked by hand in Chromium (playwright against `vite preview` and `vite dev`): tabs click and arrow keys on both
+  sides log the same entries, the popover and the modal dialog open styled above the page, the counters update, no page
+  errors, and no horizontal scroll at 390 px. The output tab list now wraps on narrow screens (`overflowX` would clip
+  the line indicator of the selected tab).
+- Observation, not investigated: right after mount the runtime side's triggers can still carry `data-ssr` until its
+  next render while the compiled side has already re-rendered; mount render counts differ slightly between the sides
+  (e.g. tabs 2 vs 3 in the production build). Differential tests compare after interactions, where they match.
+- Every [wasm] playground item is now ticked; only ### Later is left under ## Todo.

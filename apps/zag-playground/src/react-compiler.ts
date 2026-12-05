@@ -14,10 +14,16 @@ export interface ReactCompilerOptions {
   reactCompiler: { panicThreshold: "none"; reportDiagnostics: true }
 }
 
+export interface JsxTransformOptions {
+  lang: "jsx" | "tsx"
+  jsx: { runtime: "automatic" }
+  reactCompiler: false
+}
+
 export type TransformReact = (
   filename: string,
   code: string,
-  options: ReactCompilerOptions,
+  options: ReactCompilerOptions | JsxTransformOptions,
 ) => { fatal: boolean; code: string; errors: ReactCompilerError[] }
 
 export interface ReactCompiledModule {
