@@ -39,6 +39,9 @@ A widget with its own machine spans three packages under one name: Caliper is `z
   from `src/fixtures`; `pnpm bench:micro` runs the Node transition bench in `bench/micro` for every variant
   (`machines.tsx?variant=<variant>&micro`) into `results/micro`. `pnpm bench` builds every variant, measures gzip bundle
   sizes, runs the browser and micro suites, and writes `results/bench.json` plus `results/report.html`.
+- `apps/zag-playground`: browser playground for the Zag compiler on its wasm build (`@isbatak/zag-compiler/wasm`, so run
+  `pnpm build` in `packages/zag/compiler` first). Presets are real components in `src/presets/<machine>.tsx`; the
+  `@zag-js/*` sources the compiler reads come from the virtual module in `plugins/zag-files.ts`.
 - `apps/storybook-<framework>`: one Storybook per framework; `apps/storybook` combines them.
 
 ### Agent tooling

@@ -3235,3 +3235,43 @@
   mapped), the pass dumps, a missing machine, and a bad threshold; `source_fs` unit test. Node
   `tests/wasm.test.ts` loads the real `.wasm` with `initSync` and compares it with the napi binding.
 - Next item: `apps/zag-playground` Vite app.
+
+## Iteration 85: apps/zag-playground Vite app (done)
+
+- New private app `apps/zag-playground` (Vite, React 19, Panda through `@pandacss/dev/postcss` like the studio, UI from
+  `@isbatak/react-ui` Box/Flex/Grid/Text/Button/NativeSelect/Tabs). `pnpm dev`, `build`, `test`, `typecheck`.
+- Editors: CodeMirror 6 (`codemirror` 6.0.2 for `basicSetup`, `@codemirror/view` 6.44.2, `@codemirror/state` 6.7.6,
+  `@codemirror/lang-javascript` 6.2.5, all pinned so only one view/state copy exists). `src/code-editor.tsx` is the one
+  wrapper; read-only when `onChange` is missing, so the output tabs item can reuse it for every dump.
+- Presets: 12 real components in `src/presets/<machine>.tsx` (tabs, popover, tooltip, accordion, checkbox, collapsible,
+  combobox, dialog, menu, select, switch, toggle-group; raw Zag, no Ark). They typecheck with the app and are loaded as
+  strings via `import.meta.glob(..., { query: "?raw" })` in `src/preset-sources.ts`; the live preview item can import the
+  same files as components. Panda's `include` skips `src/presets`.
+- File map: `plugins/zag-files.ts` `virtualNodeModules(packages)` (same walk as the compiler's wasm test, following
+  `@zag-js/*` dependencies through the pnpm store) served as `virtual:zag-playground/files` and loaded with a dynamic
+  import next to the wasm `init()` (`src/load-compiler.ts`). It keeps `.mjs` files only and drops a `.js` when an
+  `.mjs` twin exists: about 690 kB minified, 136 kB gzip. `@zag-js/react` is in the map too.
+- Machine editor: `machinePathOf(files, preset)` runs `passes` on the preset source and takes `machinePath` of the
+  preset's package (e.g. `/node_modules/@zag-js/tabs/dist/tabs.machine.mjs`). An edit overrides that path in a copy of
+  the file map; `compile` builds a fresh `Compiler` per run (debounced 250 ms) and frees it. Editing back to the
+  published text stores `machine: null` again.
+- URL hash: `src/share.ts`, `{ preset, component, machine | null }` as JSON through lz-string
+  `compressToEncodedURIComponent`; invalid or unknown-preset hashes decode to null. `history.replaceState` after 300 ms;
+  `hashchange` loads a pasted link. lz-string is CJS without detectable named exports, so it is imported as a default
+  import (a namespace import is empty under Node).
+- Output for now: one read-only editor with the call-site code and every hook module (`formatOutput`), plus the
+  diagnostics list under it. The next item replaces it with output tabs.
+- FINDING: renaming a state in the machine editor while connect still calls `state.matches("<old name>")` bails out
+  with `unsupported-construct ... of an unknown state in generated code` and no hook module; a test covers it so the
+  playground shows that as a diagnostic.
+- Panda: the 3 `unknown condition _notFirst/_notLast` warnings (pinInput, tabs slot recipes) come from
+  `@isbatak/panda-ds` itself; studio and promos `panda cssgen` print the same ones. Not touched here.
+- GOTCHA for checks: in zsh `pnpm exec oxlint $FILES` passes one argument and reports "No files found"; use xargs.
+- Tests (node, 19): every preset compiles with no warnings/errors and no `useMachine(` left; machine path is in the map;
+  an edited prop default reaches the output; a broken edit gives the bailout diagnostic; hash round trip and rejects.
+  Checked by hand in Chromium (playwright script): compile on load, preset switch, machine edit marks the tab
+  "(edited)", and the copied URL restores preset and edit in a 390 px wide page.
+- Checks: cargo fmt/clippy (no Rust change), playground typecheck, vitest, build, oxlint/oxfmt, root `pnpm test`.
+- Next item: output tabs (Machine IR with a statechart view, pass dumps, JS, JS after React Compiler, diagnostics). The
+  statechart view needs a structured IR from the wasm crate (only the text dump exists); JS after React Compiler needs
+  a browser-side React Compiler (`babel-plugin-react-compiler` on `@babel/standalone`, or similar).

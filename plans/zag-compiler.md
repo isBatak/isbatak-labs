@@ -899,7 +899,7 @@ Work top to bottom. Each item is one iteration and ends with passing checks and 
 #### Playground
 
 - [x] [wasm] Wasm build of the core crate with wasm-bindgen, exposing `transform` and the pass dumps
-- [ ] [wasm] `apps/zag-playground` Vite app: component and machine editors, machine presets, URL-hash sharing with
+- [x] [wasm] `apps/zag-playground` Vite app: component and machine editors, machine presets, URL-hash sharing with
       lz-string
 - [ ] [wasm] Output tabs: Machine IR with a statechart view, every pass dump, generated JS, JS after React Compiler,
       diagnostics

@@ -1,0 +1,46 @@
+{
+  "name": "zag-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.2",
+    "@isbatak/panda-ds": "workspace:*",
+    "@isbatak/react-ui": "workspace:*",
+    "@isbatak/zag-compiler": "workspace:*",
+    "@zag-js/accordion": "catalog:",
+    "@zag-js/checkbox": "catalog:",
+    "@zag-js/collapsible": "catalog:",
+    "@zag-js/combobox": "catalog:",
+    "@zag-js/dialog": "catalog:",
+    "@zag-js/menu": "catalog:",
+    "@zag-js/popover": "catalog:",
+    "@zag-js/react": "catalog:",
+    "@zag-js/select": "catalog:",
+    "@zag-js/switch": "catalog:",
+    "@zag-js/tabs": "catalog:",
+    "@zag-js/toggle-group": "catalog:",
+    "@zag-js/tooltip": "catalog:",
+    "codemirror": "6.0.2",
+    "lz-string": "1.5.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@pandacss/dev": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}
