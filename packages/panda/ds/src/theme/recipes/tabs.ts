@@ -167,6 +167,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
           "--segment-indicator-bg": "var(--tabs-panel-bg)",
           "--segment-indicator-shadow": "none",
           "--segment-indicator-fg": "colors.fg",
+          "--segment-radius": "radii.l3",
         },
         list: {
           zIndex: 1,
@@ -233,16 +234,54 @@ export const tabsSlotRecipe = defineSlotRecipe({
           },
         },
         indicator: {
+          "--folder-edge": "colors.border",
           borderWidth: "1px",
           borderColor: "border",
           borderRadius: "0",
+          "&::before, &::after": {
+            content: '""',
+            position: "absolute",
+            pointerEvents: "none",
+            background:
+              "radial-gradient(circle at var(--folder-x) var(--folder-y), transparent calc(var(--segment-radius) - 1.2px), var(--folder-edge) calc(var(--segment-radius) - 0.8px) calc(var(--segment-radius) - 0.2px), var(--tabs-panel-bg) calc(var(--segment-radius) + 0.2px))",
+          },
           _horizontal: {
             borderBottomWidth: "0",
             borderTopRadius: "var(--segment-radius)",
+            "&::before, &::after": {
+              bottom: "0",
+              height: "var(--segment-radius)",
+              "--folder-y": "0%",
+            },
+            _before: {
+              right: "100%",
+              width: "min(var(--segment-radius), var(--left, 0px))",
+              "--folder-x": "calc(100% - var(--segment-radius))",
+            },
+            _after: {
+              left: "100%",
+              width: "var(--segment-radius)",
+              "--folder-x": "100%",
+            },
           },
           _vertical: {
             borderEndWidth: "0",
             borderStartRadius: "var(--segment-radius)",
+            "&::before, &::after": {
+              right: "0",
+              width: "var(--segment-radius)",
+              "--folder-x": "0%",
+            },
+            _before: {
+              bottom: "100%",
+              height: "min(var(--segment-radius), var(--top, 0px))",
+              "--folder-y": "calc(100% - var(--segment-radius))",
+            },
+            _after: {
+              top: "100%",
+              height: "var(--segment-radius)",
+              "--folder-y": "100%",
+            },
           },
         },
       },
