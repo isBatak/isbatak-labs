@@ -12,8 +12,16 @@ import {
 } from "./shared/segment"
 
 export const tabsGlobalVars: GlobalVarsDefinition = {
-  "--tabs-edge-start": { syntax: "<length>", inherits: true, initialValue: "0px" },
-  "--tabs-edge-end": { syntax: "<length>", inherits: true, initialValue: "0px" },
+  "--tabs-edge-start": {
+    syntax: "<length>",
+    inherits: true,
+    initialValue: "0px",
+  },
+  "--tabs-edge-end": {
+    syntax: "<length>",
+    inherits: true,
+    initialValue: "0px",
+  },
 }
 
 export const tabsSlotRecipe = defineSlotRecipe({
@@ -146,16 +154,16 @@ export const tabsSlotRecipe = defineSlotRecipe({
       },
     },
     variant: {
-      enclosed: {
-        root: segmentVariants.enclosed.root,
-        list: segmentVariants.enclosed.list,
-        trigger: segmentVariants.enclosed.item,
-      },
       line: {
         root: segmentVariants.line.root,
         list: segmentVariants.line.list,
         trigger: segmentVariants.line.item,
         indicator: segmentVariants.line.indicator,
+      },
+      enclosed: {
+        root: segmentVariants.enclosed.root,
+        list: segmentVariants.enclosed.list,
+        trigger: segmentVariants.enclosed.item,
       },
       subtle: {
         root: segmentVariants.subtle.root,
@@ -204,20 +212,28 @@ export const tabsSlotRecipe = defineSlotRecipe({
           },
         },
         trigger: {
+          "--tabs-hover-gap": "4px",
+          "--tabs-border": "1px",
           height: "var(--segment-height)",
           minW: "var(--segment-height)",
-          borderWidth: "1px",
+          borderWidth: "var(--tabs-border)",
           borderColor: "transparent",
           _horizontal: {
             borderBottomWidth: "0",
             borderTopRadius: "var(--segment-radius)",
+            _before: {
+              top: "var(--tabs-hover-gap)",
+              bottom: "calc(var(--tabs-hover-gap) + var(--tabs-border))",
+              insetInline: "calc(var(--tabs-hover-gap) - var(--tabs-border))",
+            },
           },
           _vertical: {
             borderEndWidth: "0",
             borderStartRadius: "var(--segment-radius)",
             _before: {
-              insetX: "1",
-              insetY: "0.5",
+              insetBlock: "calc(var(--tabs-hover-gap) - var(--tabs-border))",
+              insetInlineStart: "calc(var(--tabs-hover-gap) - var(--tabs-border))",
+              insetInlineEnd: "calc(var(--tabs-hover-gap) + var(--tabs-border))",
             },
           },
           "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
@@ -230,19 +246,18 @@ export const tabsSlotRecipe = defineSlotRecipe({
           _before: {
             content: '""',
             position: "absolute",
-            inset: "1",
-            insetX: "0.5",
             zIndex: -1,
             borderRadius: "var(--segment-radius)",
             bg: "transparent",
             transitionProperty: "background-color",
             transitionDuration: "fast",
           },
+          _hover: {
+            _before: { bg: "colorPalette.muted.alpha" },
+          },
           "&:not([aria-selected=true], [data-selected])": {
-            _hover: {
-              _before: { bg: "colorPalette.muted.alpha" },
-            },
             _active: {
+              scale: "0.96",
               _before: {
                 bg: "colorPalette.emphasized.alpha",
               },
