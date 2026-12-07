@@ -1,7 +1,7 @@
 import { defineConfig } from "@pandacss/dev"
 import { typographyPreset } from "@pandacss/preset-typography"
 
-import { conditions, globalCss, patterns, presetBasePlugin, theme, utilities } from "./src/theme"
+import { conditions, globalCss, globalVars, patterns, presetBasePlugin, theme, utilities } from "./src/theme"
 
 export default defineConfig({
   presets: [
@@ -23,10 +23,7 @@ export default defineConfig({
     extend: utilities,
   },
   globalCss,
-  globalVars: {
-    "--tabs-edge-start": { syntax: "<length>", inherits: true, initialValue: "0px" },
-    "--tabs-edge-end": { syntax: "<length>", inherits: true, initialValue: "0px" },
-  },
+  globalVars,
   patterns: {
     extend: patterns,
   },

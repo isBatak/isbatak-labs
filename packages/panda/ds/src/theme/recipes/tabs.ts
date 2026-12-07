@@ -1,4 +1,5 @@
 import { defineSlotRecipe, defineStyles } from "@pandacss/dev"
+import type { GlobalVarsDefinition } from "@pandacss/types"
 
 import {
   segmentFitted,
@@ -9,6 +10,11 @@ import {
   segmentVariants,
   segmentVars,
 } from "./shared/segment"
+
+export const tabsGlobalVars: GlobalVarsDefinition = {
+  "--tabs-edge-start": { syntax: "<length>", inherits: true, initialValue: "0px" },
+  "--tabs-edge-end": { syntax: "<length>", inherits: true, initialValue: "0px" },
+}
 
 export const tabsSlotRecipe = defineSlotRecipe({
   slots: ["root", "trigger", "triggerLabel", "list", "content", "contentGroup", "indicator"],

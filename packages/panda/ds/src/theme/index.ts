@@ -31,6 +31,7 @@ export const theme = defineThemeVariant({
 
 export { conditions } from "./conditions"
 export { globalCss } from "./global-css"
+export { globalVars } from "./global-vars"
 export { patterns } from "./patterns"
 export { presetBasePlugin } from "./plugins"
 export { utilities } from "./utilities"
