@@ -35,8 +35,28 @@ const motion = {
   transitionTimingFunction: "default",
 } satisfies SystemStyleObject
 
+const paletteShade = (shade: number, fallback: string) => `var(--colors-color-palette-${shade}, ${fallback})`
+
+const tint = (color: string, alpha?: number) =>
+  alpha === undefined ? color : `color-mix(in srgb, ${color} ${alpha}%, transparent)`
+
+const ink = (alpha?: number) => ({
+  base: tint(paletteShade(500, "black"), alpha),
+  _dark: tint(paletteShade(300, "white"), alpha),
+})
+
+const inkStrong = { base: paletteShade(600, "black"), _dark: paletteShade(300, "white") }
+
+const inkVar = { "--caliper-ink": ink() }
+
+const neutral = {
+  "--colors-color-palette-300": "initial",
+  "--colors-color-palette-500": "initial",
+  "--colors-color-palette-600": "initial",
+}
+
 const hatchImage = (gap: string) =>
-  `repeating-linear-gradient(-45deg, var(--colors-color-palette-solid) 0 1px, transparent 1px ${gap})`
+  `repeating-linear-gradient(-45deg, var(--caliper-ink) 0 1px, transparent 1px ${gap})`
 
 const stroke = "var(--caliper-stroke, 1px)"
 const halfStroke = "calc(var(--caliper-stroke, 1px) / -2)"
@@ -163,29 +183,33 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       zoom: "var(--caliper-scale)",
     },
     outline: {
+      ...neutral,
       position: "absolute",
       pointerEvents: "none",
       borderWidth: stroke,
       borderStyle: "dashed",
-      borderColor: "colorPalette.solid/60",
+      borderColor: ink(),
       ...motion,
     },
     hatch: {
+      ...neutral,
       position: "absolute",
       pointerEvents: "none",
-      bg: "colorPalette.solid/10",
+      ...inkVar,
+      bgColor: ink(10),
       bgImage: hatchImage("0.3125rem"),
       opacity: "0.8",
       ...motion,
     },
     dimension: {
+      ...neutral,
       "--caliper-extension-width": stroke,
       "--caliper-extension-style": "dashed",
       "--caliper-line-style": "solid",
       "--caliper-gap": "spacing.6",
       position: "absolute",
       pointerEvents: "none",
-      borderColor: "colorPalette.solid",
+      borderColor: ink(),
       borderWidth: "0",
       ...motion,
       "&[data-extension=solid]": { "--caliper-extension-style": "solid" },
@@ -238,8 +262,8 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       h: "6",
       px: "2.5",
       rounded: "full",
-      bg: "colorPalette.solid",
-      color: "colorPalette.contrast",
+      bg: inkStrong,
+      color: { base: "#fff", _dark: "#000" },
       textStyle: "sm",
       fontWeight: "medium",
       whiteSpace: "nowrap",
@@ -280,26 +304,29 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       gap: "1.5",
     },
     legendSwatch: {
+      ...neutral,
       display: "inline-block",
       flexShrink: "0",
       boxSize: "3",
-      bg: "colorPalette.solid",
+      ...inkVar,
+      bg: ink(),
       "&[data-kind=dashed]": {
         bg: "transparent",
         borderWidth: stroke,
         borderStyle: "dashed",
-        borderColor: "colorPalette.solid/60",
+        borderColor: ink(),
       },
       "&[data-kind=hatch]": {
-        bg: "colorPalette.solid/10",
+        bgColor: ink(10),
         bgImage: hatchImage("0.25rem"),
       },
     },
     callout: {
+      ...neutral,
       position: "absolute",
       inset: "0",
       pointerEvents: "none",
-      color: "colorPalette.solid",
+      color: ink(),
       ...inside(parts.calloutLeader.attr, {
         position: "absolute",
         top: "0",
@@ -378,9 +405,10 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       ...calloutDescriptionMotion,
     },
     radius: {
+      ...neutral,
       position: "absolute",
       pointerEvents: "none",
-      color: { base: "colorPalette.500", _dark: "colorPalette.300" },
+      color: ink(),
       ...motion,
       ...inside(parts.radiusGauge.attr, {
         position: "absolute",
@@ -412,7 +440,7 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       left: "calc(50% + cos(var(--caliper-angle)) * 20% + cos(var(--caliper-angle) - 90deg) * var(--caliper-label-gap))",
       top: "calc(50% + sin(var(--caliper-angle)) * 20% + sin(var(--caliper-angle) - 90deg) * var(--caliper-label-gap))",
       translate: "-50% -50%",
-      color: { base: "colorPalette.600", _dark: "colorPalette.300" },
+      color: inkStrong,
       textStyle: "2xs",
       fontWeight: "semibold",
       lineHeight: "1",
@@ -420,15 +448,17 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       whiteSpace: "nowrap",
     },
     iconGrid: {
+      ...neutral,
       position: "absolute",
       pointerEvents: "none",
-      color: "colorPalette.solid",
+      ...inkVar,
+      color: ink(),
       ...motion,
       _before: {
         content: '""',
         position: "absolute",
         inset: "0",
-        bg: "colorPalette.solid/10",
+        bgColor: ink(10),
         bgImage: hatchImage("0.3125rem"),
         opacity: "0.8",
         clipPath:
@@ -448,16 +478,16 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
         vectorEffect: "non-scaling-stroke",
         shapeRendering: "crispEdges",
       }),
-      ...inside(parts.iconGridLayer.attr, { stroke: "colorPalette.solid/15" }, "[data-layer=minor]"),
+      ...inside(parts.iconGridLayer.attr, { stroke: ink(15) }, "[data-layer=minor]"),
       ...inside(
         parts.iconGridLayer.attr,
         {
-          stroke: "colorPalette.solid/30",
+          stroke: ink(30),
           shapeRendering: "geometricPrecision",
         },
         "[data-layer=keylines]",
       ),
-      ...inside(parts.iconGridLayer.attr, { stroke: "colorPalette.solid/40" }, "[data-layer=major]"),
+      ...inside(parts.iconGridLayer.attr, { stroke: ink(40) }, "[data-layer=major]"),
     },
   } satisfies CaliperStyles["base"],
 })
