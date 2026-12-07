@@ -66,6 +66,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
         pt: "var(--tabs-content-padding)",
       },
       _vertical: {
+        flex: "1",
         height: "100%",
         ps: "var(--tabs-content-padding)",
       },
@@ -182,10 +183,13 @@ export const tabsSlotRecipe = defineSlotRecipe({
           transitionProperty: "--tabs-edge-start, --tabs-edge-end",
           transitionDuration: "moderate",
           transitionTimingFunction: "ease-in-out",
-          "&:has(> [role=tablist] > [role=tab]:first-child:is([aria-selected=true], [data-selected]))": {
+          _vertical: {
+            "--tabs-last-edge-end": "0px",
+          },
+          "&:has(> [role=tablist] > [role=tab]:nth-child(1 of [role=tab]):is([aria-selected=true], [data-selected]))": {
             "--tabs-edge-start": "0px",
           },
-          "&:has(> [role=tablist] > [role=tab]:is(:last-child, :has(+ :not([role=tab]):last-child)):is([aria-selected=true], [data-selected]))":
+          "&:has(> [role=tablist] > [role=tab]:nth-last-child(1 of [role=tab]):is([aria-selected=true], [data-selected]))":
             {
               "--tabs-edge-end": "var(--tabs-last-edge-end)",
             },
@@ -211,6 +215,10 @@ export const tabsSlotRecipe = defineSlotRecipe({
           _vertical: {
             borderEndWidth: "0",
             borderStartRadius: "var(--segment-radius)",
+            _before: {
+              insetX: "1",
+              insetY: "0.5",
+            },
           },
           "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
             color: "var(--segment-indicator-fg)",
@@ -276,6 +284,11 @@ export const tabsSlotRecipe = defineSlotRecipe({
           _after: {
             "--folder-r": "var(--tabs-edge-end)",
           },
+          _rtl: {
+            "&::before, &::after": {
+              transform: "scaleX(-1)",
+            },
+          },
           _horizontal: {
             borderBottomWidth: "0",
             borderTopRadius: "var(--segment-radius)",
@@ -284,11 +297,11 @@ export const tabsSlotRecipe = defineSlotRecipe({
               "--folder-y": "0%",
             },
             _before: {
-              right: "100%",
+              insetInlineEnd: "100%",
               "--folder-x": "0%",
             },
             _after: {
-              left: "100%",
+              insetInlineStart: "100%",
               "--folder-x": "100%",
             },
           },
@@ -296,7 +309,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
             borderEndWidth: "0",
             borderStartRadius: "var(--segment-radius)",
             "&::before, &::after": {
-              right: "0",
+              insetInlineEnd: "0",
               "--folder-x": "0%",
             },
             _before: {
