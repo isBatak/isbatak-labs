@@ -23,6 +23,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
   base: {
     root: {
       ...segmentVars,
+      "--tabs-last-edge-end": "var(--segment-radius)",
       position: "relative",
       _horizontal: {
         display: "block",
@@ -74,6 +75,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
   variants: {
     fitted: {
       true: {
+        root: { "--tabs-last-edge-end": "0px" },
         list: segmentFitted.list,
         trigger: segmentFitted.item,
       },
@@ -86,6 +88,7 @@ export const tabsSlotRecipe = defineSlotRecipe({
         list: segmentJustify.center,
       },
       end: {
+        root: { "--tabs-last-edge-end": "0px" },
         list: segmentJustify.end,
       },
     },
@@ -178,10 +181,14 @@ export const tabsSlotRecipe = defineSlotRecipe({
           "--tabs-edge-end": "var(--segment-radius)",
           transitionProperty: "--tabs-edge-start, --tabs-edge-end",
           transitionDuration: "moderate",
-          transitionTimingFunction: "default",
+          transitionTimingFunction: "ease-in-out",
           "&:has(> [role=tablist] > [role=tab]:first-child:is([aria-selected=true], [data-selected]))": {
             "--tabs-edge-start": "0px",
           },
+          "&:has(> [role=tablist] > [role=tab]:is(:last-child, :has(+ :not([role=tab]):last-child)):is([aria-selected=true], [data-selected]))":
+            {
+              "--tabs-edge-end": "var(--tabs-last-edge-end)",
+            },
         },
         list: {
           zIndex: 1,
@@ -249,6 +256,8 @@ export const tabsSlotRecipe = defineSlotRecipe({
         },
         indicator: {
           "--folder-edge": "colors.border",
+          "--transition-duration": "durations.moderate",
+          "--transition-timing-function": "easings.ease-in-out",
           borderWidth: "1px",
           borderColor: "border",
           borderRadius: "0",
@@ -256,26 +265,31 @@ export const tabsSlotRecipe = defineSlotRecipe({
             content: '""',
             position: "absolute",
             pointerEvents: "none",
+            width: "var(--folder-r)",
+            height: "var(--folder-r)",
             background:
-              "radial-gradient(circle at var(--folder-x) var(--folder-y), transparent calc(var(--segment-radius) - 1.2px), var(--folder-edge) calc(var(--segment-radius) - 0.8px) calc(var(--segment-radius) - 0.2px), var(--tabs-panel-bg) calc(var(--segment-radius) + 0.2px))",
+              "radial-gradient(circle at var(--folder-x) var(--folder-y), transparent calc(var(--folder-r) - 1.2px), var(--folder-edge) calc(var(--folder-r) - 0.8px) calc(var(--folder-r) - 0.2px), var(--tabs-panel-bg) calc(var(--folder-r) + 0.2px))",
+          },
+          _before: {
+            "--folder-r": "var(--tabs-edge-start)",
+          },
+          _after: {
+            "--folder-r": "var(--tabs-edge-end)",
           },
           _horizontal: {
             borderBottomWidth: "0",
             borderTopRadius: "var(--segment-radius)",
             "&::before, &::after": {
               bottom: "0",
-              height: "var(--segment-radius)",
               "--folder-y": "0%",
             },
             _before: {
               right: "100%",
-              width: "var(--tabs-edge-start)",
-              "--folder-x": "calc(100% - var(--segment-radius))",
+              "--folder-x": "0%",
             },
             _after: {
               left: "100%",
-              width: "var(--tabs-edge-end)",
-              "--folder-x": "var(--segment-radius)",
+              "--folder-x": "100%",
             },
           },
           _vertical: {
@@ -283,50 +297,21 @@ export const tabsSlotRecipe = defineSlotRecipe({
             borderStartRadius: "var(--segment-radius)",
             "&::before, &::after": {
               right: "0",
-              width: "var(--segment-radius)",
               "--folder-x": "0%",
             },
             _before: {
               bottom: "100%",
-              height: "var(--tabs-edge-start)",
-              "--folder-y": "calc(100% - var(--segment-radius))",
+              "--folder-y": "0%",
             },
             _after: {
               top: "100%",
-              height: "var(--tabs-edge-end)",
-              "--folder-y": "var(--segment-radius)",
+              "--folder-y": "100%",
             },
           },
         },
       },
     },
   },
-  compoundVariants: [
-    {
-      variant: "folder",
-      fitted: true,
-      css: {
-        root: {
-          "&:has(> [role=tablist] > [role=tab]:is(:last-child, :has(+ :not([role=tab]):last-child)):is([aria-selected=true], [data-selected]))":
-            {
-              "--tabs-edge-end": "0px",
-            },
-        },
-      },
-    },
-    {
-      variant: "folder",
-      justify: "end",
-      css: {
-        root: {
-          "&:has(> [role=tablist] > [role=tab]:is(:last-child, :has(+ :not([role=tab]):last-child)):is([aria-selected=true], [data-selected]))":
-            {
-              "--tabs-edge-end": "0px",
-            },
-        },
-      },
-    },
-  ],
   defaultVariants: {
     size: "md",
     variant: "line",
