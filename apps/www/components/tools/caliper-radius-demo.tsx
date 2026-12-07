@@ -174,6 +174,8 @@ export function CaliperSegmentDemo() {
         </Caliper.Radius>
         <Caliper.Radius
           colorPalette="pink"
+          transitionDuration="fast"
+          transitionTimingFunction="ease"
           center={{ x: thumbStart + thumbRadius, y: trackPadding + thumbHeight - thumbRadius }}
           radius={thumbRadius}
           angle={135}
@@ -182,6 +184,8 @@ export function CaliperSegmentDemo() {
         </Caliper.Radius>
         <Caliper.Radius
           colorPalette="yellow"
+          transitionDuration="fast"
+          transitionTimingFunction="ease"
           center={{ x: thumbEnd - thumbRadius, y: trackPadding + thumbRadius }}
           radius={thumbRadius}
           angle={315}

@@ -106,12 +106,11 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       display: "flex",
       flexDirection: "column",
       gap: "3",
-      "& :is([data-caliper-dimension], [data-caliper-callout], [data-caliper-radius], [data-caliper-icon-grid], [data-caliper-legend])":
-        {
-          transitionProperty: "opacity, visibility",
-          transitionDuration: "moderate",
-          transitionTimingFunction: "default",
-        },
+      "& :is([data-caliper-dimension], [data-caliper-callout], [data-caliper-icon-grid], [data-caliper-legend])": {
+        transitionProperty: "opacity, visibility",
+        transitionDuration: "moderate",
+        transitionTimingFunction: "default",
+      },
       "&[data-overlay=hidden] :is([data-caliper-outline], [data-caliper-hatch], [data-caliper-dimension], [data-caliper-callout], [data-caliper-radius], [data-caliper-icon-grid], [data-caliper-legend]):not([data-animate=out] [data-exit])":
         {
           opacity: "0",
@@ -381,7 +380,7 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
     radius: {
       position: "absolute",
       pointerEvents: "none",
-      color: "colorPalette.solid",
+      color: { base: "colorPalette.500", _dark: "colorPalette.300" },
       ...motion,
       ...inside(parts.radiusGauge.attr, {
         position: "absolute",
@@ -394,9 +393,10 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
         strokeLinecap: "round",
       }),
       ...inside(parts.radiusTrack.attr, {
-        strokeWidth: subjectPx(1),
-        strokeDasharray: `0 ${subjectPx(3)}`,
-        opacity: "0.6",
+        strokeWidth: subjectPx(1.25),
+        strokeDasharray: `${subjectPx(3)} ${subjectPx(3)}`,
+        strokeLinecap: "butt",
+        opacity: "0.8",
       }),
       ...inside(parts.radiusArc.attr, { strokeWidth: subjectPx(3) }),
       ...inside(parts.radiusLine.attr, { strokeWidth: subjectPx(1) }),
@@ -408,12 +408,12 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
     },
     radiusLabel: {
       position: "absolute",
-      left: "calc(50% + cos(var(--caliper-angle)) * 25%)",
-      top: "calc(50% + sin(var(--caliper-angle)) * 25%)",
-      translate:
-        "calc(-50% + cos(var(--caliper-angle) - 90deg) * 0.75rem) calc(-50% + sin(var(--caliper-angle) - 90deg) * 0.75rem)",
-      color: "colorPalette.solid",
-      textStyle: "xs",
+      "--caliper-label-gap": "max(14%, 0.5rem)",
+      left: "calc(50% + cos(var(--caliper-angle)) * 20% + cos(var(--caliper-angle) - 90deg) * var(--caliper-label-gap))",
+      top: "calc(50% + sin(var(--caliper-angle)) * 20% + sin(var(--caliper-angle) - 90deg) * var(--caliper-label-gap))",
+      translate: "-50% -50%",
+      color: { base: "colorPalette.600", _dark: "colorPalette.300" },
+      textStyle: "2xs",
       fontWeight: "semibold",
       lineHeight: "1",
       fontVariantNumeric: "tabular-nums",
