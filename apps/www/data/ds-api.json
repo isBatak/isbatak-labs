@@ -9615,7 +9615,7 @@
         "defaultValue": "md"
       },
       "variant": {
-        "values": ["enclosed", "line", "subtle", "outline", "plain", "folder"],
+        "values": ["line", "enclosed", "subtle", "outline", "plain", "folder"],
         "defaultValue": "line"
       }
     }
