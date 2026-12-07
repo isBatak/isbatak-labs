@@ -23,6 +23,10 @@ export default defineConfig({
     extend: utilities,
   },
   globalCss,
+  globalVars: {
+    "--tabs-edge-start": { syntax: "<length>", inherits: true, initialValue: "0px" },
+    "--tabs-edge-end": { syntax: "<length>", inherits: true, initialValue: "0px" },
+  },
   patterns: {
     extend: patterns,
   },
