@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { ColorContrastDemo } from "@isbatak/compositions/ds/react/color-contrast/usage"
 
 const meta = {
-  title: "DS/Color Contrast",
+  title: "DS/System/Color Contrast",
 } satisfies Meta
 
 export default meta
