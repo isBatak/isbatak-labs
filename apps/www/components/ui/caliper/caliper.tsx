@@ -55,6 +55,12 @@ export type CaliperCalloutTitleProps = ComponentProps<typeof CaliperCalloutTitle
 export const CaliperCalloutDescription = withContext(ArkCaliper.CalloutDescription, "calloutDescription")
 export type CaliperCalloutDescriptionProps = ComponentProps<typeof CaliperCalloutDescription>
 
+export const CaliperRadius = withContext(ArkCaliper.Radius, "radius")
+export type CaliperRadiusProps = ComponentProps<typeof CaliperRadius>
+
+export const CaliperRadiusLabel = withContext(ArkCaliper.RadiusLabel, "radiusLabel")
+export type CaliperRadiusLabelProps = ComponentProps<typeof CaliperRadiusLabel>
+
 export const CaliperIconGrid = withContext(ArkCaliper.IconGrid, "iconGrid")
 export type CaliperIconGridProps = ComponentProps<typeof CaliperIconGrid>
 

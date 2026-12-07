@@ -15,6 +15,8 @@ export {
   CaliperLegendSwatch as LegendSwatch,
   CaliperOutline as Outline,
   CaliperOverlayTrigger as OverlayTrigger,
+  CaliperRadius as Radius,
+  CaliperRadiusLabel as RadiusLabel,
   CaliperRoot as Root,
   CaliperSubject as Subject,
 } from "./caliper"
@@ -35,6 +37,8 @@ export type {
   CaliperLegendSwatchProps as LegendSwatchProps,
   CaliperOutlineProps as OutlineProps,
   CaliperOverlayTriggerProps as OverlayTriggerProps,
+  CaliperRadiusLabelProps as RadiusLabelProps,
+  CaliperRadiusProps as RadiusProps,
   CaliperRootProps as RootProps,
   CaliperSubjectProps as SubjectProps,
 } from "./caliper"
@@ -46,6 +50,7 @@ export type {
   LegendSwatchState,
   Placement,
   Point,
+  RadiusState,
   RootState,
   Span,
 } from "@isbatak/zag-caliper"

@@ -91,6 +91,8 @@ export const Callout = withContext(ArkCaliper.Callout, "callout")
 export const CalloutLabel = withContext(ArkCaliper.CalloutLabel, "calloutLabel")
 export const CalloutTitle = withContext(ArkCaliper.CalloutTitle, "calloutTitle")
 export const CalloutDescription = withContext(ArkCaliper.CalloutDescription, "calloutDescription")
+export const Radius = withContext(ArkCaliper.Radius, "radius")
+export const RadiusLabel = withContext(ArkCaliper.RadiusLabel, "radiusLabel")
 export const IconGrid = withContext(ArkCaliper.IconGrid, "iconGrid")
 ```
 
@@ -253,6 +255,28 @@ note goes above the line. When `to` has the same `y` as every anchor, the line r
 beside its end, on the left or the right. Notes sit outside the layout like the other marks, so give the frame room with
 a margin, such as `mb="56"`.
 
+## Radius
+
+`Radius` marks a corner radius: a dotted circle around the center of the curve, a thicker arc over the corner, and a
+line from the center dot to the middle of that arc. Give it the curve's `center` and its `radius` in subject px, and a
+`RadiusLabel` for the value.
+
+<CaliperRadiusDemo />
+
+`angle` points the line and the arc at the corner, in degrees clockwise from 3 o'clock: 225 for top-left (the default),
+315 for top-right, 45 for bottom-right and 135 for bottom-left. Any other angle works too. `sweep` sets how much of the
+circle the arc covers, 90 degrees by default.
+
+```tsx
+<Caliper.Radius colorPalette="pink" center={{ x: 144, y: 16 }} radius={16} angle={315}>
+  <Caliper.RadiusLabel>16</Caliper.RadiusLabel>
+</Caliper.Radius>
+```
+
+Marks move with `center`, so they can follow the UI they measure.
+
+<CaliperSegmentDemo />
+
 ## Icon grid
 
 `IconGrid` draws an icon keyline grid over a region: the hatched trim area glyphs stay out of, a line per unit, the
@@ -387,6 +411,17 @@ Render state: `{ placement, axis }`, where `axis` is `"x"` for `top` and `bottom
 | `align`   | `"start" \| "center" \| "end"` | `"start"` |
 
 Render state: `{ side, align }`, where `side` is `"bottom"` when the note is below the anchors and `"top"` otherwise.
+
+### Radius
+
+| Prop     | Type       | Default  |
+| -------- | ---------- | -------- |
+| `center` | `{ x, y }` | required |
+| `radius` | `number`   | required |
+| `angle`  | `number`   | `225`    |
+| `sweep`  | `number`   | `90`     |
+
+Render state: `{ angle, sweep }`.
 
 ### LegendSwatch
 

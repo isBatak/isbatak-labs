@@ -158,6 +158,29 @@ export interface CalloutAnchorProps {
   point: Point
 }
 
+export interface RadiusProps {
+  /** The center of the curve: the dot the radius line starts from, in subject px. */
+  center: Point
+  /** The radius, in subject px. */
+  radius: number
+  /**
+   * Where the radius line points and the middle of the highlighted arc, in degrees clockwise from 3 o'clock. 225
+   * points at a top-left corner, 315 top-right, 45 bottom-right and 135 bottom-left.
+   * @default 225
+   */
+  angle?: number | undefined
+  /**
+   * How many degrees of the circle the highlighted arc covers.
+   * @default 90
+   */
+  sweep?: number | undefined
+}
+
+export interface RadiusState {
+  angle: number
+  sweep: number
+}
+
 export interface IconGridProps extends BoxProps {
   /** Grid size in units, such as 24 for a 24 × 24 icon set. The grid stretches to fill its box. */
   units?: number | undefined
@@ -205,6 +228,14 @@ export interface CaliperApi<T extends PropTypes = PropTypes> {
   getCalloutLabelProps(): T["element"]
   getCalloutTitleProps(): T["element"]
   getCalloutDescriptionProps(): T["element"]
+  getRadiusProps(props: RadiusProps): T["element"]
+  getRadiusState(props: RadiusProps): RadiusState
+  getRadiusGaugeProps(props: RadiusProps): T["svg"]
+  getRadiusTrackProps(props: RadiusProps): T["circle"]
+  getRadiusArcProps(props: RadiusProps): T["path"]
+  getRadiusLineProps(props: RadiusProps): T["path"]
+  getRadiusCenterProps(): T["circle"]
+  getRadiusLabelProps(): T["element"]
   getIconGridProps(props?: IconGridProps): T["element"]
   getIconGridCanvasProps(props?: IconGridProps): T["svg"]
   getIconGridLayerProps(props: IconGridLayerProps): T["path"]

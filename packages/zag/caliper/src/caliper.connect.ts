@@ -13,8 +13,20 @@ import type {
   IconGridProps,
   LegendSwatchProps,
   LegendSwatchState,
+  RadiusProps,
+  RadiusState,
 } from "./caliper.types"
-import { axisOf, calloutPath, frameMotion, iconGridPath, markMotion, spanStyle, unit } from "./caliper.utils"
+import {
+  axisOf,
+  calloutPath,
+  frameMotion,
+  iconGridPath,
+  markMotion,
+  polar,
+  radiusArcPath,
+  spanStyle,
+  unit,
+} from "./caliper.utils"
 
 const boxStyle = ({ spanX, spanY }: BoxProps = {}) => ({ ...spanStyle(spanX, "x"), ...spanStyle(spanY, "y") })
 
@@ -31,6 +43,8 @@ const calloutState = ({ anchors, to, align = "start" }: CalloutProps): CalloutSt
   }
   return { side: anchors.every((point) => point.y <= to.y) ? "bottom" : "top", align }
 }
+
+const radiusState = ({ angle = 225, sweep = 90 }: RadiusProps): RadiusState => ({ angle, sweep })
 
 const legendSwatchState = (props: LegendSwatchProps = {}): LegendSwatchState => ({ kind: props.kind ?? "solid" })
 
@@ -181,6 +195,54 @@ export function connect<T extends PropTypes>(
 
     getCalloutDescriptionProps() {
       return normalize.element({ ...parts.calloutDescription.attrs("") })
+    },
+
+    getRadiusState: radiusState,
+
+    getRadiusProps(props) {
+      const { center, radius } = props
+      const { angle, sweep } = radiusState(props)
+      return normalize.element({
+        ...parts.radius.attrs(""),
+        "aria-hidden": true,
+        style: {
+          left: unit(center.x - radius),
+          top: unit(center.y - radius),
+          width: unit(radius * 2),
+          height: unit(radius * 2),
+          "--caliper-angle": `${angle}deg`,
+          "--caliper-sweep": `${sweep}deg`,
+        },
+      })
+    },
+
+    getRadiusGaugeProps({ radius }) {
+      return normalize.svg({
+        ...parts.radiusGauge.attrs(""),
+        "aria-hidden": true,
+        viewBox: `${-radius} ${-radius} ${radius * 2} ${radius * 2}`,
+      })
+    },
+
+    getRadiusTrackProps({ radius }) {
+      return normalize.circle({ ...parts.radiusTrack.attrs(""), cx: 0, cy: 0, r: radius })
+    },
+
+    getRadiusArcProps(props) {
+      return normalize.path({ ...parts.radiusArc.attrs(""), d: radiusArcPath(props), pathLength: 1 })
+    },
+
+    getRadiusLineProps(props) {
+      const end = polar(props.radius, radiusState(props).angle)
+      return normalize.path({ ...parts.radiusLine.attrs(""), d: `M0 0L${end.x} ${end.y}`, pathLength: 1 })
+    },
+
+    getRadiusCenterProps() {
+      return normalize.circle({ ...parts.radiusCenter.attrs(""), cx: 0, cy: 0 })
+    },
+
+    getRadiusLabelProps() {
+      return normalize.element({ ...parts.radiusLabel.attrs("") })
     },
 
     getIconGridProps({ units = 24, trim = 2, ...props } = {}) {

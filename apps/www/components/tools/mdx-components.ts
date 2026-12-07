@@ -12,6 +12,7 @@ import {
   CaliperScaleDemo,
 } from "./caliper-demos"
 import { CaliperMotionDemo } from "./caliper-motion-demo"
+import { CaliperRadiusDemo, CaliperSegmentDemo } from "./caliper-radius-demo"
 import { CodeFile, CodeFiles } from "./code-files"
 import { DocTabs, Tab } from "./doc-tabs"
 import { Editor, Editors } from "./editors"
@@ -30,9 +31,11 @@ export const toolComponents: MDXComponents = {
   CaliperLinesDemo,
   CaliperMarksDemo,
   CaliperMotionDemo,
+  CaliperRadiusDemo,
   CaliperPlacementDemo,
   CaliperReachDemo,
   CaliperScaleDemo,
+  CaliperSegmentDemo,
   CodeFile,
   CodeFiles,
   Editor,

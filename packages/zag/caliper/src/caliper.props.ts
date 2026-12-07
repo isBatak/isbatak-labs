@@ -8,6 +8,7 @@ import type {
   IconGridProps,
   LegendSwatchProps,
   CaliperProps,
+  RadiusProps,
 } from "./caliper.types"
 
 export const props = createProps<CaliperProps>()(["defaultOverlay", "getRootNode", "id", "onOverlayChange", "overlay"])
@@ -52,6 +53,9 @@ export const calloutProps = createProps<CalloutProps>()([
   "to",
 ])
 export const splitCalloutProps = createSplitProps<CalloutProps>(calloutProps)
+
+export const radiusProps = createProps<RadiusProps>()(["angle", "center", "radius", "sweep"])
+export const splitRadiusProps = createSplitProps<RadiusProps>(radiusProps)
 
 export const iconGridProps = createProps<IconGridProps>()(["spanX", "spanY", "trim", "units"])
 export const splitIconGridProps = createSplitProps<IconGridProps>(iconGridProps)

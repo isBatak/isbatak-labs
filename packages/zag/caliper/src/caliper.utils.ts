@@ -6,6 +6,8 @@ import type {
   IconGridProps,
   MotionProps,
   Placement,
+  Point,
+  RadiusProps,
   Span,
 } from "./caliper.types"
 
@@ -84,4 +86,24 @@ export function iconGridPath(layer: IconGridLayer, { units = 24, trim = 2 }: Ico
     rect(narrow, trim, units - narrow * 2, safe, radius),
     rect(trim, narrow, safe, units - narrow * 2, radius),
   ].join("")
+}
+
+const round = (value: number) => Math.round(value * 1000) / 1000 + 0
+
+export function polar(radius: number, degrees: number): Point {
+  const radians = (degrees * Math.PI) / 180
+  return { x: round(radius * Math.cos(radians)), y: round(radius * Math.sin(radians)) }
+}
+
+export function radiusArcPath({ radius, angle = 225, sweep = 90 }: RadiusProps): string {
+  const span = Math.min(Math.max(sweep, 0), 360)
+  if (span === 0 || radius <= 0) return ""
+  if (span === 360) {
+    const start = polar(radius, angle)
+    const half = polar(radius, angle + 180)
+    return `M${start.x} ${start.y}A${radius} ${radius} 0 1 1 ${half.x} ${half.y}A${radius} ${radius} 0 1 1 ${start.x} ${start.y}`
+  }
+  const from = polar(radius, angle - span / 2)
+  const to = polar(radius, angle + span / 2)
+  return `M${from.x} ${from.y}A${radius} ${radius} 0 ${span > 180 ? 1 : 0} 1 ${to.x} ${to.y}`
 }

@@ -11,7 +11,18 @@ import {
   dimensionMotion,
 } from "./caliper.motion"
 
-export const caliperSlots = anatomy.omit("calloutLeader", "calloutAnchor", "iconGridLayer").keys()
+export const caliperSlots = anatomy
+  .omit(
+    "calloutLeader",
+    "calloutAnchor",
+    "radiusGauge",
+    "radiusTrack",
+    "radiusArc",
+    "radiusLine",
+    "radiusCenter",
+    "iconGridLayer",
+  )
+  .keys()
 
 type CaliperStyles = SlotRecipeDefinition<(typeof caliperSlots)[number]>
 
@@ -29,6 +40,8 @@ const hatchImage = (gap: string) =>
 
 const stroke = "var(--caliper-stroke, 1px)"
 const halfStroke = "calc(var(--caliper-stroke, 1px) / -2)"
+
+const subjectPx = (px: number) => `calc(${px}px / var(--caliper-scale))`
 
 const tick = {
   content: '""',
@@ -93,12 +106,13 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
       display: "flex",
       flexDirection: "column",
       gap: "3",
-      "& :is([data-caliper-dimension], [data-caliper-callout], [data-caliper-icon-grid], [data-caliper-legend])": {
-        transitionProperty: "opacity, visibility",
-        transitionDuration: "moderate",
-        transitionTimingFunction: "default",
-      },
-      "&[data-overlay=hidden] :is([data-caliper-outline], [data-caliper-hatch], [data-caliper-dimension], [data-caliper-callout], [data-caliper-icon-grid], [data-caliper-legend]):not([data-animate=out] [data-exit])":
+      "& :is([data-caliper-dimension], [data-caliper-callout], [data-caliper-radius], [data-caliper-icon-grid], [data-caliper-legend])":
+        {
+          transitionProperty: "opacity, visibility",
+          transitionDuration: "moderate",
+          transitionTimingFunction: "default",
+        },
+      "&[data-overlay=hidden] :is([data-caliper-outline], [data-caliper-hatch], [data-caliper-dimension], [data-caliper-callout], [data-caliper-radius], [data-caliper-icon-grid], [data-caliper-legend]):not([data-animate=out] [data-exit])":
         {
           opacity: "0",
           visibility: "hidden",
@@ -146,6 +160,7 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
     },
     subject: {
       display: "inline-flex",
+      isolation: "isolate",
       zoom: "var(--caliper-scale)",
     },
     outline: {
@@ -362,6 +377,47 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
     calloutDescription: {
       display: "block",
       ...calloutDescriptionMotion,
+    },
+    radius: {
+      position: "absolute",
+      pointerEvents: "none",
+      color: "colorPalette.solid",
+      ...motion,
+      ...inside(parts.radiusGauge.attr, {
+        position: "absolute",
+        inset: "0",
+        w: "full",
+        h: "full",
+        overflow: "visible",
+        fill: "none",
+        stroke: "currentColor",
+        strokeLinecap: "round",
+      }),
+      ...inside(parts.radiusTrack.attr, {
+        strokeWidth: subjectPx(1),
+        strokeDasharray: `0 ${subjectPx(3)}`,
+        opacity: "0.6",
+      }),
+      ...inside(parts.radiusArc.attr, { strokeWidth: subjectPx(3) }),
+      ...inside(parts.radiusLine.attr, { strokeWidth: subjectPx(1) }),
+      ...inside(parts.radiusCenter.attr, {
+        r: subjectPx(2.5),
+        fill: "currentColor",
+        stroke: "none",
+      }),
+    },
+    radiusLabel: {
+      position: "absolute",
+      left: "calc(50% + cos(var(--caliper-angle)) * 25%)",
+      top: "calc(50% + sin(var(--caliper-angle)) * 25%)",
+      translate:
+        "calc(-50% + cos(var(--caliper-angle) - 90deg) * 0.75rem) calc(-50% + sin(var(--caliper-angle) - 90deg) * 0.75rem)",
+      color: "colorPalette.solid",
+      textStyle: "xs",
+      fontWeight: "semibold",
+      lineHeight: "1",
+      fontVariantNumeric: "tabular-nums",
+      whiteSpace: "nowrap",
     },
     iconGrid: {
       position: "absolute",

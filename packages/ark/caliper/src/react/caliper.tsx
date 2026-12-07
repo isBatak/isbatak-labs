@@ -43,6 +43,19 @@ const parts = createParts(primitive, {
   calloutLabel: "div",
   calloutTitle: "span",
   calloutDescription: "span",
+  radius: {
+    tag: "div",
+    props: caliper.radiusProps,
+    children: (api, props) => (
+      <svg {...api.getRadiusGaugeProps(props)}>
+        <circle {...api.getRadiusTrackProps(props)} />
+        <path {...api.getRadiusArcProps(props)} />
+        <path {...api.getRadiusLineProps(props)} />
+        <circle {...api.getRadiusCenterProps()} />
+      </svg>
+    ),
+  },
+  radiusLabel: "span",
   iconGrid: {
     tag: "div",
     props: caliper.iconGridProps,
@@ -132,6 +145,17 @@ export type CaliperCalloutTitleProps = ComponentProps<typeof CaliperCalloutTitle
 /** The label's text under its title. */
 export const CaliperCalloutDescription = parts.CalloutDescription
 export type CaliperCalloutDescriptionProps = ComponentProps<typeof CaliperCalloutDescription>
+
+/**
+ * Marks a corner radius: a dotted circle around the curve's center, a thicker arc over the corner, and a line from the
+ * center dot to the middle of that arc. Point it at the corner with `angle`. Put a `RadiusLabel` inside for the value.
+ */
+export const CaliperRadius = parts.Radius
+export type CaliperRadiusProps = ComponentProps<typeof CaliperRadius>
+
+/** The value beside the radius line. */
+export const CaliperRadiusLabel = parts.RadiusLabel
+export type CaliperRadiusLabelProps = ComponentProps<typeof CaliperRadiusLabel>
 
 /**
  * An icon keyline grid over a region, such as an icon's box: the hatched trim area, a line per unit, and the circle, square

@@ -31,8 +31,19 @@ export type {
   OverlayChangeDetails,
   Placement,
   Point,
+  RadiusProps,
+  RadiusState,
   RootState,
   Span,
   SwatchKind,
 } from "./caliper.types"
-export { axisOf, calloutPath, frameMotion, iconGridPath, markMotion, spanStyle } from "./caliper.utils"
+export {
+  axisOf,
+  calloutPath,
+  frameMotion,
+  iconGridPath,
+  markMotion,
+  polar,
+  radiusArcPath,
+  spanStyle,
+} from "./caliper.utils"

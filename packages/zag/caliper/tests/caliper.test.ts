@@ -1,6 +1,15 @@
 import { createNormalizer } from "@zag-js/types"
 import { VanillaMachine } from "@zag-js/vanilla"
-import { type CalloutProps, calloutPath, connect, iconGridPath, machine, type Props, spanStyle } from "../src"
+import {
+  type CalloutProps,
+  calloutPath,
+  connect,
+  iconGridPath,
+  machine,
+  type Props,
+  radiusArcPath,
+  spanStyle,
+} from "../src"
 
 const normalize = createNormalizer((props) => props)
 const api = connect(undefined, normalize)
@@ -198,5 +207,41 @@ describe("icon grid", () => {
         "--caliper-trim": "8.333333333333332%",
       },
     })
+  })
+})
+
+describe("radius", () => {
+  const corner = { center: { x: 14, y: 14 }, radius: 14 }
+
+  it("highlights a quarter centered on the angle, top-left by default", () => {
+    expect(radiusArcPath(corner)).toBe("M-14 0A14 14 0 0 1 0 -14")
+    expect(radiusArcPath({ ...corner, angle: 45 })).toBe("M14 0A14 14 0 0 1 0 14")
+  })
+
+  it("takes the large arc past 180 degrees and closes a full sweep", () => {
+    expect(radiusArcPath({ ...corner, angle: 135, sweep: 270 })).toBe("M14 0A14 14 0 1 1 0 -14")
+    expect(radiusArcPath({ ...corner, angle: 0, sweep: 360 })).toBe("M14 0A14 14 0 1 1 -14 0A14 14 0 1 1 14 0")
+    expect(radiusArcPath({ ...corner, sweep: 0 })).toBe("")
+  })
+
+  it("boxes the circle around its center in subject px", () => {
+    expect(api.getRadiusProps({ center: { x: 20, y: 30 }, radius: 10, angle: 315 })).toEqual({
+      "data-caliper-radius": "",
+      "aria-hidden": true,
+      style: {
+        left: "calc(10 * var(--caliper-px))",
+        top: "calc(20 * var(--caliper-px))",
+        width: "calc(20 * var(--caliper-px))",
+        height: "calc(20 * var(--caliper-px))",
+        "--caliper-angle": "315deg",
+        "--caliper-sweep": "90deg",
+      },
+    })
+    expect(api.getRadiusGaugeProps(corner)).toMatchObject({ viewBox: "-14 -14 28 28" })
+  })
+
+  it("runs the radius line from the center to the middle of the arc", () => {
+    expect(api.getRadiusLineProps({ ...corner, angle: 90 })).toMatchObject({ d: "M0 0L0 14" })
+    expect(api.getRadiusState(corner)).toEqual({ angle: 225, sweep: 90 })
   })
 })
