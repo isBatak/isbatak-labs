@@ -1,9 +1,26 @@
-# Compose traits
+# Compose parts
 
-A trait adds behaviour around a primitive without touching it: what the machine reads from React context, state the
-parts share, providers around `Root`, and changes to single parts. Pass traits as the third argument of `createParts`.
+Everything that composes into the parts is React. Reach for the pieces in this order:
 
-## Use the built-in traits for Ark parity
+1. **`PartProps` or the `parts` prop** for a one-off change to some parts: props, a ref, another getter, an unmount or a
+   wrapper. It stops at the next `Root` of the same parts.
+2. **`use`, `RootProvider` and `useContext`** to build a component of your own around the parts, such as a submenu:
+
+   ```tsx
+   function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
+     const parent = Menu.useContext()
+     const menu = Menu.use(props)
+     return (
+       <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
+         {children}
+       </Menu.RootProvider>
+     )
+   }
+   ```
+
+3. **A trait** when every `Root` of a component needs the same composition: the third argument of `createParts`.
+
+## Built-in traits
 
 Ark's own components read the locale, the environment and the field they sit in. Add the same traits so yours do too:
 
@@ -16,27 +33,24 @@ const Checkbox = createParts(checkbox, tags, [
 ```
 
 - `field`: map the field's `ids` to the ids the machine takes for its label and its control, and name the part that is
-  the control in `describe`.
+  the control in `describe`. It is a trait and not a patch from the field, because a Zag machine needs the ids and
+  `disabled` as its own props: they reach every part's attributes, not only the control's.
 - `presence({ parts, gate, present })`: `parts` animate in and out, `gate` parts only unmount with them (a positioner),
   `present` reads whether it is open from the api (`api.open` by default).
-- `submenu({ part })`: for `@zag-js/menu` and machines with the same `setParent`, `setChild` and
-  `getTriggerItemProps(childApi)`. The trigger item goes inside the submenu's `Root`.
 
 ## Write a trait
 
-Reach for `defineTrait` when a component needs something from around it, such as a group, a form or a parent of the same
-kind, instead of a wrapper component per part:
-
 | Stage                    | Runs                                              | Returns                                              |
 | ------------------------ | ------------------------------------------------- | ---------------------------------------------------- |
-| `input(props)`           | in `Root` and `use`, before the machine starts    | machine props; the user's props win                  |
-| `scope(ctx)`             | in `Root` and `RootProvider`, once the api exists | state for the parts                                  |
+| `useInput(props)`        | in `Root` and `use`, before the machine starts    | machine props; the user's props win                  |
+| `useScope(ctx)`          | in `Root` and `RootProvider`, once the api exists | state for the parts                                  |
 | `provide(children, ctx)` | around what `Root` renders                        | a node                                               |
 | `part(name, ctx)`        | in every part, `Root` included                    | `{ props, ref, getProps, unmount, wrap }` or nothing |
 
-- `input` and `scope` may call hooks: they run on every render, in the order the traits are listed.
-- List the `Root` props the trait takes in `props`, and type them as the first type argument.
-- `ctx.parent` is the scope of the nearest `Root` of the same parts: use it to link nested instances.
+- `useInput` and `useScope` are hooks: they run on every render, in the order the traits are listed.
+- List the `Root` props the trait takes in `props`, and type them as the first type argument. Two traits must not take
+  the same prop; development builds warn.
+- `ctx.parent` is the scope of the nearest `Root` of the same parts.
 - `part` gets `state` as `undefined` for a standalone part outside `Root`.
 - Keep behaviour in the primitive. A trait only connects the primitive to React: contexts, providers and the DOM.
 

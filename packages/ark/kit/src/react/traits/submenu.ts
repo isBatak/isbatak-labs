@@ -1,5 +1,6 @@
 import { useEffect } from "react"
-import { defineTrait } from "../define-trait"
+import type { PartPatches, Scope } from "../define-trait"
+import type { AnyRecord } from "../types"
 
 export interface SubmenuOptions {
   /** The part that opens the submenu from the parent menu. Defaults to `"triggerItem"`. */
@@ -7,23 +8,32 @@ export interface SubmenuOptions {
 }
 
 /**
- * Nests a `Root` inside another `Root` of the same parts as a submenu, the way `@zag-js/menu` does it: links the two
- * services once mounted and renders the trigger item from the parent menu's `getTriggerItemProps(childApi)`. Place the
- * trigger item inside the submenu's `Root`.
+ * Links a submenu to its parent the way `@zag-js/menu` does: connects the two services once mounted, and returns the
+ * patch that renders the trigger item from the parent's `getTriggerItemProps(childApi)`. Use it in a `Sub` component:
+ *
+ * @example
+ * function MenuSub({ children, ...props }: MenuSubProps) {
+ *   const parent = Menu.useContext()!
+ *   const menu = Menu.use(props)
+ *   return (
+ *     <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
+ *       {children}
+ *     </Menu.RootProvider>
+ *   )
+ * }
  */
-export function submenu(options: SubmenuOptions = {}) {
-  const triggerItem = options.part ?? "triggerItem"
-  return defineTrait({
-    name: "submenu",
-    scope: ({ api, service, parent }) => {
-      useEffect(() => {
-        if (!parent) return
-        parent.api.setChild(service)
-        api.setParent(parent.service)
-        // Link once, like Ark: the services stay the same for the menus' lifetime.
-      }, [])
-    },
-    part: (part, { api, parent }) =>
-      part === triggerItem && parent ? { getProps: () => parent.api.getTriggerItemProps(api) } : undefined,
-  })
+export function useSubmenu(
+  parent: Scope<any, any> | undefined,
+  child: Scope<any, any>,
+  options: SubmenuOptions = {},
+): PartPatches {
+  useEffect(() => {
+    if (!parent) return
+    parent.api.setChild(child.service)
+    child.api.setParent(parent.service)
+    // Link once, like Ark: both services live as long as the menus do.
+  }, [])
+  if (!parent) return {}
+  const getProps = (): AnyRecord => parent.api.getTriggerItemProps(child.api)
+  return { [options.part ?? "triggerItem"]: { getProps } }
 }

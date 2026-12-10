@@ -21,7 +21,7 @@ export interface PartContext<State = unknown> extends Scope<any, any> {
   state: State | undefined
 }
 
-/** How a trait changes one part. Every field is optional. */
+/** How a trait or `PartProps` changes one part. Every field is optional. */
 export interface PartPatch {
   /** Replaces `api.get<Part>Props`, such as a submenu trigger item asking its parent menu. */
   getProps?: ((props: AnyRecord) => AnyRecord) | undefined
@@ -39,25 +39,32 @@ export interface PartPatch {
  * A piece of behaviour composed into the parts, such as presence, a field, the locale or a parent menu. Every stage is
  * optional and runs in the order the traits are listed:
  *
- * 1. `input(props)` runs in `Root` and `Parts.use` before the machine starts and returns props for it, such as `dir`
- *    from the locale. The user's props win.
- * 2. `scope(ctx)` runs in `Root` once the api exists and returns state for the parts, such as a presence machine.
+ * 1. `useInput(props)` runs in `Root` and `Parts.use` before the machine starts and returns props for it, such as
+ *    `dir` from the locale. The user's props win.
+ * 2. `useScope(ctx)` runs in `Root` once the api exists and returns state for the parts, such as a presence machine.
  * 3. `provide(children, ctx)` wraps what `Root` renders, such as in a React context for another component.
  * 4. `part(name, ctx)` runs in every part and returns a `PartPatch`, or nothing to leave the part alone.
  *
- * `input` and `scope` run during render, every render, so they may call hooks. `props` lists the `Root` props the trait
- * takes, which reach neither the machine nor the element.
+ * `useInput` and `useScope` are hooks: they run during render, every render, in the order the traits are listed.
+ * `props` lists the `Root` props the trait takes, which reach neither the machine nor the element. A trait is shorthand:
+ * the same composition is open to JSX through `Parts.use`, `Parts.RootProvider` and `Parts.PartProps`.
  */
 export interface Trait<Props extends AnyRecord = {}, State = unknown> {
   name: string
   props?: readonly (keyof Props & string)[] | undefined
-  input?: ((props: Props) => AnyRecord | undefined) | undefined
-  scope?: ((ctx: TraitContext<Props>) => State) | undefined
+  useInput?: ((props: Props) => AnyRecord | undefined) | undefined
+  useScope?: ((ctx: TraitContext<Props>) => State) | undefined
   provide?: ((children: ReactNode, ctx: TraitContext<Props> & { state: State }) => ReactNode) | undefined
   part?: ((part: string, ctx: PartContext<State>) => PartPatch | undefined) | undefined
 }
 
 export type AnyTrait = Trait<any, any>
+
+/** A patch for one part, or a function of the part's own props, such as an item's `value`. */
+export type PartPatchInput = PartPatch | ((props: AnyRecord) => PartPatch | undefined)
+
+/** Patches by part name, for `Parts.PartProps` and the `parts` prop of `Root` and `RootProvider`. */
+export type PartPatches<Name extends string = string> = { [K in Name]?: PartPatchInput }
 
 type UnionToIntersection<U> = (U extends unknown ? (u: U) => void : never) extends (i: infer I) => void ? I : never
 

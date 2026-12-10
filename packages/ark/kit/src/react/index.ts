@@ -14,6 +14,8 @@ export {
   defineTrait,
   type PartContext,
   type PartPatch,
+  type PartPatches,
+  type PartPatchInput,
   type Scope,
   type Trait,
   type TraitContext,
@@ -26,7 +28,7 @@ export {
   locale,
   presence,
   type PresenceOptions,
-  submenu,
+  useSubmenu,
   type SubmenuOptions,
 } from "./traits"
 export type { ElementProps, PartElement, PartName, PartPropsOf, PartStateOf } from "./types"

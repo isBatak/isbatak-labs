@@ -17,7 +17,7 @@ export interface FieldOptions {
 export function field(options: FieldOptions = {}) {
   return defineTrait<{}, UseFieldContext | undefined>({
     name: "field",
-    input: () => {
+    useInput: () => {
       const field = useFieldContext()
       const fieldset = useFieldsetContext()
       if (!field && !fieldset) return undefined
@@ -29,7 +29,7 @@ export function field(options: FieldOptions = {}) {
         required: field?.required || undefined,
       }
     },
-    scope: () => useFieldContext(),
+    useScope: () => useFieldContext(),
     part: (part, { state }) =>
       part === options.describe && state?.ariaDescribedby
         ? { props: { "aria-describedby": state.ariaDescribedby } }
