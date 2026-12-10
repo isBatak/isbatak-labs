@@ -35,7 +35,7 @@ export function presence(options: PresenceOptions) {
   return defineTrait<UsePresenceProps, UsePresenceReturn>({
     name: "presence",
     props: keys,
-    scope: ({ api, props }) => usePresence(mergeProps({ present: isPresent(api) }, props)),
+    useScope: ({ api, props }) => usePresence(mergeProps({ present: isPresent(api) }, props)),
     provide: (children, { state }) => <PresenceProvider value={state}>{children}</PresenceProvider>,
     part: (part, { state }) => {
       if (!state) return undefined
