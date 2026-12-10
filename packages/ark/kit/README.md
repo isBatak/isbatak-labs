@@ -53,9 +53,9 @@ A primitive holds no framework code, so the same one renders in every framework 
   the DOM. `Root` creates one per instance, mounts it after the first render and syncs it after every render.
 - **Static**: `connect(normalize)`, for an api with no state. Its parts render anywhere.
 
-`name`, or the root part of `anatomy`, names the components, such as `caliper` for `CaliperFrame`. `props` are the keys
-`Root` keeps for the primitive. Every other prop goes on the root element. `Root` gives a machine or controller a
-generated `id` unless you pass one.
+`name`, or the anatomy's scope, names the components, such as `caliper` for `CaliperFrame`. `props` are the keys `Root`
+keeps for the primitive. Every other prop goes on the root element. `Root` gives a machine or controller a generated
+`id` unless you pass one.
 
 ```tsx
 import { createParts, definePrimitive } from "@isbatak/ark-kit/react"
@@ -75,6 +75,103 @@ const Caliper = createParts(primitive, {
   frame: { tag: "div", props: caliper.frameProps },
   dimension: { tag: "div", props: caliper.dimensionProps },
 })
+```
+
+## Traits
+
+The third argument composes more behaviour into `Root` and the parts. A trait can pass props to the machine from a
+context, keep state for the parts, wrap `Root` in a provider, and change any part: add props and a ref, swap its getter,
+unmount it or wrap it. ark-kit ships the traits Ark's own components use:
+
+- `locale` and `environment`: `dir` from `LocaleProvider` and `getRootNode` from `EnvironmentProvider`.
+- `field(options)`: `disabled`, `invalid`, `readOnly` and `required` from an Ark `Field`, or a `Fieldset` with no field.
+  `ids` maps the field's ids to the machine's and `describe` names the part that gets `aria-describedby`.
+- `presence(options)`: mounts, animates and unmounts `parts` with Ark's presence, and the `gate` parts with them. `Root`
+  takes `lazyMount`, `unmountOnExit` and the other presence props.
+- `submenu()`: a `Root` nested inside another `Root` of the same parts becomes its submenu, and `TriggerItem` takes its
+  props from the parent menu.
+
+```tsx
+import { createParts, environment, field, locale, presence, submenu } from "@isbatak/ark-kit/react"
+import * as checkbox from "@zag-js/checkbox"
+import * as menu from "@zag-js/menu"
+
+const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" }, [
+  locale,
+  environment,
+  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }), describe: "hiddenInput" }),
+])
+
+const Menu = createParts(
+  menu,
+  {
+    trigger: "button",
+    positioner: "div",
+    content: "div",
+    item: { tag: "div", props: menu.itemProps },
+    triggerItem: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"] }), submenu()],
+)
+
+export function FileMenu() {
+  return (
+    <Menu.Root lazyMount unmountOnExit>
+      <Menu.Trigger>File</Menu.Trigger>
+      <Menu.Positioner>
+        <Menu.Content>
+          <Menu.Item value="new">New</Menu.Item>
+          <Menu.Root>
+            <Menu.TriggerItem>Share</Menu.TriggerItem>
+            <Menu.Positioner>
+              <Menu.Content>
+                <Menu.Item value="email">Email</Menu.Item>
+              </Menu.Content>
+            </Menu.Positioner>
+          </Menu.Root>
+        </Menu.Content>
+      </Menu.Positioner>
+    </Menu.Root>
+  )
+}
+```
+
+### Your own trait
+
+`defineTrait` types one. Every stage is optional and the traits run in the order they're listed:
+
+```tsx
+import { defineTrait } from "@isbatak/ark-kit/react"
+
+const group = defineTrait<{ name?: string }, GroupApi | undefined>({
+  name: "group",
+  props: ["name"], // Root props the trait takes: they reach neither the machine nor the element
+  input: () => useGroupContext()?.getItemProps(), // machine props, before it starts; the user's props win
+  scope: ({ api, service, parent, props }) => useGroupContext(), // state for the parts, once the api exists
+  provide: (children, { state }) => <GroupProvider value={state}>{children}</GroupProvider>,
+  part: (part, { api, state, props }) => (part === "label" ? { props: { "data-group": state?.name } } : undefined), // or getProps, ref, unmount, wrap
+})
+```
+
+`input` and `scope` run during render, every render, so they may call hooks. `parent` is the scope of the nearest `Root`
+of the same parts around this one.
+
+## Scope outside Root
+
+Each `createParts` result also has `use(props)`, which starts the machine with the traits' input and returns
+`{ api, service }`, `RootProvider`, which renders `Root` from that value, and `useContext()`, which reads the nearest
+`Root`'s scope:
+
+```tsx
+function Terms() {
+  const checkbox = Checkbox.use({ defaultChecked: true })
+  return (
+    <Checkbox.RootProvider value={checkbox}>
+      <Checkbox.Control />
+      <Checkbox.Label>{checkbox.api.checked ? "Agreed" : "I agree"}</Checkbox.Label>
+    </Checkbox.RootProvider>
+  )
+}
 ```
 
 ## Part options

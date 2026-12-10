@@ -67,6 +67,9 @@ export function definePrimitive<P extends Primitive>(primitive: P): P {
 }
 
 export function nameOf(primitive: Primitive) {
-  const attr = primitive.anatomy?.build().root?.attr ?? ""
-  return primitive.name ?? attr.replace(/^data-/, "").replace(/-root$/, "")
+  if (primitive.name) return primitive.name
+  // The scope is the attribute without its part, such as `menu` from `data-menu-content` when there is no root.
+  const [part, { attr } = { attr: "" }] = Object.entries(primitive.anatomy?.build() ?? {})[0] ?? []
+  const kebab = (part ?? "").replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
+  return attr.replace(/^data-/, "").replace(new RegExp(`-${kebab}$`), "")
 }
