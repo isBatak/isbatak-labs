@@ -1,0 +1,42 @@
+---
+title: Time picker dropdown
+description: A button that shows the selected time and opens the time wheels in a popover.
+order: 3
+icon: clock
+component: TimePickerDropdown
+files:
+  - time-picker-dropdown.tsx
+  - time-wheels.tsx
+  - wheel-column.tsx
+dependencies:
+  - "@isbatak/panda-ds"
+  - "@isbatak/ark-wheel-picker"
+  - "@ark-ui/react"
+devDependencies:
+  - "@isbatak/panda-wheel-picker"
+presets:
+  - package: "@isbatak/panda-wheel-picker"
+    name: wheelPickerPreset
+check:
+  open a page that renders it, open the popover, turn the wheels and check that the button label follows the selected
+  time
+---
+
+## Installation
+
+<BlockInstallation />
+
+## Usage
+
+```tsx
+import { TimePickerDropdown } from "@/components/blocks/time-picker-dropdown"
+
+export default function Page() {
+  return <TimePickerDropdown />
+}
+```
+
+## How it works
+
+- The button label is the selected time, formatted with `formatTime` from the time wheels.
+- The popover holds the same `TimeWheels` as the time wheels block, so both files come along when you install it.

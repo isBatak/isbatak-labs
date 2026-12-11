@@ -1,48 +1,42 @@
 import type { Metadata } from "next"
-import { type ReactNode, Suspense } from "react"
+import Link from "next/link"
 import { styled } from "styled-system/jsx"
 
-import { BlockExample } from "../../../components/blocks/block-example"
-import { TimeInput } from "../../../components/blocks/time-input"
-import { TimePickerDropdown } from "../../../components/blocks/time-picker-dropdown"
-import { TimeWheelsDemo } from "../../../components/blocks/time-wheels-demo"
+import { sortedBlocks } from "../../../components/blocks/block-meta"
 import { Eyebrow, Section } from "../../../components/home/section"
+import { Icon, type IconName } from "../../../components/ui/icon"
 
 export const metadata: Metadata = {
   title: "Blocks",
-  description: "Larger pieces composed from the prototypes, like time pickers built from wheel pickers.",
+  description:
+    "Compositions to copy into your app and make your own, from an app shell with folder tabs to time pickers.",
 }
 
-function BlockSection({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string
-  title: string
-  description: string
-  children: ReactNode
-}) {
-  return (
-    <styled.section id={id} display="grid" gap="4" scrollMarginTop="24">
-      <styled.div maxW="2xl">
-        <styled.h2 textStyle="2xl" fontWeight="medium" letterSpacing="tight">
-          {title}
-        </styled.h2>
-        <styled.p mt="2" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-          {description}
-        </styled.p>
-      </styled.div>
-      {children}
-    </styled.section>
-  )
-}
+const Card = styled(
+  Link,
+  {
+    base: {
+      display: "flex",
+      alignItems: "flex-start",
+      gap: "5",
+      p: "6",
+      borderRadius: "l3",
+      borderWidth: "1px",
+      borderColor: "transparent",
+      outline: "none",
+      transitionProperty: "background, border-color, box-shadow, translate",
+      transitionDuration: "moderate",
+      _hover: { bg: "bg", borderColor: "border.emphasized", shadow: "md", translate: "0 -2px" },
+      focusVisibleRing: "outside",
+    },
+  },
+  { defaultProps: { prefetch: true } },
+)
 
 export default function BlocksPage() {
   return (
     <Section>
-      <styled.div pt={{ base: "16", md: "28" }} pb={{ base: "8", md: "10" }} maxW="2xl">
+      <styled.div pt={{ base: "16", md: "28" }} pb={{ base: "10", md: "14" }} maxW="2xl">
         <Eyebrow>Blocks</Eyebrow>
         <styled.h1
           mt="4"
@@ -52,44 +46,41 @@ export default function BlocksPage() {
           letterSpacing="tighter"
           textWrap="balance"
         >
-          Compositions built from the prototypes.
+          Compositions to copy and make your own.
         </styled.h1>
         <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-          Bigger pieces you can copy into an app, assembled from the wheel picker and the Ark UI components around it.
-          They are React and Ark UI for now, styled with the design system recipes.
+          Bigger pieces assembled from the design system components. Copy the prompt into your coding agent, or add one
+          with the shadcn CLI, and the source lands in your project where you can change anything. They are React and
+          Ark UI for now, styled with the design system recipes.
         </styled.p>
       </styled.div>
 
-      <styled.div display="grid" gap="16" pb="24">
-        <BlockSection
-          id="time-wheels"
-          title="Time wheels"
-          description="Hour, minute and AM/PM wheels side by side. The clock format follows the locale, so 24-hour locales get no AM/PM wheel, and the hour and minute wheels loop."
+      <styled.div pb="24">
+        <styled.p fontFamily="mono" textStyle="overline" color="fg.subtle" pb="4">
+          All blocks
+        </styled.p>
+        <styled.div
+          display="grid"
+          gridTemplateColumns={{ base: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" }}
+          gap="2"
+          mx="-6"
         >
-          <BlockExample files={["time-wheels-demo.tsx", "time-wheels.tsx", "wheel-column.tsx"]}>
-            <TimeWheelsDemo />
-          </BlockExample>
-        </BlockSection>
-        <BlockSection
-          id="time-picker-dropdown"
-          title="Time picker dropdown"
-          description="A button that shows the selected time and opens the wheels in a popover."
-        >
-          <BlockExample files={["time-picker-dropdown.tsx", "time-wheels.tsx", "wheel-column.tsx"]}>
-            <TimePickerDropdown />
-          </BlockExample>
-        </BlockSection>
-        <BlockSection
-          id="time-input"
-          title="Time input"
-          description="A date input limited to hour, minute and day period segments for typing, with the wheels in a popover for picking. Both edit the same value."
-        >
-          <BlockExample files={["time-input.tsx", "time-wheels.tsx", "wheel-column.tsx"]}>
-            <Suspense>
-              <TimeInput />
-            </Suspense>
-          </BlockExample>
-        </BlockSection>
+          {sortedBlocks().map((block) => (
+            <Card key={block.slug} href={block.permalink}>
+              <styled.span flexShrink="0" mt="0.5" color="fg.muted">
+                <Icon name={block.icon as IconName} size="2xl" />
+              </styled.span>
+              <styled.div minW="0">
+                <styled.h2 textStyle="xl" fontWeight="medium" letterSpacing="tight">
+                  {block.title}
+                </styled.h2>
+                <styled.p mt="1.5" textStyle="md" lineHeight="1.6" color="fg.muted" textWrap="pretty">
+                  {block.description}
+                </styled.p>
+              </styled.div>
+            </Card>
+          ))}
+        </styled.div>
       </styled.div>
     </Section>
   )

@@ -3,15 +3,13 @@
 import { Box } from "@isbatak/react-ui/box"
 import { CloseButton, IconButton } from "@isbatak/react-ui/button"
 import { Flex } from "@isbatak/react-ui/flex"
-import { EndIcon } from "@isbatak/react-ui/icon"
+import { EndIcon, Icon } from "@isbatak/react-ui/icon"
 import { ScrollArea, useScrollArea } from "@isbatak/react-ui/scroll-area"
 import { Sidebar } from "@isbatak/react-ui/sidebar"
 import { Stack } from "@isbatak/react-ui/stack"
 import { Tabs } from "@isbatak/react-ui/tabs"
 import { Text } from "@isbatak/react-ui/text"
 import { Fragment, useEffect, useId, useRef, useState } from "react"
-
-import { Icon } from "../../ui/icon"
 
 interface Tab {
   id: string
@@ -30,11 +28,14 @@ function revealSelectedTab(viewport: HTMLElement, behavior: ScrollBehavior) {
   if (box.left < view.left + revealMargin) {
     viewport.scrollBy({ left: box.left - view.left - revealMargin, behavior })
   } else if (box.right > view.right - revealMargin) {
-    viewport.scrollBy({ left: box.right - view.right + revealMargin, behavior })
+    viewport.scrollBy({
+      left: box.right - view.right + revealMargin,
+      behavior,
+    })
   }
 }
 
-export function FolderTabsFigure() {
+export function FolderTabs() {
   const sidebarId = useId()
   const [open, setOpen] = useState(false)
   const [folder, setFolder] = useState<Folder>("all")
@@ -80,31 +81,34 @@ export function FolderTabsFigure() {
   const scrollTabs = (direction: 1 | -1) => {
     const element = viewport.current
     if (!element) return
-    element.scrollBy({ left: direction * element.clientWidth * 0.75, behavior: "smooth" })
+    element.scrollBy({
+      left: direction * element.clientWidth * 0.75,
+      behavior: "smooth",
+    })
   }
 
   const showStart = scrollArea.hasOverflowX && !scrollArea.isAtLeft
   const showEnd = scrollArea.hasOverflowX && !scrollArea.isAtRight
+  const flushStart = open && selected === tabs[0]?.id && !showStart
 
   return (
     <Box
-      className="not-prose"
       position="relative"
+      w="full"
       display="flex"
       h="80"
-      p="2"
+      p="0.5"
       bg="bg"
-      borderWidth="1px"
-      borderRadius="calc({radii.l3} + {spacing.2})"
-      overflow="hidden"
+      borderWidth="{spacing.px}"
+      borderRadius="l3"
     >
       <IconButton
         position="absolute"
-        top="3.5"
-        insetStart="3.5"
+        top="1"
+        insetStart="0.5"
         zIndex="2"
-        size="2xs"
-        variant="ghost"
+        size="xs"
+        variant="subtle"
         aria-label={open ? "Close sidebar" : "Open sidebar"}
         aria-expanded={open}
         aria-controls={sidebarId}
@@ -178,19 +182,27 @@ export function FolderTabsFigure() {
         flexDirection="column"
         flex="1"
         minW="0"
+        css={flushStart ? { "--tabs-edge-start": "0px" } : undefined}
       >
         <Flex alignItems="center">
           <Box
             flexShrink="0"
-            w={open ? "0" : "calc({sizes.6} + {spacing.1.5} - {radii.l3})"}
+            w={open ? "0" : "calc({sizes.8} + {spacing.0.5} - {radii.l3})"}
             transitionProperty="width"
             transitionDuration="moderate"
             transitionTimingFunction="ease-in-out"
           />
           <ScrollArea.RootProvider value={scrollArea} flex="1" minW="0" h="auto" mb="-px" zIndex="1" shadowOverflow>
-            <ScrollArea.Viewport ref={viewport}>
+            <ScrollArea.Viewport overflowY="hidden" ref={viewport}>
               <ScrollArea.Content w="max-content">
-                <Tabs.List mb="0" px="calc({radii.l3} * 2)">
+                <Tabs.List
+                  mb="0"
+                  ps={open ? "0" : "{radii.l3}"}
+                  pe="calc({radii.l3} * 2)"
+                  transitionProperty="padding-inline-start"
+                  transitionDuration="moderate"
+                  transitionTimingFunction="ease-in-out"
+                >
                   {tabs.map((tab) => (
                     <Fragment key={tab.id}>
                       <Tabs.Trigger value={tab.id} minW="36">
@@ -231,9 +243,9 @@ export function FolderTabsFigure() {
             <IconButton
               position="absolute"
               insetBlock="0"
-              insetStart="1"
+              insetStart="calc({radii.l3} + {spacing.0.5})"
               my="auto"
-              size="2xs"
+              size="xs"
               variant="subtle"
               aria-label="Scroll tabs left"
               opacity={showStart ? "1" : "0"}
@@ -249,7 +261,7 @@ export function FolderTabsFigure() {
               insetBlock="0"
               insetEnd="1"
               my="auto"
-              size="2xs"
+              size="xs"
               variant="subtle"
               aria-label="Scroll tabs right"
               opacity={showEnd ? "1" : "0"}
@@ -261,7 +273,7 @@ export function FolderTabsFigure() {
               <Icon name="chevron-right" />
             </IconButton>
           </ScrollArea.RootProvider>
-          <IconButton flexShrink="0" size="2xs" variant="ghost" aria-label="New tab" onClick={addTab}>
+          <IconButton flexShrink="0" size="xs" variant="subtle" aria-label="New tab" onClick={addTab}>
             <Icon name="plus" />
           </IconButton>
         </Flex>

@@ -1,0 +1,40 @@
+---
+title: Folder tabs
+description:
+  An app shell with a collapsible sidebar and folder tabs. Tabs close and open, and the tab row scrolls with arrow
+  buttons once it overflows.
+order: 1
+icon: folder
+component: FolderTabs
+files:
+  - folder-tabs.tsx
+dependencies:
+  - "@isbatak/panda-ds"
+  - "@ark-ui/react"
+check:
+  open a page that renders it and check that the sidebar opens and closes, tabs can be added and closed, and the arrows
+  scroll the tab row once it overflows
+---
+
+## Installation
+
+<BlockInstallation />
+
+## Usage
+
+```tsx
+import { FolderTabs } from "@/components/blocks/folder-tabs"
+
+export default function Page() {
+  return <FolderTabs />
+}
+```
+
+## How it works
+
+- The tabs use the `folder` variant of the tabs recipe, with a `Tabs.Separator` after each trigger. The recipe hides the
+  separators on both sides of the selected tab.
+- The tab row sits in a scroll area with `shadowOverflow`, which fades the edges. The arrow buttons read `isAtLeft` and
+  `isAtRight` from `useScrollArea` and only show when the row overflows.
+- Selecting or adding a tab scrolls it into view, and a resize observer keeps it there while the sidebar animates.
+- The sidebar animates its width, and the panel inside it fades and scales from the top left corner.
