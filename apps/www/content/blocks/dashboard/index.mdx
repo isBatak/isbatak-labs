@@ -1,0 +1,42 @@
+---
+title: Dashboard
+description:
+  A bento of dashboard panels with filters and controls, a command palette, a requests chart and a deploy pipeline,
+  built from the design system components as they ship.
+order: 5
+icon: grid
+component: Dashboard
+files:
+  - dashboard.tsx
+dependencies:
+  - "@isbatak/panda-ds"
+  - "@ark-ui/react"
+  - "@tanstack/charts"
+check:
+  open a page that renders it and check that the command palette filters as you type, the chart draws, the deploy
+  button's tooltip changes after a click and the pipeline sections open and close
+---
+
+## Installation
+
+<BlockInstallation />
+
+## Usage
+
+```tsx
+import { Dashboard } from "@/components/blocks/dashboard"
+
+export default function Page() {
+  return <Dashboard />
+}
+```
+
+## How it works
+
+- Every panel is a `subtle` card holding design system components with no recipe overrides, only layout style props.
+- The search field puts two plain native selects in the input group's end addon.
+- The command palette sits in an absolutely positioned box wider than its card, so the list runs past the card's edge
+  and the card clips it.
+- The requests chart is a TanStack Charts area and line chart. It reads its color from the orange palette through the
+  `--ts-chart-1` variable.
+- The pipeline nodes are cards with collapsibles inside. The connectors between them hide once the nodes stack.

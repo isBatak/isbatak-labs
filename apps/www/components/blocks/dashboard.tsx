@@ -12,7 +12,7 @@ import { Command, useCommandCollection } from "@isbatak/react-ui/command"
 import { DataList } from "@isbatak/react-ui/data-list"
 import { Flex } from "@isbatak/react-ui/flex"
 import { Grid } from "@isbatak/react-ui/grid"
-import { StartIcon } from "@isbatak/react-ui/icon"
+import { Icon, type IconName, StartIcon } from "@isbatak/react-ui/icon"
 import { Input } from "@isbatak/react-ui/input"
 import { InputGroup } from "@isbatak/react-ui/input-group"
 import { createListCollection, Listbox } from "@isbatak/react-ui/listbox"
@@ -29,32 +29,20 @@ import { Chart } from "@tanstack/charts/react"
 import { scaleLinear } from "@tanstack/charts/scales/linear"
 import { type CSSProperties, type ReactNode, useState } from "react"
 
-import { Icon, type IconName } from "../ui/icon"
-import { Section } from "./section"
-
-/**
- * A bento of design-system parts composed as-is: no new recipes, no overrides beyond layout style props.
- */
-export function ComponentShowcase() {
+export function Dashboard() {
   return (
-    <Section>
+    <Grid gap="3" w="full" gridTemplateColumns={{ base: "1fr", lg: "minmax(0, 2fr) minmax(0, 1fr)" }}>
+      <ControlsPanel />
+      <CommandPanel />
       <Grid
         gap="3"
-        pb={{ base: "16", md: "24" }}
-        gridTemplateColumns={{ base: "1fr", lg: "minmax(0, 2fr) minmax(0, 1fr)" }}
+        gridColumn={{ lg: "1 / -1" }}
+        gridTemplateColumns={{ base: "1fr", md: "minmax(0, 1fr) minmax(0, 3fr)" }}
       >
-        <ControlsPanel />
-        <CommandPanel />
-        <Grid
-          gap="3"
-          gridColumn={{ lg: "1 / -1" }}
-          gridTemplateColumns={{ base: "1fr", md: "minmax(0, 1fr) minmax(0, 3fr)" }}
-        >
-          <RequestsPanel />
-          <PipelinePanel />
-        </Grid>
+        <RequestsPanel />
+        <PipelinePanel />
       </Grid>
-    </Section>
+    </Grid>
   )
 }
 
@@ -254,7 +242,6 @@ function CommandPanel() {
   )
 }
 
-// Requests per 30 minutes over the last 24 hours: quiet, two blips, then a spike.
 const requests = [
   60, 55, 70, 62, 58, 64, 72, 68, 75, 70, 66, 74, 80, 72, 69, 78, 82, 76, 71, 260, 84, 79, 73, 81, 77, 230, 90, 83, 78,
   86, 92, 88, 85, 95, 99, 104, 110, 640, 1500, 2350, 2980, 2700, 2100, 2650, 2250, 1300, 520, 160,
@@ -418,7 +405,6 @@ function NodeCollapsible({
   )
 }
 
-/** Arrow between pipeline nodes; hidden when the nodes stack. */
 function Connector() {
   return (
     <HStack aria-hidden gap="0" mt="5" w="10" flexShrink="0" color="fg.subtle" display={{ base: "none", md: "flex" }}>
