@@ -72,6 +72,9 @@ export function MobileNav() {
                 <NavLink href="/tools" aria-current={pathname.startsWith("/tools") ? "page" : undefined}>
                   Tools
                 </NavLink>
+                <NavLink href="/blocks" aria-current={pathname.startsWith("/blocks") ? "page" : undefined}>
+                  Blocks
+                </NavLink>
                 <NavLink href="/blog" aria-current={pathname.startsWith("/blog") ? "page" : undefined}>
                   Blog
                 </NavLink>

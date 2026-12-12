@@ -5,6 +5,7 @@ export { default as TabsRootProvider, type TabsRootProviderProps } from "./tabs-
 export { default as TabsList, type TabsListProps } from "./tabs-list.svelte"
 export { default as TabsTrigger, type TabsTriggerProps } from "./tabs-trigger.svelte"
 export { default as TabsTriggerLabel, type TabsTriggerLabelProps } from "./tabs-trigger-label.svelte"
+export { default as TabsSeparator, type TabsSeparatorProps } from "./tabs-separator.svelte"
 export { default as TabsContent, type TabsContentProps } from "./tabs-content.svelte"
 export { default as TabsIndicator, type TabsIndicatorProps } from "./tabs-indicator.svelte"
 export const TabsContext = Tabs.Context

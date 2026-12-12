@@ -4,6 +4,8 @@ const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: 
 
 export const formatPostDate = (date: string) => dateFormat.format(new Date(date))
 
-export const publishedPosts = () => posts.filter((post) => !post.draft).toSorted((a, b) => b.date.localeCompare(a.date))
+const isVisible = (post: (typeof posts)[number]) => !post.draft || process.env.NODE_ENV === "development"
 
-export const getPost = (slug: string) => publishedPosts().find((post) => post.slug === slug)
+export const publishedPosts = () => posts.filter(isVisible).toSorted((a, b) => b.date.localeCompare(a.date))
+
+export const getPost = (slug: string) => posts.find((post) => post.slug === slug && isVisible(post))

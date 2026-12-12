@@ -1,0 +1,48 @@
+---
+title: Time wheels
+description:
+  Hour, minute and AM/PM wheels side by side. The clock format follows the locale, so 24-hour locales get no AM/PM
+  wheel, and the hour and minute wheels loop.
+order: 2
+icon: time
+component: TimeWheels
+files:
+  - time-wheels.tsx
+  - wheel-column.tsx
+example: time-wheels-demo.tsx
+dependencies:
+  - "@isbatak/panda-ds"
+  - "@isbatak/ark-wheel-picker"
+  - "@ark-ui/react"
+devDependencies:
+  - "@isbatak/panda-wheel-picker"
+presets:
+  - package: "@isbatak/panda-wheel-picker"
+    name: wheelPickerPreset
+check:
+  open a page that renders it with a `value` and `onValueChange`, and check that each wheel scrolls and snaps, and that
+  the hour and minute wheels loop
+---
+
+## Installation
+
+<BlockInstallation />
+
+## Usage
+
+```tsx
+import { useState } from "react"
+import { type Time, TimeWheels } from "@/components/blocks/time-wheels"
+
+export function Example() {
+  const [time, setTime] = useState<Time>({ hour: 21, minute: 41 })
+  return <TimeWheels value={time} onValueChange={setTime} />
+}
+```
+
+## How it works
+
+- `TimeWheels` takes a 24-hour `{ hour, minute }` value and a `locale`. It reads the locale's hour cycle to decide
+  between a 12-hour wheel with an AM/PM wheel and a single 24-hour wheel.
+- Each column is a `WheelColumn`, a thin wrapper around the wheel picker with the `wheelPicker` recipe.
+- `formatTime` formats a value in the same locale, for labels and buttons.

@@ -23,6 +23,9 @@ export type TabsTriggerProps = ComponentProps<typeof TabsTrigger>
 export const TabsTriggerLabel = withContext(ark.span, "triggerLabel")
 export type TabsTriggerLabelProps = ComponentProps<typeof TabsTriggerLabel>
 
+export const TabsSeparator = withContext(ark.span, "separator", { defaultProps: { "aria-hidden": true } })
+export type TabsSeparatorProps = ComponentProps<typeof TabsSeparator>
+
 export const TabsContent = withContext(Tabs.Content, "content")
 export type TabsContentProps = ComponentProps<typeof TabsContent>
 

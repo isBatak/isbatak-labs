@@ -1,0 +1,46 @@
+---
+title: Time input
+description:
+  A date input limited to hour, minute and day period segments for typing, with the time wheels in a popover for
+  picking. Both edit the same value.
+order: 4
+icon: keyboard
+component: TimeInput
+files:
+  - time-input.tsx
+  - time-wheels.tsx
+  - wheel-column.tsx
+dependencies:
+  - "@isbatak/panda-ds"
+  - "@isbatak/ark-wheel-picker"
+  - "@ark-ui/react"
+  - "@internationalized/date"
+devDependencies:
+  - "@isbatak/panda-wheel-picker"
+presets:
+  - package: "@isbatak/panda-wheel-picker"
+    name: wheelPickerPreset
+check:
+  open a page that renders it, type a time into the segments, then open the popover and check that the wheels show the
+  typed time and that turning them updates the segments
+---
+
+## Installation
+
+<BlockInstallation />
+
+## Usage
+
+```tsx
+import { TimeInput } from "@/components/blocks/time-input"
+
+export default function Page() {
+  return <TimeInput locale="en-GB" />
+}
+```
+
+## How it works
+
+- The input is Ark UI's date input with only the hour, minute and day period segments, so it types like a time field.
+- Typing and turning the wheels edit one value, so the two stay in sync.
+- `locale` sets the segment order and the clock format for both the input and the wheels.
