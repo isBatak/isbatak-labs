@@ -1,6 +1,6 @@
 import { useFocusVisible } from "@ark-ui/solid/interaction"
 import { Slider, useSliderContext } from "@ark-ui/solid/slider"
-import { type ComponentProps, createEffect, createSignal, For, type JSX, on, Show, splitProps } from "solid-js"
+import { type ComponentProps, For, type JSX, Show, splitProps } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { slider } from "@isbatak/panda-ds/recipes"
 
@@ -30,48 +30,9 @@ export type SliderRangeProps = ComponentProps<typeof SliderRange>
 const StyledSliderThumb = withContext(Slider.Thumb, "thumb")
 export type SliderThumbProps = ComponentProps<typeof StyledSliderThumb>
 
-function isUnderText(thumb: HTMLElement | undefined) {
-  const root = thumb?.closest("[data-slider-root]")
-  if (!thumb || !root) return false
-  const thumbRect = thumb.getBoundingClientRect()
-  return Array.from(root.querySelectorAll("[data-slider-label], [data-slider-value-text]")).some((text) => {
-    const rect = text.getBoundingClientRect()
-    return (
-      thumbRect.left < rect.right &&
-      thumbRect.right > rect.left &&
-      thumbRect.top < rect.bottom &&
-      thumbRect.bottom > rect.top
-    )
-  })
-}
-
 export function SliderThumb(props: SliderThumbProps) {
-  const [local, rest] = splitProps(props, ["ref"])
   const focusVisible = useFocusVisible()
-  const slider = useSliderContext()
-  const [underText, setUnderText] = createSignal(false)
-  let thumbEl: HTMLDivElement | undefined
-
-  createEffect(
-    on(
-      () => slider().value,
-      () => setUnderText(isUnderText(thumbEl)),
-    ),
-  )
-
-  const setRef = (el: HTMLDivElement) => {
-    thumbEl = el
-    if (typeof local.ref === "function") (local.ref as (el: HTMLDivElement) => void)(el)
-  }
-
-  return (
-    <StyledSliderThumb
-      ref={setRef}
-      data-focus-visible={focusVisible() ? "" : undefined}
-      data-under-text={underText() ? "" : undefined}
-      {...rest}
-    />
-  )
+  return <StyledSliderThumb data-focus-visible={focusVisible() ? "" : undefined} {...props} />
 }
 
 export const SliderHiddenInput = Slider.HiddenInput
