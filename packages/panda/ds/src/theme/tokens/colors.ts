@@ -8,7 +8,7 @@ export const colors = defineTokens.colors({
     value: "currentColor",
   },
   black: {
-    value: "#09090B",
+    value: "#0a0a0a",
   },
   white: {
     value: "#FFFFFF",
@@ -98,7 +98,7 @@ export const colors = defineTokens.colors({
   gray: {
     "25": {
       DEFAULT: {
-        value: "#fcfcfc",
+        value: "#fdfdfd",
       },
       alpha: {
         value: "transparent",
@@ -109,92 +109,92 @@ export const colors = defineTokens.colors({
         value: "#fafafa",
       },
       alpha: {
-        value: "rgba(2, 2, 2, 0.008)",
+        value: "rgba(0, 0, 0, 0.02)",
       },
     },
     "100": {
       DEFAULT: {
-        value: "#f4f4f5",
+        value: "#f4f4f4",
       },
       alpha: {
-        value: "rgba(2, 2, 33, 0.032)",
+        value: "rgba(0, 0, 0, 0.043)",
       },
     },
     "200": {
       DEFAULT: {
-        value: "#e4e4e7",
+        value: "#ebebeb",
       },
       alpha: {
-        value: "rgba(2, 2, 33, 0.096)",
+        value: "rgba(0, 0, 0, 0.078)",
       },
     },
     "300": {
       DEFAULT: {
-        value: "#d4d4d8",
+        value: "#dedede",
       },
       alpha: {
-        value: "rgba(0, 0, 26, 0.159)",
+        value: "rgba(0, 0, 0, 0.129)",
       },
     },
     "400": {
       DEFAULT: {
-        value: "#a1a1aa",
+        value: "#a1a1a1",
       },
       alpha: {
-        value: "rgba(1, 1, 25, 0.362)",
+        value: "rgba(0, 0, 0, 0.369)",
       },
     },
     "500": {
       DEFAULT: {
-        value: "#71717a",
+        value: "#737373",
       },
       alpha: {
-        value: "rgba(0, 0, 16, 0.552)",
+        value: "rgba(0, 0, 0, 0.549)",
       },
     },
     "600": {
       DEFAULT: {
-        value: "#52525b",
+        value: "#555555",
       },
       alpha: {
-        value: "rgba(231, 231, 255, 0.317)",
+        value: "rgba(255, 255, 255, 0.295)",
       },
     },
     "700": {
       DEFAULT: {
-        value: "#3f3f46",
+        value: "#404040",
       },
       alpha: {
-        value: "rgba(230, 230, 254, 0.23)",
+        value: "rgba(255, 255, 255, 0.207)",
       },
     },
     "800": {
       DEFAULT: {
-        value: "#27272a",
+        value: "#2a2a2a",
       },
       alpha: {
-        value: "rgba(243, 243, 254, 0.113)",
+        value: "rgba(255, 255, 255, 0.116)",
       },
     },
     "900": {
       DEFAULT: {
-        value: "#18181b",
+        value: "#1c1c1c",
       },
       alpha: {
-        value: "rgba(233, 233, 255, 0.05)",
+        value: "rgba(255, 255, 255, 0.058)",
       },
     },
     "950": {
       DEFAULT: {
-        value: "#111113",
+        value: "#141414",
       },
       alpha: {
-        value: "rgba(248, 248, 250, 0.017)",
+        value: "rgba(255, 255, 255, 0.025)",
       },
     },
     "975": {
       DEFAULT: {
-        value: "#0d0d0f",
+        value: "#0e0e0e",
       },
       alpha: {
         value: "transparent",
