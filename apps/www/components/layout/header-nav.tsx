@@ -76,6 +76,7 @@ function getCurrentValue(pathname: string) {
   if (pathname.startsWith("/components")) return "components"
   if (pathname.startsWith("/ds")) return "ds"
   if (pathname.startsWith("/tools")) return "tools"
+  if (pathname.startsWith("/blocks")) return "blocks"
   if (pathname.startsWith("/blog")) return "blog"
   return ""
 }
@@ -322,10 +323,11 @@ function Section({
 interface HeaderNavProps {
   prototypes: NavEntry[]
   tools: NavEntry[]
+  blocks: NavEntry[]
   size?: LayoutSize | undefined
 }
 
-export function HeaderNav({ prototypes, tools, size }: HeaderNavProps) {
+export function HeaderNav({ prototypes, tools, blocks, size }: HeaderNavProps) {
   const pathname = usePathname()
   const [value, setValue] = useState("")
   const currentValue = getCurrentValue(pathname)
@@ -384,6 +386,16 @@ export function HeaderNav({ prototypes, tools, size }: HeaderNavProps) {
         <Section value="tools" label="Tools" href="/tools" current={pathname.startsWith("/tools")}>
           <Panel size={size} footer={<FooterAction href="/tools" label="All tools" current={pathname === "/tools"} />}>
             {tools.map((entry) => (
+              <EntryLink key={entry.href} entry={entry} pathname={pathname} />
+            ))}
+          </Panel>
+        </Section>
+        <Section value="blocks" label="Blocks" href="/blocks" current={pathname.startsWith("/blocks")}>
+          <Panel
+            size={size}
+            footer={<FooterAction href="/blocks" label="All blocks" current={pathname === "/blocks"} />}
+          >
+            {blocks.map((entry) => (
               <EntryLink key={entry.href} entry={entry} pathname={pathname} />
             ))}
           </Panel>

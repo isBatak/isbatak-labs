@@ -1,6 +1,5 @@
 import type { ExtendableTheme } from "@pandacss/types"
 
-import { avatar } from "./recipes/avatar"
 import { hint } from "./recipes/hint"
 import { layoutContainer } from "./recipes/layout-container"
 
@@ -60,7 +59,6 @@ export const theme = {
       layoutContainer,
     },
     slotRecipes: {
-      avatar,
       hint,
     },
   },
