@@ -6,17 +6,16 @@ import { Beacon } from "@isbatak/react-ui/beacon"
 import { Box } from "@isbatak/react-ui/box"
 import { Button } from "@isbatak/react-ui/button"
 import { Card } from "@isbatak/react-ui/card"
-import { Checkbox } from "@isbatak/react-ui/checkbox"
-import { CheckboxCard } from "@isbatak/react-ui/checkbox-card"
+import { Checkmark } from "@isbatak/react-ui/checkmark"
 import { Collapsible } from "@isbatak/react-ui/collapsible"
 import { Command, useCommandCollection } from "@isbatak/react-ui/command"
 import { DataList } from "@isbatak/react-ui/data-list"
 import { Flex } from "@isbatak/react-ui/flex"
 import { Grid } from "@isbatak/react-ui/grid"
-import { Group } from "@isbatak/react-ui/group"
 import { StartIcon } from "@isbatak/react-ui/icon"
 import { Input } from "@isbatak/react-ui/input"
 import { InputGroup } from "@isbatak/react-ui/input-group"
+import { createListCollection, Listbox } from "@isbatak/react-ui/listbox"
 import { NativeSelect } from "@isbatak/react-ui/native-select"
 import { SegmentGroup } from "@isbatak/react-ui/segment-group"
 import { Slider } from "@isbatak/react-ui/slider"
@@ -25,7 +24,10 @@ import { Stat } from "@isbatak/react-ui/stat"
 import { Switch } from "@isbatak/react-ui/switch"
 import { Text } from "@isbatak/react-ui/text"
 import { Tooltip } from "@isbatak/react-ui/tooltip"
-import { type ReactNode, useState } from "react"
+import { areaY, defineChart, lineY } from "@tanstack/charts"
+import { Chart } from "@tanstack/charts/react"
+import { scaleLinear } from "@tanstack/charts/scales/linear"
+import { type CSSProperties, type ReactNode, useState } from "react"
 
 import { Icon, type IconName } from "../ui/icon"
 import { Section } from "./section"
@@ -55,6 +57,8 @@ export function ComponentShowcase() {
     </Section>
   )
 }
+
+const stages = createListCollection({ items: ["design", "build", "ship"] })
 
 function ControlsPanel() {
   const [deployed, setDeployed] = useState(false)
@@ -109,54 +113,56 @@ function ControlsPanel() {
           </HStack>
         </Flex>
 
-        <Flex direction={{ base: "column", sm: "row" }} gap="2">
-          <InputGroup flex="1" minW="0" startElement={<Icon name="search" />}>
-            <Input placeholder="Search" aria-label="Search projects" />
-          </InputGroup>
-          <Group attached>
-            <NativeSelect.Root flex={{ base: "1", sm: "initial" }}>
-              <NativeSelect.Field aria-label="Status" defaultValue="all">
-                <option value="all">Status: All</option>
-                <option value="live">Status: Live</option>
-                <option value="paused">Status: Paused</option>
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
-            <NativeSelect.Root flex={{ base: "1", sm: "initial" }}>
-              <NativeSelect.Field aria-label="Region" defaultValue="earth">
-                <option value="earth">Region: Earth</option>
-                <option value="moon">Region: Moon</option>
-                <option value="mars">Region: Mars</option>
-              </NativeSelect.Field>
-              <NativeSelect.Indicator />
-            </NativeSelect.Root>
-          </Group>
-        </Flex>
+        <InputGroup
+          startElement={<Icon name="search" />}
+          endAddon={
+            <>
+              <NativeSelect.Root variant="plain">
+                <NativeSelect.Field aria-label="Status" defaultValue="all">
+                  <option value="all">Status: All</option>
+                  <option value="live">Status: Live</option>
+                  <option value="paused">Status: Paused</option>
+                </NativeSelect.Field>
+                <NativeSelect.Indicator />
+              </NativeSelect.Root>
+              <NativeSelect.Root variant="plain" display={{ base: "none", sm: "block" }}>
+                <NativeSelect.Field aria-label="Region" defaultValue="earth">
+                  <option value="earth">Region: Earth</option>
+                  <option value="moon">Region: Moon</option>
+                  <option value="mars">Region: Mars</option>
+                </NativeSelect.Field>
+                <NativeSelect.Indicator />
+              </NativeSelect.Root>
+            </>
+          }
+          endAddonProps={{ px: "0" }}
+        >
+          <Input placeholder="Search" aria-label="Search projects" />
+        </InputGroup>
 
         <Grid gap="6" gridTemplateColumns={{ base: "1fr", sm: "repeat(2, minmax(0, 1fr))" }} alignItems="start">
-          <Checkbox.Group defaultValue={["design", "build", "ship"]} aria-label="Checklist">
-            <CheckboxCard.Root value="design">
-              <CheckboxCard.HiddenInput />
-              <CheckboxCard.Control>
-                <CheckboxCard.Label>Design</CheckboxCard.Label>
-                <CheckboxCard.Indicator />
-              </CheckboxCard.Control>
-            </CheckboxCard.Root>
-            <CheckboxCard.Root value="build">
-              <CheckboxCard.HiddenInput />
-              <CheckboxCard.Control>
-                <CheckboxCard.Label>Build</CheckboxCard.Label>
-                <CheckboxCard.Indicator />
-              </CheckboxCard.Control>
-            </CheckboxCard.Root>
-            <CheckboxCard.Root value="ship">
-              <CheckboxCard.HiddenInput />
-              <CheckboxCard.Control>
-                <CheckboxCard.Label>Ship</CheckboxCard.Label>
-                <CheckboxCard.Indicator />
-              </CheckboxCard.Control>
-            </CheckboxCard.Root>
-          </Checkbox.Group>
+          <Listbox.Root
+            colorPalette="orange"
+            collection={stages}
+            selectionMode="multiple"
+            defaultValue={["design", "build", "ship"]}
+          >
+            <Listbox.Label srOnly>Checklist</Listbox.Label>
+            <Listbox.Content>
+              <Listbox.Item item="design">
+                <Listbox.ItemText>Design</Listbox.ItemText>
+                <Listbox.ItemContext>{(item) => <Checkmark checked={item.selected} />}</Listbox.ItemContext>
+              </Listbox.Item>
+              <Listbox.Item item="build">
+                <Listbox.ItemText>Build</Listbox.ItemText>
+                <Listbox.ItemContext>{(item) => <Checkmark checked={item.selected} />}</Listbox.ItemContext>
+              </Listbox.Item>
+              <Listbox.Item item="ship">
+                <Listbox.ItemText>Ship</Listbox.ItemText>
+                <Listbox.ItemContext>{(item) => <Checkmark checked={item.selected} />}</Listbox.ItemContext>
+              </Listbox.Item>
+            </Listbox.Content>
+          </Listbox.Root>
 
           <Stack gap="6">
             <Slider.Root variant="field" defaultValue={[72]} min={0} max={100}>
@@ -176,7 +182,7 @@ function ControlsPanel() {
               </Slider.Control>
             </Slider.Root>
 
-            <Switch.Root defaultChecked>
+            <Switch.Root colorPalette="orange" defaultChecked>
               <Switch.HiddenInput />
               <Switch.Control>
                 <Switch.Thumb />
@@ -215,9 +221,9 @@ function CommandPanel() {
   })
 
   return (
-    <Card.Root variant="subtle">
-      <Card.Body>
-        <Command.Root command={command} borderWidth="1px" shadow="xs" maxH="sm">
+    <Card.Root variant="subtle" position="relative" overflow="hidden" minH="80">
+      <Box position="absolute" top="6" insetStart="6" w="calc(100% + {spacing.24})">
+        <Command.Root command={command} borderWidth="1px" shadow="xs">
           <Command.Label srOnly>Search resources</Command.Label>
           <Command.Control>
             <Command.Indicator />
@@ -243,26 +249,62 @@ function CommandPanel() {
             <Command.Empty>No results found</Command.Empty>
           </Command.List>
         </Command.Root>
-      </Card.Body>
+      </Box>
     </Card.Root>
   )
 }
+
+// Requests per 30 minutes over the last 24 hours: quiet, two blips, then a spike.
+const requests = [
+  60, 55, 70, 62, 58, 64, 72, 68, 75, 70, 66, 74, 80, 72, 69, 78, 82, 76, 71, 260, 84, 79, 73, 81, 77, 230, 90, 83, 78,
+  86, 92, 88, 85, 95, 99, 104, 110, 640, 1500, 2350, 2980, 2700, 2100, 2650, 2250, 1300, 520, 160,
+].map((value, index) => ({ index, value }))
+
+const requestsChart = defineChart({
+  marks: [
+    areaY(requests, { x: "index", y: "value", fillOpacity: 0.12 }),
+    lineY(requests, { x: "index", y: "value", strokeWidth: 1.5 }),
+  ],
+  scales: {
+    x: { scale: scaleLinear, axis: false },
+    y: {
+      scale: scaleLinear,
+      side: "right",
+      grid: { strokeOpacity: 0.12 },
+      axis: {
+        line: false,
+        ticks: { values: [0, 1000, 2000, 3000], format: (value) => (value === 0 ? "0" : `${value / 1000}k`) },
+      },
+    },
+  },
+})
 
 function RequestsPanel() {
   return (
     <Card.Root variant="subtle">
       <Card.Body>
-        <Stat.Root card>
-          <Stat.Label>Total requests</Stat.Label>
-          <HStack>
-            <Stat.ValueText>28.7k</Stat.ValueText>
-            <Badge colorPalette="green" gap="0">
-              <Stat.UpIndicator />
-              81.0%
-            </Badge>
-          </HStack>
-          <Stat.HelpText>last 24 hours</Stat.HelpText>
-        </Stat.Root>
+        <Card.Root>
+          <Card.Body gap="4">
+            <Stat.Root>
+              <Stat.Label>Total requests</Stat.Label>
+              <HStack>
+                <Stat.ValueText>28.7k</Stat.ValueText>
+                <Badge colorPalette="green" gap="0">
+                  <Stat.UpIndicator />
+                  81.0%
+                </Badge>
+              </HStack>
+            </Stat.Root>
+            <Box colorPalette="orange" color="fg.muted" textStyle="xs">
+              <Chart
+                definition={requestsChart}
+                height={96}
+                ariaLabel="Requests over the last 24 hours"
+                style={{ "--ts-chart-1": "var(--colors-color-palette-solid)" } as CSSProperties}
+              />
+            </Box>
+          </Card.Body>
+        </Card.Root>
       </Card.Body>
     </Card.Root>
   )
@@ -299,7 +341,7 @@ function PipelinePanel() {
                   <Icon name="code-brackets" />
                   <Card.Title>one-pixel-off</Card.Title>
                 </HStack>
-                <Beacon size="sm" />
+                <Beacon colorPalette="orange" size="sm" />
               </HStack>
             </Card.Header>
             <Card.Body>
@@ -359,7 +401,9 @@ function NodeCollapsible({
           <Button variant="ghost" w="full" justifyContent="space-between">
             <HStack gap="2">
               {label}
-              <Badge variant={emphasized ? "solid" : "subtle"}>{count}</Badge>
+              <Badge colorPalette="gray" variant={emphasized ? "solid" : "subtle"}>
+                {count}
+              </Badge>
             </HStack>
             <Collapsible.Indicator />
           </Button>
