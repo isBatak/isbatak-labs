@@ -37,6 +37,23 @@ export const buttonRecipe = defineRecipe({
   },
   variants: {
     size: {
+      "3xs": {
+        h: "5",
+        "--button-min-width": "sizes.5",
+        textStyle: "2xs",
+        "--button-padding-x": "spacing.1.5",
+        gap: "0.5",
+        _icon: {
+          width: "3.5",
+          height: "3.5",
+        },
+        _iconStart: {
+          iconPullStart: "0.5",
+        },
+        _iconEnd: {
+          iconPullEnd: "0.5",
+        },
+      },
       "2xs": {
         h: "6",
         "--button-min-width": "sizes.6",

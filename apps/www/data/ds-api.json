@@ -637,7 +637,7 @@
     ],
     "variants": {
       "size": {
-        "values": ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
+        "values": ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
         "defaultValue": "md"
       },
       "orientation": {
@@ -10866,7 +10866,7 @@
     ],
     "variants": {
       "size": {
-        "values": ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
+        "values": ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
         "defaultValue": "md"
       },
       "orientation": {
@@ -10913,7 +10913,7 @@
     ],
     "variants": {
       "size": {
-        "values": ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
+        "values": ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
         "defaultValue": "md"
       },
       "orientation": {

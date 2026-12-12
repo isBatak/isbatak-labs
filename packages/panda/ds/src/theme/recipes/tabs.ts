@@ -25,7 +25,7 @@ export const tabsGlobalVars: GlobalVarsDefinition = {
 }
 
 export const tabsSlotRecipe = defineSlotRecipe({
-  slots: ["root", "trigger", "triggerLabel", "list", "content", "contentGroup", "indicator"],
+  slots: ["root", "trigger", "triggerLabel", "separator", "list", "content", "contentGroup", "indicator"],
   className: "tabs",
   description: "Switches between panels of content",
   base: {
@@ -66,6 +66,23 @@ export const tabsSlotRecipe = defineSlotRecipe({
     },
     triggerLabel: {
       minW: "4ch",
+    },
+    separator: {
+      flexShrink: "0",
+      alignSelf: "center",
+      bg: "border",
+      width: "1px",
+      height: "calc(var(--segment-height) * 0.4)",
+      transitionProperty: "opacity",
+      transitionDuration: "fast",
+      "[data-orientation=vertical] > &": {
+        width: "calc(var(--segment-height) * 0.4)",
+        height: "1px",
+      },
+      "[role=tab]:is([aria-selected=true], [data-selected]) + &, &:has(+ [role=tab]:is([aria-selected=true], [data-selected]))":
+        {
+          opacity: "0",
+        },
     },
     content: {
       focusVisibleRing: "inside",
