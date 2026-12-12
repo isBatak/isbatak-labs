@@ -1,5 +1,20 @@
 # @isbatak/vue-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- aa88d90: Add `Tabs.Separator`, to put between triggers. It hides next to the selected tab, on both sides.
+
+### Patch Changes
+
+- Updated dependencies [aa88d90]
+- Updated dependencies [8bf23fb]
+- Updated dependencies [9ed10c8]
+- Updated dependencies [aa88d90]
+- Updated dependencies [aa88d90]
+  - @isbatak/panda-ds@1.2.0
+
 ## 0.2.0
 
 ### Minor Changes
