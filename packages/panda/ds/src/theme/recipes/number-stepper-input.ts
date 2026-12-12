@@ -1,8 +1,9 @@
 import { defineSlotRecipe, defineStyles } from "@pandacss/dev"
 
 import { buttonRecipe } from "./button"
-import { fieldLabel, fieldOrientation, fieldRoot } from "./field"
+import { fieldOrientation, fieldRoot } from "./field"
 import { inputBase, inputSizes, inputVariants } from "./shared/input"
+import { fieldLabel } from "./shared/label"
 
 type SystemStyleObject = ReturnType<typeof defineStyles>
 

@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const listboxSlotRecipe = defineSlotRecipe({
   className: "listbox",
@@ -80,14 +81,7 @@ export const listboxSlotRecipe = defineSlotRecipe({
       px: "2",
       fontWeight: "medium",
     },
-    label: {
-      fontWeight: "medium",
-      userSelect: "none",
-      textStyle: "sm",
-      _disabled: {
-        layerStyle: "disabled",
-      },
-    },
+    label: fieldLabel,
     valueText: {
       lineClamp: "1",
       maxW: "80%",

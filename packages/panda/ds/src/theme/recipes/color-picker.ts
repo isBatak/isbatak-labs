@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const colorPickerSlotRecipe = defineSlotRecipe({
   className: "colorPicker",
@@ -37,14 +38,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
       flexDirection: "column",
       gap: "1.5",
     },
-    label: {
-      color: "fg",
-      fontWeight: "medium",
-      textStyle: "sm",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
     valueText: {
       textAlign: "start",
     },
