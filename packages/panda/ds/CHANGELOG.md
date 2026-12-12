@@ -1,5 +1,23 @@
 # @isbatak/panda-ds
 
+## 1.2.0
+
+### Minor Changes
+
+- aa88d90: Button has a `3xs` size: 20px tall, for small inline actions such as a close button inside a tab. Icons stay
+  at the `2xs` size, 14px.
+- aa88d90: Tabs have a `separator` slot: a thin line to put between triggers. It hides next to the selected tab, on both
+  sides.
+
+### Patch Changes
+
+- 8bf23fb: Folder tabs: the selected tab curves into the panel with inverted corners on both sides.
+- 9ed10c8: Folder tabs: the panel corner beside the first tab squares off when that tab is selected, and with `fitted`
+  or `justify="end"` the last tab does the same. The corner and the curve into the panel animate together.
+- aa88d90: Scroll area `shadowOverflow` fades now follow the scroll position instead of switching on at once. Each
+  edge's fade slides in over the first 64px scrolled away from it and out over the last 64px before reaching it, keeping
+  the same gentle slope the whole way.
+
 ## 1.1.0
 
 ### Minor Changes
