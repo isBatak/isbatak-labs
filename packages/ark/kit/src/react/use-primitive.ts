@@ -1,20 +1,21 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useEffect, useId, useLayoutEffect, useRef } from "react"
 import type { Controller, ControllerPrimitive, MachinePrimitive, Primitive } from "./define-primitive"
+import type { Scope } from "./define-trait"
 import type { AnyRecord } from "./types"
 
-type UseApi = (own: AnyRecord) => AnyRecord
+export type UseScope = (own: AnyRecord) => Scope<AnyRecord>
 
-function machineHook(primitive: MachinePrimitive): UseApi {
-  return function useMachineApi(own) {
+function machineHook(primitive: MachinePrimitive): UseScope {
+  return function useMachineScope(own) {
     const id = useId()
     const service = useMachine(primitive.machine, { id, ...own })
-    return primitive.connect(service, normalizeProps) as AnyRecord
+    return { api: primitive.connect(service, normalizeProps) as AnyRecord, service }
   }
 }
 
-function controllerHook(primitive: ControllerPrimitive): UseApi {
-  return function useControllerApi(own) {
+function controllerHook(primitive: ControllerPrimitive): UseScope {
+  return function useControllerScope(own) {
     const id = useId()
     const props = { id, ...own }
     const controllerRef = useRef<Controller | null>(null)
@@ -26,20 +27,20 @@ function controllerHook(primitive: ControllerPrimitive): UseApi {
     useLayoutEffect(() => {
       controller.sync?.(latest.current)
     })
-    return controller.connect(props, normalizeProps) as AnyRecord
+    return { api: controller.connect(props, normalizeProps) as AnyRecord, service: controller }
   }
 }
 
-export function apisOf(primitive: Primitive): { useApi: UseApi; standalone: AnyRecord | undefined } {
+export function scopesOf(primitive: Primitive): { useScope: UseScope; standalone: Scope<AnyRecord> | undefined } {
   if ("machine" in primitive) {
     return {
-      useApi: machineHook(primitive),
+      useScope: machineHook(primitive),
       standalone: primitive.standalone
-        ? (primitive.connect(undefined as never, normalizeProps) as AnyRecord)
+        ? { api: primitive.connect(undefined as never, normalizeProps) as AnyRecord, service: undefined }
         : undefined,
     }
   }
-  if ("create" in primitive) return { useApi: controllerHook(primitive), standalone: undefined }
-  const api = primitive.connect(normalizeProps) as AnyRecord
-  return { useApi: () => api, standalone: api }
+  if ("create" in primitive) return { useScope: controllerHook(primitive), standalone: undefined }
+  const scope = { api: primitive.connect(normalizeProps) as AnyRecord, service: undefined }
+  return { useScope: () => scope, standalone: scope }
 }
