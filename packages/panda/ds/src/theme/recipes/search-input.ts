@@ -9,6 +9,7 @@ import {
   inputTrigger,
   inputVariants,
 } from "./shared/input"
+import { fieldLabel } from "./shared/label"
 
 export const searchInputSlotRecipe = defineSlotRecipe({
   className: "search-input",
@@ -21,12 +22,7 @@ export const searchInputSlotRecipe = defineSlotRecipe({
       gap: "1.5",
       width: "full",
     },
-    label: {
-      textStyle: "label",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
     control: inputControl,
     icon: {
       ...inputElement,

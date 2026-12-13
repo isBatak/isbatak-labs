@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const fileUploadSlotRecipe = defineSlotRecipe({
   className: "file-upload",
@@ -28,10 +29,7 @@ export const fileUploadSlotRecipe = defineSlotRecipe({
       width: "100%",
       alignItems: "flex-start",
     },
-    label: {
-      fontWeight: "medium",
-      textStyle: "sm",
-    },
+    label: fieldLabel,
     dropzone: {
       background: "bg",
       borderRadius: "l3",
