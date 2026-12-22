@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "@isbatak/panda-ds/theme"
 
 export const radioGroupSlotRecipe = defineSlotRecipe({
   className: "radio-group",
@@ -45,13 +46,7 @@ export const radioGroupSlotRecipe = defineSlotRecipe({
         scale: "0.4",
       },
     },
-    label: {
-      userSelect: "none",
-      textStyle: "sm",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
   },
   variants: {
     variant: {

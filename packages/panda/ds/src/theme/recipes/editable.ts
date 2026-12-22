@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const editableSlotRecipe = defineSlotRecipe({
   slots: [
@@ -16,6 +17,7 @@ export const editableSlotRecipe = defineSlotRecipe({
   className: "editable",
   description: "Text that turns into an input when edited in place",
   base: {
+    label: fieldLabel,
     root: {
       display: "inline-flex",
       alignItems: "center",

@@ -1,23 +1,11 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const fieldRoot = {
   display: "flex",
   width: "100%",
   position: "relative",
   gap: "1.5",
-} as const
-
-export const fieldLabel = {
-  display: "flex",
-  alignItems: "center",
-  textAlign: "start",
-  textStyle: "sm",
-  fontWeight: "medium",
-  gap: "1",
-  userSelect: "none",
-  _disabled: {
-    opacity: "0.5",
-  },
 } as const
 
 export const fieldOrientation = {

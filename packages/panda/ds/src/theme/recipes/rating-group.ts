@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const ratingGroupSlotRecipe = defineSlotRecipe({
   className: "rating-group",
@@ -11,14 +12,7 @@ export const ratingGroupSlotRecipe = defineSlotRecipe({
       flexDirection: "column",
       gap: "1.5",
     },
-    label: {
-      textStyle: "sm",
-      fontWeight: "medium",
-      userSelect: "none",
-      _disabled: {
-        layerStyle: "disabled",
-      },
-    },
+    label: fieldLabel,
     control: {
       display: "inline-flex",
       alignItems: "center",
