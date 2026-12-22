@@ -1,5 +1,21 @@
 # @isbatak/panda-caliper
 
+## 0.2.0
+
+### Minor Changes
+
+- 166d309: Marks with a `colorPalette` take its 500 shade in light mode and its lighter 300 shade in dark mode, instead
+  of `solid`, so hatching, dimensions, outlines, callouts and icon grids read clearly on both. Marks without one are
+  exact black in light mode and white in dark mode. Outlines and dashed swatches are no longer faded.
+- 74d7d69: Radius mark: a dotted circle around the center of a curve, a thicker arc over the corner and a line from the
+  center dot to the middle of the arc, with a `RadiusLabel` for the value. `angle` points it at the corner and `sweep`
+  sets the arc. The subject is now isolated, so marks always draw above it.
+
+### Patch Changes
+
+- Updated dependencies [74d7d69]
+  - @isbatak/zag-caliper@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes
