@@ -1,7 +1,7 @@
 {
   "name": "@isbatak/ark-kit",
   "version": "0.1.0",
-  "description": "Define Ark UI style primitives and build their React parts from a Zag machine, a connect or your own hook",
+  "description": "Build your own headless React components from Zag machines, a connect or your own hook",
   "keywords": [
     "ark",
     "ark-ui",
@@ -30,6 +30,7 @@
   ],
   "exports": {
     "./react": "./src/react/index.ts",
+    "./react/factory": "./src/react/factory.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -50,26 +51,40 @@
           "default": "./dist/react/index.cjs"
         }
       },
+      "./react/factory": {
+        "import": {
+          "types": "./dist/react/factory.d.ts",
+          "default": "./dist/react/factory.js"
+        },
+        "require": {
+          "types": "./dist/react/factory.d.cts",
+          "default": "./dist/react/factory.cjs"
+        }
+      },
       "./package.json": "./package.json"
     }
   },
   "dependencies": {
-    "@zag-js/core": "catalog:"
+    "@zag-js/core": "catalog:zag-next",
+    "@zag-js/presence": "catalog:zag-next",
+    "@zag-js/types": "catalog:zag-next",
+    "@zag-js/utils": "catalog:zag-next"
   },
   "peerDependencies": {
-    "@ark-ui/react": ">=6.0.0-next.0",
-    "@zag-js/react": ">=2.0.0-next.0",
+    "@zag-js/react": ">=2.0.0-next.7",
     "react": ">=19.0.0"
   },
   "devDependencies": {
-    "@ark-ui/react": "catalog:",
     "@isbatak/zag-caliper": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@zag-js/checkbox": "catalog:",
-    "@zag-js/menu": "catalog:",
-    "@zag-js/react": "catalog:",
-    "@zag-js/types": "catalog:",
+    "@zag-js/checkbox": "catalog:zag-next",
+    "@zag-js/dialog": "catalog:zag-next",
+    "@zag-js/field": "catalog:zag-next",
+    "@zag-js/fieldset": "catalog:zag-next",
+    "@zag-js/menu": "catalog:zag-next",
+    "@zag-js/react": "catalog:zag-next",
+    "@zag-js/tabs": "catalog:zag-next",
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

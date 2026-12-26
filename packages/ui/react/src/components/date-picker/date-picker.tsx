@@ -1,7 +1,7 @@
 "use client"
 
 import { DatePicker, useDatePickerContext } from "@ark-ui/react/date-picker"
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"

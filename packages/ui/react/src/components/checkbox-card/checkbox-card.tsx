@@ -1,7 +1,7 @@
 "use client"
 
 import { Checkbox, useCheckboxContext } from "@ark-ui/react/checkbox"
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { dataAttr } from "@ark-ui/react/utils"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"

@@ -1,7 +1,6 @@
-import { PresenceProvider, type UsePresenceProps, type UsePresenceReturn, usePresence } from "@ark-ui/react/presence"
-import { mergeProps } from "@zag-js/react"
-import { Activity } from "react"
-import { defineTrait } from "../define-trait"
+import { Activity, useRef } from "react"
+import { defineTrait, type PartPatch } from "../define-trait"
+import { PresenceProvider, usePresence, type UsePresenceProps, type UsePresenceReturn } from "../presence"
 import type { AnyRecord } from "../types"
 
 const keys = [
@@ -15,41 +14,106 @@ const keys = [
   "unmountOnExit",
 ] as const satisfies readonly (keyof UsePresenceProps)[]
 
+function patchOf(presence: UsePresenceReturn): PartPatch {
+  return {
+    unmount: presence.unmounted,
+    props: presence.getPresenceProps(),
+    ref: presence.ref,
+    wrap:
+      presence.hideMode === "activity"
+        ? (element) => <Activity mode={presence.present ? "visible" : "hidden"}>{element}</Activity>
+        : undefined,
+  }
+}
+
+function withDefaults(defaults: UsePresenceProps, props: UsePresenceProps) {
+  const merged: AnyRecord = { ...defaults }
+  for (const [key, value] of Object.entries(props)) if (value !== undefined) merged[key] = value
+  return merged as UsePresenceProps
+}
+
 export interface PresenceOptions {
-  /** The parts that animate in and out: they get `data-state`, `hidden` and the presence ref. */
-  parts: string | readonly string[]
-  /** Parts that only unmount with them, such as a `positioner` around the `content`. */
+  /** The parts that animate in and out, each for as long as its own animation. The first one decides for `gate`. */
+  parts: string | readonly [string, ...string[]]
+  /** Parts that only unmount with the first one, such as a `positioner` around the `content`. */
   gate?: readonly string[] | undefined
+  /** Parts whose `aria-controls` points at the first one, left out while it is not mounted. */
+  controls?: readonly string[] | undefined
   /** Reads whether it is open from the api. Defaults to `api.open`. */
   present?: ((api: AnyRecord) => boolean) | undefined
 }
 
 /**
- * Mounts, animates and unmounts parts with Ark's presence. `Root` takes `lazyMount`, `unmountOnExit`, `present` and the
- * other `usePresence` props, and shares the presence through Ark's `PresenceProvider` as well.
+ * Mounts, animates and unmounts parts. `Root` takes `lazyMount`, `unmountOnExit`, `present` and the other
+ * `usePresence` props. `onEnterComplete` and `onExitComplete` follow the first part, which `usePresenceContext` reads.
  */
 export function presence(options: PresenceOptions) {
-  const parts: readonly string[] = typeof options.parts === "string" ? [options.parts] : options.parts
-  const gate = options.gate ?? []
+  const parts = typeof options.parts === "string" ? [options.parts] : options.parts
   const isPresent = options.present ?? ((api: AnyRecord) => Boolean(api.open))
-  return defineTrait<UsePresenceProps, UsePresenceReturn>({
+  return defineTrait<UsePresenceProps, UsePresenceReturn[]>({
     name: "presence",
     props: keys,
-    useScope: ({ api, props }) => usePresence(mergeProps({ present: isPresent(api) }, props)),
-    provide: (children, { state }) => <PresenceProvider value={state}>{children}</PresenceProvider>,
+    useScope: ({ api, props }) => {
+      const own = withDefaults({ present: isPresent(api) }, props)
+      const quiet = { ...own, onEnterComplete: undefined, onExitComplete: undefined }
+      return parts.map((_, index) => usePresence(index === 0 ? own : quiet))
+    },
+    provide: (children, { state }) => <PresenceProvider value={state[0]}>{children}</PresenceProvider>,
     part: (part, { state }) => {
-      if (!state) return undefined
-      if (gate.includes(part)) return { unmount: state.unmounted }
-      if (!parts.includes(part)) return undefined
+      const main = state?.[0]
+      if (!main) return undefined
+      if (options.gate?.includes(part)) return { unmount: main.unmounted }
+      if (options.controls?.includes(part)) return main.unmounted ? { props: { "aria-controls": null } } : undefined
+      const own = state[parts.indexOf(part)]
+      return own && patchOf(own)
+    },
+  })
+}
+
+export interface EachPresenceOptions extends Pick<UsePresenceProps, "immediate"> {
+  /** The part that repeats, such as the `content` of each tab. */
+  part: string
+  /** Reads whether this one is open from the api and the part's own props. */
+  present: (api: AnyRecord, props: AnyRecord) => boolean
+}
+
+/** `presence` for a part that repeats: every one mounts, animates and unmounts by itself. */
+export function eachPresence({ part: name, present, immediate }: EachPresenceOptions) {
+  return defineTrait<UsePresenceProps, UsePresenceProps>({
+    name: "eachPresence",
+    props: keys,
+    useScope: ({ props }) => props,
+    part: (part, { api, props, state }) =>
+      part === name
+        ? patchOf(usePresence(withDefaults({ immediate, present: present(api, props) }, state ?? {})))
+        : undefined,
+  })
+}
+
+export interface MountOptions {
+  part: string
+  /** Reads whether it still shows from the api, so it stays mounted while the machine animates it out. */
+  visible: (api: AnyRecord) => boolean
+}
+
+type MountProps = Pick<UsePresenceProps, "hideMode" | "lazyMount" | "unmountOnExit">
+
+/** `lazyMount` and `unmountOnExit` for a machine that animates its own part, such as `@zag-js/collapsible`. */
+export function mount({ part: name, visible: isVisible }: MountOptions) {
+  return defineTrait<MountProps, PartPatch>({
+    name: "mount",
+    props: ["hideMode", "lazyMount", "unmountOnExit"],
+    useScope: ({ api, props }) => {
+      const wasVisible = useRef(false)
+      const visible = isVisible(api)
+      if (visible) wasVisible.current = true
+      const activity = props.hideMode === "activity"
       return {
-        unmount: state.unmounted,
-        props: state.getPresenceProps(),
-        ref: state.ref,
-        wrap:
-          state.hideMode === "activity"
-            ? (element) => <Activity mode={state.present ? "visible" : "hidden"}>{element}</Activity>
-            : undefined,
+        unmount: !visible && Boolean(wasVisible.current ? props.unmountOnExit : props.lazyMount),
+        props: activity ? { hidden: false } : undefined,
+        wrap: activity ? (element) => <Activity mode={visible ? "visible" : "hidden"}>{element}</Activity> : undefined,
       }
     },
+    part: (part, { state }) => (part === name ? state : undefined),
   })
 }

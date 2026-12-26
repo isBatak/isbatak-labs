@@ -1,11 +1,11 @@
 ---
 name: ark-kit
 description:
-  Builds Ark UI style React components with @isbatak/ark-kit. Covers turning a Zag machine module like @zag-js/checkbox
-  into typed parts with createParts, composing them with PartProps, RootProvider and traits (presence, field, locale or
-  your own), defining a primitive of your own with definePrimitive (a machine, a controller or a static connect),
-  styling the parts with Panda slot recipes, and testing them. Use whenever a project has @isbatak/ark-kit installed or
-  the user mentions ark-kit, createParts or definePrimitive.
+  Builds headless React components with @isbatak/ark-kit. Covers turning a Zag machine module like @zag-js/checkbox into
+  typed parts with createParts, composing them with PartProps, RootProvider and traits (presence, field, locale or your
+  own), defining a primitive of your own with definePrimitive (a machine, a controller or a static connect), styling the
+  parts with Panda slot recipes, and testing them. Use whenever a project has @isbatak/ark-kit installed or the user
+  mentions ark-kit, createParts or definePrimitive.
 ---
 
 # Build with ark-kit

@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { Switch, useSwitchContext } from "@ark-ui/react/switch"
 import { dataAttr } from "@ark-ui/react/utils"
 import type { ComponentProps, ReactNode } from "react"

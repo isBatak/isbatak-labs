@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps } from "react"
 import { styled } from "@isbatak/panda-ds/jsx"
 import { code } from "@isbatak/panda-ds/recipes"

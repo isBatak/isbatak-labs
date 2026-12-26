@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { Field } from "@ark-ui/react/field"
 import type { ComponentProps } from "react"
 import { nativeSelect } from "@isbatak/panda-ds/recipes"

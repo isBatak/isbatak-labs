@@ -1,14 +1,20 @@
 import type { Service } from "@zag-js/core"
-import { createContext, type ReactElement, type ReactNode, useContext } from "react"
+import { type Context, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react"
+import { createController, type PartsController, useController } from "./controller"
 import { type ApiOf, type MachinePrimitive, nameOf, type OwnOf, type Primitive } from "./define-primitive"
 import type { AnyTrait, PartPatch, PartPatchInput, PartPatches, Scope, TraitProps } from "./define-trait"
-import { capitalize, pascal, renderPart, split } from "./render-part"
+import { capitalize, pascal, split, useRenderedPart } from "./render-part"
 import type { AnyRecord, ElementProps, PartElement, PartName, PartPropsOf, PartStateOf } from "./types"
 import { scopesOf } from "./use-primitive"
 
 export interface PartConfig<Api, P> {
   tag: PartElement
+  /** The part's own props. Defaults to the list the source exports as `<part>Props`, such as `itemProps`. */
   props?: readonly (keyof P)[]
+  /** Shares this part's own props with the parts inside it that name it in `from`, such as an item's `value`. */
+  scope?: true
+  /** The part around this one whose own props it takes, such as `"item"` for an item's trigger. */
+  from?: string
   resolve?: (own: P, api: Api) => P
   children?: (api: Api, props: P) => ReactNode
 }
@@ -21,11 +27,22 @@ export type TagsConfig<Api, D> = {
       : never
 }
 
-type KeysOf<Def> = Def extends { props: readonly (infer K extends PropertyKey)[] } ? K : never
+type ListedIn<M, K extends string> = M extends { [P in `${K}Props`]: readonly (infer Key extends PropertyKey)[] }
+  ? Key
+  : never
+
+type KeysOf<M, K extends string, Def> = Def extends { props: readonly (infer Key extends PropertyKey)[] }
+  ? Key
+  : ListedIn<M, K>
 
 type TagOf<Def> = Def extends { tag: infer T extends PartElement } ? T : Def extends PartElement ? Def : never
 
-type PartOwn<Api, K extends string, Def> = Pick<PartPropsOf<Api, K>, KeysOf<Def> & keyof PartPropsOf<Api, K>>
+type PartOwn<M, K extends string, Def> = Pick<
+  PartPropsOf<ApiOf<M>, K>,
+  KeysOf<M, K, Def> & keyof PartPropsOf<ApiOf<M>, K>
+>
+
+type ScopedPart<D> = { [K in keyof D & string]: D[K] extends { scope: true } ? K : never }[keyof D & string]
 
 type Component<P> = (props: P) => ReactElement | null
 
@@ -40,11 +57,13 @@ type RootOf<M, D, Extra> = D extends { root: infer R }
   ? Component<ElementProps<TagOf<R>, Extra, PartStateOf<ApiOf<M>, "root">>>
   : Component<Extra & { children?: ReactNode }>
 
+type WithController<M> = { controller?: PartsController<ApiOf<M>> | undefined }
+
 type WithParts<D> = { parts?: PartPatches<keyof D & string> | undefined }
 
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
   /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
-  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D>>
+  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D> & WithController<M>>
   /** `Root` for a scope from `use`, when the component above needs the api, such as to link a submenu. */
   RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
   /**
@@ -54,11 +73,19 @@ export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
   PartProps: Component<{ parts: PartPatches<keyof D & string>; children?: ReactNode }>
   /** Starts the machine or controller with the traits' input and returns its `api` and `service`. */
   use: (props?: OwnOf<M>) => ScopeOf<M>
+  /** A handle to pass as `Root`'s `controller`, to call the api from outside, such as from a shortcut or a store. */
+  createController: () => PartsController<ApiOf<M>, ServiceOf<M>>
   /** The scope of the nearest `Root`, the standalone api outside one, or `undefined`. */
   useContext: () => ScopeOf<M> | undefined
+  /** Renders from the api of the nearest `Root`. */
+  Context: Component<{ children: (api: ApiOf<M>) => ReactNode }>
+} & {
+  [K in ScopedPart<D> as `${Capitalize<K>}Context`]: Component<{
+    children: (state: PartStateOf<ApiOf<M>, K>) => ReactNode
+  }>
 } & {
   [K in Exclude<keyof D, "root"> & string as Capitalize<K>]: Component<
-    ElementProps<TagOf<D[K]>, PartOwn<ApiOf<M>, K, D[K]>, PartStateOf<ApiOf<M>, K>>
+    ElementProps<TagOf<D[K]>, PartOwn<M, K, D[K]>, PartStateOf<ApiOf<M>, K>>
   >
 }
 
@@ -83,6 +110,12 @@ function withPatches(patches: Record<string, PartPatchInput[]>, parts: PartPatch
  * it. Each entry in `tags` becomes a component named in Pascal case that renders `ark.<tag>`, or the component given
  * as `tag`, with `api.get<Part>Props(props)` merged into the user's props and `api.get<Part>State` as its render
  * state. Without a `root` tag, `Root` renders only its children.
+ *
+ * A part's own props are the ones the source lists under its name, such as `itemProps` for `item`. Give `props` when it
+ * has no such list.
+ *
+ * A part with `scope` shares its own props with the parts that name it in `from`, so an item's trigger needs no `value`
+ * of its own, and gets a `<Part>Context` that renders from its state.
  *
  * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field`, `locale` or `submenu`; see
  * `defineTrait`.
@@ -121,6 +154,20 @@ export function createParts<
     patches: {},
   }
 
+  const partScopes = new Map<string, Context<AnyRecord | null>>()
+  for (const [part, def] of Object.entries(definitions)) {
+    if (typeof def === "object" && "tag" in def && def.scope)
+      partScopes.set(part, createContext<AnyRecord | null>(null))
+  }
+
+  function usePartScope(from: string, user: string) {
+    const context = partScopes.get(from)
+    if (!context) throw new Error(`${name}.${user} takes its props from \`${from}\`, which has no \`scope\``)
+    const scope = useContext(context)
+    if (!scope) throw new Error(`${name}.${user} must be inside ${name}.${capitalize(from)}`)
+    return scope
+  }
+
   function useInput(own: AnyRecord, traitProps: AnyRecord) {
     const input: AnyRecord = {}
     for (const trait of traits) Object.assign(input, trait.useInput?.({ ...traitProps, ...own }))
@@ -150,9 +197,9 @@ export function createParts<
     return patches
   }
 
-  function provide(rooted: Rooted, props: AnyRecord, own: AnyRecord, local: AnyRecord) {
+  function useProvided(rooted: Rooted, props: AnyRecord, own: AnyRecord, local: AnyRecord) {
     let node: ReactNode = rootTag
-      ? renderPart(rooted.api, "root", rootTag, own, local, undefined, patchesOf("root", rooted, own))
+      ? useRenderedPart(rooted.api, "root", rootTag, own, local, undefined, patchesOf("root", rooted, own))
       : local.children
     for (let index = traits.length - 1; index >= 0; index--) {
       const trait = traits[index]!
@@ -165,18 +212,23 @@ export function createParts<
     return useInput(props, {})
   }
 
-  function Root({ parts: partPatches, ...props }: AnyRecord) {
+  function onControllerConflict() {
+    if (dev) console.warn(`[ark-kit] ${name}: one controller drives two Roots; the last one wins.`)
+  }
+
+  function Root({ parts: partPatches, controller, ...props }: AnyRecord) {
     const [own, rest] = split(props, source.props)
     const [traitProps, local] = split(rest, traitKeys)
     const rooted = useRooted(useInput(own, traitProps), traitProps, partPatches)
-    return provide(rooted, traitProps, own, local)
+    useController(controller, useRef(null), rooted, onControllerConflict)
+    return useProvided(rooted, traitProps, own, local)
   }
   Root.displayName = `${name}Root`
 
   function RootProvider({ value, parts: partPatches, ...props }: AnyRecord) {
     const [traitProps, local] = split(props, traitKeys)
     const rooted = useRooted(value, traitProps, partPatches)
-    return provide(rooted, traitProps, {}, local)
+    return useProvided(rooted, traitProps, {}, local)
   }
   RootProvider.displayName = `${name}RootProvider`
 
@@ -192,20 +244,49 @@ export function createParts<
   }
   PartProps.displayName = `${name}PartProps`
 
-  const parts: AnyRecord = { Root, RootProvider, PartProps, use, useContext: useRootedContext }
+  function RootContext({ children }: { children: (api: AnyRecord) => ReactNode }) {
+    const rooted = useRootedContext()
+    if (!rooted) throw new Error(`${name}.Context must be inside ${name}.Root`)
+    return children(rooted.api)
+  }
+  RootContext.displayName = `${name}Context`
+
+  const parts: AnyRecord = {
+    Root,
+    RootProvider,
+    PartProps,
+    Context: RootContext,
+    use,
+    createController,
+    useContext: useRootedContext,
+  }
   for (const [part, def] of Object.entries(definitions)) {
     if (part === "root") continue
-    const { tag, props: keys, resolve, children } = typeof def === "object" && "tag" in def ? def : { tag: def }
+    const config: PartConfig<AnyRecord, AnyRecord> = typeof def === "object" && "tag" in def ? def : { tag: def }
+    const listed = (source as AnyRecord)[`${part}Props`]
+    const { tag, props: keys = Array.isArray(listed) ? listed : undefined, from, resolve, children } = config
+    const PartScope = partScopes.get(part)
     const Part = (props: AnyRecord) => {
       const rooted = useRootedContext()
       if (!rooted) throw new Error(`${name}.${capitalize(part)} must be inside ${name}.Root`)
-      const [own, local] = split(props, keys)
+      const [ownProps, local] = split(props, keys)
+      const own = from ? { ...usePartScope(from, capitalize(part)), ...ownProps } : ownProps
       const resolved = resolve ? resolve(own, rooted.api) : own
       const extra = children?.(rooted.api, resolved)
-      return renderPart(rooted.api, part, tag, resolved, local, extra, patchesOf(part, rooted, resolved))
+      const node = useRenderedPart(rooted.api, part, tag, resolved, local, extra, patchesOf(part, rooted, resolved))
+      return PartScope ? <PartScope.Provider value={resolved}>{node}</PartScope.Provider> : node
     }
     Part.displayName = name + capitalize(part)
     parts[capitalize(part)] = Part
+    if (PartScope) {
+      const PartContext = ({ children: render }: { children: (state: AnyRecord) => ReactNode }) => {
+        const rooted = useRootedContext()
+        const scope = usePartScope(part, `${capitalize(part)}Context`)
+        return render(rooted?.api[`get${capitalize(part)}State`]?.(scope) ?? {})
+      }
+      PartContext.displayName = `${name}${capitalize(part)}Context`
+      parts[`${capitalize(part)}Context`] = PartContext
+    }
   }
   return parts as Parts<M, D, T>
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import type { CollectionItem } from "@ark-ui/react/collection"
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { Select } from "@ark-ui/react/select"
 import { type ComponentProps, createContext, type JSX, useContext } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"

@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { bottomNavBar } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import type { ComponentProps } from "react"

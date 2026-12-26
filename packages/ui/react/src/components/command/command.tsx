@@ -2,7 +2,7 @@
 
 import { Combobox, useComboboxContext } from "@ark-ui/react/combobox"
 import { Dialog } from "@ark-ui/react/dialog"
-import { type HTMLArkProps, ark } from "@ark-ui/react/factory"
+import { type HTMLArkProps, ark } from "@isbatak/ark-kit/react/factory"
 import { createContext, dataAttr, mergeProps } from "@ark-ui/react/utils"
 import {
   type ComponentProps,

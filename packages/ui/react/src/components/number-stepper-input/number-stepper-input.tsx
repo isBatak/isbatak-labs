@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { NumberInput } from "@ark-ui/react/number-input"
 import type { ComponentProps } from "react"
 import { numberStepperInput } from "@isbatak/panda-ds/recipes"

@@ -1,9 +1,23 @@
 "use client"
 
-import { Progress } from "@ark-ui/react/progress"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/progress"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { progress } from "@isbatak/panda-ds/recipes"
 import type { ComponentProps } from "react"
+
+const Progress = createParts(machine, { root: "div", label: "span", track: "div", range: "div", valueText: "span" }, [
+  locale,
+  environment,
+])
+
+function PercentText({ children, ...props }: ComponentProps<typeof Progress.ValueText>) {
+  return (
+    <Progress.ValueText {...props}>
+      {children || <Progress.Context>{(api) => api.percentAsString}</Progress.Context>}
+    </Progress.ValueText>
+  )
+}
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(progress)
 
@@ -24,8 +38,12 @@ export type ProgressTrackProps = ComponentProps<typeof ProgressTrack>
 export const ProgressRange = withContext(Progress.Range, "range")
 export type ProgressRangeProps = ComponentProps<typeof ProgressRange>
 
-export const ProgressValueText = withContext(Progress.ValueText, "valueText")
+export const ProgressValueText = withContext(PercentText, "valueText")
 export type ProgressValueTextProps = ComponentProps<typeof ProgressValueText>
 
 export const ProgressContext = Progress.Context
-export type ProgressContextProps = Progress.ContextProps
+
+export const useProgress = Progress.use
+export const useProgressContext = Progress.useContext
+export type UseProgressReturn = ReturnType<typeof useProgress>
+export type ProgressContextProps = ComponentProps<typeof ProgressContext>

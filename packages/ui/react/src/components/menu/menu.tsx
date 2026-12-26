@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { Menu, useMenuContext } from "@ark-ui/react/menu"
 import { usePresenceContext } from "@ark-ui/react/presence"
 import type { ComponentProps } from "react"

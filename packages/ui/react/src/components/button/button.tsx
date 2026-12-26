@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { dataAttr } from "@ark-ui/react/utils"
 import { createRecipeContext } from "@isbatak/panda-ds/jsx"
 import { button } from "@isbatak/panda-ds/recipes"

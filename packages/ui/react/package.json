@@ -16,9 +16,17 @@
   },
   "dependencies": {
     "@ark-ui/react": "catalog:",
+    "@isbatak/ark-kit": "workspace:*",
     "@isbatak/ark-search-input": "workspace:*",
     "@isbatak/icons": "workspace:*",
-    "@isbatak/panda-ds": "workspace:*"
+    "@isbatak/panda-ds": "workspace:*",
+    "@zag-js/avatar": "catalog:zag-next",
+    "@zag-js/collapsible": "catalog:zag-next",
+    "@zag-js/progress": "catalog:zag-next",
+    "@zag-js/react": "catalog:zag-next",
+    "@zag-js/tabs": "catalog:zag-next",
+    "@zag-js/toggle": "catalog:zag-next",
+    "@zag-js/toggle-group": "catalog:zag-next"
   },
   "peerDependencies": {
     "react": ">=19.0.0",

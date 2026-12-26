@@ -1,0 +1,40 @@
+# Drop Ark UI
+
+Decision (2026-12-26): build every component on `@isbatak/ark-kit` and Zag machines and remove `@ark-ui/*`, so a Zag or
+Solid release no longer waits for an Ark release. There is no headless library in between: `packages/ui/<framework>`
+calls `createParts` itself. `createParts` is modeled on [ui-sdk](https://github.com/vercel-labs/ui), which does ship
+headless parts per framework (`@ui-sdk/react/tabs`); we don't. Whoever wants unstyled parts copies the `createParts`
+call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This replaces the wait in
+[SOLID-2.md](SOLID-2.md); the Solid steps there still apply.
+
+## Rules
+
+- `catalog:zag-next` is Zag `2.0.0-next.7`. The default catalog stays on `next.3` until the last Ark import is gone,
+  then the two merge and the `@zag-js/dismissable` override goes.
+- **Overlays move in one wave.** `next.7` keeps its layer stack in `@zag-js/dom-query`, Ark's build in
+  `@zag-js/dismissable`. With both on a page, a popover inside a dialog counts as outside it.
+- **Field and every form control move in one wave.** They share a React context.
+- Check each machine's `props` against its demos: `next.7` drops some (`defaultValue` on progress). Then look at it in
+  Storybook, since types and jsdom miss styling changes such as the tabs indicator's transition.
+- Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
+
+## React
+
+- [x] Kit: factory, locale, environment, presence, field, item scope. Caliper.
+- [x] `ark` factory imports in `packages/ui/react`.
+- [x] Uncoupled 1: tabs, collapsible, toggle, toggle-group, avatar, progress, progress-circle.
+- [ ] Uncoupled 2: accordion (composes a collapsible per item), carousel, clipboard, marquee, pagination, qr-code,
+      scroll-area, splitter, steps, swap, timer, toc, floating-panel, image-cropper, json-tree-view, tree-view,
+      virtualizer, download-trigger, format, frame, highlight, focus-trap.
+- [ ] Forms: field, fieldset, input, textarea, native-select, checkbox (with its group), checkbox-card, radio-group,
+      radio-card, segment-group, switch, slider, angle-slider, number-input, number-stepper-input, pin-input,
+      password-input, rating-group, tags-input, editable, file-upload, signature-pad, date-input.
+- [ ] Overlays: dialog, drawer, popover, hover-card, tooltip, menu, menubar, navigation-menu, select, combobox, listbox,
+      command, date-picker, color-picker, tour, toast, action-bar. These also need `parentId` for nested popups, and
+      select, combobox and date-picker sit in a field, so do Forms first and expect one gap in between.
+- [ ] `packages/ark/*` React adapters, studio, www, promos. Then drop the Ark half of `LocaleProvider`.
+
+## Other frameworks
+
+- [ ] Kit for Solid 2, then `packages/ui/solid`, straight on Solid 2.
+- [ ] Kit for Vue and Svelte, then their UI packages.

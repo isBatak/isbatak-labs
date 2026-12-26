@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/react/factory"
 import { mergeProps } from "@zag-js/react"
-import type { ReactElement, ReactNode, Ref } from "react"
+import { type ReactElement, type ReactNode, useRef } from "react"
+import { composeRefs, type PossibleRef } from "./compose-refs"
 import type { PartPatch } from "./define-trait"
+import { ark } from "./factory"
 import type { AnyRecord, PartElement } from "./types"
 
 export const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
@@ -17,27 +18,16 @@ export function split(props: AnyRecord, keys: readonly PropertyKey[] = []) {
   return [own, local] as const
 }
 
-function composeRefs(refs: (Ref<any> | undefined)[]): Ref<any> | undefined {
+function usePartRef(refs: PossibleRef[]): PossibleRef {
   const defined = refs.filter((ref) => ref != null)
-  if (defined.length < 2) return defined[0]
-  return (node: unknown) => {
-    const cleanups = defined.map((ref) => {
-      if (typeof ref === "function") return ref(node)
-      ;(ref as { current: unknown }).current = node
-      return undefined
-    })
-    return () => {
-      defined.forEach((ref, index) => {
-        const cleanup = cleanups[index]
-        if (typeof cleanup === "function") cleanup()
-        else if (typeof ref === "function") ref(null)
-        else (ref as { current: unknown }).current = null
-      })
-    }
-  }
+  const last = useRef<{ refs: PossibleRef[]; ref: PossibleRef } | undefined>(undefined)
+  const same =
+    last.current?.refs.length === defined.length && defined.every((ref, index) => ref === last.current?.refs[index])
+  if (!same) last.current = { refs: defined, ref: defined.length < 2 ? defined[0] : composeRefs(defined) }
+  return last.current?.ref
 }
 
-export function renderPart(
+export function useRenderedPart(
   api: AnyRecord,
   part: string,
   tag: PartElement,
@@ -46,13 +36,13 @@ export function renderPart(
   extra?: ReactNode,
   patches: readonly PartPatch[] = [],
 ) {
+  const ref = usePartRef([...patches.map((patch) => patch.ref), local.ref])
   if (patches.some((patch) => patch.unmount)) return null
   const name = capitalize(part)
-  const Element = (typeof tag === "string" ? ark[tag] : tag) as (props: AnyRecord) => ReactElement
+  const Element = (typeof tag === "string" ? ark[tag] : tag) as unknown as (props: AnyRecord) => ReactElement
   let getProps = api[`get${name}Props`] as (props: AnyRecord) => AnyRecord
   for (const patch of patches) if (patch.getProps) getProps = patch.getProps
   const merged = mergeProps(getProps(props), ...patches.map((patch) => patch.props ?? {}), local)
-  const ref = composeRefs([...patches.map((patch) => patch.ref), local.ref])
   if (ref) merged.ref = ref
   const state = api[`get${name}State`]?.(props)
   let element: ReactNode =

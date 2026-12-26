@@ -2,7 +2,7 @@
 
 import type { CollectionItem } from "@ark-ui/react/collection"
 import { Combobox } from "@ark-ui/react/combobox"
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps, JSX } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { combobox } from "@isbatak/panda-ds/recipes"

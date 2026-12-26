@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { FileUpload, useFileUploadContext } from "@ark-ui/react/file-upload"
 import type { ComponentProps, ReactNode } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"

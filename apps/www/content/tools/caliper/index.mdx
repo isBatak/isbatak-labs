@@ -4,10 +4,10 @@ package: "@isbatak/panda-caliper"
 install: ["@isbatak/panda-caliper", "@isbatak/ark-caliper"]
 devDependency: false
 description:
-  "Draw specs over live UI: dimension lines, hatching and outlines that measure the real component. Headless Ark UI
+  "Draw specs over live UI: dimension lines, hatching and outlines that measure the real component. Headless React
   parts, with a Panda CSS recipe."
 metaDescription:
-  "Caliper draws dimension lines, hatching, outlines and callouts over live UI and measures real pixels. Headless Ark UI
+  "Caliper draws dimension lines, hatching, outlines and callouts over live UI and measures real pixels. Headless React
   parts with a Panda CSS recipe."
 order: 4
 icon: crop
@@ -22,7 +22,7 @@ Caliper draws redlines on a live component instead of a screenshot. Wrap the com
 dimensions, hatches and outlines in the component's own pixels. When the component changes, the drawing stays accurate.
 The figures in the [blog](/blog) are built with it.
 
-- Headless parts built on Ark UI, with the `render` prop
+- Headless parts built on Zag, with the `render` prop
 - A Panda CSS slot recipe that styles them with your theme's tokens
 - Magnify the subject while labels quote the real values
 - Dashed or solid extension lines, end ticks, chained dimensions, hatching, outlines, callouts and legends
@@ -33,11 +33,11 @@ The figures in the [blog](/blog) are built with it.
 
 Caliper is split into three packages, so you can use only the layers you need.
 
-| Package                  | What it holds                                                                               |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| `@isbatak/zag-caliper`   | Framework-agnostic core: the anatomy, span math and prop getters. No React, no styles.      |
-| `@isbatak/ark-caliper`   | Headless React parts built on Ark UI. They set attributes and positions, and take `render`. |
-| `@isbatak/panda-caliper` | The `caliper` slot recipe and a preset that adds it.                                        |
+| Package                  | What it holds                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------- |
+| `@isbatak/zag-caliper`   | Framework-agnostic core: the anatomy, span math and prop getters. No React, no styles.   |
+| `@isbatak/ark-caliper`   | Headless React parts built on Zag. They set attributes and positions, and take `render`. |
+| `@isbatak/panda-caliper` | The `caliper` slot recipe and a preset that adds it.                                     |
 
 A Panda app installs `@isbatak/panda-caliper` and `@isbatak/ark-caliper`, then binds the parts to the recipe.
 
@@ -348,9 +348,9 @@ change it; the part's children use the same palette.
 
 ## Render prop
 
-The parts are Ark UI parts, so each one takes `render` to swap the element it renders. Pass an element to merge the
-part's props into it, or a function to merge them yourself. `Frame`, `Dimension` and `LegendSwatch` pass their state as
-the function's second argument.
+Each part takes `render` to swap the element it renders. Pass an element to merge the part's props into it, or a
+function to merge them yourself. `Frame`, `Dimension` and `LegendSwatch` pass their state as the function's second
+argument.
 
 ```tsx
 <Caliper.Dimension
@@ -359,7 +359,7 @@ the function's second argument.
 />
 ```
 
-`asChild` still works, but Ark UI 6 deprecates it in favor of `render`.
+`asChild` still works, but prefer `render`.
 
 ## Headless
 

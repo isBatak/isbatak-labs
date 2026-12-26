@@ -435,6 +435,19 @@
       {
         "name": "Avatar.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the avatar. Useful for composition."
@@ -442,6 +455,14 @@
           "onStatusChange": {
             "type": "((details: StatusChangeDetails) => void) | undefined",
             "description": "Functional called when the image loading status changes."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
           }
         }
       },
@@ -449,7 +470,11 @@
         "name": "Avatar.RootProvider",
         "props": {
           "value": {
-            "type": "UseAvatarReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -477,7 +502,7 @@
         "name": "Avatar.Context",
         "props": {
           "children": {
-            "type": "(context: UseAvatarContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -1188,6 +1213,19 @@
       {
         "name": "Collapsible.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the collapsible. Useful for composition."
@@ -1198,18 +1236,15 @@
           },
           "lazyMount": {
             "type": "boolean | undefined",
-            "description": "Whether to enable lazy mounting",
-            "defaultValue": "false"
+            "description": "Mount on the first open."
           },
           "unmountOnExit": {
             "type": "boolean | undefined",
-            "description": "Whether to unmount on exit.",
-            "defaultValue": "false"
+            "description": "Unmount once the exit animation ends."
           },
           "hideMode": {
-            "type": "HideMode | undefined",
-            "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+.",
-            "defaultValue": "'display-none'"
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>`."
           },
           "onOpenChange": {
             "type": "((details: OpenChangeDetails) => void) | undefined",
@@ -1227,6 +1262,14 @@
             "type": "VoidFunction | undefined",
             "description": "The callback invoked when the exit animation completes."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "collapsedHeight": {
             "type": "number | string | undefined",
             "description": "The height of the content when collapsed."
@@ -1234,6 +1277,10 @@
           "collapsedWidth": {
             "type": "number | string | undefined",
             "description": "The width of the content when collapsed."
+          },
+          "hiddenUntilFound": {
+            "type": "boolean | undefined",
+            "description": "Whether the closed content stays searchable with the browser's find-in-page.\nUses `hidden=\"until-found\"`, and opens the collapsible when a match is found inside it."
           }
         }
       },
@@ -1241,7 +1288,23 @@
         "name": "Collapsible.RootProvider",
         "props": {
           "value": {
-            "type": "UseCollapsibleReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "lazyMount": {
+            "type": "boolean | undefined",
+            "description": "Mount on the first open."
+          },
+          "unmountOnExit": {
+            "type": "boolean | undefined",
+            "description": "Unmount once the exit animation ends."
+          },
+          "hideMode": {
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>`."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -1250,7 +1313,7 @@
         "name": "Collapsible.Context",
         "props": {
           "children": {
-            "type": "(context: UseCollapsibleContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -2411,14 +2474,14 @@
             "type": "boolean | undefined",
             "description": "Whether the date input is required"
           },
-          "format": {
-            "type": "((date: DateValue, details: FormatDateDetails) => string) | undefined",
-            "description": "The format function for converting a DateValue to a string."
-          },
           "locale": {
             "type": "string | undefined",
             "description": "The locale (BCP 47 language tag) to use when formatting the date.",
             "defaultValue": "\"en-US\""
+          },
+          "format": {
+            "type": "((date: DateValue, details: FormatDateDetails) => string) | undefined",
+            "description": "The format function for converting a DateValue to a string."
           },
           "createCalendar": {
             "type": "((identifier: CalendarIdentifier) => Calendar) | undefined",
@@ -2670,6 +2733,11 @@
             "type": "boolean | undefined",
             "description": "Whether the date picker is required"
           },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The locale (BCP 47 language tag) to use when formatting the date.",
+            "defaultValue": "\"en-US\""
+          },
           "format": {
             "type": "((date: DateValue, details: LocaleDetails) => string) | undefined",
             "description": "The format of the date to display in the input."
@@ -2683,11 +2751,6 @@
             "type": "boolean | undefined",
             "description": "Whether to open the calendar when the input is clicked.",
             "defaultValue": "false"
-          },
-          "locale": {
-            "type": "string | undefined",
-            "description": "The locale (BCP 47 language tag) to use when formatting the date.",
-            "defaultValue": "\"en-US\""
           },
           "createCalendar": {
             "type": "((identifier: CalendarIdentifier) => Calendar) | undefined",
@@ -2840,14 +2903,14 @@
       {
         "name": "DatePicker.ValueText",
         "props": {
+          "children": {
+            "type": "((props: DatePickerValueTextRenderProps) => React.ReactNode) | undefined",
+            "description": "A function to render each selected date value.\nWhen provided, each date in the selection will be rendered using this function."
+          },
           "separator": {
             "type": "string | undefined",
             "description": "The separator to use between multiple date values when using default rendering.",
             "defaultValue": "\", \""
-          },
-          "children": {
-            "type": "((props: DatePickerValueTextRenderProps) => React.ReactNode) | undefined",
-            "description": "A function to render each selected date value.\nWhen provided, each date in the selection will be rendered using this function."
           },
           "placeholder": {
             "type": "string | undefined",
@@ -4674,6 +4737,10 @@
             "type": "string",
             "description": "The text to highlight"
           },
+          "matchAll": {
+            "type": "boolean | undefined",
+            "description": "Whether to match multiple instances of the query"
+          },
           "query": {
             "type": "string | string[]",
             "description": "The query to highlight in the text"
@@ -4681,10 +4748,6 @@
           "ignoreCase": {
             "type": "boolean | undefined",
             "description": "Whether to ignore case while matching"
-          },
-          "matchAll": {
-            "type": "boolean | undefined",
-            "description": "Whether to match multiple instances of the query"
           },
           "exactMatch": {
             "type": "boolean | undefined",
@@ -5576,8 +5639,11 @@
         "props": {
           "locale": {
             "type": "string",
-            "description": "The locale to use for the application.",
-            "defaultValue": "'en-US'"
+            "description": "A BCP 47 locale, such as `ar-SA`. Sets the direction too."
+          },
+          "children": {
+            "type": "ReactNode",
+            "description": ""
           }
         }
       }
@@ -7251,14 +7317,18 @@
       {
         "name": "Progress.Root",
         "props": {
-          "defaultValue": {
-            "type": "number | null | undefined",
-            "description": "The initial value of the progress bar when rendered.\nUse when you don't need to control the value of the progress bar.",
-            "defaultValue": "50"
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7266,11 +7336,8 @@
           },
           "value": {
             "type": "number | null | undefined",
-            "description": "The controlled value of the progress bar."
-          },
-          "onValueChange": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Callback fired when the value changes."
+            "description": "The value of the progress bar. `null` makes it indeterminate.",
+            "defaultValue": "min"
           },
           "orientation": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
@@ -7296,6 +7363,14 @@
             "description": "The locale to use for formatting the value.",
             "defaultValue": "\"en-US\""
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "formatOptions": {
             "type": "Intl.NumberFormatOptions | undefined",
             "description": "The options to use for formatting the value.",
@@ -7307,7 +7382,11 @@
         "name": "Progress.RootProvider",
         "props": {
           "value": {
-            "type": "UseProgressReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -7316,7 +7395,7 @@
         "name": "Progress.Context",
         "props": {
           "children": {
-            "type": "(context: UseProgressContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -7348,14 +7427,18 @@
       {
         "name": "ProgressCircle.Root",
         "props": {
-          "defaultValue": {
-            "type": "number | null | undefined",
-            "description": "The initial value of the progress bar when rendered.\nUse when you don't need to control the value of the progress bar.",
-            "defaultValue": "50"
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7363,11 +7446,8 @@
           },
           "value": {
             "type": "number | null | undefined",
-            "description": "The controlled value of the progress bar."
-          },
-          "onValueChange": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Callback fired when the value changes."
+            "description": "The value of the progress bar. `null` makes it indeterminate.",
+            "defaultValue": "min"
           },
           "orientation": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
@@ -7393,6 +7473,14 @@
             "description": "The locale to use for formatting the value.",
             "defaultValue": "\"en-US\""
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "formatOptions": {
             "type": "Intl.NumberFormatOptions | undefined",
             "description": "The options to use for formatting the value.",
@@ -7404,7 +7492,11 @@
         "name": "ProgressCircle.RootProvider",
         "props": {
           "value": {
-            "type": "UseProgressReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -7413,7 +7505,7 @@
         "name": "ProgressCircle.Context",
         "props": {
           "children": {
-            "type": "(context: UseProgressContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -9478,9 +9570,18 @@
             "type": "string | null | undefined",
             "description": "The initial selected tab value when rendered.\nUse when you don't need to control the selected tab value."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -9510,22 +9611,47 @@
           },
           "lazyMount": {
             "type": "boolean | undefined",
-            "description": "Whether to enable lazy mounting",
-            "defaultValue": "false"
+            "description": "Mount on the first open."
           },
           "unmountOnExit": {
             "type": "boolean | undefined",
-            "description": "Whether to unmount on exit.",
-            "defaultValue": "false"
+            "description": "Unmount once the exit animation ends."
           },
           "hideMode": {
-            "type": "HideMode | undefined",
-            "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+.",
-            "defaultValue": "'display-none'"
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>`."
           },
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
           },
           "navigate": {
             "type": "((details: NavigateDetails) => void) | null | undefined",
@@ -9540,9 +9666,13 @@
             "type": "boolean | undefined",
             "description": "Whether the active tab can be deselected when clicking on it."
           },
+          "previewOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether the indicator moves to the hovered tab as a preview. It goes back to the selected tab\nwhen the pointer leaves the list. Hovering doesn't change the value."
+          },
           "virtualFocus": {
             "type": "boolean | undefined",
-            "description": "Whether the tabs use virtual focus instead of roving tabindex.\n\nWhen `true`, triggers receive no DOM focus — arrow keys update `focusedValue`\nand all triggers remain `tabIndex: -1`. Useful when tabs live inside another\nwidget that manages focus (e.g. a combobox).",
+            "description": "Whether the tabs use virtual focus instead of roving tabindex.\n\nWhen `true`, triggers receive no DOM focus: arrow keys update `focusedValue`\nand all triggers remain `tabIndex: -1`. Useful when tabs live inside another\nwidget that manages focus (e.g. a combobox).",
             "defaultValue": "false"
           }
         }
@@ -9551,23 +9681,44 @@
         "name": "Tabs.RootProvider",
         "props": {
           "value": {
-            "type": "UseTabsReturn",
+            "type": "ScopeOf<M>",
             "description": ""
           },
           "lazyMount": {
             "type": "boolean | undefined",
-            "description": "Whether to enable lazy mounting",
-            "defaultValue": "false"
+            "description": "Mount on the first open."
           },
           "unmountOnExit": {
             "type": "boolean | undefined",
-            "description": "Whether to unmount on exit.",
-            "defaultValue": "false"
+            "description": "Unmount once the exit animation ends."
           },
           "hideMode": {
-            "type": "HideMode | undefined",
-            "description": "How to hide content when mounted but not present.\n- `'display-none'`: HTML `hidden` attribute. Effects stay alive.\n- `'activity'`: React 19 `<Activity mode=\"hidden\">`. Effects pause. Requires React 19+.",
-            "defaultValue": "'display-none'"
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>`."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
           }
         }
       },
@@ -9597,7 +9748,7 @@
         "name": "Tabs.Context",
         "props": {
           "children": {
-            "type": "(context: UseTabsContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -10069,6 +10220,26 @@
       {
         "name": "Toggle.Root",
         "props": {
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the toggle is disabled."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "defaultPressed": {
             "type": "boolean | undefined",
             "description": "The default pressed state of the toggle."
@@ -10078,7 +10249,7 @@
             "description": "The pressed state of the toggle."
           },
           "onPressedChange": {
-            "type": "((pressed: boolean) => void) | undefined",
+            "type": "((details: PressedChangeDetails) => void) | undefined",
             "description": "Event handler called when the pressed state of the toggle changes."
           }
         }
@@ -10087,8 +10258,8 @@
         "name": "Toggle.Indicator",
         "props": {
           "fallback": {
-            "type": "React.ReactNode | undefined",
-            "description": "The fallback content to render when the toggle is not pressed."
+            "type": "ReactNode | undefined",
+            "description": ""
           }
         }
       }
@@ -10104,17 +10275,26 @@
             "type": "string[] | undefined",
             "description": "The initial selected value of the toggle group when rendered.\nUse when you don't need to control the selected value of the toggle group."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
-            "description": "The ids of the elements in the toggle. Useful for composition."
+            "description": "The ids of the elements in the toggle group. Useful for composition."
           },
           "multiple": {
             "type": "boolean | undefined",
-            "description": "Whether to allow multiple toggles to be selected."
+            "description": "Whether several items can be pressed at once."
           },
           "value": {
             "type": "string[] | undefined",
@@ -10122,11 +10302,11 @@
           },
           "disabled": {
             "type": "boolean | undefined",
-            "description": "Whether the toggle is disabled."
+            "description": "Whether the toggle group and all its items are disabled."
           },
           "onValueChange": {
             "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function to call when the toggle is clicked."
+            "description": "Function called when the pressed items change."
           },
           "orientation": {
             "type": "Orientation | undefined",
@@ -10138,9 +10318,17 @@
             "description": "Whether to loop focus inside the toggle group.",
             "defaultValue": "true"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "deselectable": {
             "type": "boolean | undefined",
-            "description": "Whether the toggle group allows empty selection.\n**Note:** This is ignored if `multiple` is `true`.",
+            "description": "Whether the last pressed item can be unpressed, leaving the selection empty.",
             "defaultValue": "true"
           },
           "rovingFocus": {
@@ -10154,7 +10342,11 @@
         "name": "ToggleGroup.RootProvider",
         "props": {
           "value": {
-            "type": "UseToggleGroupReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -10164,11 +10356,11 @@
         "props": {
           "value": {
             "type": "string",
-            "description": ""
+            "description": "The value of the item."
           },
           "disabled": {
             "type": "boolean | undefined",
-            "description": ""
+            "description": "Whether the item is disabled."
           }
         }
       },
@@ -10176,7 +10368,7 @@
         "name": "ToggleGroup.Context",
         "props": {
           "children": {
-            "type": "(context: UseToggleGroupContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }

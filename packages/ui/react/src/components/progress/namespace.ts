@@ -19,7 +19,4 @@ export type {
   ProgressContextProps as ContextProps,
 } from "./progress"
 
-export type {
-  ProgressValueChangeDetails as ValueChangeDetails,
-  ProgressValueTranslationDetails as ValueTranslationDetails,
-} from "@ark-ui/react/progress"
+export type { ValueTranslationDetails } from "@zag-js/progress"

@@ -1,18 +1,58 @@
-import { Field } from "@ark-ui/react/field"
-import { Fieldset } from "@ark-ui/react/fieldset"
-import { LocaleProvider } from "@ark-ui/react/locale"
-import { usePresenceContext } from "@ark-ui/react/presence"
 import * as checkbox from "@zag-js/checkbox"
+import * as dialog from "@zag-js/dialog"
+import * as fieldMachine from "@zag-js/field"
+import * as fieldsetMachine from "@zag-js/fieldset"
 import * as menu from "@zag-js/menu"
+import * as tabs from "@zag-js/tabs"
 import { act, type ComponentProps, createContext, type ReactNode, useContext } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { createParts, defineTrait, environment, field, locale, presence, useSubmenu } from "../src/react"
+import {
+  createParts,
+  defineTrait,
+  eachPresence,
+  environment,
+  field,
+  fieldset,
+  locale,
+  LocaleProvider,
+  presence,
+  provideField,
+  provideFieldset,
+  usePresenceContext,
+  useSubmenu,
+} from "../src/react"
+
+const Field = createParts(fieldMachine, { root: "div", label: "label", input: "input", errorText: "span" }, [
+  locale,
+  environment,
+  fieldset,
+  provideField,
+])
+
+const Fieldset = createParts(fieldsetMachine, { root: "fieldset", legend: "legend" }, [locale, provideFieldset])
+
+const Dialog = createParts(
+  dialog,
+  { trigger: "button", backdrop: "div", positioner: "div", content: "div", title: "h2", closeTrigger: "button" },
+  [locale, presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] })],
+)
+
+const Tabs = createParts(
+  tabs,
+  {
+    root: "div",
+    list: "div",
+    trigger: "button",
+    content: "div",
+  },
+  [locale, eachPresence({ part: "content", present: (api, own) => api.value === own.value, immediate: true })],
+)
 
 const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" }, [
   locale,
   environment,
-  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }), describe: "hiddenInput" }),
+  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) }),
 ])
 
 const Menu = createParts(
@@ -21,7 +61,7 @@ const Menu = createParts(
     trigger: "button",
     positioner: "div",
     content: "div",
-    item: { tag: "div", props: menu.itemProps },
+    item: "div",
     triggerItem: "div",
   },
   [locale, presence({ parts: "content", gate: ["positioner"] })],
@@ -44,6 +84,8 @@ function mount(node: ReactNode) {
   act(() => root.render(node))
   return { container, unmount: () => act(() => root.unmount()) }
 }
+
+const settle = () => act(async () => void (await new Promise((resolve) => setTimeout(resolve, 50))))
 
 beforeAll(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -77,7 +119,7 @@ describe("locale and environment", () => {
 })
 
 describe("field", () => {
-  it("takes the field's state and ids and describes the hidden input", () => {
+  it("takes the field's state and ids and describes the hidden input", async () => {
     const { container, unmount } = mount(
       <Field.Root id="terms" invalid required>
         <Checkbox.Root>
@@ -88,6 +130,7 @@ describe("field", () => {
         <Field.ErrorText>Required</Field.ErrorText>
       </Field.Root>,
     )
+    await settle()
     const input = container.querySelector("input")!
     const fieldLabel = [...container.querySelectorAll("label")].find((label) => label.textContent === "Accept")!
     const errorText = [...container.querySelectorAll("span")].find((span) => span.textContent === "Required")!
@@ -150,9 +193,67 @@ describe("presence", () => {
     expect(html).toMatch(/<div(?=[^>]*data-menu-content)(?=[^>]*data-state="closed")(?=[^>]*hidden)/)
   })
 
-  it("shares the presence with Ark's presence context", () => {
-    const Probe = () => <i>{String(usePresenceContext().unmounted)}</i>
+  it("shares the presence of the first part", () => {
+    const Probe = () => <i>{String(usePresenceContext()?.unmounted)}</i>
     expect(renderToStaticMarkup(<Menu.Root lazyMount>{<Probe />}</Menu.Root>)).toBe("<i>true</i>")
+  })
+})
+
+describe("dialog", () => {
+  const tree = (props: ComponentProps<typeof Dialog.Root> = {}) => (
+    <Dialog.Root lazyMount unmountOnExit {...props}>
+      <Dialog.Trigger>Open</Dialog.Trigger>
+      <Dialog.Backdrop />
+      <Dialog.Positioner>
+        <Dialog.Content>
+          <Dialog.Title>Terms</Dialog.Title>
+          <Dialog.CloseTrigger>Close</Dialog.CloseTrigger>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </Dialog.Root>
+  )
+  it("mounts the content and the backdrop on open and unmounts both on close", async () => {
+    const onExitComplete = vi.fn()
+    const { container, unmount } = mount(tree({ onExitComplete }))
+    const trigger = container.querySelector("button")!
+    expect(container.querySelector("[data-dialog-content], [data-dialog-backdrop]")).toBeNull()
+    expect(trigger.hasAttribute("aria-controls")).toBe(false)
+    await act(async () => trigger.click())
+    await settle()
+    const content = container.querySelector<HTMLElement>("[data-dialog-content]")!
+    expect(content.dataset.state).toBe("open")
+    expect(content.getAttribute("role")).toBe("dialog")
+    expect(container.querySelector<HTMLElement>("[data-dialog-backdrop]")!.dataset.state).toBe("open")
+    expect(trigger.getAttribute("aria-controls")).toBe(content.id)
+    await act(async () => container.querySelector<HTMLElement>("[data-dialog-close-trigger]")!.click())
+    await settle()
+    expect(container.querySelector("[data-dialog-content], [data-dialog-backdrop]")).toBeNull()
+    expect(onExitComplete).toHaveBeenCalledTimes(1)
+    unmount()
+  })
+})
+
+describe("eachPresence", () => {
+  it("mounts each tab's content on its first visit and keeps it", async () => {
+    const { container, unmount } = mount(
+      <Tabs.Root defaultValue="one" lazyMount>
+        <Tabs.List>
+          <Tabs.Trigger value="one">One</Tabs.Trigger>
+          <Tabs.Trigger value="two">Two</Tabs.Trigger>
+        </Tabs.List>
+        <Tabs.Content value="one">First</Tabs.Content>
+        <Tabs.Content value="two">Second</Tabs.Content>
+      </Tabs.Root>,
+    )
+    const contents = () => [...container.querySelectorAll<HTMLElement>("[data-tabs-content]")]
+    expect(contents().map((el) => el.textContent)).toEqual(["First"])
+    await act(async () => container.querySelectorAll("button")[1]!.click())
+    await settle()
+    expect(contents().map((el) => [el.textContent, el.hidden])).toEqual([
+      ["First", true],
+      ["Second", false],
+    ])
+    unmount()
   })
 })
 

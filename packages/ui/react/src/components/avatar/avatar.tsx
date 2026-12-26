@@ -1,6 +1,7 @@
 "use client"
 
-import { Avatar } from "@ark-ui/react/avatar"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/avatar"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { splitProps } from "@isbatak/panda-ds/helpers"
 import { type AvatarVariantProps, avatar } from "@isbatak/panda-ds/recipes"
@@ -8,6 +9,8 @@ import type { ComponentProps, JSX } from "react"
 
 import { Group, type GroupProps } from "../group"
 import { Icon, type IconProps } from "../icon/icon"
+
+const Avatar = createParts(machine, { root: "span", image: "img", fallback: "span" }, [locale, environment])
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(avatar)
 
@@ -62,7 +65,11 @@ export function AvatarFallback({ name, children, ...props }: AvatarFallbackProps
 }
 
 export const AvatarContext = Avatar.Context
-export type AvatarContextProps = Avatar.ContextProps
+
+export const useAvatar = Avatar.use
+export const useAvatarContext = Avatar.useContext
+export type UseAvatarReturn = ReturnType<typeof useAvatar>
+export type AvatarContextProps = ComponentProps<typeof AvatarContext>
 
 export interface AvatarGroupProps extends Omit<GroupProps, "ring">, AvatarVariantProps {}
 

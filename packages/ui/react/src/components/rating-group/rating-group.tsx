@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { RatingGroup, useRatingGroupContext, useRatingGroupItemContext } from "@ark-ui/react/rating-group"
 import type { ComponentProps, ReactElement } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"

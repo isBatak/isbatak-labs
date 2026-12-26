@@ -45,7 +45,8 @@ export interface PartPatch {
  * 3. `provide(children, ctx)` wraps what `Root` renders, such as in a React context for another component.
  * 4. `part(name, ctx)` runs in every part and returns a `PartPatch`, or nothing to leave the part alone.
  *
- * `useInput` and `useScope` are hooks: they run during render, every render, in the order the traits are listed.
+ * `useInput` and `useScope` are hooks: they run during render, every render, in the order the traits are listed. `part`
+ * runs during the part's render too, so it may call hooks as long as only the part's name decides which.
  * `props` lists the `Root` props the trait takes, which reach neither the machine nor the element. A trait is shorthand:
  * the same composition is open to JSX through `Parts.use`, `Parts.RootProvider` and `Parts.PartProps`.
  */

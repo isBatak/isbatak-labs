@@ -67,12 +67,12 @@
     }
   },
   "dependencies": {
-    "@zag-js/anatomy": "catalog:",
-    "@zag-js/core": "catalog:",
-    "@zag-js/types": "catalog:",
-    "@zag-js/utils": "catalog:"
+    "@zag-js/anatomy": "catalog:zag-next",
+    "@zag-js/core": "catalog:zag-next",
+    "@zag-js/types": "catalog:zag-next",
+    "@zag-js/utils": "catalog:zag-next"
   },
   "devDependencies": {
-    "@zag-js/vanilla": "catalog:"
+    "@zag-js/vanilla": "catalog:zag-next"
   }
 }

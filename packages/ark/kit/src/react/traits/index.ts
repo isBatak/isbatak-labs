@@ -1,4 +1,21 @@
-export { field, type FieldOptions } from "./field"
+export {
+  field,
+  type FieldContextValue,
+  type FieldOptions,
+  fieldset,
+  type FieldsetContextValue,
+  provideField,
+  provideFieldset,
+  useFieldContext,
+  useFieldsetContext,
+} from "./field"
 export { environment, locale } from "./locale"
-export { presence, type PresenceOptions } from "./presence"
+export {
+  eachPresence,
+  type EachPresenceOptions,
+  mount,
+  type MountOptions,
+  presence,
+  type PresenceOptions,
+} from "./presence"
 export { type SubmenuOptions, useSubmenu } from "./submenu"

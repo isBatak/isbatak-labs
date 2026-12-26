@@ -1,10 +1,27 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { Tabs } from "@ark-ui/react/tabs"
+import { ark } from "@isbatak/ark-kit/react/factory"
+import { createParts, eachPresence, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/tabs"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { tabs } from "@isbatak/panda-ds/recipes"
+
+const Tabs = createParts(
+  machine,
+  {
+    root: "div",
+    list: "div",
+    trigger: "button",
+    content: "div",
+    indicator: "span",
+  },
+  [
+    locale,
+    environment,
+    eachPresence({ part: "content", present: (api, own) => api.value === own.value, immediate: true }),
+  ],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(tabs)
 
@@ -30,4 +47,8 @@ export const TabsIndicator = withContext(Tabs.Indicator, "indicator")
 export type TabsIndicatorProps = ComponentProps<typeof TabsIndicator>
 
 export const TabsContext = Tabs.Context
-export type TabsContextProps = Tabs.ContextProps
+
+export const useTabs = Tabs.use
+export const useTabsContext = Tabs.useContext
+export type UseTabsReturn = ReturnType<typeof useTabs>
+export type TabsContextProps = ComponentProps<typeof TabsContext>

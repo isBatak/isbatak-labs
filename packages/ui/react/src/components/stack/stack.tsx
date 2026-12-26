@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { Children, type ComponentProps, Fragment, isValidElement, type ReactElement, type ReactNode } from "react"
 import { splitProps } from "@isbatak/panda-ds/helpers"
 import { styled } from "@isbatak/panda-ds/jsx"

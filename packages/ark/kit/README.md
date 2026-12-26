@@ -1,14 +1,14 @@
 # @isbatak/ark-kit
 
-Build Ark UI style React components from a primitive. `definePrimitive` holds the behaviour and `createParts` turns it,
-or a Zag machine module, into parts: `Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges
-`api.get<Part>Props()` into its props, passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props
-and state are typed from the primitive.
+Build your own headless React components from a primitive, with Zag machines and no component library underneath.
+`definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts: `Root` plus one
+component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props, passes
+`api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the primitive.
 
 ## Installation
 
 ```sh
-pnpm add @isbatak/ark-kit @ark-ui/react @zag-js/react
+pnpm add @isbatak/ark-kit @zag-js/react@next
 ```
 
 ## A Zag machine
@@ -76,6 +76,15 @@ const Caliper = createParts(primitive, {
   dimension: { tag: "div", props: caliper.dimensionProps },
 })
 ```
+
+### Part props
+
+A part takes the props its source lists under its name: `@zag-js/tabs` exports `triggerProps`, so `trigger: "button"` is
+enough for `<Tabs.Trigger value="terms">`. Everything else goes on the element. A primitive from `definePrimitive` can
+carry the same lists, such as `cellProps` for `cell`.
+
+Name them with `props` when there is no such list, as for the frame above, or with `from` when they belong to the item
+around the part. Without any of the three, the part's getter gets no props.
 
 ## Composition
 
@@ -155,16 +164,62 @@ export function FileMenu() {
 }
 ```
 
+### Reach the api from outside
+
+`createController` makes a handle for code that is not around or inside `Root`, such as a shortcut or a store. Its `api`
+is `undefined` until the `Root` it is passed to mounts, and again once that unmounts:
+
+```tsx
+const controller = Tabs.createController()
+
+<Tabs.Root controller={controller} defaultValue="inbox">…</Tabs.Root>
+<Button onClick={() => controller.api?.setValue("sent")}>Show sent mail</Button>
+```
+
+The api is the one of the last render, so read a new value after React renders it. To render from it, pick a value:
+
+```tsx
+const read = () => controller.api?.value ?? null
+const value = useSyncExternalStore(controller.subscribe, read, read)
+```
+
+A controller drives one `Root`. In development, a second one warns. Use `use` and `RootProvider` when the component
+above needs the api in its first render, or on the server.
+
+### Items
+
+A part with `scope` shares its own props with the parts inside it that name it in `from`, so an item's trigger needs no
+`value` of its own. It also gets a `<Part>Context` that renders from its state, next to the `Context` every primitive
+has for its api:
+
+```tsx
+const Accordion = createParts(accordion, {
+  root: "div",
+  item: { tag: "div", scope: true },
+  itemTrigger: { tag: "button", from: "item" },
+})
+
+<Accordion.Item value="terms">
+  <Accordion.ItemTrigger>
+    <Accordion.ItemContext>{(item) => (item.expanded ? "Hide" : "Show")}</Accordion.ItemContext>
+  </Accordion.ItemTrigger>
+</Accordion.Item>
+```
+
 ### Traits
 
 The third argument of `createParts` adds the same composition to every `Root`, so a component that always needs it
-doesn't repeat it. ark-kit ships the traits Ark's own components use:
+doesn't repeat it. ark-kit ships these:
 
 - `locale` and `environment`: `dir` from `LocaleProvider` and `getRootNode` from `EnvironmentProvider`.
-- `field(options)`: `disabled`, `invalid`, `readOnly` and `required` from an Ark `Field`, or a `Fieldset` with no field.
-  `ids` maps the field's ids to the machine's and `describe` names the part that gets `aria-describedby`.
-- `presence(options)`: mounts, animates and unmounts `parts` with Ark's presence, and the `gate` parts with them. `Root`
-  takes `lazyMount`, `unmountOnExit` and the other presence props.
+- `field(options)`: connects a form control to the field around it, or takes `disabled` from the fieldset without one.
+  `ids` maps the field's ids to the machine's. Build the field itself from `@zag-js/field` with `provideField`, and the
+  fieldset from `@zag-js/fieldset` with `provideFieldset`.
+- `presence(options)`: mounts, animates and unmounts `parts`, each for its own animation, and the `gate` parts with the
+  first one. `controls` parts drop `aria-controls` while it is not mounted. `Root` takes `lazyMount`, `unmountOnExit`
+  and the other presence props.
+- `eachPresence(options)`: the same for a part that repeats, such as the content of each tab.
+- `mount(options)`: `lazyMount` and `unmountOnExit` for a machine that animates its own part, such as a collapsible.
 
 ```tsx
 import { createParts, environment, field, locale, presence } from "@isbatak/ark-kit/react"
@@ -174,7 +229,7 @@ import * as menu from "@zag-js/menu"
 const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" }, [
   locale,
   environment,
-  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }), describe: "hiddenInput" }),
+  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) }),
 ])
 
 const Menu = createParts(
@@ -183,7 +238,7 @@ const Menu = createParts(
     trigger: "button",
     positioner: "div",
     content: "div",
-    item: { tag: "div", props: menu.itemProps },
+    item: "div",
     triggerItem: "div",
   },
   [locale, environment, presence({ parts: "content", gate: ["positioner"] })],
@@ -220,12 +275,11 @@ A bare tag is shorthand for `{ tag }`. The full form takes:
 
 ## Styling
 
-`tag` takes a component as well as a tag name. Pass a Panda slot recipe part built on an Ark element, and each part gets
-the recipe's styles, its variants and style props, while Ark keeps `render`, `asChild` and the part's state:
+`tag` takes a component as well as a tag name. Pass a Panda slot recipe part built on an `ark` element, and each part
+gets the recipe's styles, its variants and style props, while `ark` keeps `render`, `asChild` and the part's state:
 
 ```tsx
-import { ark } from "@ark-ui/react/factory"
-import { createParts } from "@isbatak/ark-kit/react"
+import { ark, createParts } from "@isbatak/ark-kit/react"
 import * as checkbox from "@zag-js/checkbox"
 import { createSlotRecipeContext } from "styled-system/jsx"
 import { checkbox as recipe } from "styled-system/recipes"

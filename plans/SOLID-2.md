@@ -1,5 +1,7 @@
 # Solid 2 migration
 
+> Superseded in part (2026-12-26): [DROP-ARK.md](DROP-ARK.md) removes the Ark blocker. Solid 2 is stable since.
+
 Decision (2026-11-14): go Solid 2-only and drop Solid 1, but start only when `@ark-ui/solid` ships a Solid 2 release. No
 dual Solid 1/2 support.
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { styled } from "@isbatak/panda-ds/jsx"
 import { inputAddon, inputElement } from "@isbatak/panda-ds/recipes"
 import {

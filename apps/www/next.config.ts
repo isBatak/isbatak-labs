@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
     "@isbatak/zag-wheel-picker",
     "@isbatak/ark-caliper",
     "@isbatak/ark-code-preview",
+    "@isbatak/ark-kit",
     "@isbatak/ark-masonry",
     "@isbatak/ark-search-input",
     "@isbatak/ark-text-flip",

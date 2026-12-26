@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { CSSProperties, ComponentProps } from "react"
 
 interface IconSlotProps extends ComponentProps<typeof ark.span> {

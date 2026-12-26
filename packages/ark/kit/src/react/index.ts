@@ -1,3 +1,4 @@
+export type { PartsController } from "./controller"
 export { createParts, type PartConfig, type Parts, type ScopeOf, type ServiceOf, type TagsConfig } from "./create-parts"
 export {
   type ApiOf,
@@ -22,13 +23,21 @@ export {
   type TraitProps,
 } from "./define-trait"
 export {
-  environment,
-  field,
-  type FieldOptions,
-  locale,
-  presence,
-  type PresenceOptions,
-  useSubmenu,
-  type SubmenuOptions,
-} from "./traits"
+  EnvironmentProvider,
+  type EnvironmentProviderProps,
+  type LocaleContextValue,
+  LocaleProvider,
+  type LocaleProviderProps,
+  useEnvironmentContext,
+  useLocaleContext,
+} from "./environment"
+export { ark, type HTMLArkProps, type HTMLProps, type PolymorphicProps } from "./factory"
+export {
+  PresenceProvider,
+  usePresence,
+  usePresenceContext,
+  type UsePresenceProps,
+  type UsePresenceReturn,
+} from "./presence"
+export * from "./traits"
 export type { ElementProps, PartElement, PartName, PartPropsOf, PartStateOf } from "./types"

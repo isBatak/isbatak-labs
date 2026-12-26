@@ -18,25 +18,31 @@ Everything that composes into the parts is React. Reach for the pieces in this o
    }
    ```
 
-3. **A trait** when every `Root` of a component needs the same composition: the third argument of `createParts`.
+3. **`createController`** to call the api from code that is not around or inside `Root`, such as a shortcut. Pass it as
+   `Root`'s `controller` and call `controller.api?.setValue(…)`.
+4. **A trait** when every `Root` of a component needs the same composition: the third argument of `createParts`.
 
 ## Built-in traits
 
-Ark's own components read the locale, the environment and the field they sit in. Add the same traits so yours do too:
+Components read the locale, the environment and the field they sit in through traits. Add them to every machine that
+takes `dir`, `getRootNode` or `field`:
 
 ```tsx
 const Checkbox = createParts(checkbox, tags, [
   locale,
   environment,
-  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }), describe: "hiddenInput" }),
+  field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) }),
 ])
 ```
 
-- `field`: map the field's `ids` to the ids the machine takes for its label and its control, and name the part that is
-  the control in `describe`. It is a trait and not a patch from the field, because a Zag machine needs the ids and
-  `disabled` as its own props: they reach every part's attributes, not only the control's.
-- `presence({ parts, gate, present })`: `parts` animate in and out, `gate` parts only unmount with them (a positioner),
-  `present` reads whether it is open from the api (`api.open` by default).
+- `field`: map the field's `ids` to the ids the machine takes for its label and its control. The machine takes the
+  field's state and descriptions through its `field` prop. The field itself is `@zag-js/field` with `provideField`.
+- `presence({ parts, gate, controls, present })`: `parts` animate in and out, `gate` parts only unmount with the first
+  one (a positioner), `controls` parts point at it with `aria-controls` (a trigger), and `present` reads whether it is
+  open from the api (`api.open` by default).
+- `eachPresence({ part, present })`: for a part that repeats, such as a tab's content. `present` also gets its own
+  props.
+- `mount({ part, visible })`: for a machine that animates its own part, such as a collapsible.
 
 ## Write a trait
 
@@ -47,7 +53,8 @@ const Checkbox = createParts(checkbox, tags, [
 | `provide(children, ctx)` | around what `Root` renders                        | a node                                               |
 | `part(name, ctx)`        | in every part, `Root` included                    | `{ props, ref, getProps, unmount, wrap }` or nothing |
 
-- `useInput` and `useScope` are hooks: they run on every render, in the order the traits are listed.
+- `useInput` and `useScope` are hooks: they run on every render, in the order the traits are listed. `part` may call
+  hooks too, as long as only the part's name decides which.
 - List the `Root` props the trait takes in `props`, and type them as the first type argument. Two traits must not take
   the same prop; development builds warn.
 - `ctx.parent` is the scope of the nearest `Root` of the same parts.

@@ -1,11 +1,10 @@
 # Style with Panda
 
-A tag can be a component. Pass a Panda slot recipe part built on an Ark element, and the part gets the recipe's styles,
-its variants and style props, while Ark keeps `render`, `asChild` and the part's state:
+A tag can be a component. Pass a Panda slot recipe part built on an `ark` element, and the part gets the recipe's
+styles, its variants and style props, while `ark` keeps `render`, `asChild` and the part's state:
 
 ```tsx
-import { ark } from "@ark-ui/react/factory"
-import { createParts } from "@isbatak/ark-kit/react"
+import { ark, createParts } from "@isbatak/ark-kit/react"
 import * as checkbox from "@zag-js/checkbox"
 import { createSlotRecipeContext } from "styled-system/jsx"
 import { checkbox as recipe } from "styled-system/recipes"
@@ -20,7 +19,7 @@ const Checkbox = createParts(checkbox, {
 })
 ```
 
-- **Wrap `ark.<tag>`.** Panda's `styled` has no `render` or `asChild`, so the Ark element underneath carries them.
+- **Wrap `ark.<tag>`.** Panda's `styled` has no `render` or `asChild`, so the `ark` element underneath carries them.
 - **`withProvider` on the root, `withContext` on the rest**, with the recipe slot named like the part. Zag anatomy names
   and slot names line up, so the slot is usually the tag key.
 - **Forward CSS-named props.** Panda reads any prop named like a CSS property as a style prop. A part prop such as
