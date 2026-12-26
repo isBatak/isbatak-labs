@@ -211,7 +211,7 @@ const Accordion = createParts(accordion, {
 The third argument of `createParts` adds the same composition to every `Root`, so a component that always needs it
 doesn't repeat it. ark-kit ships these:
 
-- `locale` and `environment`: `dir` from `LocaleProvider` and `getRootNode` from `EnvironmentProvider`.
+- `locale` and `environment`: `dir` and `locale` from `LocaleProvider` and `getRootNode` from `EnvironmentProvider`.
 - `field(options)`: connects a form control to the field around it, or takes `disabled` from the fieldset without one.
   `ids` maps the field's ids to the machine's. Build the field itself from `@zag-js/field` with `provideField`, and the
   fieldset from `@zag-js/fieldset` with `provideFieldset`.
@@ -255,7 +255,7 @@ import { defineTrait } from "@isbatak/ark-kit/react"
 const group = defineTrait<{ name?: string }, GroupApi | undefined>({
   name: "group",
   props: ["name"], // Root props the trait takes: they reach neither the machine nor the element
-  useInput: () => useGroupContext()?.getItemProps(), // machine props, before it starts; the user's props win
+  useInput: () => useGroupContext()?.getItemProps(), // machine props, before it starts; the user's props win, handlers from both run
   useScope: ({ api, service, parent, props }) => useGroupContext(), // state for the parts, once the api exists
   provide: (children, { state }) => <GroupProvider value={state}>{children}</GroupProvider>,
   part: (part, { api, state, props }) => (part === "label" ? { props: { "data-group": state?.name } } : undefined),

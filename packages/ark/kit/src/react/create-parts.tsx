@@ -1,4 +1,5 @@
 import type { Service } from "@zag-js/core"
+import { mergeProps } from "@zag-js/react"
 import { type Context, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react"
 import { createController, type PartsController, useController } from "./controller"
 import { type ApiOf, type MachinePrimitive, nameOf, type OwnOf, type Primitive } from "./define-primitive"
@@ -173,7 +174,7 @@ export function createParts<
   function useInput(own: AnyRecord, traitProps: AnyRecord) {
     const input: AnyRecord = {}
     for (const trait of traits) Object.assign(input, trait.useInput?.({ ...traitProps, ...own }))
-    return useScope({ ...input, ...own })
+    return useScope(mergeProps(input, own))
   }
 
   function useRooted(scope: Scope<AnyRecord, unknown>, props: AnyRecord, parts: PartPatches | undefined): Rooted {

@@ -339,9 +339,14 @@
             "description": "The initial value of the slider.\nUse when you don't need to control the value of the slider.",
             "defaultValue": "0"
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
           },
           "aria-label": {
             "type": "string | undefined",
@@ -350,6 +355,10 @@
           "aria-labelledby": {
             "type": "string | undefined",
             "description": "The id of the element that labels the slider thumb."
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -367,9 +376,21 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "The callback function for when the value changes."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the slider. Useful for form submission."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "step": {
             "type": "number | undefined",
@@ -394,7 +415,11 @@
         "name": "AngleSlider.RootProvider",
         "props": {
           "value": {
-            "type": "UseAngleSliderReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -412,7 +437,7 @@
         "name": "AngleSlider.Context",
         "props": {
           "children": {
-            "type": "(context: UseAngleSliderContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -926,9 +951,18 @@
             "type": "CheckedState | undefined",
             "description": "The initial checked state of the checkbox when rendered.\nUse when you don't need to control the checked state of the checkbox."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -943,9 +977,21 @@
             "type": "boolean | undefined",
             "description": "Whether the checkbox is disabled"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input field in a checkbox.\nUseful for form submission."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -973,7 +1019,11 @@
         "name": "Checkbox.RootProvider",
         "props": {
           "value": {
-            "type": "UseCheckboxReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -981,37 +1031,41 @@
       {
         "name": "Checkbox.Group",
         "props": {
+          "ref": {
+            "type": "Ref<HTMLDivElement> | undefined",
+            "description": ""
+          },
           "defaultValue": {
             "type": "string[] | undefined",
-            "description": "The initial value of `value` when uncontrolled"
+            "description": "The values checked at first, when `value` is not set."
           },
           "value": {
             "type": "string[] | undefined",
-            "description": "The controlled value of the checkbox group"
+            "description": "The values of the checked checkboxes."
           },
           "disabled": {
             "type": "boolean | undefined",
-            "description": "If `true`, the checkbox group is disabled"
+            "description": "Disables every checkbox."
           },
           "onValueChange": {
             "type": "((value: string[]) => void) | undefined",
-            "description": "The callback to call when the value changes"
+            "description": "Called with the new values when a checkbox changes."
           },
           "name": {
             "type": "string | undefined",
-            "description": "The name of the input fields in the checkbox group\n(Useful for form submission)."
+            "description": "The name every checkbox submits under."
           },
           "readOnly": {
             "type": "boolean | undefined",
-            "description": "If `true`, the checkbox group is read-only"
+            "description": "Keeps people from changing any checkbox."
           },
           "invalid": {
             "type": "boolean | undefined",
-            "description": "If `true`, the checkbox group is invalid"
+            "description": "Marks every checkbox invalid."
           },
           "maxSelectedValues": {
             "type": "number | undefined",
-            "description": "The maximum number of selected values"
+            "description": "How many can be checked. The others are disabled once it is reached."
           }
         }
       },
@@ -1019,7 +1073,7 @@
         "name": "Checkbox.Context",
         "props": {
           "children": {
-            "type": "(context: UseCheckboxContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -1049,9 +1103,18 @@
             "type": "CheckedState | undefined",
             "description": "The initial checked state of the checkbox when rendered.\nUse when you don't need to control the checked state of the checkbox."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -1066,9 +1129,21 @@
             "type": "boolean | undefined",
             "description": "Whether the checkbox is disabled"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input field in a checkbox.\nUseful for form submission."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -1096,7 +1171,11 @@
         "name": "CheckboxCard.RootProvider",
         "props": {
           "value": {
-            "type": "UseCheckboxReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -1105,7 +1184,7 @@
         "name": "CheckboxCard.Context",
         "props": {
           "children": {
-            "type": "(context: UseCheckboxContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -2474,8 +2553,8 @@
             "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
           },
           "locale": {
             "type": "string | undefined",
@@ -2506,6 +2585,14 @@
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "A function called when the date input gains or loses focus."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The `name` attribute of the input element."
@@ -2513,6 +2600,10 @@
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "The localized messages to use."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -2544,12 +2635,11 @@
           },
           "timeZone": {
             "type": "string | undefined",
-            "description": "The time zone to use",
-            "defaultValue": "\"UTC\""
+            "description": "The time zone `valueAsDate` uses, and the one that says what day today is when a\nsegment is first stepped. Defaults to the browser's."
           },
-          "isDateUnavailable": {
-            "type": "((date: DateValue, locale: string) => boolean) | undefined",
-            "description": "Returns whether a date is unavailable.\nWhen a committed date matches, the input is marked as invalid."
+          "unavailable": {
+            "type": "DateMatchers | undefined",
+            "description": "The dates that can't be entered: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`\n(0 is Sunday), a function, or a list of these. A matching date marks the input invalid."
           },
           "placeholderValue": {
             "type": "DateValue | undefined",
@@ -2582,6 +2672,11 @@
             "description": "Determines the smallest unit that is displayed in the date input.",
             "defaultValue": "\"day\""
           },
+          "maxGranularity": {
+            "type": "MaxGranularity | undefined",
+            "description": "Determines the largest unit that is displayed in the date input.\nTo create a time-only input, set this to `\"hour\"` and set `granularity`\nto `\"hour\"`, `\"minute\"`, or `\"second\"`.",
+            "defaultValue": "\"year\""
+          },
           "shouldForceLeadingZeros": {
             "type": "boolean | undefined",
             "description": "Whether to always show leading zeros in month, day, and hour fields.\nWhen false, formatting follows the locale default (e.g. \"1\" instead of \"01\").",
@@ -2601,7 +2696,20 @@
         "name": "DateInput.RootProvider",
         "props": {
           "value": {
-            "type": "UseDateInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "DateInput.Label",
+        "props": {
+          "index": {
+            "type": "number | undefined",
             "description": ""
           }
         }
@@ -2618,6 +2726,10 @@
       {
         "name": "DateInput.Segment",
         "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          },
           "segment": {
             "type": "DateSegment",
             "description": ""
@@ -2625,8 +2737,21 @@
         }
       },
       {
+        "name": "DateInput.Segments",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
         "name": "DateInput.HiddenInput",
         "props": {
+          "name": {
+            "type": "string | undefined",
+            "description": ""
+          },
           "index": {
             "type": "number | undefined",
             "description": ""
@@ -2637,7 +2762,7 @@
         "name": "DateInput.Context",
         "props": {
           "children": {
-            "type": "(context: UseDateInputContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -2646,7 +2771,7 @@
         "name": "DateInput.SegmentContext",
         "props": {
           "children": {
-            "type": "(segment: DateSegment) => ReactNode",
+            "type": "(segment: machine.DateSegment) => ReactNode",
             "description": ""
           }
         }
@@ -2820,10 +2945,6 @@
             "description": "The time zone to use",
             "defaultValue": "\"UTC\""
           },
-          "isDateUnavailable": {
-            "type": "((date: DateValue, locale: string) => boolean) | undefined",
-            "description": "Returns whether a date of the calendar is available."
-          },
           "selectionMode": {
             "type": "SelectionMode | undefined",
             "description": "The selection mode of the calendar.\n- `single` - only one date can be selected\n- `multiple` - multiple dates can be selected\n- `range` - a range of dates can be selected",
@@ -2861,6 +2982,10 @@
           "onVisibleRangeChange": {
             "type": "((details: VisibleRangeChangeDetails) => void) | undefined",
             "description": "Function called when the visible range changes."
+          },
+          "isDateUnavailable": {
+            "type": "((date: DateValue, locale: string) => boolean) | undefined",
+            "description": "Returns whether a date of the calendar is available."
           },
           "maxSelectedDates": {
             "type": "number | undefined",
@@ -3629,15 +3754,24 @@
         "props": {
           "form": {
             "type": "string | undefined",
-            "description": "The associate form of the underlying input."
+            "description": "The id of the form `Editable.HiddenInput` belongs to."
           },
           "defaultValue": {
             "type": "string | undefined",
-            "description": "The initial value of the editable when rendered.\nUse when you don't need to control the value of the editable."
+            "description": "The saved text at first, when `value` is not set."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -3645,98 +3779,76 @@
           },
           "value": {
             "type": "string | undefined",
-            "description": "The controlled value of the editable."
+            "description": "The saved text."
           },
           "disabled": {
             "type": "boolean | undefined",
             "description": "Whether the editable is disabled."
           },
           "onValueChange": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function to call when the value changes."
+            "type": "((details: EditableValueChangeDetails) => void) | undefined",
+            "description": "Called when an edit is saved and the text changed."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
           },
           "name": {
             "type": "string | undefined",
-            "description": "The name attribute of the editable component. Used for form submission."
-          },
-          "translations": {
-            "type": "IntlTranslations | undefined",
-            "description": "The translations for the editable."
+            "description": "The name `Editable.HiddenInput` submits the saved text under."
           },
           "finalFocusEl": {
             "type": "(() => HTMLElement | null) | undefined",
-            "description": "The element to receive focus when the editable is closed."
-          },
-          "onPointerDownOutside": {
-            "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-            "description": "Function called when the pointer is pressed down outside the component"
-          },
-          "onFocusOutside": {
-            "type": "((event: FocusOutsideEvent) => void) | undefined",
-            "description": "Function called when the focus is moved outside the component"
+            "description": "The element to receive focus when an edit ends. By default, focus returns to the element that started the\nedit, or the item's preview."
           },
           "onInteractOutside": {
-            "type": "((event: InteractOutsideEvent) => void) | undefined",
-            "description": "Function called when an interaction happens outside the component"
+            "type": "((details: InteractOutsideDetails) => void) | undefined",
+            "description": "Called when a press or focus happens outside the input, before it ends editing. Call `preventDefault()` to keep\nediting, for example when the target is your own Save or Cancel button."
           },
           "readOnly": {
             "type": "boolean | undefined",
-            "description": "Whether the editable is read-only."
+            "description": "Keeps people from starting an edit."
           },
           "invalid": {
             "type": "boolean | undefined",
-            "description": "Whether the input's value is invalid."
+            "description": "Marks the text invalid."
           },
           "maxLength": {
             "type": "number | undefined",
-            "description": "The maximum number of characters allowed in the editable"
+            "description": "How many characters the input takes."
           },
           "placeholder": {
-            "type": "string | { edit: string; preview: string; } | undefined",
-            "description": "The placeholder text for the editable."
+            "type": "string | undefined",
+            "description": "The text shown while the value is empty."
           },
           "required": {
             "type": "boolean | undefined",
-            "description": "Whether the editable is required."
+            "description": "Marks the input required."
           },
-          "autoResize": {
-            "type": "boolean | undefined",
-            "description": "Whether the editable should auto-resize to fit the content."
+          "onCancel": {
+            "type": "((details: CancelDetails) => void) | undefined",
+            "description": "Called when an edit is cancelled."
+          },
+          "validate": {
+            "type": "((details: ValidateDetails) => boolean) | undefined",
+            "description": "Whether the text can be committed. Return `false` to keep editing, with the text as typed."
           },
           "activationMode": {
             "type": "ActivationMode | undefined",
-            "description": "The activation mode for the preview element.\n\n- \"focus\" - Enter edit mode when the preview is focused\n- \"dblclick\" - Enter edit mode when the preview is double-clicked\n- \"click\" - Enter edit mode when the preview is clicked\n- \"none\" - Edit can be triggered programmatically only",
-            "defaultValue": "\"focus\""
-          },
-          "submitMode": {
-            "type": "SubmitMode | undefined",
-            "description": "The action that triggers submit in the edit mode:\n\n- \"enter\" - Trigger submit when the enter key is pressed\n- \"blur\" - Trigger submit when the editable is blurred\n- \"none\" - No action will trigger submit. You need to use the submit button\n- \"both\" - Pressing `Enter` and blurring the input will trigger submit",
-            "defaultValue": "\"both\""
-          },
-          "selectOnFocus": {
-            "type": "boolean | undefined",
-            "description": "Whether to select the text in the input when it is focused.",
-            "defaultValue": "true"
+            "description": "How the preview starts editing. With `\"click\"` or `\"dblclick\"`, the preview is a button, so `Enter`, `Space`\nand `F2` also start it.\n\n- `\"click\"`: a click\n- `\"dblclick\"`: a double-click\n- `\"manual\"`: the preview is plain text; only `api.edit()` or `editingValue` start editing",
+            "defaultValue": "\"click\""
           },
           "edit": {
             "type": "boolean | undefined",
-            "description": "Whether the editable is in edit mode."
+            "description": "Whether the input is shown."
           },
           "defaultEdit": {
             "type": "boolean | undefined",
-            "description": "Whether the editable is in edit mode by default."
+            "description": "Whether the input is shown at first, when `edit` is not set."
           },
           "onEditChange": {
-            "type": "((details: EditChangeDetails) => void) | undefined",
-            "description": "Function to call when the edit mode changes."
-          },
-          "onValueRevert": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function to call when the value is reverted."
-          },
-          "onValueCommit": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function to call when the value is committed."
+            "type": "((details: EditableEditChangeDetails) => void) | undefined",
+            "description": "Called when an edit starts or ends."
           }
         }
       },
@@ -3744,7 +3856,11 @@
         "name": "Editable.RootProvider",
         "props": {
           "value": {
-            "type": "UseEditableReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -3753,7 +3869,7 @@
         "name": "Editable.Context",
         "props": {
           "children": {
-            "type": "(context: UseEditableContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -3784,29 +3900,78 @@
       {
         "name": "Field.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
-            "description": "The ids of the field parts."
+            "description": "The ids of the elements. Useful for composition."
           },
           "disabled": {
             "type": "boolean | undefined",
-            "description": "Indicates whether the field is disabled."
+            "description": "Whether the field is disabled. Also inherited from a surrounding native `<fieldset disabled>`.",
+            "defaultValue": "false"
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
           },
           "readOnly": {
             "type": "boolean | undefined",
-            "description": "Indicates whether the field is read-only."
+            "description": "Whether the field is read-only.",
+            "defaultValue": "false"
           },
           "invalid": {
             "type": "boolean | undefined",
-            "description": "Indicates whether the field is invalid."
+            "description": "Whether the field is invalid, regardless of computed validity.\nUse for app-level errors (e.g. server errors) the machine cannot compute itself."
           },
           "required": {
             "type": "boolean | undefined",
-            "description": "Indicates whether the field is required."
+            "description": "Whether the field is required.",
+            "defaultValue": "false"
           },
           "target": {
             "type": "string | undefined",
-            "description": "The target field item value the label should point to."
+            "description": "The item whose control the field tracks, for fields composed of multiple controls.\nThe tracked control id (and the root label's `htmlFor`) become `{id}:item:{target}`.\n`ids.control` overrides this."
+          },
+          "validate": {
+            "type": "((details: ValidateDetails) => ValidateResult | Promise<ValidateResult>) | undefined",
+            "description": "Custom validation, run against the value and the native validity snapshot.\nMay return a promise; a newer validation run supersedes an in-flight one."
+          },
+          "errors": {
+            "type": "string | string[] | undefined",
+            "description": "Errors from outside the field, such as a server response. They mark the field invalid\nuntil the user changes the value, and show again when different errors are passed or the form is submitted."
+          },
+          "dirty": {
+            "type": "boolean | undefined",
+            "description": "Whether the field's value has been changed from its initial value.\nUseful when the field state is controlled by an external library."
+          },
+          "touched": {
+            "type": "boolean | undefined",
+            "description": "Whether the field has been touched.\nUseful when the field state is controlled by an external library."
+          },
+          "validationMode": {
+            "type": "ValidationMode | undefined",
+            "description": "When validation results become visible.",
+            "defaultValue": "\"onSubmit\""
+          },
+          "onValidityChange": {
+            "type": "((details: ValidityChangeDetails) => void) | undefined",
+            "description": "Called when the committed validity changes."
           }
         }
       },
@@ -3814,8 +3979,34 @@
         "name": "Field.RootProvider",
         "props": {
           "value": {
-            "type": "UseFieldReturn",
+            "type": "ScopeOf<M>",
             "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Field.Label",
+        "props": {
+          "item": {
+            "type": "string | undefined",
+            "description": "Identifies this control among siblings in a multi-control field.\nThe id becomes `{id}:item:{item}`. The field tracks the item that matches `target`."
+          }
+        }
+      },
+      {
+        "name": "Field.ErrorText",
+        "props": {
+          "id": {
+            "type": "string | undefined",
+            "description": "Overrides the generated id. Use when two error texts share the same `match`."
+          },
+          "match": {
+            "type": "ValidityMatch | boolean | undefined",
+            "description": "Narrows when the error text shows:\n- a `ValidityState` key shows it only for that native failure\n- `true` forces it visible (e.g. driven by an external form library)\n- omitted shows it whenever the field is invalid"
           }
         }
       },
@@ -3823,8 +4014,8 @@
         "name": "Field.RequiredIndicator",
         "props": {
           "fallback": {
-            "type": "React.ReactNode | undefined",
-            "description": ""
+            "type": "ReactNode",
+            "description": "What to show when the field isn't required."
           }
         }
       },
@@ -3832,7 +4023,7 @@
         "name": "Field.Context",
         "props": {
           "children": {
-            "type": "(context: UseFieldContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -3850,9 +4041,40 @@
       {
         "name": "Fieldset.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements. Useful for composition."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the fieldset is disabled. Native `<fieldset disabled>` semantics\ncarry the disabled state to all descendant form controls.",
+            "defaultValue": "false"
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "invalid": {
             "type": "boolean | undefined",
-            "description": "Indicates whether the fieldset is invalid."
+            "description": "Whether the fieldset is invalid. Not inherited by descendant fields,\nbut their controls are described by the fieldset's error text.",
+            "defaultValue": "false"
           }
         }
       },
@@ -3860,7 +4082,7 @@
         "name": "Fieldset.Context",
         "props": {
           "children": {
-            "type": "(context: UseFieldsetContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -3878,6 +4100,19 @@
       {
         "name": "FileUpload.Root",
         "props": {
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form the file input belongs to, when it isn't inside it"
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
           "directory": {
             "type": "boolean | undefined",
             "description": "Whether to accept directories, only works in webkit browsers"
@@ -3887,13 +4122,30 @@
             "description": "The current locale. Based on the BCP 47 definition.",
             "defaultValue": "\"en-US\""
           },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the elements. Useful for composition."
           },
+          "multiple": {
+            "type": "boolean | undefined",
+            "description": "Whether more than one file can be chosen",
+            "defaultValue": "false"
+          },
           "disabled": {
             "type": "boolean | undefined",
             "description": "Whether the file input is disabled"
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
           },
           "name": {
             "type": "string | undefined",
@@ -3902,6 +4154,10 @@
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "The localized messages to use."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -3923,6 +4179,10 @@
             "type": "boolean | undefined",
             "description": "Whether the file input is required"
           },
+          "validate": {
+            "type": "((file: File, details: FileValidateDetails) => FileError[] | null) | undefined",
+            "description": "Function to validate a file"
+          },
           "allowDrop": {
             "type": "boolean | undefined",
             "description": "Whether to allow drag and drop in the dropzone element",
@@ -3940,17 +4200,8 @@
           },
           "maxFiles": {
             "type": "number | undefined",
-            "description": "The maximum number of files",
-            "defaultValue": "1"
-          },
-          "preventDocumentDrop": {
-            "type": "boolean | undefined",
-            "description": "Whether to prevent the drop event on the document",
-            "defaultValue": "true"
-          },
-          "validate": {
-            "type": "((file: File, details: FileValidateDetails) => FileError[] | null) | undefined",
-            "description": "Function to validate a file"
+            "description": "The most files the list can hold, when `multiple` is set",
+            "defaultValue": "Infinity"
           },
           "defaultAcceptedFiles": {
             "type": "File[] | undefined",
@@ -3962,19 +4213,28 @@
           },
           "onFileChange": {
             "type": "((details: FileChangeDetails) => void) | undefined",
-            "description": "Function called when the value changes, whether accepted or rejected"
+            "description": "Function called with the new accepted and rejected files when either changes"
           },
           "onFileAccept": {
             "type": "((details: FileAcceptDetails) => void) | undefined",
-            "description": "Function called when the file is accepted"
+            "description": "Function called with the files just accepted"
           },
           "onFileReject": {
             "type": "((details: FileRejectDetails) => void) | undefined",
-            "description": "Function called when the file is rejected"
+            "description": "Function called with the files just rejected"
+          },
+          "onFileRemove": {
+            "type": "((details: FileRemoveDetails) => void) | undefined",
+            "description": "Function called with the files just removed from the accepted files"
+          },
+          "pageDropBehavior": {
+            "type": "PageDropBehavior | undefined",
+            "description": "What happens to files dropped on the page outside the dropzone:\n- `prevent`: they're ignored, so the browser doesn't open them\n- `accept`: they're added, so the whole page works as a dropzone; the dropzone only shows the drag\n- `allow`: they're left to the browser\n\nDrops on file inputs, editable fields, other dropzones, or ones another handler took are left alone.",
+            "defaultValue": "\"prevent\""
           },
           "transformFiles": {
-            "type": "((files: File[]) => Promise<File[]>) | undefined",
-            "description": "Function to transform the accepted files to apply transformations"
+            "type": "((files: File[], details: TransformFilesDetails) => Promise<File[]>) | undefined",
+            "description": "Function to transform the accepted files before they're added.\n`signal` aborts when the transform is superseded, cleared or unmounted."
           }
         }
       },
@@ -3982,7 +4242,11 @@
         "name": "FileUpload.RootProvider",
         "props": {
           "value": {
-            "type": "UseFileUploadReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -4008,6 +4272,10 @@
       {
         "name": "FileUpload.Item",
         "props": {
+          "type": {
+            "type": "ItemType | undefined",
+            "description": ""
+          },
           "file": {
             "type": "File",
             "description": ""
@@ -4019,8 +4287,7 @@
         "props": {
           "type": {
             "type": "string | undefined",
-            "description": "The file type to match against. Matches all file types by default.",
-            "defaultValue": "'.*'"
+            "description": "A pattern for the MIME type, such as `image/*`. Files of another type render nothing."
           }
         }
       },
@@ -4037,6 +4304,10 @@
       {
         "name": "FileUpload.Items",
         "props": {
+          "type": {
+            "type": "ItemType | undefined",
+            "description": ""
+          },
           "showSize": {
             "type": "boolean | undefined",
             "description": "Show each file's size under its name."
@@ -4068,7 +4339,7 @@
         "name": "FileUpload.Context",
         "props": {
           "children": {
-            "type": "(context: UseFileUploadContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -5235,7 +5506,17 @@
     }
   },
   "input": {
-    "parts": [],
+    "parts": [
+      {
+        "name": "Input",
+        "props": {
+          "ref": {
+            "type": "Ref<HTMLInputElement> | undefined",
+            "description": ""
+          }
+        }
+      }
+    ],
     "variants": {
       "size": {
         "values": ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
@@ -6306,7 +6587,17 @@
     }
   },
   "native-select": {
-    "parts": [],
+    "parts": [
+      {
+        "name": "NativeSelect.Field",
+        "props": {
+          "ref": {
+            "type": "Ref<HTMLSelectElement> | undefined",
+            "description": ""
+          }
+        }
+      }
+    ],
     "variants": {
       "variant": {
         "values": ["outline", "subtle", "plain", "ghost"],
@@ -6480,30 +6771,38 @@
             "defaultValue": "\"-?[0-9]*(.[0-9]+)?\""
           },
           "defaultValue": {
-            "type": "string | undefined",
-            "description": "The initial value of the input when rendered.\nUse when you don't need to control the value of the input."
+            "type": "number | null | undefined",
+            "description": "The initial value when rendered.\nUse when you don't need to control the value."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
           },
           "inputMode": {
             "type": "InputMode | undefined",
-            "description": "Hints at the type of data that might be entered by the user. It also determines\nthe type of keyboard shown to the user on mobile devices",
-            "defaultValue": "\"decimal\""
+            "description": "Hints at the type of data that might be entered by the user. It also determines\nthe type of keyboard shown to the user on mobile devices.\nDefaults to `\"text\"` on iPhone when negatives are allowed, otherwise `\"decimal\"`."
           },
           "locale": {
             "type": "string | undefined",
             "description": "The current locale. Based on the BCP 47 definition.",
             "defaultValue": "\"en-US\""
           },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the number input. Useful for composition."
           },
           "value": {
-            "type": "string | undefined",
-            "description": "The controlled value of the input"
+            "type": "number | null | undefined",
+            "description": "The controlled value. Use `null` for an empty input."
           },
           "disabled": {
             "type": "boolean | undefined",
@@ -6517,6 +6816,14 @@
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "Function invoked when the number input is focused"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name attribute of the number input. Useful for form submission."
@@ -6524,6 +6831,10 @@
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "step": {
             "type": "number | undefined",
@@ -6540,53 +6851,25 @@
           },
           "max": {
             "type": "number | undefined",
-            "description": "The maximum value of the number input",
-            "defaultValue": "Number.MAX_SAFE_INTEGER"
+            "description": "The maximum value of the number input"
           },
           "min": {
             "type": "number | undefined",
-            "description": "The minimum value of the number input",
-            "defaultValue": "Number.MIN_SAFE_INTEGER"
+            "description": "The minimum value of the number input"
           },
           "required": {
             "type": "boolean | undefined",
             "description": "Whether the number input is required"
-          },
-          "onValueCommit": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function invoked when the value settles: the input is blurred or `Enter` is pressed, a stepper\nor scrub gesture ends, or a key or wheel step completes."
-          },
-          "allowOverflow": {
-            "type": "boolean | undefined",
-            "description": "Whether to allow the value overflow the min/max range",
-            "defaultValue": "true"
-          },
-          "allowMouseWheel": {
-            "type": "boolean | undefined",
-            "description": "Whether to allow mouse wheel to change the value"
-          },
-          "clampValueOnBlur": {
-            "type": "boolean | undefined",
-            "description": "Whether to clamp the value when the input loses focus (blur)",
-            "defaultValue": "true"
           },
           "focusInputOnChange": {
             "type": "boolean | undefined",
             "description": "Whether to focus input when the value changes",
             "defaultValue": "true"
           },
-          "formatOptions": {
-            "type": "Intl.NumberFormatOptions | undefined",
-            "description": "The options to pass to the `Intl.NumberFormat` constructor"
-          },
-          "onValueInvalid": {
-            "type": "((details: ValueInvalidDetails) => void) | undefined",
-            "description": "Function invoked when the value overflows or underflows the min/max range"
-          },
-          "spinOnPress": {
+          "allowOutOfRange": {
             "type": "boolean | undefined",
-            "description": "Whether to spin the value when the increment/decrement button is pressed",
-            "defaultValue": "true"
+            "description": "Whether a typed value can stay outside the min/max range instead of being clamped on blur or Enter.\nThe value is then reported as invalid. Stepping always stays within the range.",
+            "defaultValue": "false"
           },
           "largeStep": {
             "type": "number | undefined",
@@ -6598,14 +6881,15 @@
             "description": "Step value when Alt/Option key is held (fine control).",
             "defaultValue": "step * 0.1"
           },
+          "spinOnPress": {
+            "type": "boolean | undefined",
+            "description": "Whether to spin the value when the increment/decrement button is pressed",
+            "defaultValue": "true"
+          },
           "scrubberPixelSensitivity": {
             "type": "number | undefined",
             "description": "How many pixels the pointer must move to change the value by one step.\nHigher values mean more precise control. Lower values mean more sensitivity.",
             "defaultValue": "2"
-          },
-          "scrubberTeleportDistance": {
-            "type": "number | undefined",
-            "description": "Distance in pixels before the virtual cursor wraps around.\nWhen not set, the viewport bounds are used (default behavior)."
           },
           "scrubberDirection": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
@@ -6614,8 +6898,28 @@
           },
           "snapOnStep": {
             "type": "boolean | undefined",
-            "description": "Whether values snap to step multiples when scrubbing.",
+            "description": "Whether stepping snaps the value to a multiple of `step`, counted from `min`.",
             "defaultValue": "false"
+          },
+          "allowMouseWheel": {
+            "type": "boolean | undefined",
+            "description": "Whether to allow mouse wheel to change the value"
+          },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The options to pass to the `Intl.NumberFormat` constructor"
+          },
+          "onValueInvalid": {
+            "type": "((details: ValueInvalidDetails) => void) | undefined",
+            "description": "Function invoked when the value overflows or underflows the min/max range"
+          },
+          "onValueCommit": {
+            "type": "((details: ValueChangeDetails) => void) | undefined",
+            "description": "Function invoked when the value settles: the input is blurred or `Enter` is pressed, a stepper\nor scrub gesture ends, or a key or wheel step completes."
+          },
+          "scrubberTeleportDistance": {
+            "type": "number | undefined",
+            "description": "Distance in pixels before the virtual cursor wraps around.\nWhen not set, the viewport bounds are used (default behavior)."
           }
         }
       },
@@ -6623,7 +6927,11 @@
         "name": "NumberInput.RootProvider",
         "props": {
           "value": {
-            "type": "UseNumberInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -6632,7 +6940,7 @@
         "name": "NumberInput.Context",
         "props": {
           "children": {
-            "type": "(context: UseNumberInputContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -6664,30 +6972,38 @@
             "defaultValue": "\"-?[0-9]*(.[0-9]+)?\""
           },
           "defaultValue": {
-            "type": "string | undefined",
-            "description": "The initial value of the input when rendered.\nUse when you don't need to control the value of the input."
+            "type": "number | null | undefined",
+            "description": "The initial value when rendered.\nUse when you don't need to control the value."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
           },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
           },
           "inputMode": {
             "type": "InputMode | undefined",
-            "description": "Hints at the type of data that might be entered by the user. It also determines\nthe type of keyboard shown to the user on mobile devices",
-            "defaultValue": "\"decimal\""
+            "description": "Hints at the type of data that might be entered by the user. It also determines\nthe type of keyboard shown to the user on mobile devices.\nDefaults to `\"text\"` on iPhone when negatives are allowed, otherwise `\"decimal\"`."
           },
           "locale": {
             "type": "string | undefined",
             "description": "The current locale. Based on the BCP 47 definition.",
             "defaultValue": "\"en-US\""
           },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the number input. Useful for composition."
           },
           "value": {
-            "type": "string | undefined",
-            "description": "The controlled value of the input"
+            "type": "number | null | undefined",
+            "description": "The controlled value. Use `null` for an empty input."
           },
           "disabled": {
             "type": "boolean | undefined",
@@ -6701,6 +7017,14 @@
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "Function invoked when the number input is focused"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name attribute of the number input. Useful for form submission."
@@ -6708,6 +7032,10 @@
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "step": {
             "type": "number | undefined",
@@ -6724,53 +7052,25 @@
           },
           "max": {
             "type": "number | undefined",
-            "description": "The maximum value of the number input",
-            "defaultValue": "Number.MAX_SAFE_INTEGER"
+            "description": "The maximum value of the number input"
           },
           "min": {
             "type": "number | undefined",
-            "description": "The minimum value of the number input",
-            "defaultValue": "Number.MIN_SAFE_INTEGER"
+            "description": "The minimum value of the number input"
           },
           "required": {
             "type": "boolean | undefined",
             "description": "Whether the number input is required"
-          },
-          "onValueCommit": {
-            "type": "((details: ValueChangeDetails) => void) | undefined",
-            "description": "Function invoked when the value settles: the input is blurred or `Enter` is pressed, a stepper\nor scrub gesture ends, or a key or wheel step completes."
-          },
-          "allowOverflow": {
-            "type": "boolean | undefined",
-            "description": "Whether to allow the value overflow the min/max range",
-            "defaultValue": "true"
-          },
-          "allowMouseWheel": {
-            "type": "boolean | undefined",
-            "description": "Whether to allow mouse wheel to change the value"
-          },
-          "clampValueOnBlur": {
-            "type": "boolean | undefined",
-            "description": "Whether to clamp the value when the input loses focus (blur)",
-            "defaultValue": "true"
           },
           "focusInputOnChange": {
             "type": "boolean | undefined",
             "description": "Whether to focus input when the value changes",
             "defaultValue": "true"
           },
-          "formatOptions": {
-            "type": "Intl.NumberFormatOptions | undefined",
-            "description": "The options to pass to the `Intl.NumberFormat` constructor"
-          },
-          "onValueInvalid": {
-            "type": "((details: ValueInvalidDetails) => void) | undefined",
-            "description": "Function invoked when the value overflows or underflows the min/max range"
-          },
-          "spinOnPress": {
+          "allowOutOfRange": {
             "type": "boolean | undefined",
-            "description": "Whether to spin the value when the increment/decrement button is pressed",
-            "defaultValue": "true"
+            "description": "Whether a typed value can stay outside the min/max range instead of being clamped on blur or Enter.\nThe value is then reported as invalid. Stepping always stays within the range.",
+            "defaultValue": "false"
           },
           "largeStep": {
             "type": "number | undefined",
@@ -6782,14 +7082,15 @@
             "description": "Step value when Alt/Option key is held (fine control).",
             "defaultValue": "step * 0.1"
           },
+          "spinOnPress": {
+            "type": "boolean | undefined",
+            "description": "Whether to spin the value when the increment/decrement button is pressed",
+            "defaultValue": "true"
+          },
           "scrubberPixelSensitivity": {
             "type": "number | undefined",
             "description": "How many pixels the pointer must move to change the value by one step.\nHigher values mean more precise control. Lower values mean more sensitivity.",
             "defaultValue": "2"
-          },
-          "scrubberTeleportDistance": {
-            "type": "number | undefined",
-            "description": "Distance in pixels before the virtual cursor wraps around.\nWhen not set, the viewport bounds are used (default behavior)."
           },
           "scrubberDirection": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
@@ -6798,8 +7099,28 @@
           },
           "snapOnStep": {
             "type": "boolean | undefined",
-            "description": "Whether values snap to step multiples when scrubbing.",
+            "description": "Whether stepping snaps the value to a multiple of `step`, counted from `min`.",
             "defaultValue": "false"
+          },
+          "allowMouseWheel": {
+            "type": "boolean | undefined",
+            "description": "Whether to allow mouse wheel to change the value"
+          },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The options to pass to the `Intl.NumberFormat` constructor"
+          },
+          "onValueInvalid": {
+            "type": "((details: ValueInvalidDetails) => void) | undefined",
+            "description": "Function invoked when the value overflows or underflows the min/max range"
+          },
+          "onValueCommit": {
+            "type": "((details: ValueChangeDetails) => void) | undefined",
+            "description": "Function invoked when the value settles: the input is blurred or `Enter` is pressed, a stepper\nor scrub gesture ends, or a key or wheel step completes."
+          },
+          "scrubberTeleportDistance": {
+            "type": "number | undefined",
+            "description": "Distance in pixels before the virtual cursor wraps around.\nWhen not set, the viewport bounds are used (default behavior)."
           }
         }
       },
@@ -6807,7 +7128,11 @@
         "name": "NumberStepperInput.RootProvider",
         "props": {
           "value": {
-            "type": "UseNumberInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -6816,7 +7141,7 @@
         "name": "NumberStepperInput.Context",
         "props": {
           "children": {
-            "type": "(context: UseNumberInputContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -6996,9 +7321,18 @@
       {
         "name": "PasswordInput.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7008,6 +7342,14 @@
             "type": "boolean | undefined",
             "description": "Whether the password input is disabled."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the password input."
@@ -7015,6 +7357,10 @@
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "The localized messages to use."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -7055,7 +7401,11 @@
         "name": "PasswordInput.RootProvider",
         "props": {
           "value": {
-            "type": "UsePasswordInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -7064,8 +7414,8 @@
         "name": "PasswordInput.Indicator",
         "props": {
           "fallback": {
-            "type": "React.ReactNode",
-            "description": "The fallback content to display when the password is not visible."
+            "type": "ReactNode",
+            "description": "What to show while the password is hidden."
           }
         }
       },
@@ -7073,7 +7423,7 @@
         "name": "PasswordInput.Context",
         "props": {
           "children": {
-            "type": "(context: UsePasswordInputReturn) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -7115,9 +7465,22 @@
             "type": "boolean | undefined",
             "description": "Whether to auto-focus the first input."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "inputMode": {
+            "type": "\"numeric\" | \"decimal\" | \"tel\" | \"text\" | \"none\" | undefined",
+            "description": "The keyboard to show on touch devices.\nDefaults to `numeric` for a numeric `validationType` or OTP inputs, and `text` otherwise."
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7135,18 +7498,25 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Function called on input change"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input element. Useful for form submission."
           },
-          "type": {
-            "type": "\"alphanumeric\" | \"numeric\" | \"alphabetic\" | undefined",
-            "description": "The type of value the pin-input should allow",
-            "defaultValue": "\"numeric\""
-          },
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -7156,11 +7526,6 @@
             "type": "boolean | undefined",
             "description": "Whether the pin input is in the invalid state"
           },
-          "placeholder": {
-            "type": "string | undefined",
-            "description": "The placeholder text for the input",
-            "defaultValue": "\"○\""
-          },
           "required": {
             "type": "boolean | undefined",
             "description": "Whether the pin input is required"
@@ -7168,10 +7533,6 @@
           "count": {
             "type": "number",
             "description": "The number of pin input fields."
-          },
-          "selectOnFocus": {
-            "type": "boolean | undefined",
-            "description": "Whether to select input value when input is focused"
           },
           "onValueInvalid": {
             "type": "((details: ValueInvalidDetails) => void) | undefined",
@@ -7181,6 +7542,11 @@
             "type": "boolean | undefined",
             "description": "If `true`, the pin input component signals to its fields that they should\nuse `autocomplete=\"one-time-code\"`."
           },
+          "validationType": {
+            "type": "\"alphanumeric\" | \"numeric\" | \"alphabetic\" | undefined",
+            "description": "Which characters the inputs accept.",
+            "defaultValue": "\"numeric\""
+          },
           "onValueComplete": {
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Function called when all inputs have valid values"
@@ -7189,13 +7555,9 @@
             "type": "boolean | undefined",
             "description": "Whether to auto-submit the owning form when all inputs are filled."
           },
-          "blurOnComplete": {
-            "type": "boolean | undefined",
-            "description": "Whether to blur the input when the value is complete"
-          },
-          "sanitizeValue": {
+          "normalizeValue": {
             "type": "((value: string) => string) | undefined",
-            "description": "Function to sanitize pasted values before validation.\nUseful for stripping dashes, spaces, or other formatting."
+            "description": "Function to normalize typed or pasted text, such as uppercasing it."
           }
         }
       },
@@ -7203,7 +7565,11 @@
         "name": "PinInput.RootProvider",
         "props": {
           "value": {
-            "type": "UsePinInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -7221,7 +7587,7 @@
         "name": "PinInput.Context",
         "props": {
           "children": {
-            "type": "(context: UsePinInputContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -7825,9 +8191,18 @@
             "type": "string | null | undefined",
             "description": "The initial value of the checked radio when rendered.\nUse when you don't need to control the value of the radio group."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7849,9 +8224,21 @@
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input fields in the radio\n(Useful for form submission)."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -7864,6 +8251,15 @@
           "required": {
             "type": "boolean | undefined",
             "description": "If `true`, the radio group is marked as required."
+          }
+        }
+      },
+      {
+        "name": "RadioCard.Indicator",
+        "props": {
+          "ref": {
+            "type": "Ref<HTMLDivElement> | undefined",
+            "description": ""
           }
         }
       },
@@ -7888,7 +8284,7 @@
         "name": "RadioCard.Context",
         "props": {
           "children": {
-            "type": "(context: UseRadioGroupContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -7897,7 +8293,7 @@
         "name": "RadioCard.ItemContext",
         "props": {
           "children": {
-            "type": "(context: UseRadioGroupItemContext) => ReactNode",
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
             "description": ""
           }
         }
@@ -7938,9 +8334,18 @@
             "type": "string | null | undefined",
             "description": "The initial value of the checked radio when rendered.\nUse when you don't need to control the value of the radio group."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -7962,9 +8367,21 @@
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input fields in the radio\n(Useful for form submission)."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -7984,7 +8401,11 @@
         "name": "RadioGroup.RootProvider",
         "props": {
           "value": {
-            "type": "UseRadioGroupReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -8007,10 +8428,19 @@
         }
       },
       {
+        "name": "RadioGroup.Indicator",
+        "props": {
+          "ref": {
+            "type": "Ref<HTMLDivElement> | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
         "name": "RadioGroup.Context",
         "props": {
           "children": {
-            "type": "(context: UseRadioGroupContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -8019,7 +8449,7 @@
         "name": "RadioGroup.ItemContext",
         "props": {
           "children": {
-            "type": "(context: UseRadioGroupItemContext) => ReactNode",
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
             "description": ""
           }
         }
@@ -8083,9 +8513,18 @@
             "type": "boolean | undefined",
             "description": "Whether to autofocus the rating."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -8103,6 +8542,14 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Function to be called when the rating value changes."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name attribute of the rating element (used in forms)."
@@ -8111,9 +8558,22 @@
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
+          "step": {
+            "type": "number | undefined",
+            "description": "The amount the rating changes by. Use `0.5` for half stars.",
+            "defaultValue": "1"
+          },
           "readOnly": {
             "type": "boolean | undefined",
             "description": "Whether the rating is readonly."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the rating is invalid."
           },
           "required": {
             "type": "boolean | undefined",
@@ -8123,10 +8583,6 @@
             "type": "number | undefined",
             "description": "The total number of ratings.",
             "defaultValue": "5"
-          },
-          "allowHalf": {
-            "type": "boolean | undefined",
-            "description": "Whether to allow half stars."
           },
           "onHoverChange": {
             "type": "((details: HoverChangeDetails) => void) | undefined",
@@ -8138,7 +8594,11 @@
         "name": "RatingGroup.RootProvider",
         "props": {
           "value": {
-            "type": "UseRatingGroupReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -8174,7 +8634,7 @@
         "name": "RatingGroup.Context",
         "props": {
           "children": {
-            "type": "(context: UseRatingGroupContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -8183,7 +8643,7 @@
         "name": "RatingGroup.ItemContext",
         "props": {
           "children": {
-            "type": "(context: UseRatingGroupItemContext) => ReactNode",
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
             "description": ""
           }
         }
@@ -8402,9 +8862,18 @@
             "type": "string | null | undefined",
             "description": "The initial value of the checked radio when rendered.\nUse when you don't need to control the value of the radio group."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -8426,9 +8895,21 @@
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input fields in the radio\n(Useful for form submission)."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -8441,6 +8922,15 @@
           "required": {
             "type": "boolean | undefined",
             "description": "If `true`, the radio group is marked as required."
+          }
+        }
+      },
+      {
+        "name": "SegmentGroup.Indicator",
+        "props": {
+          "ref": {
+            "type": "Ref<HTMLDivElement> | undefined",
+            "description": ""
           }
         }
       },
@@ -8465,7 +8955,7 @@
         "name": "SegmentGroup.Context",
         "props": {
           "children": {
-            "type": "(context: UseSegmentGroupContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -8474,7 +8964,7 @@
         "name": "SegmentGroup.ItemContext",
         "props": {
           "children": {
-            "type": "(context: UseSegmentGroupItemContext) => ReactNode",
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
             "description": ""
           }
         }
@@ -8824,6 +9314,19 @@
       {
         "name": "SignaturePad.Root",
         "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
           "ids": {
             "type": "ElementIds | undefined",
             "description": "The ids of the signature pad elements. Useful for composition."
@@ -8831,6 +9334,14 @@
           "disabled": {
             "type": "boolean | undefined",
             "description": "Whether the signature pad is disabled."
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
           },
           "name": {
             "type": "string | undefined",
@@ -8840,9 +9351,17 @@
             "type": "IntlTranslations | undefined",
             "description": "The translations of the signature pad. Useful for internationalization."
           },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
           "readOnly": {
             "type": "boolean | undefined",
             "description": "Whether the signature pad is read-only."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the signature pad is invalid."
           },
           "required": {
             "type": "boolean | undefined",
@@ -8852,6 +9371,11 @@
             "type": "string[] | undefined",
             "description": "The controlled paths of the signature pad."
           },
+          "drawing": {
+            "type": "DrawingOptions | undefined",
+            "description": "The drawing options.",
+            "defaultValue": "'{ size: 2, simulatePressure: true }'"
+          },
           "onDraw": {
             "type": "((details: DrawDetails) => void) | undefined",
             "description": "Callback when the signature pad is drawing or the committed paths change.\n`paths` contains only committed strokes; use `currentPath` for the in-progress stroke."
@@ -8859,11 +9383,6 @@
           "onDrawEnd": {
             "type": "((details: DrawEndDetails) => void) | undefined",
             "description": "Callback when the signature pad is done drawing."
-          },
-          "drawing": {
-            "type": "DrawingOptions | undefined",
-            "description": "The drawing options.",
-            "defaultValue": "'{ size: 2, simulatePressure: true }'"
           },
           "defaultPaths": {
             "type": "string[] | undefined",
@@ -8875,7 +9394,11 @@
         "name": "SignaturePad.RootProvider",
         "props": {
           "value": {
-            "type": "UseSignaturePadReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -8893,7 +9416,7 @@
         "name": "SignaturePad.Context",
         "props": {
           "children": {
-            "type": "(context: UseSignaturePadContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -9041,17 +9564,23 @@
             "type": "number[] | undefined",
             "description": "The initial value of the slider when rendered.\nUse when you don't need to control the value of the slider."
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
           },
-          "aria-label": {
-            "type": "string[] | undefined",
-            "description": "The aria-label of each slider thumb. Useful for providing an accessible name to the slider"
+          "scale": {
+            "type": "ConditionalValue<ScaleValue | CssAny>",
+            "description": "How values spread along the track. `\"log\"` gives each ratio the same length (for volume, frequency or zoom,\nwith a positive `min`); pass `to` and `from` for your own curve. On a non-linear scale, arrow keys move 1% of\nthe track and `PageUp`/`PageDown` 10%.",
+            "defaultValue": "\"linear\""
           },
-          "aria-labelledby": {
-            "type": "string[] | undefined",
-            "description": "The `id` of the elements that labels each slider thumb. Useful for providing an accessible name to the slider"
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -9078,9 +9607,21 @@
             "description": "The orientation of the slider",
             "defaultValue": "\"horizontal\""
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name associated with each slider thumb (when used in a form)"
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "step": {
             "type": "number | undefined",
@@ -9119,28 +9660,36 @@
             "description": "The step value of the slider when the `Shift` key is held, or the\n`PageUp`/`PageDown` keys are used.",
             "defaultValue": "10 * step"
           },
-          "getAriaValueText": {
-            "type": "((details: ValueTextDetails) => string) | undefined",
-            "description": "Function that returns a human readable value for the slider thumb"
+          "thumbAlignment": {
+            "type": "\"contain\" | \"center\" | undefined",
+            "description": "The alignment of the slider thumb relative to the track\n- `center`: the thumb will extend beyond the bounds of the slider track.\n- `contain`: the thumb will be contained within the bounds of the track.",
+            "defaultValue": "\"contain\""
           },
           "minStepsBetweenThumbs": {
             "type": "number | undefined",
             "description": "The minimum permitted steps between multiple thumbs.\n\n`minStepsBetweenThumbs` * `step` should reflect the gap between the thumbs.\n\n- `step: 1` and `minStepsBetweenThumbs: 10` => gap is `10`\n- `step: 10` and `minStepsBetweenThumbs: 2` => gap is `20`",
             "defaultValue": "0"
           },
-          "thumbAlignment": {
-            "type": "\"contain\" | \"center\" | undefined",
-            "description": "The alignment of the slider thumb relative to the track\n- `center`: the thumb will extend beyond the bounds of the slider track.\n- `contain`: the thumb will be contained within the bounds of the track.",
-            "defaultValue": "\"contain\""
-          },
-          "thumbSize": {
-            "type": "{ width: number; height: number; } | undefined",
-            "description": "The slider thumbs dimensions"
-          },
           "thumbCollisionBehavior": {
             "type": "\"none\" | \"push\" | \"swap\" | undefined",
             "description": "Controls how thumbs behave when they collide during pointer interactions.\n- `none` (default): Thumbs cannot move past each other; excess movement is ignored.\n- `push`: Thumbs push each other without restoring their previous positions when dragged back.\n- `swap`: Thumbs swap places when dragged past each other.",
             "defaultValue": "\"none\""
+          },
+          "getAriaValueText": {
+            "type": "((details: ValueTextDetails) => string) | undefined",
+            "description": "Function that returns a human readable value for the slider thumb"
+          },
+          "getAriaLabel": {
+            "type": "((details: ThumbLabelDetails) => string) | undefined",
+            "description": "Function that returns the accessible name of each thumb, e.g. \"Minimum price\""
+          },
+          "getAriaLabelledBy": {
+            "type": "((details: ThumbLabelDetails) => string) | undefined",
+            "description": "Function that returns the `id` of the element that labels each thumb.\nDefaults to the label part when no `getAriaLabel` is provided."
+          },
+          "thumbSize": {
+            "type": "number | { width: number; height: number; } | undefined",
+            "description": "The slider thumbs dimensions. A number sets both the width and height."
           }
         }
       },
@@ -9148,7 +9697,11 @@
         "name": "Slider.RootProvider",
         "props": {
           "value": {
-            "type": "UseSliderReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -9156,6 +9709,10 @@
       {
         "name": "Slider.Thumb",
         "props": {
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": ""
@@ -9178,6 +9735,10 @@
       {
         "name": "Slider.Thumbs",
         "props": {
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": ""
@@ -9197,7 +9758,7 @@
         "name": "Slider.Context",
         "props": {
           "children": {
-            "type": "(context: UseSliderContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -9540,13 +10101,13 @@
             "type": "((details: CompleteDetails) => void) | undefined",
             "description": "Callback to be called when the user moves past the last step.\nWith a controlled value, it fires on each request, whether or not you apply it."
           },
-          "linear": {
-            "type": "boolean | undefined",
-            "description": "If `true`, the stepper requires the user to complete the steps in order"
-          },
           "items": {
             "type": "T[]",
             "description": "The steps of the stepper"
+          },
+          "linear": {
+            "type": "boolean | undefined",
+            "description": "If `true`, the stepper requires the user to complete the steps in order"
           },
           "onNavigationBlocked": {
             "type": "((details: NavigationBlockedDetails) => void) | undefined",
@@ -9766,9 +10327,30 @@
       {
         "name": "Switch.Root",
         "props": {
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form that the switch belongs to"
+          },
           "label": {
             "type": "string | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
+          },
+          "defaultChecked": {
+            "type": "boolean | undefined",
+            "description": "The initial checked state of the switch when rendered.\nUse when you don't need to control the checked state of the switch."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -9783,9 +10365,21 @@
             "type": "boolean | undefined",
             "description": "Whether the switch is disabled."
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
             "description": "The name of the input field in a switch\n(Useful for form submission)."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -9813,7 +10407,11 @@
         "name": "Switch.RootProvider",
         "props": {
           "value": {
-            "type": "UseSwitchReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -9840,7 +10438,7 @@
         "name": "Switch.Context",
         "props": {
           "children": {
-            "type": "(context: UseSwitchContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -10150,9 +10748,18 @@
             "type": "boolean | undefined",
             "description": "Whether the input should be auto-focused"
           },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
           "id": {
-            "type": "string",
-            "description": "The unique identifier of the machine."
+            "type": "string | undefined",
+            "description": ""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
           },
           "ids": {
             "type": "ElementIds | undefined",
@@ -10170,25 +10777,29 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Callback fired when the tag values is updated"
           },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
+            "description": ""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": ""
+          },
           "name": {
             "type": "string | undefined",
-            "description": "The name attribute for the input. Useful for form submissions"
+            "description": "The `name` each tag submits under. Render one `getHiddenInputProps({ value })` per tag."
           },
           "translations": {
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
-          "onPointerDownOutside": {
-            "type": "((event: PointerDownOutsideEvent) => void) | undefined",
-            "description": "Function called when the pointer is pressed down outside the component"
-          },
-          "onFocusOutside": {
-            "type": "((event: FocusOutsideEvent) => void) | undefined",
-            "description": "Function called when the focus is moved outside the component"
-          },
           "onInteractOutside": {
-            "type": "((event: InteractOutsideEvent) => void) | undefined",
-            "description": "Function called when an interaction happens outside the component"
+            "type": "((details: InteractOutsideDetails) => void) | undefined",
+            "description": "Called when a press or focus happens outside, before the input blurs. Call `preventDefault()` to keep it focused."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
           },
           "readOnly": {
             "type": "boolean | undefined",
@@ -10235,6 +10846,11 @@
             "type": "((details: ValidateArgs) => boolean) | undefined",
             "description": "Returns a boolean that determines whether a tag can be added.\nUseful for preventing duplicates or invalid tag values."
           },
+          "editable": {
+            "type": "boolean | undefined",
+            "description": "Whether a tag can be edited after creation, by pressing `Enter` or double clicking.",
+            "defaultValue": "false"
+          },
           "allowOverflow": {
             "type": "boolean | undefined",
             "description": "Whether to allow tags to exceed max. In this case,\nwe'll attach `data-invalid` to the root"
@@ -10243,20 +10859,15 @@
             "type": "((details: ValidityChangeDetails) => void) | undefined",
             "description": "Callback fired when the max tag count is reached or the `validateTag` function returns `false`"
           },
-          "sanitizeValue": {
+          "normalizeValue": {
             "type": "((value: string) => string) | undefined",
-            "description": "Function to sanitize the tag value before adding.\nUseful for trimming whitespace, normalizing case, or stripping special characters.",
+            "description": "Function to normalize a tag before it's validated and added, such as trimming or lowercasing it.",
             "defaultValue": "(value) => value.trim()"
           },
           "delimiter": {
             "type": "string | RegExp | undefined",
             "description": "The character that serves has:\n- event key to trigger the addition of a new tag\n- character used to split tags when pasting into the input",
             "defaultValue": "\",\""
-          },
-          "editable": {
-            "type": "boolean | undefined",
-            "description": "Whether a tag can be edited after creation, by pressing `Enter` or double clicking.",
-            "defaultValue": "false"
           },
           "allowDuplicates": {
             "type": "boolean | undefined",
@@ -10278,7 +10889,11 @@
         "name": "TagsInput.RootProvider",
         "props": {
           "value": {
-            "type": "UseTagsInputReturn",
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "parts": {
+            "type": "PartPatches<keyof D & string> | undefined",
             "description": ""
           }
         }
@@ -10304,7 +10919,7 @@
         "name": "TagsInput.Context",
         "props": {
           "children": {
-            "type": "(context: UseTagsInputContext) => ReactNode",
+            "type": "(api: ApiOf<M>) => ReactNode",
             "description": ""
           }
         }
@@ -10313,7 +10928,7 @@
         "name": "TagsInput.ItemContext",
         "props": {
           "children": {
-            "type": "(context: UseTagsInputItemContext) => ReactNode",
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
             "description": ""
           }
         }
@@ -10339,10 +10954,13 @@
       {
         "name": "Textarea",
         "props": {
+          "ref": {
+            "type": "Ref<HTMLTextAreaElement> | undefined",
+            "description": ""
+          },
           "autoresize": {
             "type": "boolean | undefined",
-            "description": "Whether the textarea should autoresize",
-            "defaultValue": "false"
+            "description": "Grows with its content."
           }
         }
       }
@@ -10631,13 +11249,13 @@
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": ""
           },
-          "defaultPressed": {
-            "type": "boolean | undefined",
-            "description": "The default pressed state of the toggle."
-          },
           "pressed": {
             "type": "boolean | undefined",
             "description": "The pressed state of the toggle."
+          },
+          "defaultPressed": {
+            "type": "boolean | undefined",
+            "description": "The default pressed state of the toggle."
           },
           "onPressedChange": {
             "type": "((details: PressedChangeDetails) => void) | undefined",

@@ -5,6 +5,7 @@ export {
   EditableArea,
   EditablePreview,
   EditableInput,
+  EditableHiddenInput,
   EditableControl,
   EditableEditTrigger,
   EditableSubmitTrigger,
@@ -19,6 +20,7 @@ export type {
   EditableAreaProps,
   EditablePreviewProps,
   EditableInputProps,
+  EditableHiddenInputProps,
   EditableControlProps,
   EditableEditTriggerProps,
   EditableSubmitTriggerProps,
@@ -26,12 +28,13 @@ export type {
   EditableContextProps,
 } from "./editable"
 
-export { useEditable, useEditableContext } from "@ark-ui/react/editable"
+export { useEditable } from "./editable-parts"
+export { useEditableContext } from "./editable"
 export type {
   EditableEditChangeDetails,
   EditableValueChangeDetails,
   UseEditableProps,
   UseEditableReturn,
-} from "@ark-ui/react/editable"
+} from "./editable-parts"
 
 export * as Editable from "./namespace"

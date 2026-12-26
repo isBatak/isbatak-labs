@@ -32,14 +32,13 @@ export type {
   TagsInputItemContextProps,
 } from "./tags-input"
 
-export { useTagsInput, useTagsInputContext } from "@ark-ui/react/tags-input"
+export { useTagsInput, useTagsInputContext } from "./tags-input"
+export type { UseTagsInputProps, UseTagsInputReturn } from "./tags-input"
 export type {
-  TagsInputHighlightChangeDetails,
-  TagsInputInputValueChangeDetails,
-  TagsInputValidityChangeDetails,
-  TagsInputValueChangeDetails,
-  UseTagsInputProps,
-  UseTagsInputReturn,
-} from "@ark-ui/react/tags-input"
+  HighlightChangeDetails as TagsInputHighlightChangeDetails,
+  InputValueChangeDetails as TagsInputInputValueChangeDetails,
+  ValidityChangeDetails as TagsInputValidityChangeDetails,
+  ValueChangeDetails as TagsInputValueChangeDetails,
+} from "@zag-js/tags-input"
 
 export * as TagsInput from "./namespace"

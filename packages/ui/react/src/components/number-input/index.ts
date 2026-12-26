@@ -8,6 +8,7 @@ export {
   NumberInputIncrementTrigger,
   NumberInputDecrementTrigger,
   NumberInputScrubber,
+  NumberInputHiddenInput,
   NumberInputContext,
 } from "./number-input"
 
@@ -21,16 +22,16 @@ export type {
   NumberInputIncrementTriggerProps,
   NumberInputDecrementTriggerProps,
   NumberInputScrubberProps,
+  NumberInputHiddenInputProps,
   NumberInputContextProps,
 } from "./number-input"
 
-export { useNumberInput, useNumberInputContext } from "@ark-ui/react/number-input"
+export { useNumberInput, useNumberInputContext } from "./number-input"
+export type { UseNumberInputProps, UseNumberInputReturn } from "./number-input"
 export type {
-  NumberInputFocusChangeDetails,
-  NumberInputValueChangeDetails,
-  NumberInputValueInvalidDetails,
-  UseNumberInputProps,
-  UseNumberInputReturn,
-} from "@ark-ui/react/number-input"
+  FocusChangeDetails as NumberInputFocusChangeDetails,
+  ValueChangeDetails as NumberInputValueChangeDetails,
+  ValueInvalidDetails as NumberInputValueInvalidDetails,
+} from "@zag-js/number-input"
 
 export * as NumberInput from "./namespace"

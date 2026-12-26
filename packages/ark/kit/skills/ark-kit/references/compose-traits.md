@@ -48,12 +48,12 @@ const Checkbox = createParts(checkbox, tags, [
 
 ## Write a trait
 
-| Stage                    | Runs                                              | Returns                                              |
-| ------------------------ | ------------------------------------------------- | ---------------------------------------------------- |
-| `useInput(props)`        | in `Root` and `use`, before the machine starts    | machine props; the user's props win                  |
-| `useScope(ctx)`          | in `Root` and `RootProvider`, once the api exists | state for the parts                                  |
-| `provide(children, ctx)` | around what `Root` renders                        | a node                                               |
-| `part(name, ctx)`        | in every part, `Root` included                    | `{ props, ref, getProps, unmount, wrap }` or nothing |
+| Stage                    | Runs                                              | Returns                                               |
+| ------------------------ | ------------------------------------------------- | ----------------------------------------------------- |
+| `useInput(props)`        | in `Root` and `use`, before the machine starts    | machine props; the user's win, handlers from both run |
+| `useScope(ctx)`          | in `Root` and `RootProvider`, once the api exists | state for the parts                                   |
+| `provide(children, ctx)` | around what `Root` renders                        | a node                                                |
+| `part(name, ctx)`        | in every part, `Root` included                    | `{ props, ref, getProps, unmount, wrap }` or nothing  |
 
 - `useInput` and `useScope` are hooks: they run on every render, in the order the traits are listed. `part` may call
   hooks too, as long as only the part's name decides which.

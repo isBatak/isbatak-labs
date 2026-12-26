@@ -1,9 +1,25 @@
 "use client"
 
-import { AngleSlider, useAngleSliderContext } from "@ark-ui/react/angle-slider"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/angle-slider"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { angleSlider } from "@isbatak/panda-ds/recipes"
+
+const AngleSlider = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    thumb: "div",
+    markerGroup: "div",
+    marker: { tag: "div", props: ["value"] },
+    valueText: "div",
+    hiddenInput: "input",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(angleSlider)
 
@@ -32,7 +48,7 @@ const StyledAngleSliderValueText = withContext(AngleSlider.ValueText, "valueText
 export type AngleSliderValueTextProps = ComponentProps<typeof StyledAngleSliderValueText>
 
 export function AngleSliderValueText({ children, ...props }: AngleSliderValueTextProps) {
-  const angleSlider = useAngleSliderContext()
+  const angleSlider = useAngleSliderContext()!.api
   return <StyledAngleSliderValueText {...props}>{children ?? `${angleSlider.value}°`}</StyledAngleSliderValueText>
 }
 
@@ -40,4 +56,9 @@ export const AngleSliderHiddenInput = AngleSlider.HiddenInput
 export type AngleSliderHiddenInputProps = ComponentProps<typeof AngleSliderHiddenInput>
 
 export const AngleSliderContext = AngleSlider.Context
-export type AngleSliderContextProps = AngleSlider.ContextProps
+export type AngleSliderContextProps = ComponentProps<typeof AngleSliderContext>
+
+export const useAngleSlider = AngleSlider.use
+export const useAngleSliderContext = AngleSlider.useContext
+export type UseAngleSliderProps = NonNullable<Parameters<typeof useAngleSlider>[0]>
+export type UseAngleSliderReturn = ReturnType<typeof useAngleSlider>

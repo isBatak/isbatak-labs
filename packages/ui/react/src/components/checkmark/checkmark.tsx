@@ -1,4 +1,4 @@
-import { dataAttr } from "@ark-ui/react/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import type { ComponentProps } from "react"
 import { cx } from "@isbatak/panda-ds/css"
 import { type CheckmarkVariantProps, checkmark } from "@isbatak/panda-ds/recipes"

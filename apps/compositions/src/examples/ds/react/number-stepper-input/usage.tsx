@@ -3,7 +3,7 @@ import { NumberStepperInput } from "@isbatak/react-ui/number-stepper-input"
 
 export function NumberStepperInputDemo() {
   return (
-    <NumberStepperInput.Root defaultValue="1" min={0} maxW="40">
+    <NumberStepperInput.Root defaultValue={1} min={0} maxW="40">
       <NumberStepperInput.Label>Quantity</NumberStepperInput.Label>
       <NumberStepperInput.Control>
         <NumberStepperInput.Input />

@@ -1,7 +1,7 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Field } from "@ark-ui/react/field"
+import { FieldSelect } from "../field/field-control"
 import type { ComponentProps } from "react"
 import { nativeSelect } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
@@ -13,7 +13,7 @@ const { withProvider, withContext } = createSlotRecipeContext(nativeSelect)
 export const NativeSelectRoot = withProvider(ark.div, "root")
 export type NativeSelectRootProps = ComponentProps<typeof NativeSelectRoot>
 
-export const NativeSelectField = withContext(Field.Select, "field")
+export const NativeSelectField = withContext(FieldSelect, "field")
 export type NativeSelectFieldProps = ComponentProps<typeof NativeSelectField>
 
 const StyledNativeSelectIndicator = withContext(ark.div, "indicator")

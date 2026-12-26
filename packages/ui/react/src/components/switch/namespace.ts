@@ -22,4 +22,4 @@ export type {
   SwitchContextProps as ContextProps,
 } from "./switch"
 
-export type { SwitchCheckedChangeDetails as CheckedChangeDetails } from "@ark-ui/react/switch"
+export type { CheckedChangeDetails } from "@zag-js/switch"

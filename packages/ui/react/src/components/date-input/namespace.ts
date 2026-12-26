@@ -24,8 +24,4 @@ export type {
   DateInputSegmentContextProps as SegmentContextProps,
 } from "./date-input"
 
-export type {
-  DateInputFocusChangeDetails as FocusChangeDetails,
-  DateInputPlaceholderChangeDetails as PlaceholderChangeDetails,
-  DateInputValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/react/date-input"
+export type { FocusChangeDetails, PlaceholderChangeDetails, ValueChangeDetails } from "@zag-js/date-input"

@@ -1,10 +1,10 @@
 import { defineTrait } from "../define-trait"
 import { useEnvironmentContext, useLocaleContext } from "../environment"
 
-/** Passes `dir` from `LocaleProvider` to the machine. */
+/** Passes `dir` and `locale` from `LocaleProvider` to the machine. */
 export const locale = defineTrait({
   name: "locale",
-  useInput: () => ({ dir: useLocaleContext().dir }),
+  useInput: () => useLocaleContext() as { dir: string; locale: string },
 })
 
 /** Passes `getRootNode` from `EnvironmentProvider` to the machine, for shadow roots and iframes. */

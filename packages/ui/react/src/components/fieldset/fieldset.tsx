@@ -1,10 +1,18 @@
 "use client"
 
+import { createParts, environment, fieldset as fieldsetTrait, locale, provideFieldset } from "@isbatak/ark-kit/react"
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Fieldset } from "@ark-ui/react/fieldset"
+import * as machine from "@zag-js/fieldset"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { fieldset } from "@isbatak/panda-ds/recipes"
+
+const Fieldset = createParts(machine, { root: "fieldset", legend: "legend", helperText: "span", errorText: "span" }, [
+  locale,
+  environment,
+  fieldsetTrait,
+  provideFieldset,
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(fieldset)
 
@@ -24,4 +32,9 @@ export const FieldsetErrorText = withContext(Fieldset.ErrorText, "errorText")
 export type FieldsetErrorTextProps = ComponentProps<typeof FieldsetErrorText>
 
 export const FieldsetContext = Fieldset.Context
-export type FieldsetContextProps = Fieldset.ContextProps
+export type FieldsetContextProps = ComponentProps<typeof FieldsetContext>
+
+export const useFieldset = Fieldset.use
+export const useFieldsetContext = Fieldset.useContext
+export type UseFieldsetProps = NonNullable<Parameters<typeof useFieldset>[0]>
+export type UseFieldsetReturn = ReturnType<typeof useFieldset>

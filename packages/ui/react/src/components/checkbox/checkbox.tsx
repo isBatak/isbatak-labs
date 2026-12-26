@@ -1,9 +1,11 @@
 "use client"
 
-import { Checkbox, useCheckboxContext } from "@ark-ui/react/checkbox"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext, styled } from "@isbatak/panda-ds/jsx"
 import { checkbox } from "@isbatak/panda-ds/recipes"
+
+import { CheckboxGroupBase } from "./checkbox-group"
+import { Checkbox } from "./checkbox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(checkbox)
 
@@ -17,7 +19,7 @@ export const CheckboxLabel = withContext(Checkbox.Label, "label")
 export type CheckboxLabelProps = ComponentProps<typeof CheckboxLabel>
 
 function CheckboxMark(props: ComponentProps<"svg">) {
-  const api = useCheckboxContext()
+  const { api } = Checkbox.useContext()!
   return (
     <svg
       viewBox="0 0 24 24"
@@ -42,7 +44,7 @@ export const CheckboxControl = withContext(Checkbox.Control, "control", {
 })
 export type CheckboxControlProps = ComponentProps<typeof CheckboxControl>
 
-export const CheckboxGroup = styled(Checkbox.Group, {
+export const CheckboxGroup = styled(CheckboxGroupBase, {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -52,7 +54,12 @@ export const CheckboxGroup = styled(Checkbox.Group, {
 export type CheckboxGroupProps = ComponentProps<typeof CheckboxGroup>
 
 export const CheckboxHiddenInput = Checkbox.HiddenInput
-export type CheckboxHiddenInputProps = Checkbox.HiddenInputProps
+export type CheckboxHiddenInputProps = ComponentProps<typeof CheckboxHiddenInput>
 
 export const CheckboxContext = Checkbox.Context
-export type CheckboxContextProps = Checkbox.ContextProps
+export type CheckboxContextProps = ComponentProps<typeof CheckboxContext>
+
+export const useCheckbox = Checkbox.use
+export const useCheckboxContext = Checkbox.useContext
+export type UseCheckboxProps = NonNullable<Parameters<typeof useCheckbox>[0]>
+export type UseCheckboxReturn = ReturnType<typeof useCheckbox>

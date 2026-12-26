@@ -40,7 +40,7 @@ export interface PartPatch {
  * optional and runs in the order the traits are listed:
  *
  * 1. `useInput(props)` runs in `Root` and `Parts.use` before the machine starts and returns props for it, such as
- *    `dir` from the locale. The user's props win.
+ *    `dir` from the locale. The user's props win, and event handlers from both run.
  * 2. `useScope(ctx)` runs in `Root` once the api exists and returns state for the parts, such as a presence machine.
  * 3. `provide(children, ctx)` wraps what `Root` renders, such as in a React context for another component.
  * 4. `part(name, ctx)` runs in every part and returns a `PartPatch`, or nothing to leave the part alone.

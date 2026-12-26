@@ -20,6 +20,9 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   `estimatedSize` is `estimatedItemSize`). React takes the new names; Vue, Solid and Svelte keep the old ones until they
   move, so shared docs pages name both. Drop the old names there when they do.
 - Our part names stay (`Carousel.ItemGroup`, `PrevTrigger`) even where Zag renamed its own.
+- `next.7` drops state it now leaves to the app, and types don't show it: the radio indicator, the pin placeholder, the
+  editable value, its triggers and its `name`. Our wrapper puts back what a demo or a form needs. Test new controls in
+  `packages/ui/react/tests/forms.test.tsx`, which submits each one.
 - Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
 
 ## React
@@ -30,12 +33,13 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Uncoupled 2: accordion (`eachCollapsible`), carousel, clipboard, marquee, pagination, qr-code, scroll-area,
       splitter, steps, swap, timer, toc, floating-panel, image-cropper, json-tree-view, tree-view, virtualizer,
       download-trigger, format, frame, highlight, focus-trap.
-- [ ] Forms: field, fieldset, input, textarea, native-select, checkbox (with its group), checkbox-card, radio-group,
+- [x] Forms: field, fieldset, input, textarea, native-select, checkbox (with its group), checkbox-card, radio-group,
       radio-card, segment-group, switch, slider, angle-slider, number-input, number-stepper-input, pin-input,
       password-input, rating-group, tags-input, editable, file-upload, signature-pad, date-input.
 - [ ] Overlays: dialog, drawer, popover, hover-card, tooltip, menu, menubar, navigation-menu, select, combobox, listbox,
       command, date-picker, color-picker, tour, toast, action-bar. These also need `parentId` for nested popups, and
-      select, combobox and date-picker sit in a field, so do Forms first and expect one gap in between.
+      select, combobox and date-picker sit in a field, so until this wave lands they ignore a surrounding `Field`. Don't
+      release React in between.
 - [ ] `packages/ark/*` React adapters, studio, www, promos. Then drop the Ark half of `LocaleProvider`.
 
 ## Other frameworks

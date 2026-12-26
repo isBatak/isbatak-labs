@@ -116,6 +116,15 @@ describe("locale and environment", () => {
     )
     expect(html).toMatch(/<label[^>]*dir="ltr"/)
   })
+
+  it("keeps a trait's input when the user passes undefined", () => {
+    const html = renderToStaticMarkup(
+      <LocaleProvider locale="ar-SA">
+        <Checkbox.Root dir={undefined} />
+      </LocaleProvider>,
+    )
+    expect(html).toMatch(/<label[^>]*dir="rtl"/)
+  })
 })
 
 describe("field", () => {

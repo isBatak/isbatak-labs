@@ -1,13 +1,14 @@
 "use client"
 
-import { Editable } from "@ark-ui/react/editable"
 import type { ComponentProps } from "react"
 import { editable } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 
+import { Editable, EditableRootBase } from "./editable-parts"
+
 const { withProvider, withContext } = createSlotRecipeContext(editable)
 
-export const EditableRoot = withProvider(Editable.Root, "root")
+export const EditableRoot = withProvider(EditableRootBase, "root")
 export type EditableRootProps = ComponentProps<typeof EditableRoot>
 
 export const EditableRootProvider = withProvider(Editable.RootProvider, "root")
@@ -25,6 +26,9 @@ export type EditablePreviewProps = ComponentProps<typeof EditablePreview>
 export const EditableInput = withContext(Editable.Input, "input")
 export type EditableInputProps = ComponentProps<typeof EditableInput>
 
+export const EditableHiddenInput = Editable.HiddenInput
+export type EditableHiddenInputProps = ComponentProps<typeof EditableHiddenInput>
+
 export const EditableControl = withContext(Editable.Control, "control")
 export type EditableControlProps = ComponentProps<typeof EditableControl>
 
@@ -39,3 +43,5 @@ export type EditableCancelTriggerProps = ComponentProps<typeof EditableCancelTri
 
 export const EditableContext = Editable.Context
 export type EditableContextProps = ComponentProps<typeof EditableContext>
+
+export const useEditableContext = Editable.useContext

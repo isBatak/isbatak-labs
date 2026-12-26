@@ -1,2 +1,2 @@
-export { useFileUpload, useFileUploadContext } from "@ark-ui/react/file-upload"
+export { useFileUpload, useFileUploadContext } from "./file-upload"
 export * as FileUpload from "./namespace"

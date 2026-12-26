@@ -5,7 +5,7 @@ import { Stack } from "@isbatak/react-ui/stack"
 export function NumberStepperInputVariantsDemo() {
   return (
     <Stack gap="5" w="full" maxW="40">
-      <NumberStepperInput.Root defaultValue="1" min={0} variant="outline">
+      <NumberStepperInput.Root defaultValue={1} min={0} variant="outline">
         <NumberStepperInput.Label>variant outline</NumberStepperInput.Label>
         <NumberStepperInput.Control>
           <NumberStepperInput.Input />
@@ -19,7 +19,7 @@ export function NumberStepperInputVariantsDemo() {
           </NumberStepperInput.TriggerGroup>
         </NumberStepperInput.Control>
       </NumberStepperInput.Root>
-      <NumberStepperInput.Root defaultValue="1" min={0} variant="subtle">
+      <NumberStepperInput.Root defaultValue={1} min={0} variant="subtle">
         <NumberStepperInput.Label>variant subtle</NumberStepperInput.Label>
         <NumberStepperInput.Control>
           <NumberStepperInput.Input />
@@ -33,7 +33,7 @@ export function NumberStepperInputVariantsDemo() {
           </NumberStepperInput.TriggerGroup>
         </NumberStepperInput.Control>
       </NumberStepperInput.Root>
-      <NumberStepperInput.Root defaultValue="1" min={0} variant="plain">
+      <NumberStepperInput.Root defaultValue={1} min={0} variant="plain">
         <NumberStepperInput.Label>variant plain</NumberStepperInput.Label>
         <NumberStepperInput.Control>
           <NumberStepperInput.Input />

@@ -14,6 +14,9 @@ double-clicking a tag edits it. The control grows to fit the tags.
 
 Render one `TagsInput.Item` per tag from `TagsInput.Context`, with its `index` and `value`.
 
+`TagsInput.HiddenInput` sends the tags with a form. React sends one value per tag, so read them with
+`formData.getAll(name)`; the other frameworks send one comma-separated string.
+
 ## Examples
 
 ### Sizes

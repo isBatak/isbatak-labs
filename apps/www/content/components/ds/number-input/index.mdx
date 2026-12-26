@@ -12,6 +12,9 @@ links:
 Built on Ark UI's Number Input. Arrow keys step the value, Page Up and Page Down step it by ten, and the value is
 clamped to `min` and `max` when the input loses focus. The input shares its sizes and variants with the `input` recipe.
 
+In React, `value` and `defaultValue` are numbers, and `NumberInput.HiddenInput` sends the value with a form under the
+root's `name`. In the other frameworks they are strings and the input sends itself.
+
 The triggers render whatever icons you pass them, here `chevron-up` and `chevron-down`. For a stepper with the buttons
 on either side of the value, use [Number Stepper Input](/ds/components/number-stepper-input).
 
