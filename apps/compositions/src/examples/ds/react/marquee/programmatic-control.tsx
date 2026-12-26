@@ -45,8 +45,8 @@ export function MarqueeProgrammaticControlDemo() {
         </Marquee.Viewport>
       </Marquee.RootProvider>
       <ButtonGroup variant="outline" size="sm">
-        <Button onClick={() => marquee.pause()}>Pause</Button>
-        <Button onClick={() => marquee.resume()}>Resume</Button>
+        <Button onClick={() => marquee.api.pause()}>Pause</Button>
+        <Button onClick={() => marquee.api.play()}>Resume</Button>
       </ButtonGroup>
     </Stack>
   )

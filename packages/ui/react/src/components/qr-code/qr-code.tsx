@@ -1,9 +1,22 @@
 "use client"
 
-import { QrCode } from "@ark-ui/react/qr-code"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/qr-code"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { qrCode } from "@isbatak/panda-ds/recipes"
+
+const QrCode = createParts(
+  machine,
+  {
+    root: "div",
+    frame: "svg",
+    pattern: "path",
+    overlay: "div",
+    downloadTrigger: { tag: "button", props: ["fileName", "mimeType", "quality"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(qrCode)
 
@@ -30,4 +43,9 @@ export const QrCodeDownloadTrigger = withContext(QrCode.DownloadTrigger, "downlo
 export type QrCodeDownloadTriggerProps = ComponentProps<typeof QrCodeDownloadTrigger>
 
 export const QrCodeContext = QrCode.Context
-export type QrCodeContextProps = QrCode.ContextProps
+export type QrCodeContextProps = ComponentProps<typeof QrCodeContext>
+
+export const useQrCode = QrCode.use
+export const useQrCodeContext = QrCode.useContext
+export type UseQrCodeProps = NonNullable<Parameters<typeof useQrCode>[0]>
+export type UseQrCodeReturn = ReturnType<typeof useQrCode>

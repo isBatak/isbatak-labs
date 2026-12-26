@@ -1,11 +1,34 @@
 "use client"
 
-import { Accordion } from "@ark-ui/react/accordion"
+import { createParts, eachCollapsible, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/accordion"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { accordion } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Accordion = createParts(
+  machine,
+  {
+    root: "div",
+    item: { tag: "div", scope: true },
+    itemHeader: { tag: "h3", from: "item" },
+    itemTrigger: { tag: "button", from: "item" },
+    itemContent: { tag: "div", from: "item" },
+    itemIndicator: { tag: "div", from: "item" },
+  },
+  [
+    locale,
+    environment,
+    eachCollapsible({
+      item: "item",
+      content: "itemContent",
+      controls: ["itemTrigger"],
+      open: (api, item) => api.getItemState(item).expanded,
+    }),
+  ],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(accordion)
 
@@ -34,7 +57,13 @@ export const AccordionItemBody = withContext("div", "itemBody")
 export type AccordionItemBodyProps = ComponentProps<typeof AccordionItemBody>
 
 export const AccordionContext = Accordion.Context
-export type AccordionContextProps = Accordion.ContextProps
+export type AccordionContextProps = ComponentProps<typeof AccordionContext>
 
 export const AccordionItemContext = Accordion.ItemContext
-export type AccordionItemContextProps = Accordion.ItemContextProps
+export type AccordionItemContextProps = ComponentProps<typeof AccordionItemContext>
+export const useAccordionItemContext = Accordion.useItemContext
+
+export const useAccordion = Accordion.use
+export const useAccordionContext = Accordion.useContext
+export type UseAccordionProps = NonNullable<Parameters<typeof useAccordion>[0]>
+export type UseAccordionReturn = ReturnType<typeof useAccordion>

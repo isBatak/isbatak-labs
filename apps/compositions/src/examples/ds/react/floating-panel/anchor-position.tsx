@@ -5,7 +5,7 @@ import { FloatingPanel } from "@isbatak/react-ui/floating-panel"
 export function FloatingPanelAnchorPositionDemo() {
   return (
     <FloatingPanel.Root
-      getAnchorPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}
+      defaultPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}
     >
       <FloatingPanel.Trigger asChild>
         <Button variant="outline">Open panel</Button>

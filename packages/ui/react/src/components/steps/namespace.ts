@@ -40,4 +40,4 @@ export type {
   StepsItemContextProps as ItemContextProps,
 } from "./steps"
 
-export type { StepChangeDetails, StepInvalidDetails } from "@ark-ui/react/steps"
+export type { StepItem, ValueChangeDetails, CompleteDetails, NavigationBlockedDetails } from "@zag-js/steps"

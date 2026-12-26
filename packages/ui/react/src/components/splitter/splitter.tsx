@@ -1,10 +1,31 @@
 "use client"
 
+import { createParts, definePrimitive, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/splitter"
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Splitter } from "@ark-ui/react/splitter"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { splitter } from "@isbatak/panda-ds/recipes"
+
+const primitive = definePrimitive({
+  ...machine,
+  connect: <T extends PropTypes>(service: machine.Service, normalize: NormalizeProps<T>) => {
+    const api = machine.connect(service, normalize)
+    return { ...api, getResizeTriggerIndicatorProps: api.getResizeTriggerIndicator }
+  },
+})
+
+const Splitter = createParts(
+  primitive,
+  {
+    root: "div",
+    panel: "div",
+    resizeTrigger: { tag: "button", scope: true },
+    resizeTriggerIndicator: { tag: "div", from: "resizeTrigger" },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(splitter)
 
@@ -40,4 +61,9 @@ export function SplitterResizeTrigger({ children, ...props }: SplitterResizeTrig
 }
 
 export const SplitterContext = Splitter.Context
-export type SplitterContextProps = Splitter.ContextProps
+export type SplitterContextProps = ComponentProps<typeof SplitterContext>
+
+export const useSplitter = Splitter.use
+export const useSplitterContext = Splitter.useContext
+export type UseSplitterProps = NonNullable<Parameters<typeof useSplitter>[0]>
+export type UseSplitterReturn = ReturnType<typeof useSplitter>

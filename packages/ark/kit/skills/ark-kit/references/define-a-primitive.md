@@ -12,6 +12,29 @@ component holds:
 Reach for a machine whenever there is state. A machine runs in every framework Zag supports and an agent bridge can find
 it; a controller is invisible to both. Keep a controller for DOM work only, with its state in a machine beside it.
 
+## When a plain component is enough
+
+Skip the primitive when the component is one event handler around a helper, with no state, ARIA or keyboard behaviour,
+such as a button that downloads a file. Render `ark.<tag>` from a function component:
+
+```tsx
+function DownloadTrigger({ file, name, onClick, ...props }: DownloadTriggerProps) {
+  return (
+    <ark.button
+      {...props}
+      type="button"
+      onClick={(event) => {
+        onClick?.(event)
+        save(file, name)
+      }}
+    />
+  )
+}
+```
+
+One part is no reason to skip it: a toggle has only a root, and its pressed state still belongs in a machine. Then
+`createParts(toggle, { root: "button" }).Root` is the whole component.
+
 ## Write the machine
 
 Lay it out like a Zag machine package, one concern per file:

@@ -43,6 +43,17 @@ describe("part scope", () => {
     expect(html).toBe('<li data-item="b">btrue</li>')
   })
 
+  it("reads the item's state from a hook", () => {
+    const State = () => String(List.useItemContext().selected)
+    expect(
+      renderToStaticMarkup(
+        <List.Item value="b">
+          <State />
+        </List.Item>,
+      ),
+    ).toBe('<li data-item="b">true</li>')
+  })
+
   it("says which part is missing", () => {
     expect(() => renderToStaticMarkup(<List.ItemTrigger />)).toThrow("List.ItemTrigger must be inside List.Item")
   })

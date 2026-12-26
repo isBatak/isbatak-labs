@@ -43,6 +43,8 @@ const Checkbox = createParts(checkbox, tags, [
 - `eachPresence({ part, present })`: for a part that repeats, such as a tab's content. `present` also gets its own
   props.
 - `mount({ part, visible })`: for a machine that animates its own part, such as a collapsible.
+- `eachCollapsible({ item, content, controls, open })`: animates the height of a part that repeats, such as an
+  accordion's items. `open` reads whether one is open from the api and the item's props.
 
 ## Write a trait
 

@@ -14,18 +14,18 @@ export function ImageCropperRootProviderDemo() {
           variant="outline"
           size="sm"
           aria-label="Zoom out"
-          onClick={() => imageCropper.setZoom(imageCropper.zoom - 0.1)}
+          onClick={() => imageCropper.api.setZoom(imageCropper.api.zoom - 0.1)}
         >
           <Icon name="zoom-out" />
         </IconButton>
         <Text textStyle="sm" minW="12" textAlign="center">
-          {imageCropper.zoom.toFixed(1)}x
+          {imageCropper.api.zoom.toFixed(1)}x
         </Text>
         <IconButton
           variant="outline"
           size="sm"
           aria-label="Zoom in"
-          onClick={() => imageCropper.setZoom(imageCropper.zoom + 0.1)}
+          onClick={() => imageCropper.api.setZoom(imageCropper.api.zoom + 0.1)}
         >
           <Icon name="zoom-in" />
         </IconButton>

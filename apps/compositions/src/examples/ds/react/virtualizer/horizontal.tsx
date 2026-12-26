@@ -7,7 +7,7 @@ export function VirtualizerHorizontalDemo() {
     observeScrollElementSize: true,
     count: items.length,
     orientation: "horizontal",
-    estimatedSize: () => 80,
+    estimatedItemSize: () => 80,
   })
 
   return (

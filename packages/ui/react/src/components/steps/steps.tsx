@@ -1,12 +1,32 @@
 "use client"
 
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/steps"
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Steps, useStepsItemContext } from "@ark-ui/react/steps"
 import type { ComponentProps, ReactNode } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { steps } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Steps = createParts(
+  machine,
+  {
+    root: "div",
+    list: "div",
+    item: { tag: "div", scope: true },
+    trigger: { tag: "button", from: "item" },
+    indicator: { tag: "div", from: "item" },
+    separator: { tag: "div", from: "item" },
+    content: { tag: "div", props: machine.itemProps },
+    completedContent: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    skipTrigger: "button",
+    progress: "div",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(steps)
 
@@ -71,7 +91,7 @@ export type StepsContentProps = ComponentProps<typeof StepsContent>
 export const StepsCompletedContent = withContext(Steps.CompletedContent, "content")
 export type StepsCompletedContentProps = ComponentProps<typeof StepsCompletedContent>
 
-export const StepsPrevTrigger = withContext(Steps.PrevTrigger, "prevTrigger")
+export const StepsPrevTrigger = withContext(Steps.PreviousTrigger, "prevTrigger")
 export type StepsPrevTriggerProps = ComponentProps<typeof StepsPrevTrigger>
 
 export const StepsNextTrigger = withContext(Steps.NextTrigger, "nextTrigger")
@@ -81,7 +101,13 @@ export const StepsProgress = withContext(Steps.Progress, "progress")
 export type StepsProgressProps = ComponentProps<typeof StepsProgress>
 
 export const StepsContext = Steps.Context
-export type StepsContextProps = Steps.ContextProps
+export type StepsContextProps = ComponentProps<typeof StepsContext>
 
 export const StepsItemContext = Steps.ItemContext
-export type StepsItemContextProps = Steps.ItemContextProps
+export type StepsItemContextProps = ComponentProps<typeof StepsItemContext>
+export const useStepsItemContext = Steps.useItemContext
+
+export const useSteps = Steps.use
+export const useStepsContext = Steps.useContext
+export type UseStepsProps = NonNullable<Parameters<typeof useSteps>[0]>
+export type UseStepsReturn = ReturnType<typeof useSteps>

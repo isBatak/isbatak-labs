@@ -65,6 +65,7 @@
     }
   },
   "dependencies": {
+    "@zag-js/collapsible": "catalog:zag-next",
     "@zag-js/core": "catalog:zag-next",
     "@zag-js/presence": "catalog:zag-next",
     "@zag-js/types": "catalog:zag-next",
@@ -78,6 +79,7 @@
     "@isbatak/zag-caliper": "workspace:*",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zag-js/accordion": "catalog:zag-next",
     "@zag-js/checkbox": "catalog:zag-next",
     "@zag-js/dialog": "catalog:zag-next",
     "@zag-js/field": "catalog:zag-next",

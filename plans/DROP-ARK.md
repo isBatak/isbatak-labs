@@ -16,6 +16,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - **Field and every form control move in one wave.** They share a React context.
 - Check each machine's `props` against its demos: `next.7` drops some (`defaultValue` on progress). Then look at it in
   Storybook, since types and jsdom miss styling changes such as the tabs indicator's transition.
+- A machine may rename props between `next.3` and `next.7` (steps `index` is now `value` with `items`, virtualizer
+  `estimatedSize` is `estimatedItemSize`). React takes the new names; Vue, Solid and Svelte keep the old ones until they
+  move, so shared docs pages name both. Drop the old names there when they do.
+- Our part names stay (`Carousel.ItemGroup`, `PrevTrigger`) even where Zag renamed its own.
 - Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
 
 ## React
@@ -23,9 +27,9 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Kit: factory, locale, environment, presence, field, item scope. Caliper.
 - [x] `ark` factory imports in `packages/ui/react`.
 - [x] Uncoupled 1: tabs, collapsible, toggle, toggle-group, avatar, progress, progress-circle.
-- [ ] Uncoupled 2: accordion (composes a collapsible per item), carousel, clipboard, marquee, pagination, qr-code,
-      scroll-area, splitter, steps, swap, timer, toc, floating-panel, image-cropper, json-tree-view, tree-view,
-      virtualizer, download-trigger, format, frame, highlight, focus-trap.
+- [x] Uncoupled 2: accordion (`eachCollapsible`), carousel, clipboard, marquee, pagination, qr-code, scroll-area,
+      splitter, steps, swap, timer, toc, floating-panel, image-cropper, json-tree-view, tree-view, virtualizer,
+      download-trigger, format, frame, highlight, focus-trap.
 - [ ] Forms: field, fieldset, input, textarea, native-select, checkbox (with its group), checkbox-card, radio-group,
       radio-card, segment-group, switch, slider, angle-slider, number-input, number-stepper-input, pin-input,
       password-input, rating-group, tags-input, editable, file-upload, signature-pad, date-input.

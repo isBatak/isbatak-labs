@@ -70,7 +70,7 @@ export function presence(options: PresenceOptions) {
   })
 }
 
-export interface EachPresenceOptions extends Pick<UsePresenceProps, "immediate"> {
+export interface EachPresenceOptions extends Pick<UsePresenceProps, "immediate" | "skipAnimationOnMount"> {
   /** The part that repeats, such as the `content` of each tab. */
   part: string
   /** Reads whether this one is open from the api and the part's own props. */
@@ -78,14 +78,14 @@ export interface EachPresenceOptions extends Pick<UsePresenceProps, "immediate">
 }
 
 /** `presence` for a part that repeats: every one mounts, animates and unmounts by itself. */
-export function eachPresence({ part: name, present, immediate }: EachPresenceOptions) {
+export function eachPresence({ part: name, present, ...defaults }: EachPresenceOptions) {
   return defineTrait<UsePresenceProps, UsePresenceProps>({
     name: "eachPresence",
     props: keys,
     useScope: ({ props }) => props,
     part: (part, { api, props, state }) =>
       part === name
-        ? patchOf(usePresence(withDefaults({ immediate, present: present(api, props) }, state ?? {})))
+        ? patchOf(usePresence(withDefaults({ ...defaults, present: present(api, props) }, state ?? {})))
         : undefined,
   })
 }
@@ -96,24 +96,27 @@ export interface MountOptions {
   visible: (api: AnyRecord) => boolean
 }
 
-type MountProps = Pick<UsePresenceProps, "hideMode" | "lazyMount" | "unmountOnExit">
+export type MountProps = Pick<UsePresenceProps, "hideMode" | "lazyMount" | "unmountOnExit">
+
+export const mountKeys = ["hideMode", "lazyMount", "unmountOnExit"] as const satisfies readonly (keyof MountProps)[]
+
+export function useMountPatch(visible: boolean, { hideMode, lazyMount, unmountOnExit }: MountProps): PartPatch {
+  const wasVisible = useRef(false)
+  if (visible) wasVisible.current = true
+  const activity = hideMode === "activity"
+  return {
+    unmount: !visible && Boolean(wasVisible.current ? unmountOnExit : lazyMount),
+    props: activity ? { hidden: false } : undefined,
+    wrap: activity ? (element) => <Activity mode={visible ? "visible" : "hidden"}>{element}</Activity> : undefined,
+  }
+}
 
 /** `lazyMount` and `unmountOnExit` for a machine that animates its own part, such as `@zag-js/collapsible`. */
-export function mount({ part: name, visible: isVisible }: MountOptions) {
+export function mount({ part: name, visible }: MountOptions) {
   return defineTrait<MountProps, PartPatch>({
     name: "mount",
-    props: ["hideMode", "lazyMount", "unmountOnExit"],
-    useScope: ({ api, props }) => {
-      const wasVisible = useRef(false)
-      const visible = isVisible(api)
-      if (visible) wasVisible.current = true
-      const activity = props.hideMode === "activity"
-      return {
-        unmount: !visible && Boolean(wasVisible.current ? props.unmountOnExit : props.lazyMount),
-        props: activity ? { hidden: false } : undefined,
-        wrap: activity ? (element) => <Activity mode={visible ? "visible" : "hidden"}>{element}</Activity> : undefined,
-      }
-    },
+    props: mountKeys,
+    useScope: ({ api, props }) => useMountPatch(visible(api), props),
     part: (part, { state }) => (part === name ? state : undefined),
   })
 }

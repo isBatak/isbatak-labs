@@ -190,7 +190,7 @@ above needs the api in its first render, or on the server.
 
 A part with `scope` shares its own props with the parts inside it that name it in `from`, so an item's trigger needs no
 `value` of its own. It also gets a `<Part>Context` that renders from its state, next to the `Context` every primitive
-has for its api:
+has for its api, and a `use<Part>Context` hook that returns the same state:
 
 ```tsx
 const Accordion = createParts(accordion, {
@@ -220,6 +220,8 @@ doesn't repeat it. ark-kit ships these:
   and the other presence props.
 - `eachPresence(options)`: the same for a part that repeats, such as the content of each tab.
 - `mount(options)`: `lazyMount` and `unmountOnExit` for a machine that animates its own part, such as a collapsible.
+- `eachCollapsible(options)`: animates the height of a part that repeats, such as an accordion's items, with a
+  `@zag-js/collapsible` for each one. `Root` takes `lazyMount`, `unmountOnExit` and `hideMode`.
 
 ```tsx
 import { createParts, environment, field, locale, presence } from "@isbatak/ark-kit/react"

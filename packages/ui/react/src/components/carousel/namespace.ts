@@ -32,8 +32,4 @@ export type {
   CarouselContextProps as ContextProps,
 } from "./carousel"
 
-export type {
-  CarouselAutoplayStatusDetails as AutoplayStatusDetails,
-  CarouselDragStatusDetails as DragStatusDetails,
-  CarouselPageChangeDetails as PageChangeDetails,
-} from "@ark-ui/react/carousel"
+export type { PlayingChangeDetails, DragStatusDetails, PageChangeDetails } from "@zag-js/carousel"

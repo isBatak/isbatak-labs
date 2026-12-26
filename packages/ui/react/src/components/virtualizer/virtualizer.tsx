@@ -1,9 +1,10 @@
 "use client"
 
-import { GridVirtualizer, ListVirtualizer, WindowVirtualizer } from "@ark-ui/react/virtualizer"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { virtualizer } from "@isbatak/panda-ds/recipes"
+
+import { GridVirtualizer, ListVirtualizer, WindowVirtualizer } from "./virtualizer-parts"
 
 const list = createSlotRecipeContext(virtualizer)
 
@@ -17,7 +18,7 @@ export const ListVirtualizerItem = list.withContext(ListVirtualizer.Item, "item"
 export type ListVirtualizerItemProps = ComponentProps<typeof ListVirtualizerItem>
 
 export const ListVirtualizerContext = ListVirtualizer.Context
-export type ListVirtualizerContextProps = ListVirtualizer.ContextProps
+export type ListVirtualizerContextProps = ComponentProps<typeof ListVirtualizerContext>
 
 const grid = createSlotRecipeContext(virtualizer)
 
@@ -34,7 +35,7 @@ export const GridVirtualizerCell = grid.withContext(GridVirtualizer.Cell, "cell"
 export type GridVirtualizerCellProps = ComponentProps<typeof GridVirtualizerCell>
 
 export const GridVirtualizerContext = GridVirtualizer.Context
-export type GridVirtualizerContextProps = GridVirtualizer.ContextProps
+export type GridVirtualizerContextProps = ComponentProps<typeof GridVirtualizerContext>
 
 const win = createSlotRecipeContext(virtualizer)
 
@@ -48,4 +49,4 @@ export const WindowVirtualizerItem = win.withContext(WindowVirtualizer.Item, "it
 export type WindowVirtualizerItemProps = ComponentProps<typeof WindowVirtualizerItem>
 
 export const WindowVirtualizerContext = WindowVirtualizer.Context
-export type WindowVirtualizerContextProps = WindowVirtualizer.ContextProps
+export type WindowVirtualizerContextProps = ComponentProps<typeof WindowVirtualizerContext>

@@ -84,6 +84,8 @@ export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
     children: (state: PartStateOf<ApiOf<M>, K>) => ReactNode
   }>
 } & {
+  [K in ScopedPart<D> as `use${Capitalize<K>}Context`]: () => PartStateOf<ApiOf<M>, K>
+} & {
   [K in Exclude<keyof D, "root"> & string as Capitalize<K>]: Component<
     ElementProps<TagOf<D[K]>, PartOwn<M, K, D[K]>, PartStateOf<ApiOf<M>, K>>
   >
@@ -115,7 +117,7 @@ function withPatches(patches: Record<string, PartPatchInput[]>, parts: PartPatch
  * has no such list.
  *
  * A part with `scope` shares its own props with the parts that name it in `from`, so an item's trigger needs no `value`
- * of its own, and gets a `<Part>Context` that renders from its state.
+ * of its own, and gets a `<Part>Context` that renders from its state and a `use<Part>Context` that returns it.
  *
  * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field`, `locale` or `submenu`; see
  * `defineTrait`.
@@ -279,13 +281,16 @@ export function createParts<
     Part.displayName = name + capitalize(part)
     parts[capitalize(part)] = Part
     if (PartScope) {
-      const PartContext = ({ children: render }: { children: (state: AnyRecord) => ReactNode }) => {
+      const usePartContext = (): AnyRecord => {
         const rooted = useRootedContext()
         const scope = usePartScope(part, `${capitalize(part)}Context`)
-        return render(rooted?.api[`get${capitalize(part)}State`]?.(scope) ?? {})
+        return rooted?.api[`get${capitalize(part)}State`]?.(scope) ?? {}
       }
+      const PartContext = ({ children: render }: { children: (state: AnyRecord) => ReactNode }) =>
+        render(usePartContext())
       PartContext.displayName = `${name}${capitalize(part)}Context`
       parts[`${capitalize(part)}Context`] = PartContext
+      parts[`use${capitalize(part)}Context`] = usePartContext
     }
   }
   return parts as Parts<M, D, T>

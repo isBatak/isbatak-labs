@@ -66,7 +66,7 @@ item: { tag: "div", scope: true },
 itemTrigger: { tag: "button", from: "item" },
 ```
 
-`scope` also adds `ItemContext`, which renders from `getItemState`.
+`scope` also adds `ItemContext`, which renders from `getItemState`, and the `useItemContext` hook for the same state.
 
 ## A machine whose parts also render alone
 
