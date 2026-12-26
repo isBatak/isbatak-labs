@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button, type ButtonProps } from "@isbatak/react-ui/button"
 import { HoverCard } from "@isbatak/react-ui/hover-card"
 import { RadioCard } from "@isbatak/react-ui/radio-card"

@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { FloatingPanel } from "@isbatak/react-ui/floating-panel"
 import { useState } from "react"

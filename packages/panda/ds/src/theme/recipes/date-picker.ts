@@ -106,6 +106,10 @@ export const datePickerSlotRecipe = defineSlotRecipe({
         boxSize: "4",
       },
     },
+    positioner: {
+      "--date-picker-z-index": "zIndex.popover",
+      zIndex: "calc(var(--date-picker-z-index) + var(--layer-index, 0))",
+    },
     content: {
       display: "flex",
       flexDirection: "column",

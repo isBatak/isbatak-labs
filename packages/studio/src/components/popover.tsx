@@ -7,7 +7,7 @@ import { defineComponentMatrix } from "../component-matrix/define-component-matr
 export const popoverMatrix = defineComponentMatrix({
   recipe: popover,
   render: (props) => (
-    <Popover.Root open autoFocus={false} {...props}>
+    <Popover.Root open initialFocusEl={false} {...props}>
       <Popover.Positioner>
         <Popover.Content>
           <Popover.Arrow>

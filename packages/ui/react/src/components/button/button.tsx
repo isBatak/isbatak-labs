@@ -1,7 +1,7 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { dataAttr } from "@ark-ui/react/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { createRecipeContext } from "@isbatak/panda-ds/jsx"
 import { button } from "@isbatak/panda-ds/recipes"
 import type { ComponentProps, MouseEvent, ReactNode } from "react"

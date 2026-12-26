@@ -1,6 +1,6 @@
 "use client"
 
-import { dataAttr } from "@ark-ui/react/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { styled } from "@isbatak/panda-ds/jsx"
 import { group } from "@isbatak/panda-ds/recipes"
 import {

@@ -4,7 +4,7 @@ import { Button } from "@isbatak/react-ui/button"
 import { Popover } from "@isbatak/react-ui/popover"
 import { Slider } from "@isbatak/react-ui/slider"
 import { type RadiusPreset, radiusPresets } from "@isbatak/panda-ds/radius"
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { useEffect, useState } from "react"
 
 import { RADIUS_STORAGE_KEY, defaultSiteRadius, isRadiusPreset } from "./radius-preference"

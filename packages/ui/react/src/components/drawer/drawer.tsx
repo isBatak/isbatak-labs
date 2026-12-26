@@ -1,11 +1,65 @@
 "use client"
 
-import { Drawer } from "@ark-ui/react/drawer"
-import type { ComponentProps } from "react"
+import { createParts, defineTrait, environment, locale, presence } from "@isbatak/ark-kit/react"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/react/factory"
+import * as machine from "@zag-js/drawer"
+import { mergeProps, normalizeProps } from "@zag-js/react"
+import { type ComponentProps, createContext, type ReactNode, useContext, useState, useSyncExternalStore } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { drawer } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
+
+type Stack = ReturnType<typeof machine.createStack>
+
+const StackContext = createContext<Stack | undefined>(undefined)
+
+const stack = defineTrait({
+  name: "stack",
+  useInput: () => ({ stack: useContext(StackContext) }),
+})
+
+const Drawer = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: { tag: "div", props: ["draggable"] },
+    title: "h2",
+    description: "div",
+    grabber: "div",
+    grabberIndicator: "div",
+    closeTrigger: "button",
+    swipeArea: { tag: "div", props: ["disabled", "swipeDirection"] },
+  },
+  [
+    locale,
+    environment,
+    stack,
+    presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] }),
+  ],
+)
+
+function DrawerStackBase({ children }: { children?: ReactNode }) {
+  const [stack] = useState(machine.createStack)
+  return <StackContext.Provider value={stack}>{children}</StackContext.Provider>
+}
+
+function useStackApi(part: string) {
+  const stack = useContext(StackContext)
+  if (!stack) throw new Error(`Drawer.${part} must be inside Drawer.Stack`)
+  const snapshot = useSyncExternalStore(stack.subscribe, stack.getSnapshot, stack.getSnapshot)
+  return machine.connectStack(snapshot, normalizeProps)
+}
+
+function DrawerIndentBase(props: HTMLArkProps<"div">) {
+  return <ark.div {...mergeProps(useStackApi("Indent").getIndentProps(), props)} />
+}
+
+function DrawerIndentBackgroundBase(props: HTMLArkProps<"div">) {
+  return <ark.div {...mergeProps(useStackApi("IndentBackground").getIndentBackgroundProps(), props)} />
+}
 
 const { withProvider, withRootProvider, withContext } = createSlotRecipeContext(drawer)
 
@@ -88,13 +142,13 @@ export type DrawerGrabberIndicatorProps = ComponentProps<typeof DrawerGrabberInd
 export const DrawerSwipeArea = withContext(Drawer.SwipeArea, "swipeArea")
 export type DrawerSwipeAreaProps = ComponentProps<typeof DrawerSwipeArea>
 
-export const DrawerStack = Drawer.Stack
+export const DrawerStack = DrawerStackBase
 export type DrawerStackProps = ComponentProps<typeof DrawerStack>
 
-export const DrawerIndent = withProvider(Drawer.Indent, "indent")
+export const DrawerIndent = withProvider(DrawerIndentBase, "indent")
 export type DrawerIndentProps = ComponentProps<typeof DrawerIndent>
 
-export const DrawerIndentBackground = withProvider(Drawer.IndentBackground, "indentBackground")
+export const DrawerIndentBackground = withProvider(DrawerIndentBackgroundBase, "indentBackground")
 export type DrawerIndentBackgroundProps = ComponentProps<typeof DrawerIndentBackground>
 
 export const DrawerHeader = withContext("div", "header")
@@ -107,4 +161,9 @@ export const DrawerFooter = withContext("div", "footer")
 export type DrawerFooterProps = ComponentProps<typeof DrawerFooter>
 
 export const DrawerContext = Drawer.Context
-export type DrawerContextProps = Drawer.ContextProps
+export type DrawerContextProps = ComponentProps<typeof DrawerContext>
+
+export const useDrawer = Drawer.use
+export const useDrawerContext = Drawer.useContext
+export type UseDrawerProps = NonNullable<Parameters<typeof useDrawer>[0]>
+export type UseDrawerReturn = ReturnType<typeof useDrawer>

@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { ColorPicker, parseColor } from "@isbatak/react-ui/color-picker"
 import { HStack, Stack } from "styled-system/jsx"
 

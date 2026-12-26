@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 import { field } from "@isbatak/panda-ds/recipes"
 

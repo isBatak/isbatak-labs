@@ -13,4 +13,6 @@ field built with `provideField` instead of Ark's, and drops `describe`, because 
 themselves.
 
 A part takes the props its source lists as `<part>Props` without naming them in `props`, so `trigger: "button"` is
-enough for `@zag-js/tabs`. `Parts.createController` makes a handle that reaches the api from outside `Root`.
+enough for `@zag-js/tabs`. A part's `fallback` gives the props to use outside the part in `from`, and `eachPresence`
+takes several parts that share one `present`. `useComposedRefs` makes one ref of several. `Parts.createController` makes
+a handle that reaches the api from outside `Root`.

@@ -1,3 +1,4 @@
+export { useComposedRefs } from "./use-composed-refs"
 export type { PartsController } from "./controller"
 export { createParts, type PartConfig, type Parts, type ScopeOf, type ServiceOf, type TagsConfig } from "./create-parts"
 export {

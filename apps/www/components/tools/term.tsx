@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Tooltip } from "@isbatak/react-ui/tooltip"
 import type { ReactNode } from "react"
 

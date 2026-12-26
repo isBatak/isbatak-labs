@@ -31,7 +31,10 @@ export interface ControllerPrimitive<P = any> extends Named {
 
 export type Primitive = MachinePrimitive | ControllerPrimitive | StaticPrimitive
 
-type WithOptionalId<P> = Omit<P, "id"> & { id?: string | undefined }
+type WithOptionalId<P> = Omit<P, "id"> & {
+  /** The unique identifier of the component. */
+  id?: string | undefined
+}
 
 type KeysOf<M> = M extends { props: readonly (infer K)[] } ? K : never
 

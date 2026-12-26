@@ -1,6 +1,5 @@
 "use client"
 
-import { ColorPicker } from "@ark-ui/react/color-picker"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { colorPicker } from "@isbatak/panda-ds/recipes"
@@ -8,6 +7,13 @@ import { colorPicker } from "@isbatak/panda-ds/recipes"
 import { IconButton, type IconButtonProps } from "../button"
 import { Icon } from "../icon/icon"
 import { Stack, type StackProps } from "../stack"
+import {
+  ColorPicker,
+  ColorPickerChannelSliderValueTextBase,
+  ColorPickerValueSwatchBase,
+  ColorPickerValueTextBase,
+  ColorPickerViewBase,
+} from "./color-picker-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(colorPicker)
 
@@ -85,7 +91,7 @@ export const ColorPickerChannelSliderThumb = withContext(ColorPicker.ChannelSlid
 export type ColorPickerChannelSliderThumbProps = ComponentProps<typeof ColorPickerChannelSliderThumb>
 
 export const ColorPickerChannelSliderValueText = withContext(
-  ColorPicker.ChannelSliderValueText,
+  ColorPickerChannelSliderValueTextBase,
   "channelSliderValueText",
 )
 export type ColorPickerChannelSliderValueTextProps = ComponentProps<typeof ColorPickerChannelSliderValueText>
@@ -131,10 +137,10 @@ export function ColorPickerSwatchIndicator({ children, ...props }: ColorPickerSw
   )
 }
 
-export const ColorPickerValueSwatch = withContext(ColorPicker.ValueSwatch, "swatch")
+export const ColorPickerValueSwatch = withContext(ColorPickerValueSwatchBase, "swatch")
 export type ColorPickerValueSwatchProps = ComponentProps<typeof ColorPickerValueSwatch>
 
-export const ColorPickerValueText = withContext(ColorPicker.ValueText, "valueText")
+export const ColorPickerValueText = withContext(ColorPickerValueTextBase, "valueText")
 export type ColorPickerValueTextProps = ComponentProps<typeof ColorPickerValueText>
 
 const StyledColorPickerEyeDropperTrigger = withContext(ColorPicker.EyeDropperTrigger, "eyeDropperTrigger")
@@ -160,11 +166,11 @@ export type ColorPickerFormatSelectProps = ComponentProps<typeof ColorPickerForm
 export const ColorPickerFormatTrigger = withContext(ColorPicker.FormatTrigger, "formatTrigger")
 export type ColorPickerFormatTriggerProps = ComponentProps<typeof ColorPickerFormatTrigger>
 
-export const ColorPickerView = withContext(ColorPicker.View, "view")
+export const ColorPickerView = withContext(ColorPickerViewBase, "view")
 export type ColorPickerViewProps = ComponentProps<typeof ColorPickerView>
 
 export const ColorPickerHiddenInput = ColorPicker.HiddenInput
 export type ColorPickerHiddenInputProps = ComponentProps<typeof ColorPickerHiddenInput>
 
 export const ColorPickerContext = ColorPicker.Context
-export type ColorPickerContextProps = ColorPicker.ContextProps
+export type ColorPickerContextProps = ComponentProps<typeof ColorPickerContext>

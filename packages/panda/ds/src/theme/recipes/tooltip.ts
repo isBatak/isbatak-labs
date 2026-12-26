@@ -5,6 +5,9 @@ export const tooltipSlotRecipe = defineSlotRecipe({
   className: "tooltip",
   description: "Short hint shown on hover or focus",
   base: {
+    positioner: {
+      zIndex: "tooltip",
+    },
     content: {
       "--tooltip-bg": "colors.bg.inverted",
       bg: "var(--tooltip-bg)",

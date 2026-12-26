@@ -60,8 +60,9 @@ scroll only then.
 
 ### Modal
 
-Set `modal`, `trapFocus`, `preventScroll` and `closeOnInteractOutside` to `false` to keep the page usable while the
-drawer is open. Leave out `Drawer.Backdrop` so it doesn't cover the page.
+Set `modal` to `false` to keep the page usable while the drawer is open. In the frameworks other than React, set
+`trapFocus`, `preventScroll` and `closeOnInteractOutside` to `false` too. Leave out `Drawer.Backdrop` so it doesn't
+cover the page.
 
 <Example id="drawer/non-modal" />
 
@@ -117,8 +118,8 @@ Give each `Drawer.Trigger` a `value` to share one drawer. `triggerValue` on the 
 ### Using the API
 
 Create the drawer with `useDrawer` and pass it to `Drawer.RootProvider` to drive it from anywhere: `setOpen()` and
-`setSnapPoint()` change it, and `open`, `snapPoint` and `triggerValue` read it. `useDrawer` takes Zag's `swipeDirection`
-directly, and the recipe styles the drawer from it.
+`setSnapPoint()` change it, and `open`, `snapPoint` and `triggerValue` read it. In React they are on `drawer.api`.
+`useDrawer` takes Zag's `swipeDirection` directly, and the recipe styles the drawer from it.
 
 <Example id="drawer/root-provider" />
 

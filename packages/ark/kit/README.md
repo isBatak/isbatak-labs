@@ -206,6 +206,9 @@ const Accordion = createParts(accordion, {
 </Accordion.Item>
 ```
 
+Outside the part it names in `from`, such a part throws. Give it `fallback` with the props to use there instead, such as
+a calendar table's default `view`.
+
 ### Traits
 
 The third argument of `createParts` adds the same composition to every `Root`, so a component that always needs it

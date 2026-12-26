@@ -1,7 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { NavigationMenu as ArkNavigationMenu } from "@ark-ui/react/navigation-menu"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { ActionItem } from "@isbatak/react-ui/action-item"
 import { NavigationMenu } from "@isbatak/react-ui/navigation-menu"
 import Link from "next/link"
@@ -227,7 +226,7 @@ function SponsorCard() {
 
 function FooterAction({ href, label, current }: { href: string; label: string; current: boolean }) {
   return (
-    <ArkNavigationMenu.Link asChild current={current}>
+    <NavigationMenu.Link unstyled asChild current={current}>
       <ActionItem.Root asChild mt="auto">
         <Link href={href}>
           <ActionItem.Label textStyle="sm">{label}</ActionItem.Label>
@@ -236,7 +235,7 @@ function FooterAction({ href, label, current }: { href: string; label: string; c
           </ActionItem.EndElement>
         </Link>
       </ActionItem.Root>
-    </ArkNavigationMenu.Link>
+    </NavigationMenu.Link>
   )
 }
 
@@ -389,13 +388,13 @@ export function HeaderNav({ prototypes, tools, size }: HeaderNavProps) {
           </Panel>
         </Section>
         <NavigationMenu.Item value="blog" position="static">
-          <NavigationMenu.Link asChild value="blog" current={pathname.startsWith("/blog")}>
+          <NavigationMenu.Link asChild current={pathname.startsWith("/blog")}>
             <Link href="/blog">Blog</Link>
           </NavigationMenu.Link>
         </NavigationMenu.Item>
       </NavigationMenu.List>
       <Backdrop aria-hidden data-state={value ? "open" : "closed"} />
-      <NavigationMenu.ViewportPositioner align="start" right="0" pt="0">
+      <NavigationMenu.ViewportPositioner pt="0" style={{ inset: "100% 0 auto", width: "auto", transform: "none" }}>
         <NavigationMenu.Viewport className={viewportClass} />
       </NavigationMenu.ViewportPositioner>
     </NavigationMenu.Root>

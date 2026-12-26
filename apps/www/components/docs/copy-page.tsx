@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button, ButtonGroup } from "@isbatak/react-ui/button"
 import { Menu } from "@isbatak/react-ui/menu"
 import { useEffect, useState } from "react"

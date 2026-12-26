@@ -22,6 +22,7 @@
     "@internationalized/date": "3.12.3",
     "@isbatak/ark-caliper": "workspace:*",
     "@isbatak/ark-code-preview": "workspace:*",
+    "@isbatak/ark-kit": "workspace:*",
     "@isbatak/ark-masonry": "workspace:*",
     "@isbatak/ark-text-flip": "workspace:*",
     "@isbatak/ark-wheel-picker": "workspace:*",

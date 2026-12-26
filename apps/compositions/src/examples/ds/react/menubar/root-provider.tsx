@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Menu } from "@isbatak/react-ui/menu"
 import { Menubar, useMenubar } from "@isbatak/react-ui/menubar"
 import { Stack } from "@isbatak/react-ui/stack"
@@ -9,7 +9,7 @@ export function MenubarRootProviderDemo() {
 
   return (
     <Stack gap="3" align="flex-start">
-      <p className={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar.hasOpenMenu)}</p>
+      <p className={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar.api.hasOpenMenu)}</p>
       <Menubar.RootProvider value={menubar}>
         <Menu.Root>
           <Menubar.Trigger>File</Menubar.Trigger>

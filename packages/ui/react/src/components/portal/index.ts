@@ -1,2 +1,2 @@
-export { Portal } from "@ark-ui/react/portal"
-export type { PortalProps } from "@ark-ui/react/portal"
+export { Portal } from "./portal"
+export type { PortalProps } from "./portal"

@@ -1,12 +1,12 @@
 "use client"
 
-import { DatePicker, useDatePickerContext } from "@ark-ui/react/date-picker"
 import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+import { DatePicker, DatePickerTableBase, DatePickerValueTextBase, useDatePickerContext } from "./date-picker-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(datePicker)
 
@@ -46,10 +46,10 @@ export type DatePickerViewTriggerProps = ComponentProps<typeof DatePickerViewTri
 export const DatePickerRangeText = withContext(DatePicker.RangeText, "rangeText")
 export type DatePickerRangeTextProps = ComponentProps<typeof DatePickerRangeText>
 
-export const DatePickerValueText = withContext(DatePicker.ValueText, "valueText")
+export const DatePickerValueText = withContext(DatePickerValueTextBase, "valueText")
 export type DatePickerValueTextProps = ComponentProps<typeof DatePickerValueText>
 
-export const DatePickerTable = withContext(DatePicker.Table, "table")
+export const DatePickerTable = withContext(DatePickerTableBase, "table")
 export type DatePickerTableProps = ComponentProps<typeof DatePickerTable>
 
 export const DatePickerTableHead = withContext(DatePicker.TableHead, "tableHead")
@@ -132,7 +132,7 @@ export function DatePickerHeader(props: DatePickerHeaderProps) {
 export type DatePickerDayTableProps = DatePickerTableProps
 
 export function DatePickerDayTable(props: DatePickerDayTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable {...props}>
       <DatePickerTableHead>
@@ -160,7 +160,7 @@ export function DatePickerDayTable(props: DatePickerDayTableProps) {
 export type DatePickerMonthTableProps = DatePickerTableProps
 
 export function DatePickerMonthTable(props: DatePickerMonthTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable columns={4} {...props}>
       <DatePickerTableBody>
@@ -181,7 +181,7 @@ export function DatePickerMonthTable(props: DatePickerMonthTableProps) {
 export type DatePickerYearTableProps = DatePickerTableProps
 
 export function DatePickerYearTable(props: DatePickerYearTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable columns={4} {...props}>
       <DatePickerTableBody>
@@ -200,4 +200,4 @@ export function DatePickerYearTable(props: DatePickerYearTableProps) {
 }
 
 export const DatePickerContext = DatePicker.Context
-export type DatePickerContextProps = DatePicker.ContextProps
+export type DatePickerContextProps = ComponentProps<typeof DatePickerContext>

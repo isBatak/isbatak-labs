@@ -21,7 +21,7 @@ export type {
   ToasterProps,
 } from "./toast"
 
-export { useToastContext } from "@ark-ui/react/toast"
-export type { CreateToasterProps, CreateToasterReturn } from "@ark-ui/react/toast"
+export { useToastContext } from "./toast-parts"
+export type { CreateToasterProps, CreateToasterReturn } from "./toast-parts"
 
 export * as Toast from "./namespace"

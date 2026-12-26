@@ -71,20 +71,20 @@ export function presence(options: PresenceOptions) {
 }
 
 export interface EachPresenceOptions extends Pick<UsePresenceProps, "immediate" | "skipAnimationOnMount"> {
-  /** The part that repeats, such as the `content` of each tab. */
-  part: string
+  /** The part that repeats, such as the `content` of each tab, or several that open and close by themselves. */
+  part: string | readonly string[]
   /** Reads whether this one is open from the api and the part's own props. */
   present: (api: AnyRecord, props: AnyRecord) => boolean
 }
 
 /** `presence` for a part that repeats: every one mounts, animates and unmounts by itself. */
-export function eachPresence({ part: name, present, ...defaults }: EachPresenceOptions) {
+export function eachPresence({ part: names, present, ...defaults }: EachPresenceOptions) {
   return defineTrait<UsePresenceProps, UsePresenceProps>({
     name: "eachPresence",
     props: keys,
     useScope: ({ props }) => props,
     part: (part, { api, props, state }) =>
-      part === name
+      names === part || (typeof names === "object" && names.includes(part))
         ? patchOf(usePresence(withDefaults({ ...defaults, present: present(api, props) }, state ?? {})))
         : undefined,
   })

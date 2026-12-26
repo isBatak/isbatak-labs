@@ -32,14 +32,13 @@ export type {
   ListboxItemContextProps,
 } from "./listbox"
 
-export { createListCollection, useListCollection } from "@ark-ui/react/collection"
-export { useListbox, useListboxContext } from "@ark-ui/react/listbox"
+export { createListCollection, useListCollection } from "../collection"
+export { useListbox, useListboxContext } from "./listbox-parts"
+export type { UseListboxProps, UseListboxReturn } from "./listbox-parts"
 export type {
-  ListboxHighlightChangeDetails,
-  ListboxSelectionDetails,
-  ListboxValueChangeDetails,
-  UseListboxProps,
-  UseListboxReturn,
-} from "@ark-ui/react/listbox"
+  HighlightChangeDetails as ListboxHighlightChangeDetails,
+  SelectionDetails as ListboxSelectionDetails,
+  ValueChangeDetails as ListboxValueChangeDetails,
+} from "@zag-js/listbox"
 
 export * as Listbox from "./namespace"

@@ -31,7 +31,8 @@ export function useSubmenu(
     if (!parent) return
     parent.api.setChild(child.service)
     child.api.setParent(parent.service)
-    // Link once, like Ark: both services live as long as the menus do.
+    return () => parent.api.removeChild(child.service)
+    // Both services live as long as the menus do, so one link is enough.
   }, [])
   if (!parent) return {}
   const getProps = (): AnyRecord => parent.api.getTriggerItemProps(child.api)

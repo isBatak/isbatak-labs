@@ -1,6 +1,6 @@
 "use client"
 
-import { type CollectionOptions, type ListCollection, createListCollection } from "@ark-ui/react/collection"
+import { type CollectionOptions, type ListCollection, createListCollection } from "@zag-js/collection"
 import { type KeyboardEvent, useCallback, useMemo, useRef, useState } from "react"
 
 import { type PreparedCommand, createCommandMatcher, prepareCommand } from "./command-score"

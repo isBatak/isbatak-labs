@@ -1,6 +1,6 @@
 import { mergeProps } from "@zag-js/react"
-import { type ReactElement, type ReactNode, useRef } from "react"
-import { composeRefs, type PossibleRef } from "./compose-refs"
+import type { ReactElement, ReactNode } from "react"
+import { useComposedRefs } from "./use-composed-refs"
 import type { PartPatch } from "./define-trait"
 import { ark } from "./factory"
 import type { AnyRecord, PartElement } from "./types"
@@ -18,15 +18,6 @@ export function split(props: AnyRecord, keys: readonly PropertyKey[] = []) {
   return [own, local] as const
 }
 
-function usePartRef(refs: PossibleRef[]): PossibleRef {
-  const defined = refs.filter((ref) => ref != null)
-  const last = useRef<{ refs: PossibleRef[]; ref: PossibleRef } | undefined>(undefined)
-  const same =
-    last.current?.refs.length === defined.length && defined.every((ref, index) => ref === last.current?.refs[index])
-  if (!same) last.current = { refs: defined, ref: defined.length < 2 ? defined[0] : composeRefs(defined) }
-  return last.current?.ref
-}
-
 export function useRenderedPart(
   api: AnyRecord,
   part: string,
@@ -36,7 +27,7 @@ export function useRenderedPart(
   extra?: ReactNode,
   patches: readonly PartPatch[] = [],
 ) {
-  const ref = usePartRef([...patches.map((patch) => patch.ref), local.ref])
+  const ref = useComposedRefs(...patches.map((patch) => patch.ref), local.ref)
   if (patches.some((patch) => patch.unmount)) return null
   const name = capitalize(part)
   const Element = (typeof tag === "string" ? ark[tag] : tag) as unknown as (props: AnyRecord) => ReactElement

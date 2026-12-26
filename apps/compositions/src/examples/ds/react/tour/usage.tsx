@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Tour, useTour } from "@isbatak/react-ui/tour"
 import { HStack } from "styled-system/jsx"
@@ -21,7 +21,7 @@ export function TourDemo() {
         title: "Share",
         description: "Sends a link to your team.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -32,7 +32,7 @@ export function TourDemo() {
         title: "Export",
         description: "Downloads a copy as a PDF.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Done", action: "dismiss" },
         ],
       },
@@ -42,7 +42,7 @@ export function TourDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour.start()}>Start tour</Button>
+        <Button onClick={() => tour.api.start()}>Start tour</Button>
         <Button id="tour-usage-save" variant="outline">
           Save
         </Button>
@@ -71,7 +71,7 @@ export function TourDemo() {
                   {(actions) =>
                     actions.map((action) => (
                       <Tour.ActionTrigger key={action.label} action={action} asChild>
-                        <Button size="xs" variant={action.action === "prev" ? "outline" : "solid"}>
+                        <Button size="xs" variant={action.action === "previous" ? "outline" : "solid"}>
                           {action.label}
                         </Button>
                       </Tour.ActionTrigger>

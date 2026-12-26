@@ -66,6 +66,8 @@ item: { tag: "div", scope: true },
 itemTrigger: { tag: "button", from: "item" },
 ```
 
+A part with `from` throws outside that part, unless `fallback` gives the props to use there.
+
 `scope` also adds `ItemContext`, which renders from `getItemState`, and the `useItemContext` hook for the same state.
 
 ## A machine whose parts also render alone

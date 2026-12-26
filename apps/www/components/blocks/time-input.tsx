@@ -1,7 +1,7 @@
 "use client"
 
 import { DateInput } from "@ark-ui/react/date-input"
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { type DateValue, DateFormatter } from "@internationalized/date"
 import { Button } from "@isbatak/react-ui/button"
 import { Popover } from "@isbatak/react-ui/popover"

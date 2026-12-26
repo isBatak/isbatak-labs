@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { field } from "@isbatak/panda-ds/recipes"
 

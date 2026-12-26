@@ -175,16 +175,28 @@ catalogs:
     '@zag-js/collection':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/color-picker':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/combobox':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/core':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/date-input':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/date-picker':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/dialog':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/dom-query':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/drawer':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/editable':
@@ -202,13 +214,25 @@ catalogs:
     '@zag-js/floating-panel':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/hover-card':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/image-cropper':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/listbox':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/marquee':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/menu':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/menubar':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/navigation-menu':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/number-input':
@@ -221,6 +245,12 @@ catalogs:
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/pin-input':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/popover':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/popper':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/presence':
@@ -242,6 +272,9 @@ catalogs:
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/scroll-area':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/select':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/signature-pad':
@@ -268,6 +301,9 @@ catalogs:
     '@zag-js/timer':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/toast':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/toc':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
@@ -275,6 +311,12 @@ catalogs:
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/toggle-group':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/tooltip':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
+    '@zag-js/tour':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
     '@zag-js/tree-view':
@@ -973,6 +1015,9 @@ importers:
       '@isbatak/ark-code-preview':
         specifier: workspace:*
         version: link:../../packages/ark/code-preview
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../../packages/ark/kit
       '@isbatak/ark-masonry':
         specifier: workspace:*
         version: link:../../packages/ark/masonry
@@ -1772,9 +1817,6 @@ importers:
 
   packages/ui/react:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../../ark/kit
@@ -1814,13 +1856,28 @@ importers:
       '@zag-js/collection':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/color-picker':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/combobox':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/core':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/date-input':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/date-picker':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dialog':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/dom-query':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/drawer':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/editable':
@@ -1838,10 +1895,25 @@ importers:
       '@zag-js/floating-panel':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/hover-card':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/image-cropper':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/listbox':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/marquee':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/menu':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/menubar':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/navigation-menu':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/number-input':
@@ -1854,6 +1926,12 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/pin-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popover':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/presence':
@@ -1875,6 +1953,9 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/scroll-area':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/select':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/signature-pad':
@@ -1901,6 +1982,9 @@ importers:
       '@zag-js/timer':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toast':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/toc':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
@@ -1908,6 +1992,12 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/toggle-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tooltip':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tour':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/tree-view':
@@ -5640,11 +5730,17 @@ packages:
   '@zag-js/color-picker@2.0.0-next.3':
     resolution: {integrity: sha512-9aE2SuaLJxv1y4h8LrkVM+kozwKPlo1JdeQaqiE2zUGDrb+00fUayEDxlJkVK76F6Xue57g0EhO/RO73hx/Vtw==}
 
+  '@zag-js/color-picker@2.0.0-next.7':
+    resolution: {integrity: sha512-Kxgxriw8Ze43Ht97NA+YWoSl6fDV+q7Nt0BBPQYRFuUCBsWA/hxuLXPhPTXLln4Oo0cXfqL1wURdGC4PwWL3dw==}
+
   '@zag-js/color-utils@2.0.0-next.3':
     resolution: {integrity: sha512-bgPwIun1l0iGR9qtmDpU9fJuI5ji0JmdetBg01F5YI7dHCaDXM+aczGOpc1UMoxBWvdFIgAH4TgEIl25YBZ6LA==}
 
   '@zag-js/combobox@2.0.0-next.3':
     resolution: {integrity: sha512-njbiGvMQ74fL1Bofgbb6F1RgkoGmfwGyneZD1q/Abi47BkeWRaW3WHGKQv5qrAXlo8JiD0O15uqrQQ/bELWktQ==}
+
+  '@zag-js/combobox@2.0.0-next.7':
+    resolution: {integrity: sha512-XlRKpPPlKV7JtEPJeZNu+wrs/PAGRMNwZttQkPKqQXeq94xY1mMB4laInGaCjkRNTjLOZ4P4qaiJDDxyGmW6Kg==}
 
   '@zag-js/core@2.0.0-next.3':
     resolution: {integrity: sha512-7Ps0Zc5HVNMBeUNBadYbqHWgOCZf4WfLCnRCAiqyIx/Cqe3C6GjpTxhqCCFM35B3k89G+czJ1zdVUkuOtVcQRg==}
@@ -5664,6 +5760,11 @@ packages:
 
   '@zag-js/date-picker@2.0.0-next.3':
     resolution: {integrity: sha512-f7yTNgjXgOxUBHniRnlWabIUTQurAhlasdV3/YktseII2M+8eqXi54ysPMhcyGAXUAdgzOIBhxpUGGewipLIYQ==}
+    peerDependencies:
+      '@internationalized/date': '>=3.0.0'
+
+  '@zag-js/date-picker@2.0.0-next.7':
+    resolution: {integrity: sha512-kyaZNhZhpp910HdvgI/v+/6iIs6qM27XGf5oExukSTdTFmA3TmlWlqpnFfE5IM4+4EPjsmPdJRYjaV/WRVbxjQ==}
     peerDependencies:
       '@internationalized/date': '>=3.0.0'
 
@@ -5692,6 +5793,9 @@ packages:
 
   '@zag-js/drawer@2.0.0-next.3':
     resolution: {integrity: sha512-UgqeJkPx3i6FuwJwr7/sv8p0rqEJV21HX55JkhZLoehhY/6p26YeRjqdZ5bb9+k8Fa7Z1hHKsgqly3a/NCqFAg==}
+
+  '@zag-js/drawer@2.0.0-next.7':
+    resolution: {integrity: sha512-CWJVkUFAopB40SDbRoKF9+EeU7j/HZ2SfHb04Ha6CAGkU4CgCJHooJqDTUilqLSQ6hxGymHp4Ekho0EL/IQPzw==}
 
   '@zag-js/editable@2.0.0-next.3':
     resolution: {integrity: sha512-8hfU64oKBjG+fKbPijWhzMOuR4vIKG78ngjSVGPpK2uFIVui//0ZlHk7Z8V4/c2R0UgA2a79j20Tqw9eGm9xcA==}
@@ -5735,6 +5839,9 @@ packages:
   '@zag-js/hover-card@2.0.0-next.3':
     resolution: {integrity: sha512-TKTDfvySlDJasxSd/QjcQeWDFIWBTgn9F+fWN6b2xbR8KV1i0G73JsASxMO0XQ5dbpAfE/5RfHXL+TON7RueCA==}
 
+  '@zag-js/hover-card@2.0.0-next.7':
+    resolution: {integrity: sha512-YerBhI5y7qN8MR7DL6ORF0H/YYHs6GS3lW0UdzrfE6tNmdHiZty7qND8SO1u0l6RWd30TM1lipUBBqT/xEwcMw==}
+
   '@zag-js/i18n-utils@2.0.0-next.3':
     resolution: {integrity: sha512-5feg0QscdO6c4+ogSPpmzgXQFA4RdSvLqB7+mn4duRjRbScmAWPqBMehGQhaXJLaLzHFX369BSZkCk/zQ8P+1A==}
 
@@ -5756,6 +5863,9 @@ packages:
   '@zag-js/listbox@2.0.0-next.3':
     resolution: {integrity: sha512-k3IrGj5F4onM8iJN6xNbPsCWefxOwi4bJZv6Aakvqe6iJ4inAMuBTNipbQJ7O3SA3He5qpn2RLMxYSCtq0ELhQ==}
 
+  '@zag-js/listbox@2.0.0-next.7':
+    resolution: {integrity: sha512-9Y6Nhi4QwcQvGrTe4lNtVOQDMbbknFO1IZalG5M6Ran2Ie4LXPfGPXBUoS6ca/0qvpXVCtFE5NmIyDrFA60KWA==}
+
   '@zag-js/live-region@2.0.0-next.3':
     resolution: {integrity: sha512-Or6GGECstHhJUWG4fS1iGh1u9Z9yWyED73HqTZVW6lyeMUxpO/f/BiCUIhMAXBuxMOe+n2CSM9o2R1r4M/YoRQ==}
 
@@ -5774,8 +5884,14 @@ packages:
   '@zag-js/menubar@2.0.0-next.3':
     resolution: {integrity: sha512-fcJ1fCjGm/nhNM00BYPa15BNMwOUFzGSw+0Ggyr98vxvxWrkc5NX/EnPHqBRgDMTVij/XTJ7otvN83JuOotLdA==}
 
+  '@zag-js/menubar@2.0.0-next.7':
+    resolution: {integrity: sha512-AA9UeQgt9fpHvGPuthp1vywV0WJQA3hqE+c1jVCUSWxhp3f75wNurtCh68LPT/ikHfVyoetmjKZ4SvtfTDq1tA==}
+
   '@zag-js/navigation-menu@2.0.0-next.3':
     resolution: {integrity: sha512-+dQEJgCytp/GeHehWSkXWtRqXOtCMJLKWO/zdwDgaHUDQF3NmURzwr2XEemcLMFJ31p1tvzQV/3SCLLeRwP6ZQ==}
+
+  '@zag-js/navigation-menu@2.0.0-next.7':
+    resolution: {integrity: sha512-4atIPZeU9ibD9UXUGO6gLabJmTeFTVeGhI4pOrZ5uX41pD0YyC1WJcHpYLocXWETtO3D2VdYwi7nnH5KIxbzSA==}
 
   '@zag-js/number-input@2.0.0-next.3':
     resolution: {integrity: sha512-55dM2PMVbX32g/55ewr6OaJkUYy3IQ9QwoLWx8rTCznNDNXY1SAp9nGUN7hl3A4Njl22DF0NxSHXcf1ElYOfpw==}
@@ -5803,6 +5919,9 @@ packages:
 
   '@zag-js/popover@2.0.0-next.3':
     resolution: {integrity: sha512-tek1gywVLzrI4wLZqKJ7U9zhIExVxXo+02fW00CDAqH4y4JkikD18wCugot8pJQwWXC7/BQnypn44VWfcFIAgA==}
+
+  '@zag-js/popover@2.0.0-next.7':
+    resolution: {integrity: sha512-9rP1MccFeWj4EVPF6gMdWNj8Ls4CJCk/W10bqLI3/FY4yYXB4ebkGZbXj1AMvp/4S1fZj573hk4UnWtvMS7t2g==}
 
   '@zag-js/popper@2.0.0-next.3':
     resolution: {integrity: sha512-kmGQBAUhXU3Ym03B2ksdajJXGQdTn/MaEFIxUDXKkRdHrXH3hWUeEZDsFgTYqchsLLT4HX/K6YpnaEFeVUClFw==}
@@ -5878,6 +5997,9 @@ packages:
   '@zag-js/select@2.0.0-next.3':
     resolution: {integrity: sha512-kTLIkKnZrNIvsUJjtm+zW2wBEPVoNRtMabbGRIQ+XjfnsucWvka1t1IG5KPVk+tAv+mcU7oJvF+tkTl7x2A3KQ==}
 
+  '@zag-js/select@2.0.0-next.7':
+    resolution: {integrity: sha512-XEZjmTHd00/3/AU1teNknshhcx9GW3FH25IhKSERAbBrTcZXTcVWneYA5DDk9bXftuf1DEILDxqXxVkjT6zwyg==}
+
   '@zag-js/signature-pad@2.0.0-next.3':
     resolution: {integrity: sha512-8hgIDgBu4GKG9Ho3HQ5E0bDNTuWOOPT+FJXz3FwJY6X9mxr/JBMI9rJ+ve83ZzDjktxpWeJccrDv/2CkbDt7Bw==}
 
@@ -5942,6 +6064,9 @@ packages:
   '@zag-js/toast@2.0.0-next.3':
     resolution: {integrity: sha512-B7gIY74DNXVatZ/6CbVc7BNLzrUw4JWGZM15dq18Xjcwq5ATMelGJHlERl8Twwzi2T/n5PZG++UMp2nYNV5Q6A==}
 
+  '@zag-js/toast@2.0.0-next.7':
+    resolution: {integrity: sha512-vXfMfRZloeCQyHOJilgiO0SzuIy5cwQW1uVaPqkgQ6l5v/PM2Wy/iuQw6HCAMG111Ijcz7T9fw1re8h/BFl7Tw==}
+
   '@zag-js/toc@2.0.0-next.3':
     resolution: {integrity: sha512-MU1dryid3UVCkhgEKqLpSSsZIs/pqyTIE8tyJZO3Tqyp7I/FGP0B2jQOtUnFf6RNv1jp/YzQesj2N7S6HVIByA==}
 
@@ -5963,8 +6088,14 @@ packages:
   '@zag-js/tooltip@2.0.0-next.3':
     resolution: {integrity: sha512-sG3XgD46A2YAJWW1KqxGEiluIqelsgSDwzv+WGFuAYA6qw7Idh6XIp+7+V9tldhnigHe0FXlsrAyjyfDxl33EQ==}
 
+  '@zag-js/tooltip@2.0.0-next.7':
+    resolution: {integrity: sha512-cNagENO02HeIJmxELWYyWnjwdZHndBcNHaQP3d7/6sjp3+Nmwd6M8P+iylyfqf2BcpI/Cc9+vuoC0f8rVYU+Jw==}
+
   '@zag-js/tour@2.0.0-next.3':
     resolution: {integrity: sha512-vXzt9MrFqB9BAFPVAIfBUlVyIfvVVZsYhznJ+coE8d+qZnV98N/06lO2Vq04k4ynuL8SXLL/FC9guyA3xVbWqQ==}
+
+  '@zag-js/tour@2.0.0-next.7':
+    resolution: {integrity: sha512-0QlrjemTXFyeAnoQe73NnWIGJodRk/XlnaVdvPZuiVaE7NMOoS3Ntmw5ZX4fx1fav7hVy7VY7JuRLolbyASdiw==}
 
   '@zag-js/tree-view@2.0.0-next.3':
     resolution: {integrity: sha512-etGEcC1C0ey4MDYxJOlGgdSHlW4ujZQkPoErN+1ZvN4x7EY3Jd62Df/4HVptlbW94OkKIT0gpJwKXBRXa8/ByA==}
@@ -12594,6 +12725,17 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
 
+  '@zag-js/color-picker@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
+
   '@zag-js/color-utils@2.0.0-next.3':
     dependencies:
       '@zag-js/utils': 2.0.0-next.3
@@ -12610,6 +12752,18 @@ snapshots:
       '@zag-js/popper': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/combobox@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/collection': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/core@2.0.0-next.3':
     dependencies:
@@ -12667,6 +12821,16 @@ snapshots:
       '@zag-js/popper': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/date-picker@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@internationalized/date': 3.12.4
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
 
   '@zag-js/date-utils@2.0.0-next.3(@internationalized/date@3.12.3)':
     dependencies:
@@ -12730,6 +12894,16 @@ snapshots:
       '@zag-js/remove-scroll': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/drawer@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/editable@2.0.0-next.3':
     dependencies:
@@ -12839,6 +13013,17 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
 
+  '@zag-js/hover-card@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
+
   '@zag-js/i18n-utils@2.0.0-next.3':
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.3
@@ -12883,6 +13068,17 @@ snapshots:
       '@zag-js/focus-visible': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/listbox@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/collection': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/live-region@2.0.0-next.3': {}
 
@@ -12936,6 +13132,16 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
 
+  '@zag-js/menubar@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
+
   '@zag-js/navigation-menu@2.0.0-next.3':
     dependencies:
       '@zag-js/anatomy': 2.0.0-next.3
@@ -12944,6 +13150,17 @@ snapshots:
       '@zag-js/dom-query': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/navigation-menu@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/number-input@2.0.0-next.3':
     dependencies:
@@ -13030,6 +13247,17 @@ snapshots:
       '@zag-js/remove-scroll': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/popover@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/popper@2.0.0-next.3':
     dependencies:
@@ -13206,6 +13434,18 @@ snapshots:
       '@zag-js/popper': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/select@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/collection': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/signature-pad@2.0.0-next.3':
     dependencies:
@@ -13385,6 +13625,16 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
 
+  '@zag-js/toast@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
+
   '@zag-js/toc@2.0.0-next.3':
     dependencies:
       '@zag-js/anatomy': 2.0.0-next.3
@@ -13450,6 +13700,17 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
 
+  '@zag-js/tooltip@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
+
   '@zag-js/tour@2.0.0-next.3':
     dependencies:
       '@zag-js/anatomy': 2.0.0-next.3
@@ -13461,6 +13722,17 @@ snapshots:
       '@zag-js/popper': 2.0.0-next.3
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
+
+  '@zag-js/tour@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/anatomy': 2.0.0-next.7
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/tree-view@2.0.0-next.3':
     dependencies:

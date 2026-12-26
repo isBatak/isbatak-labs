@@ -68,8 +68,4 @@ export type {
   ColorPickerContextProps as ContextProps,
 } from "./color-picker"
 
-export type {
-  ColorPickerFormatChangeDetails as FormatChangeDetails,
-  ColorPickerOpenChangeDetails as OpenChangeDetails,
-  ColorPickerValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/react/color-picker"
+export type { FormatChangeDetails, OpenChangeDetails, ValueChangeDetails } from "@zag-js/color-picker"

@@ -1,13 +1,15 @@
 "use client"
 
-import type { CollectionItem } from "@ark-ui/react/collection"
+import type { CollectionItem } from "@zag-js/collection"
+import type * as machine from "@zag-js/select"
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Select } from "@ark-ui/react/select"
 import { type ComponentProps, createContext, type JSX, useContext } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { select } from "@isbatak/panda-ds/recipes"
 
+import type { WithCollectionProps } from "../collection/collection-types"
 import { Icon } from "../icon/icon"
+import { Select, SelectItemGroupBase, SelectValueTextBase } from "./select-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(select)
 
@@ -22,13 +24,12 @@ const untrackedAnchorListeners = {
   layoutShift: false,
 }
 
-export type SelectRootProps<T extends CollectionItem = CollectionItem> = Omit<
+export type SelectRootProps<T extends CollectionItem = CollectionItem> = WithCollectionProps<
   ComponentProps<typeof StyledSelectRoot>,
-  keyof Select.RootProps<T>
-> &
-  Select.RootProps<T> & {
-    disableAnchorTracking?: boolean | undefined
-  }
+  machine.Props<T>
+> & {
+  disableAnchorTracking?: boolean | undefined
+}
 
 export function SelectRoot<T extends CollectionItem>(props: SelectRootProps<T>): JSX.Element {
   const { alignItemWithTrigger = false, disableAnchorTracking = false, positioning, ...rest } = props
@@ -49,17 +50,9 @@ export function SelectRoot<T extends CollectionItem>(props: SelectRootProps<T>):
   )
 }
 
-const StyledSelectRootProvider = withProvider(Select.RootProvider, "root")
+export const SelectRootProvider = withProvider(Select.RootProvider, "root")
 
-export type SelectRootProviderProps<T extends CollectionItem = CollectionItem> = Omit<
-  ComponentProps<typeof StyledSelectRootProvider>,
-  keyof Select.RootProviderProps<T>
-> &
-  Select.RootProviderProps<T>
-
-export const SelectRootProvider = StyledSelectRootProvider as <T extends CollectionItem>(
-  props: SelectRootProviderProps<T>,
-) => JSX.Element
+export type SelectRootProviderProps = ComponentProps<typeof SelectRootProvider>
 
 export const SelectLabel = withContext(Select.Label, "label")
 export type SelectLabelProps = ComponentProps<typeof SelectLabel>
@@ -70,7 +63,7 @@ export type SelectControlProps = ComponentProps<typeof SelectControl>
 export const SelectTrigger = withContext(Select.Trigger, "trigger")
 export type SelectTriggerProps = ComponentProps<typeof SelectTrigger>
 
-export const SelectValueText = withContext(Select.ValueText, "valueText")
+export const SelectValueText = withContext(SelectValueTextBase, "valueText")
 export type SelectValueTextProps = ComponentProps<typeof SelectValueText>
 
 export const SelectIndicatorGroup = withContext(ark.div, "indicatorGroup")
@@ -108,7 +101,7 @@ export function SelectContent(props: SelectContentProps) {
 export const SelectList = withContext(Select.List, "list")
 export type SelectListProps = ComponentProps<typeof SelectList>
 
-export const SelectItemGroup = withContext(Select.ItemGroup, "itemGroup")
+export const SelectItemGroup = withContext(SelectItemGroupBase, "itemGroup")
 export type SelectItemGroupProps = ComponentProps<typeof SelectItemGroup>
 
 export const SelectItemGroupLabel = withContext(Select.ItemGroupLabel, "itemGroupLabel")
@@ -147,7 +140,7 @@ export const SelectHiddenSelect = Select.HiddenSelect
 export type SelectHiddenSelectProps = ComponentProps<typeof SelectHiddenSelect>
 
 export const SelectContext = Select.Context
-export type SelectContextProps<T extends CollectionItem = CollectionItem> = Select.ContextProps<T>
+export type SelectContextProps = ComponentProps<typeof SelectContext>
 
 export const SelectItemContext = Select.ItemContext
-export type SelectItemContextProps = Select.ItemContextProps
+export type SelectItemContextProps = ComponentProps<typeof SelectItemContext>

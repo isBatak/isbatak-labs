@@ -1,11 +1,9 @@
-import { createListCollection } from "@ark-ui/react/collection"
-import { Select as ArkSelect } from "@ark-ui/react/select"
 import { Accordion } from "@isbatak/react-ui/accordion"
 import { Badge } from "@isbatak/react-ui/badge"
 import { Button } from "@isbatak/react-ui/button"
 import { RadioCard } from "@isbatak/react-ui/radio-card"
 import { SegmentGroup } from "@isbatak/react-ui/segment-group"
-import { Select } from "@isbatak/react-ui/select"
+import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { Slider } from "@isbatak/react-ui/slider"
 import { Tabs } from "@isbatak/react-ui/tabs"
 import type { ReactNode } from "react"
@@ -274,7 +272,7 @@ function StockBlock() {
             <Select.Root collection={tickers} defaultValue={["VOO"]} positioning={{ sameWidth: true }}>
               <Select.Trigger asChild>
                 <Button variant="outline" justifyContent="space-between" w="full">
-                  <ArkSelect.ValueText />
+                  <Select.ValueText unstyled />
                   <ChevronDownIcon />
                 </Button>
               </Select.Trigger>

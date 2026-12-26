@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { AngleSlider } from "../src/components/angle-slider"
 import { Checkbox } from "../src/components/checkbox"
+import { ColorPicker, parseColor } from "../src/components/color-picker"
+import { Combobox, createListCollection } from "../src/components/combobox"
+import { DatePicker, parseDate } from "../src/components/date-picker"
 import { Editable } from "../src/components/editable"
 import { Field } from "../src/components/field"
 import { Fieldset } from "../src/components/fieldset"
@@ -12,6 +15,7 @@ import { PasswordInput } from "../src/components/password-input"
 import { PinInput } from "../src/components/pin-input"
 import { RadioGroup } from "../src/components/radio-group"
 import { RatingGroup } from "../src/components/rating-group"
+import { Select } from "../src/components/select"
 import { Slider } from "../src/components/slider"
 import { Switch } from "../src/components/switch"
 import { TagsInput } from "../src/components/tags-input"
@@ -35,6 +39,8 @@ async function mount(node: ReactNode) {
   await settle()
   return container
 }
+
+const frameworks = createListCollection({ items: ["react", "vue"] })
 
 const controls = (
   <>
@@ -82,6 +88,18 @@ const controls = (
       <Editable.Input />
       <Editable.HiddenInput />
     </Editable.Root>
+    <Select.Root name="select" collection={frameworks} defaultValue={["vue"]}>
+      <Select.HiddenSelect />
+    </Select.Root>
+    <Combobox.Root name="combobox" collection={frameworks} defaultValue={["react"]}>
+      <Combobox.HiddenInput />
+    </Combobox.Root>
+    <DatePicker.Root name="date" defaultValue={[parseDate("2026-01-02")]}>
+      <DatePicker.Input />
+    </DatePicker.Root>
+    <ColorPicker.Root name="color" defaultValue={parseColor("#ff0000")}>
+      <ColorPicker.HiddenInput />
+    </ColorPicker.Root>
   </>
 )
 
@@ -107,6 +125,10 @@ describe("forms", () => {
       rating: ["3"],
       tags: ["x", "y"],
       editable: ["text"],
+      select: ["vue"],
+      combobox: ["react"],
+      date: ["01/02/2026"],
+      color: ["rgba(255, 0, 0, 1)"],
     })
   })
 

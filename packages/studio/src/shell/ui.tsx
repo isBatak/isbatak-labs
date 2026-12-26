@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react"
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { SegmentGroup } from "@isbatak/react-ui/segment-group"
 import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { css, cx } from "styled-system/css"

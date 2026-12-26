@@ -5,7 +5,7 @@ import { Button, CloseButton } from "@isbatak/react-ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { styled } from "styled-system/jsx"
 
 import { Icon } from "../ui/icon"

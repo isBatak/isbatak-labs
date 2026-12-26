@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Tour, useTour, waitForEvent } from "@isbatak/react-ui/tour"
 import { HStack } from "styled-system/jsx"
@@ -32,7 +32,7 @@ export function TourWaitForClickDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour.start()}>Start tour</Button>
+        <Button onClick={() => tour.api.start()}>Start tour</Button>
         <Button id="tour-wait-save" variant="outline">
           Save
         </Button>

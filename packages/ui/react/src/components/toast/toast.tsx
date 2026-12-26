@@ -1,7 +1,6 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Toast, Toaster as ArkToaster, createToaster, useToastContext } from "@ark-ui/react/toast"
 import type { ComponentProps, ReactNode } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { toast } from "@isbatak/panda-ds/recipes"
@@ -10,15 +9,16 @@ import { Button } from "../button/button"
 import { CloseButton } from "../button/close-button"
 import { Icon } from "../icon/icon"
 import { Spinner } from "../spinner/spinner"
+import { createToaster, Toast, ToasterBase, type ToasterBaseProps, ToastRootBase, useToastContext } from "./toast-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(toast)
 
 export { createToaster }
 
-export const ToastRoot = withProvider(Toast.Root, "root")
+export const ToastRoot = withProvider(ToastRootBase, "root")
 export type ToastRootProps = ComponentProps<typeof ToastRoot>
 
-export const ToastBody = withContext(ark.div, "body")
+export const ToastBody = withContext(Toast.Content, "body")
 export type ToastBodyProps = ComponentProps<typeof ToastBody>
 
 export const ToastTitle = withContext(Toast.Title, "title")
@@ -53,8 +53,7 @@ const StyledToastIndicator = withContext(ark.span, "indicator")
 export type ToastIndicatorProps = ComponentProps<typeof StyledToastIndicator>
 
 export function ToastIndicator({ children, ...props }: ToastIndicatorProps) {
-  const toast = useToastContext()
-  const type = toast.type
+  const type = useToastContext()?.api.type
   const content: ReactNode =
     children ??
     (type === "loading" ? (
@@ -66,13 +65,14 @@ export function ToastIndicator({ children, ...props }: ToastIndicatorProps) {
   return <StyledToastIndicator {...props}>{content}</StyledToastIndicator>
 }
 
-export type ToasterProps = Omit<ComponentProps<typeof ArkToaster>, "children"> & {
-  children?: ComponentProps<typeof ArkToaster>["children"]
+export type ToasterProps = Omit<ToasterBaseProps, "children"> & {
+  /** Renders each toast. */
+  children?: ToasterBaseProps["children"] | undefined
 }
 
 export function Toaster({ children, ...props }: ToasterProps) {
   return (
-    <ArkToaster {...props}>
+    <ToasterBase {...props}>
       {children ??
         ((toast) => (
           <ToastRoot key={toast.id}>
@@ -91,6 +91,6 @@ export function Toaster({ children, ...props }: ToasterProps) {
             {toast.closable !== false && <ToastCloseTrigger />}
           </ToastRoot>
         ))}
-    </ArkToaster>
+    </ToasterBase>
   )
 }

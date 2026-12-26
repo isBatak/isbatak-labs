@@ -1,12 +1,12 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { Popover } from "@ark-ui/react/popover"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { actionBar } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
+import { Popover } from "../popover/popover-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(actionBar)
 
@@ -15,8 +15,8 @@ export const ActionBarRoot = withRootProvider(Popover.Root, {
     lazyMount: true,
     unmountOnExit: true,
     modal: false,
-    autoFocus: false,
-    closeOnInteractOutside: false,
+    initialFocusEl: false,
+    dismissable: ({ reason }) => reason === "escape-key",
   },
 })
 export type ActionBarRootProps = ComponentProps<typeof ActionBarRoot>
@@ -46,4 +46,4 @@ export function ActionBarCloseTrigger({ children, ...props }: ActionBarCloseTrig
 }
 
 export const ActionBarContext = Popover.Context
-export type ActionBarContextProps = Popover.ContextProps
+export type ActionBarContextProps = ComponentProps<typeof ActionBarContext>

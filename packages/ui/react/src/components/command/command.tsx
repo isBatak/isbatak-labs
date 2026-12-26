@@ -1,9 +1,8 @@
 "use client"
 
-import { Combobox, useComboboxContext } from "@ark-ui/react/combobox"
-import { Dialog } from "@ark-ui/react/dialog"
 import { type HTMLArkProps, ark } from "@isbatak/ark-kit/react/factory"
-import { createContext, dataAttr, mergeProps } from "@ark-ui/react/utils"
+import { dataAttr } from "@zag-js/dom-query"
+import { mergeProps } from "@zag-js/react"
 import {
   type ComponentProps,
   type HTMLAttributes,
@@ -11,7 +10,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  createContext,
   forwardRef,
+  useContext,
   useId,
   useMemo,
 } from "react"
@@ -23,6 +24,7 @@ import {
   type DialogBackdropProps,
   DialogContent,
   type DialogContentProps,
+  DialogContext,
   DialogDescription,
   DialogPositioner,
   DialogRoot,
@@ -31,6 +33,7 @@ import {
   DialogTrigger,
   type DialogTriggerProps,
 } from "../dialog/dialog"
+import { Combobox, ComboboxEmptyBase, ComboboxItemGroupBase, useComboboxContext } from "../combobox/combobox-parts"
 import { Icon } from "../icon/icon"
 import { getCommandMatchRanges } from "./command-score"
 import type { CommandItem as CommandItemData } from "./command-types"
@@ -44,25 +47,23 @@ import {
 
 const { withProvider, withContext } = createSlotRecipeContext(command)
 
-export const [CommandContextProvider, useCommandContext] = createContext<UseCommandReturn<any>>({
-  name: "CommandContext",
-  hookName: "useCommandContext",
-  providerName: "<Command.Root />",
-})
+const CommandStateContext = createContext<UseCommandReturn<any> | undefined>(undefined)
+
+export function useCommandContext() {
+  const context = useContext(CommandStateContext)
+  if (!context) throw new Error("Command parts must be inside Command.Root")
+  return context
+}
 
 interface CommandProviderContextValue {
   value: CommandSource<any>
   labelId: string
 }
 
-const [CommandProviderContextProvider, useCommandProviderContext] = createContext<
-  CommandProviderContextValue | undefined
->({ name: "CommandProviderContext", strict: false })
+const CommandProviderContext = createContext<CommandProviderContextValue | undefined>(undefined)
+const useCommandProviderContext = () => useContext(CommandProviderContext)
 
-const [CommandCloseProvider, useCommandClose] = createContext<VoidFunction | undefined>({
-  name: "CommandCloseContext",
-  strict: false,
-})
+const CommandCloseContext = createContext<VoidFunction | undefined>(undefined)
 
 export interface CommandProviderProps<T extends CommandItemData = CommandItemData> {
   /**
@@ -75,7 +76,7 @@ export interface CommandProviderProps<T extends CommandItemData = CommandItemDat
 export function CommandProvider<T extends CommandItemData>({ value, children }: CommandProviderProps<T>) {
   const labelId = useId()
   const context = useMemo(() => ({ value, labelId }), [value, labelId])
-  return <CommandProviderContextProvider value={context}>{children}</CommandProviderContextProvider>
+  return <CommandProviderContext.Provider value={context}>{children}</CommandProviderContext.Provider>
 }
 
 interface RootProviderBaseProps extends HTMLAttributes<HTMLDivElement> {
@@ -86,7 +87,7 @@ const CommandRootProviderBase = forwardRef<HTMLDivElement, RootProviderBaseProps
   function CommandRootProviderBase(props, ref) {
     const { value, onKeyDownCapture, onPointerDownCapture, ...rest } = props
     return (
-      <CommandContextProvider value={value}>
+      <CommandStateContext.Provider value={value}>
         <Combobox.RootProvider
           ref={ref}
           value={value.combobox}
@@ -100,9 +101,9 @@ const CommandRootProviderBase = forwardRef<HTMLDivElement, RootProviderBaseProps
             value.trackModifiers(event)
           }}
           data-loading={dataAttr(value.loading)}
-          data-empty={dataAttr(value.combobox.collection.size === 0)}
+          data-empty={dataAttr(value.combobox.api.collection.size === 0)}
         />
-      </CommandContextProvider>
+      </CommandStateContext.Provider>
     )
   },
 )
@@ -115,7 +116,7 @@ type RootBaseProps = Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> & UseComma
 const CommandRootBase = forwardRef<HTMLDivElement, RootBaseProps>(function CommandRootBase(props, ref) {
   const [commandProps, localProps] = splitCommandProps(props)
   const provider = useCommandProviderContext()
-  const onClose = useCommandClose()
+  const onClose = useContext(CommandCloseContext)
   const value = useCommand({
     onClose,
     ...commandProps,
@@ -140,7 +141,7 @@ export type CommandDialogTriggerProps = DialogTriggerProps
 
 export type CommandDialogProps = DialogRootProps
 
-export function CommandDialog({ children, onEscapeKeyDown, onExitComplete, ...props }: CommandDialogProps) {
+export function CommandDialog({ children, dismissable, onExitComplete, ...props }: CommandDialogProps) {
   const provider = useCommandProviderContext()
   const source = provider?.value
 
@@ -149,18 +150,22 @@ export function CommandDialog({ children, onEscapeKeyDown, onExitComplete, ...pr
       placement="top"
       {...props}
       ids={provider ? { title: provider.labelId, ...props.ids } : props.ids}
-      onEscapeKeyDown={(event) => {
-        onEscapeKeyDown?.(event)
-        if (!event.defaultPrevented && source?.popPage()) event.preventDefault()
+      dismissable={(details) => {
+        const escape = details.reason === "escape-key"
+        const allowed =
+          typeof dismissable === "function" ? dismissable(details) : (dismissable ?? (props.modal !== false || escape))
+        return allowed && !(escape && source?.popPage())
       }}
       onExitComplete={() => {
         onExitComplete?.()
         source?.reset()
       }}
     >
-      <Dialog.Context>
-        {(dialog) => <CommandCloseProvider value={() => dialog.setOpen(false)}>{children}</CommandCloseProvider>}
-      </Dialog.Context>
+      <DialogContext>
+        {(dialog) => (
+          <CommandCloseContext.Provider value={() => dialog.setOpen(false)}>{children}</CommandCloseContext.Provider>
+        )}
+      </DialogContext>
     </DialogRoot>
   )
 }
@@ -222,33 +227,40 @@ export type CommandIndicatorProps = ComponentProps<typeof CommandIndicator>
 const isComposing = (event: KeyboardEvent<HTMLInputElement>) =>
   event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229
 
-const CommandInputBase = forwardRef<HTMLInputElement, Combobox.InputProps>(function CommandInputBase(props, ref) {
-  const { command, combobox, selectItem } = useCommandContext()
-  const provider = useCommandProviderContext()
-  return (
-    <Combobox.Input
-      ref={ref}
-      aria-labelledby={provider?.labelId}
-      {...props}
-      onKeyDown={(event) => {
-        props.onKeyDown?.(event)
-        if (isComposing(event)) return
-        command?.onInputKeyDown(event)
-        if (event.defaultPrevented || event.key !== "Enter") return
-        if (!command || command.filterQuery === command.query) return
+const CommandInputBase = forwardRef<HTMLInputElement, ComponentProps<typeof Combobox.Input>>(
+  function CommandInputBase(props, ref) {
+    const {
+      command,
+      combobox: { api: combobox },
+      selectItem,
+    } = useCommandContext()
+    const provider = useCommandProviderContext()
+    return (
+      <Combobox.Input
+        ref={ref}
+        data-autofocus=""
+        aria-labelledby={provider?.labelId}
+        {...props}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event)
+          if (isComposing(event)) return
+          command?.onInputKeyDown(event)
+          if (event.defaultPrevented || event.key !== "Enter") return
+          if (!command || command.filterQuery === command.query) return
 
-        const highlighted = combobox.highlightedValue
-        if (highlighted && highlighted !== combobox.collection.firstValue) return
+          const highlighted = combobox.highlightedValue
+          if (highlighted && highlighted !== combobox.collection.firstValue) return
 
-        const item = command.getFirstMatch(command.query)
-        if (!item) return
-        event.preventDefault()
-        const { metaKey, ctrlKey, shiftKey, altKey } = event
-        selectItem(item, { modifiers: { metaKey, ctrlKey, shiftKey, altKey } })
-      }}
-    />
-  )
-})
+          const item = command.getFirstMatch(command.query)
+          if (!item) return
+          event.preventDefault()
+          const { metaKey, ctrlKey, shiftKey, altKey } = event
+          selectItem(item, { modifiers: { metaKey, ctrlKey, shiftKey, altKey } })
+        }}
+      />
+    )
+  },
+)
 
 export const CommandInput = withContext(CommandInputBase, "input")
 export type CommandInputProps = ComponentProps<typeof CommandInput>
@@ -265,14 +277,14 @@ export function CommandClearTrigger({ children, ...props }: CommandClearTriggerP
 }
 
 const CommandListBase = forwardRef<HTMLDivElement, HTMLArkProps<"div">>(function CommandListBase(props, ref) {
-  const combobox = useComboboxContext()
+  const { api: combobox } = useComboboxContext()!
   return <ark.div ref={ref} {...mergeProps(combobox.getContentProps(), props)} />
 })
 
 export const CommandList = withContext(CommandListBase, "list")
 export type CommandListProps = ComponentProps<typeof CommandList>
 
-export const CommandItemGroup = withContext(Combobox.ItemGroup, "itemGroup")
+export const CommandItemGroup = withContext(ComboboxItemGroupBase, "itemGroup")
 export type CommandItemGroupProps = ComponentProps<typeof CommandItemGroup>
 
 export const CommandItemGroupLabel = withContext(Combobox.ItemGroupLabel, "itemGroupLabel")
@@ -281,7 +293,7 @@ export type CommandItemGroupLabelProps = ComponentProps<typeof CommandItemGroupL
 export const CommandItem = withContext(Combobox.Item, "item", { defaultProps: { persistFocus: true } })
 export type CommandItemProps = ComponentProps<typeof CommandItem>
 
-interface CommandItemTextBaseProps extends Combobox.ItemTextProps {
+interface CommandItemTextBaseProps extends ComponentProps<typeof Combobox.ItemText> {
   /**
    * Whether to bold the characters that match the search query. Applies when the children are a string.
    */
@@ -292,7 +304,7 @@ const CommandItemTextBase = forwardRef<HTMLDivElement, CommandItemTextBaseProps>
   { highlight, children, ...props },
   ref,
 ) {
-  const combobox = useComboboxContext()
+  const { api: combobox } = useComboboxContext()!
   const { command } = useCommandContext()
   const query = command?.filterQuery ?? combobox.inputValue
   const text = highlight && typeof children === "string" ? children : null
@@ -336,11 +348,13 @@ const CommandLoadingBase = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElem
 export const CommandLoading = withContext(CommandLoadingBase, "loading")
 export type CommandLoadingProps = ComponentProps<typeof CommandLoading>
 
-const CommandEmptyBase = forwardRef<HTMLDivElement, Combobox.EmptyProps>(function CommandEmptyBase(props, ref) {
-  const { loading } = useCommandContext()
-  if (loading) return null
-  return <Combobox.Empty ref={ref} {...props} />
-})
+const CommandEmptyBase = forwardRef<HTMLDivElement, ComponentProps<typeof Combobox.Empty>>(
+  function CommandEmptyBase(props, ref) {
+    const { loading } = useCommandContext()
+    if (loading) return null
+    return <ComboboxEmptyBase ref={ref} {...props} />
+  },
+)
 
 export const CommandEmpty = withContext(CommandEmptyBase, "empty")
 export type CommandEmptyProps = ComponentProps<typeof CommandEmpty>
@@ -352,10 +366,10 @@ export const CommandFooter = withContext("div", "footer")
 export type CommandFooterProps = ComponentProps<typeof CommandFooter>
 
 export const CommandContext = Combobox.Context
-export type CommandContextProps = Combobox.ContextProps<CommandItemData>
+export type CommandContextProps = ComponentProps<typeof CommandContext>
 
-export const CommandDialogContext = Dialog.Context
-export type CommandDialogContextProps = Dialog.ContextProps
+export const CommandDialogContext = DialogContext
+export type CommandDialogContextProps = ComponentProps<typeof DialogContext>
 
 export const CommandItemContext = Combobox.ItemContext
-export type CommandItemContextProps = Combobox.ItemContextProps
+export type CommandItemContextProps = ComponentProps<typeof CommandItemContext>

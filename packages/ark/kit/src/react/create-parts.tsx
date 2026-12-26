@@ -16,6 +16,8 @@ export interface PartConfig<Api, P> {
   scope?: true
   /** The part around this one whose own props it takes, such as `"item"` for an item's trigger. */
   from?: string
+  /** Its own props outside the part in `from`, which otherwise throws, such as a calendar's default `view`. */
+  fallback?: { [K in keyof P]?: unknown }
   resolve?: (own: P, api: Api) => P
   children?: (api: Api, props: P) => ReactNode
 }
@@ -58,9 +60,15 @@ type RootOf<M, D, Extra> = D extends { root: infer R }
   ? Component<ElementProps<TagOf<R>, Extra, PartStateOf<ApiOf<M>, "root">>>
   : Component<Extra & { children?: ReactNode }>
 
-type WithController<M> = { controller?: PartsController<ApiOf<M>> | undefined }
+type WithController<M> = {
+  /** The value of `createController`, to call the api from outside. */
+  controller?: PartsController<ApiOf<M>> | undefined
+}
 
-type WithParts<D> = { parts?: PartPatches<keyof D & string> | undefined }
+type WithParts<D> = {
+  /** Patches the parts inside by name: props, a ref or a wrapper. */
+  parts?: PartPatches<keyof D & string> | undefined
+}
 
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
   /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
@@ -163,10 +171,10 @@ export function createParts<
       partScopes.set(part, createContext<AnyRecord | null>(null))
   }
 
-  function usePartScope(from: string, user: string) {
+  function usePartScope(from: string, user: string, fallback?: AnyRecord) {
     const context = partScopes.get(from)
     if (!context) throw new Error(`${name}.${user} takes its props from \`${from}\`, which has no \`scope\``)
-    const scope = useContext(context)
+    const scope = useContext(context) ?? fallback
     if (!scope) throw new Error(`${name}.${user} must be inside ${name}.${capitalize(from)}`)
     return scope
   }
@@ -267,13 +275,13 @@ export function createParts<
     if (part === "root") continue
     const config: PartConfig<AnyRecord, AnyRecord> = typeof def === "object" && "tag" in def ? def : { tag: def }
     const listed = (source as AnyRecord)[`${part}Props`]
-    const { tag, props: keys = Array.isArray(listed) ? listed : undefined, from, resolve, children } = config
+    const { tag, props: keys = Array.isArray(listed) ? listed : undefined, from, fallback, resolve, children } = config
     const PartScope = partScopes.get(part)
     const Part = (props: AnyRecord) => {
       const rooted = useRootedContext()
       if (!rooted) throw new Error(`${name}.${capitalize(part)} must be inside ${name}.Root`)
       const [ownProps, local] = split(props, keys)
-      const own = from ? { ...usePartScope(from, capitalize(part)), ...ownProps } : ownProps
+      const own = from ? { ...usePartScope(from, capitalize(part), fallback), ...ownProps } : ownProps
       const resolved = resolve ? resolve(own, rooted.api) : own
       const extra = children?.(rooted.api, resolved)
       const node = useRenderedPart(rooted.api, part, tag, resolved, local, extra, patchesOf(part, rooted, resolved))

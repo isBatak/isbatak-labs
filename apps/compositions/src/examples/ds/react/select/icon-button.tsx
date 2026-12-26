@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { Icon } from "@isbatak/react-ui/icon"
 import { IconButton } from "@isbatak/react-ui/button"

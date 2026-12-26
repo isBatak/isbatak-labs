@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { HoverCard } from "@isbatak/react-ui/hover-card"
 import type { ReactNode } from "react"
 import { styled } from "styled-system/jsx"

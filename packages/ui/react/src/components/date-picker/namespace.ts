@@ -68,9 +68,4 @@ export type {
   DatePickerContextProps as ContextProps,
 } from "./date-picker"
 
-export type {
-  DatePickerFocusChangeDetails as FocusChangeDetails,
-  DatePickerOpenChangeDetails as OpenChangeDetails,
-  DatePickerValueChangeDetails as ValueChangeDetails,
-  DatePickerViewChangeDetails as ViewChangeDetails,
-} from "@ark-ui/react/date-picker"
+export type { FocusChangeDetails, OpenChangeDetails, ValueChangeDetails, ViewChangeDetails } from "@zag-js/date-picker"
