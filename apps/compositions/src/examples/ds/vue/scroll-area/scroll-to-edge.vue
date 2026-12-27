@@ -4,13 +4,14 @@ import { ScrollArea, useScrollArea } from "@isbatak/vue-ui/scroll-area"
 import { Stack } from "@isbatak/vue-ui/stack"
 
 const scrollArea = useScrollArea()
+const { api } = scrollArea
 </script>
 
 <template>
   <Stack gap="8" align="flex-start" maxW="xl">
     <ButtonGroup variant="outline" size="sm">
-      <Button @click="scrollArea.scrollToEdge({ edge: 'bottom', behavior: 'smooth' })">Scroll to bottom</Button>
-      <Button @click="scrollArea.scrollToEdge({ edge: 'top', behavior: 'smooth' })">Scroll to top</Button>
+      <Button @click="api.scrollToEdge({ edge: 'bottom', behavior: 'smooth' })">Scroll to bottom</Button>
+      <Button @click="api.scrollToEdge({ edge: 'top', behavior: 'smooth' })">Scroll to top</Button>
     </ButtonGroup>
     <ScrollArea.RootProvider :value="scrollArea" h="32" w="sm" maxW="full">
       <ScrollArea.Viewport>

@@ -37,7 +37,7 @@ const commands: DocumentCommand[] = Array.from({ length: 5000 }, (_, index) => {
 })
 
 const command = useCommandCollection({ initialItems: commands })
-const virtualizer = useListVirtualizer({ count: commands.length, estimatedSize: () => 36, overscan: 10 })
+const virtualizer = useListVirtualizer({ count: commands.length, estimatedItemSize: () => 36, overscan: 10 })
 
 watchEffect(() => virtualizer.updateOptions({ count: command.collection.size }))
 

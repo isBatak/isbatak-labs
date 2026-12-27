@@ -1,9 +1,29 @@
-import { ark } from "@isbatak/ark-kit/vue"
-import { Splitter } from "@ark-ui/vue/splitter"
+import { ark, createParts, definePrimitive, environment, locale } from "@isbatak/ark-kit/vue"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
+import * as machine from "@zag-js/splitter"
 import { type Component, defineComponent, Fragment, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { splitter } from "@isbatak/panda-ds/recipes"
+
+const primitive = definePrimitive({
+  ...machine,
+  connect: <T extends PropTypes>(service: machine.Service, normalize: NormalizeProps<T>) => {
+    const api = machine.connect(service, normalize)
+    return { ...api, getResizeTriggerIndicatorProps: api.getResizeTriggerIndicator }
+  },
+})
+
+const Splitter = createParts(
+  primitive,
+  {
+    root: "div",
+    panel: "div",
+    resizeTrigger: { tag: "button", scope: true },
+    resizeTriggerIndicator: { tag: "div", from: "resizeTrigger" },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(splitter)
 
@@ -41,4 +61,9 @@ export const SplitterResizeTrigger = defineComponent({
 }) as unknown as typeof StyledSplitterResizeTrigger
 
 export const SplitterContext = Splitter.Context
-export type SplitterContextProps = Splitter.ContextProps
+export type SplitterContextProps = ComponentProps<typeof Splitter.Context>
+
+export const useSplitter = Splitter.useMachine
+export const useSplitterContext = Splitter.useContext
+export type UseSplitterProps = NonNullable<Parameters<typeof useSplitter>[0]>
+export type UseSplitterReturn = ReturnType<typeof useSplitter>

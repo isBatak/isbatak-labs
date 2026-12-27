@@ -33,8 +33,8 @@ export type {
 } from "./floating-panel"
 
 export type {
-  FloatingPanelOpenChangeDetails as OpenChangeDetails,
-  FloatingPanelPositionChangeDetails as PositionChangeDetails,
-  FloatingPanelSizeChangeDetails as SizeChangeDetails,
-  FloatingPanelStageChangeDetails as StageChangeDetails,
-} from "@ark-ui/vue/floating-panel"
+  OpenChangeDetails,
+  PositionChangeDetails,
+  SizeChangeDetails,
+  StageChangeDetails,
+} from "@zag-js/floating-panel"

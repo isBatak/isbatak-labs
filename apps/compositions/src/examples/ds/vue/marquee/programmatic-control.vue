@@ -5,6 +5,7 @@ import { Marquee, useMarquee } from "@isbatak/vue-ui/marquee"
 import { Stack } from "@isbatak/vue-ui/stack"
 
 const marquee = useMarquee()
+const { api } = marquee
 </script>
 
 <template>
@@ -22,8 +23,8 @@ const marquee = useMarquee()
       </Marquee.Viewport>
     </Marquee.RootProvider>
     <ButtonGroup variant="outline" size="sm">
-      <Button @click="marquee.pause()">Pause</Button>
-      <Button @click="marquee.resume()">Resume</Button>
+      <Button @click="api.pause()">Pause</Button>
+      <Button @click="api.play()">Resume</Button>
     </ButtonGroup>
   </Stack>
 </template>

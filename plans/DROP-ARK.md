@@ -65,6 +65,8 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Vue's `provide` is a call, so its traits have no `provide` or `wrap` stage.
 - `vue-tsc` ignores a prop a component doesn't have, so a demo with a prop Zag dropped fails silently. After each wave
   run it once with `vueCompilerOptions.strictTemplates` and read the errors in the demos of the ported components.
+- The docs of the form controls and overlays still say "in React, … the other frameworks", though Solid has React's API
+  now. Fix each page when the Vue component moves.
 - Until `packages/ui/vue` is done, its `LocaleProvider` sets the locale for Ark and for the kit.
 
 ## React
@@ -101,7 +103,7 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Kit for Vue: `@isbatak/ark-kit/vue`.
 - [x] `packages/ui/vue` 1: `ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
       progress-circle.
-- [ ] `packages/ui/vue` 2: the rest of the uncoupled components.
+- [x] `packages/ui/vue` 2: the rest of the uncoupled components.
 - [ ] `packages/ui/vue` 3: forms.
 - [ ] `packages/ui/vue` 4: overlays and collections.
 - [ ] The Vue adapters in `packages/ark/*`, then remove `@ark-ui/vue`.

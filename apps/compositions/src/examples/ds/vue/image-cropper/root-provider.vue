@@ -6,26 +6,17 @@ import { HStack, Stack } from "@isbatak/vue-ui/stack"
 import { Text } from "@isbatak/vue-ui/text"
 
 const imageCropper = useImageCropper()
+const { api } = imageCropper
 </script>
 
 <template>
   <Stack gap="4" maxW="md" w="full">
     <HStack gap="2">
-      <IconButton
-        variant="outline"
-        size="sm"
-        aria-label="Zoom out"
-        @click="imageCropper.setZoom(imageCropper.zoom - 0.1)"
-      >
+      <IconButton variant="outline" size="sm" aria-label="Zoom out" @click="api.setZoom(api.zoom - 0.1)">
         <Icon name="zoom-out" />
       </IconButton>
-      <Text textStyle="sm" minW="12" textAlign="center"> {{ imageCropper.zoom.toFixed(1) }}x </Text>
-      <IconButton
-        variant="outline"
-        size="sm"
-        aria-label="Zoom in"
-        @click="imageCropper.setZoom(imageCropper.zoom + 0.1)"
-      >
+      <Text textStyle="sm" minW="12" textAlign="center"> {{ api.zoom.toFixed(1) }}x </Text>
+      <IconButton variant="outline" size="sm" aria-label="Zoom in" @click="api.setZoom(api.zoom + 0.1)">
         <Icon name="zoom-in" />
       </IconButton>
     </HStack>

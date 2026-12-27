@@ -2327,25 +2327,82 @@ importers:
       '@isbatak/panda-ds':
         specifier: workspace:*
         version: link:../../panda/ds
+      '@zag-js/accordion':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/anatomy':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7
       '@zag-js/avatar':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/carousel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/clipboard':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/collapsible':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/collection':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/dom-query':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/floating-panel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/image-cropper':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/marquee':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/pagination':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/progress':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/qr-code':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/scroll-area':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/splitter':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/steps':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/tabs':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/timer':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toc':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/toggle':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/toggle-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tree-view':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7
+      '@zag-js/utils':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/virtualizer':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/vue':

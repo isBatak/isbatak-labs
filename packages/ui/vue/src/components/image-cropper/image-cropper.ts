@@ -1,8 +1,22 @@
-import { ImageCropper, type ImageCropperContextProps as ArkImageCropperContextProps } from "@ark-ui/vue/image-cropper"
+import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/image-cropper"
 import { defineComponent, h, type Component } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { imageCropper } from "@isbatak/panda-ds/recipes"
+
+const ImageCropper = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    image: "img",
+    selection: "div",
+    handle: { tag: "div", props: ["placement"] },
+    grid: { tag: "div", props: ["axis"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(imageCropper)
 
@@ -63,4 +77,9 @@ export const ImageCropperSelection = defineComponent({
 }) as unknown as typeof StyledImageCropperSelection
 
 export const ImageCropperContext = ImageCropper.Context
-export type ImageCropperContextProps = ArkImageCropperContextProps
+export type ImageCropperContextProps = ComponentProps<typeof ImageCropper.Context>
+
+export const useImageCropper = ImageCropper.useMachine
+export const useImageCropperContext = ImageCropper.useContext
+export type UseImageCropperProps = NonNullable<Parameters<typeof useImageCropper>[0]>
+export type UseImageCropperReturn = ReturnType<typeof useImageCropper>

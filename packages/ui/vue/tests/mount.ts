@@ -2,7 +2,10 @@ import { type App, type Component, createApp, nextTick } from "vue"
 
 const mounted = new Set<() => void>()
 
-/** Mounts a template with the components it uses. A Vue warning fails the test. */
+/** Panda's recipe context injects without a default. */
+const pandaWarning = 'injection "Symbol(PropsContext)" not found'
+
+/** Mounts a template with the components it uses. A Vue warning of ours fails the test. */
 export function mount(template: string, components: Record<string, unknown>, state: Record<string, unknown> = {}) {
   const container = document.body.appendChild(document.createElement("div"))
   const app: App = createApp({ template, setup: () => state })
@@ -12,6 +15,7 @@ export function mount(template: string, components: Record<string, unknown>, sta
     } else app.component(name, value as Component)
   }
   app.config.warnHandler = (message) => {
+    if (message.startsWith(pandaWarning)) return
     throw new Error(message)
   }
   app.mount(container)

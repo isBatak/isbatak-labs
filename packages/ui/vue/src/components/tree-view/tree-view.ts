@@ -1,19 +1,11 @@
-import type { TreeNode } from "@ark-ui/vue/collection"
-import { TreeView, useTreeViewContext } from "@ark-ui/vue/tree-view"
-import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
-import {
-  type Component,
-  type FunctionalComponent,
-  type PropType,
-  type SlotsType,
-  type VNodeChild,
-  defineComponent,
-  h,
-} from "vue"
+import type * as machine from "@zag-js/tree-view"
+import type { TreeNode } from "@zag-js/tree-view"
+import { type Component, type PropType, type SlotsType, type VNodeChild, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { treeView } from "@isbatak/panda-ds/recipes"
 import { Icon } from "../icon"
+import { TreeView } from "./tree-view-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(treeView)
 
@@ -43,7 +35,7 @@ export type TreeViewNodeExpandTriggerProps = ComponentProps<typeof TreeViewNodeE
 
 const StyledTreeViewNodeIndicator = withContext(TreeView.NodeIndicator, "nodeIndicator")
 export type TreeViewNodeIndicatorProps = Omit<ComponentProps<typeof StyledTreeViewNodeIndicator>, "type"> & {
-  type?: TreeView.NodeIndicatorProps["type"]
+  type?: machine.NodeIndicatorType
 }
 
 export const TreeViewNodeIndicator = defineComponent({
@@ -51,7 +43,7 @@ export const TreeViewNodeIndicator = defineComponent({
   inheritAttrs: false,
   props: {
     type: {
-      type: String as PropType<TreeView.NodeIndicatorProps["type"]>,
+      type: String as PropType<machine.NodeIndicatorType>,
       default: "expanded",
     },
   },
@@ -69,10 +61,7 @@ export type TreeViewNodeTextProps = ComponentProps<typeof TreeViewNodeText>
 export const TreeViewNodeCheckbox = withContext(TreeView.NodeCheckbox, "nodeCheckbox")
 export type TreeViewNodeCheckboxProps = ComponentProps<typeof TreeViewNodeCheckbox>
 
-export const TreeViewNodeRenameInput = withContext(
-  TreeView.NodeRenameInput as unknown as FunctionalComponent<HTMLArkProps<"input">>,
-  "nodeRenameInput",
-)
+export const TreeViewNodeRenameInput = withContext(TreeView.NodeRenameInput, "nodeRenameInput")
 export type TreeViewNodeRenameInputProps = ComponentProps<typeof TreeViewNodeRenameInput>
 
 export const TreeViewIndentGuide = withContext(TreeView.IndentGuide, "indentGuide")
@@ -82,18 +71,24 @@ export const TreeViewCell = withContext(TreeView.Cell, "cell")
 export type TreeViewCellProps = ComponentProps<typeof TreeViewCell>
 
 export const TreeViewNodeProvider = TreeView.NodeProvider
-export type TreeViewNodeProviderProps<T extends TreeNode = TreeNode> = TreeView.NodeProviderProps<T>
+export type TreeViewNodeProviderProps = ComponentProps<typeof TreeViewNodeProvider>
 
-export const TreeViewNodeContext = TreeView.NodeContext
-export type TreeViewNodeContextProps = TreeView.NodeContextProps
+export const TreeViewNodeContext = TreeView.NodeProviderContext
+export type TreeViewNodeContextProps = ComponentProps<typeof TreeViewNodeContext>
 
 export const TreeViewContext = TreeView.Context
-export type TreeViewContextProps<T extends TreeNode = TreeNode> = TreeView.ContextProps<T>
+export type TreeViewContextProps = ComponentProps<typeof TreeViewContext>
+
+export const useTreeView = TreeView.useMachine
+export const useTreeViewContext = TreeView.useContext
+export const useTreeViewNodeContext = TreeView.useNodeProviderContext
+export type UseTreeViewProps = NonNullable<Parameters<typeof useTreeView>[0]>
+export type UseTreeViewReturn = ReturnType<typeof useTreeView>
 
 export interface TreeViewNodeRenderProps<T extends TreeNode = TreeNode> {
   node: T
   indexPath: number[]
-  nodeState: TreeView.NodeState
+  nodeState: machine.NodeState
 }
 
 export interface TreeViewNodesProps {
@@ -112,25 +107,25 @@ export const TreeViewNodes = defineComponent({
     indentGuide?: Record<string, never>
   }>,
   setup(props, { slots }) {
-    const tree = useTreeViewContext()
+    const { api } = TreeView.useContext()!
 
     const renderNode = (node: TreeNode, indexPath: number[]): VNodeChild =>
       h(TreeView.NodeProvider as Component, { key: indexPath.join("."), node, indexPath }, () => {
-        const nodeState = tree.value.getNodeState({ node, indexPath })
+        const nodeState = api.value.getNodeState({ node, indexPath })
         const row = slots.default({ node, indexPath, nodeState })
         if (!nodeState.isBranch) return row
         return h(TreeViewNodeGroup as Component, props.nodeGroupProps ?? {}, () => [
           row,
           h(TreeViewNodeGroupContent as Component, props.nodeGroupContentProps ?? {}, () => [
             slots.indentGuide?.({}),
-            tree.value.collection.getNodeChildren(node).map((child, index) => renderNode(child, [...indexPath, index])),
+            api.value.collection.getNodeChildren(node).map((child, index) => renderNode(child, [...indexPath, index])),
           ]),
         ])
       })
 
     return () =>
-      tree.value.collection
-        .getNodeChildren(tree.value.collection.rootNode)
+      api.value.collection
+        .getNodeChildren(api.value.collection.rootNode)
         .map((node, index) => renderNode(node, [index]))
   },
 })

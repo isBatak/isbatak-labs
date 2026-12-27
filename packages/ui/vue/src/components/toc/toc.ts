@@ -1,4 +1,5 @@
-import { Toc, useTocContext } from "@ark-ui/vue/toc"
+import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/toc"
 import {
   type Component,
   type PropType,
@@ -14,6 +15,19 @@ import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { toc } from "@isbatak/panda-ds/recipes"
 import { type Track, measureTrack, watchScrollDirection } from "./toc-track-measure"
+
+const Toc = createParts(
+  machine,
+  {
+    root: "div",
+    title: "h2",
+    list: "ul",
+    item: { tag: "li", scope: true },
+    link: { tag: "a", from: "item" },
+    indicator: "div",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(toc)
 
@@ -36,7 +50,7 @@ export const TocIndicator = withContext(Toc.Indicator, "indicator")
 export type TocIndicatorProps = ComponentProps<typeof TocIndicator>
 
 export const TocContext = Toc.Context
-export type TocContextProps = Toc.ContextProps
+export type TocContextProps = ComponentProps<typeof Toc.Context>
 
 const TrackSvg = withContext("svg", "track")
 
@@ -54,7 +68,7 @@ export const TocTrack = defineComponent({
     const track = ref<Track | null>(null)
     const direction = ref<"up" | "down">("down")
     const listEl = ref<HTMLElement | null>(null)
-    const api = useTocContext()
+    const { api } = Toc.useContext()!
     const edge = computed(() =>
       direction.value === "up" ? api.value.activeIds[0] : api.value.activeIds[api.value.activeIds.length - 1],
     )
@@ -106,3 +120,8 @@ export const TocTrack = defineComponent({
     }
   },
 })
+
+export const useToc = Toc.useMachine
+export const useTocContext = Toc.useContext
+export type UseTocProps = NonNullable<Parameters<typeof useToc>[0]>
+export type UseTocReturn = ReturnType<typeof useToc>

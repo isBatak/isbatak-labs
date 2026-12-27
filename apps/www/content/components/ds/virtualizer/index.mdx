@@ -17,8 +17,8 @@ recipe.
 
 Every item is positioned absolutely, so two things are up to you. Give the list and grid roots a height, since they
 scroll inside it. And tell the hook how tall an item is: the recipe gives items a minimum height of 40, 48 and 56px for
-`sm`, `md` and `lg`. React takes that as `estimatedItemSize` and measures each item once it renders. The other
-frameworks take it as `estimatedSize` and need `measure` on items whose height varies.
+`sm`, `md` and `lg`. Pass that as `estimatedItemSize`; each item is measured once it renders. Svelte takes it as
+`estimatedSize` and needs `measure` on items whose height varies.
 
 ## Examples
 
@@ -43,8 +43,7 @@ the side and gives items a minimum width instead.
 
 ### Dynamic size
 
-Each item's rendered height replaces the estimate. React measures by itself; set `measure` on the item in the other
-frameworks.
+Each item's rendered height replaces the estimate. In Svelte, set `measure` on the item.
 
 <Example id="virtualizer/dynamic-size" />
 
