@@ -1,6 +1,8 @@
-import { type ListCollection, createListCollection } from "@ark-ui/solid/collection"
-import { type UseComboboxProps, type UseComboboxReturn, useCombobox } from "@ark-ui/solid/combobox"
-import { type Accessor, createEffect, createMemo, createSignal, onCleanup, untrack } from "solid-js"
+import { type ListCollection, createListCollection } from "@zag-js/collection"
+import type * as machine from "@zag-js/combobox"
+import { type Accessor, createEffect, createMemo, createSignal, untrack } from "solid-js"
+
+import { type UseComboboxReturn, useCombobox } from "../combobox/combobox-parts"
 
 import {
   type CommandItem,
@@ -26,7 +28,7 @@ export const comboboxPropKeys = [
   "scrollToIndexFn",
 ] as const
 
-type ComboboxOnlyProps<T extends CommandItem> = Pick<UseComboboxProps<T>, (typeof comboboxPropKeys)[number]>
+type ComboboxOnlyProps<T extends CommandItem> = Partial<Pick<machine.Props<T>, (typeof comboboxPropKeys)[number]>>
 
 export const commandPropKeys = [
   ...comboboxPropKeys,
@@ -38,6 +40,8 @@ export const commandPropKeys = [
   "onSelect",
 ] as const
 
+export interface CommandSource<T extends CommandItem = CommandItem> extends UseCommandCollectionReturn<T> {}
+
 export interface UseCommandProps<T extends CommandItem = CommandItem> extends ComboboxOnlyProps<T> {
   /**
    * The items to show. Not needed when `command` is passed.
@@ -46,7 +50,7 @@ export interface UseCommandProps<T extends CommandItem = CommandItem> extends Co
   /**
    * The value of `useCommandCollection`.
    */
-  command?: UseCommandCollectionReturn<T> | undefined
+  command?: CommandSource<T> | undefined
   /**
    * Whether results are loading. Defaults to `command.loading`.
    */
@@ -81,11 +85,11 @@ export interface UseCommandReturn<T extends CommandItem = CommandItem> {
   /**
    * The value of `useCommandCollection`, if any.
    */
-  readonly command: UseCommandCollectionReturn<T> | undefined
+  readonly command: CommandSource<T> | undefined
   /**
-   * The underlying combobox API, such as `highlightedValue` and `focus`.
+   * The combobox behind it. Its `api()` has `highlightedValue` and `focus`, among others.
    */
-  combobox: UseComboboxReturn<T>
+  combobox: UseComboboxReturn
   /**
    * Selects an item as if the user picked it.
    */
@@ -115,7 +119,7 @@ export function useCommand<T extends CommandItem = CommandItem>(
     runCommandSelect({ details, item, command, closeOnSelect, onSelect, onClose })
   }
 
-  const combobox = useCombobox<T>(() => {
+  const combobox = useCombobox(() => {
     const {
       loading: _loading,
       closeOnSelect: _closeOnSelect,
@@ -130,7 +134,7 @@ export function useCommand<T extends CommandItem = CommandItem>(
     } = resolved()
 
     return {
-      inputBehavior: "autohighlight",
+      autoHighlight: true,
       selectionBehavior: "preserve",
       loopFocus: false,
       defaultHighlightedValue: collection().firstValue,
@@ -143,27 +147,26 @@ export function useCommand<T extends CommandItem = CommandItem>(
         onInputValueChange?.(details)
       },
       open: true,
-      disableLayer: true,
+      inline: true,
       onSelect(details) {
         const held = modifiers
         modifiers = NO_MODIFIERS
         runSelect({ ...details, modifiers: held }, collection().find(details.itemValue))
       },
       value: [],
-    } satisfies UseComboboxProps<T>
+    }
   })
 
   const restoreHighlight = createHighlightRestorer(untrack(() => resolved().command?.highlightedValue ?? null))
 
-  createEffect(() => {
-    const cleanup = restoreHighlight({
+  createEffect(
+    () => ({
       collection: collection(),
       preferred: resolved().command?.highlightedValue ?? null,
-      highlighted: combobox().highlightedValue,
-      setHighlight: (value) => combobox().setHighlightValue(value),
-    })
-    if (cleanup) onCleanup(cleanup)
-  })
+      highlighted: combobox.api().highlightedValue,
+    }),
+    (options) => restoreHighlight({ ...options, setHighlight: (value) => combobox.api().setHighlightedValue(value) }),
+  )
 
   return {
     get loading() {

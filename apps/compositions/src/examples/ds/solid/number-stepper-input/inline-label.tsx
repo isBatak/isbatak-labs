@@ -3,7 +3,7 @@ import { NumberStepperInput } from "@isbatak/solid-ui/number-stepper-input"
 
 export function NumberStepperInputInlineLabelDemo() {
   return (
-    <NumberStepperInput.Root defaultValue="0.01" step={0.01} min={0.01} maxW="40">
+    <NumberStepperInput.Root defaultValue={0.01} step={0.01} min={0.01} maxW="40">
       <NumberStepperInput.Label>Volume</NumberStepperInput.Label>
       <NumberStepperInput.Control>
         <NumberStepperInput.Input />

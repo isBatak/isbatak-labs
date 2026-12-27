@@ -1,9 +1,4 @@
-export type {
-  SelectHighlightChangeDetails,
-  SelectOpenChangeDetails,
-  SelectValueChangeDetails,
-} from "@ark-ui/solid/select"
-export { createListCollection, useListCollection } from "@ark-ui/solid/collection"
-export { useFilter } from "@ark-ui/solid/locale"
-export { useSelect, useSelectContext } from "@ark-ui/solid/select"
+export { createListCollection, useFilter, useListCollection } from "../collection"
+export { useSelect, useSelectContext } from "./select-parts"
+export type { UseSelectProps, UseSelectReturn } from "./select-parts"
 export * as Select from "./namespace"

@@ -1,7 +1,7 @@
 import { IconButton } from "@isbatak/solid-ui/button"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { createListCollection, Select } from "@isbatak/solid-ui/select"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 const sorts = createListCollection({ items: ["Newest", "Oldest", "Most popular"] })
 

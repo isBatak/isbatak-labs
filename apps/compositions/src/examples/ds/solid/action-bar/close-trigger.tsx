@@ -2,8 +2,8 @@ import { ActionBar } from "@isbatak/solid-ui/action-bar"
 import { Button } from "@isbatak/solid-ui/button"
 import { Checkbox } from "@isbatak/solid-ui/checkbox"
 import { Icon } from "@isbatak/solid-ui/icon"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function ActionBarCloseTriggerDemo() {
   const [open, setOpen] = createSignal(false)

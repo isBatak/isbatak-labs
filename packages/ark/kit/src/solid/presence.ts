@@ -1,7 +1,8 @@
 import * as machine from "@zag-js/presence"
-import { normalizeProps, useMachine } from "@zag-js/solid"
+import { useMachine } from "@zag-js/solid"
 import { createContext, createEffect, createMemo, createSignal, useContext } from "solid-js"
 import { access, type MaybeAccessor } from "./props"
+import { normalizeProps } from "./normalize-props"
 
 export interface UsePresenceProps extends machine.Props {
   /** Mount on the first open. */

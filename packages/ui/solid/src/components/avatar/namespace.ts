@@ -17,4 +17,4 @@ export type {
   AvatarContextProps as ContextProps,
 } from "./avatar"
 
-export type { AvatarStatusChangeDetails as StatusChangeDetails } from "@ark-ui/solid/avatar"
+export type { StatusChangeDetails } from "@zag-js/avatar"

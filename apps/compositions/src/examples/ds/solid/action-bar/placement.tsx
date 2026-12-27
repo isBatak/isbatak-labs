@@ -2,8 +2,8 @@ import type { ActionBarVariant } from "@isbatak/panda-ds/recipes"
 import { ActionBar } from "@isbatak/solid-ui/action-bar"
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 type Placement = NonNullable<ActionBarVariant["placement"]>
 

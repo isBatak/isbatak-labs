@@ -28,7 +28,6 @@ trustPolicyExclude:
 
 catalog:
   "@ark-ui/react": 6.0.0-next.0
-  "@ark-ui/solid": 6.0.0-next.0
   "@ark-ui/svelte": 6.0.0-next.0
   "@ark-ui/vue": 6.0.0-next.0
   "@pandacss/compiler": 2.8.0
@@ -52,7 +51,6 @@ catalog:
   "@zag-js/popover": 2.0.0-next.3
   "@zag-js/preact": 2.0.0-next.3
   "@zag-js/react": 2.0.0-next.3
-  "@zag-js/solid": 2.0.0-next.3
   "@zag-js/store": 2.0.0-next.3
   "@zag-js/svelte": 2.0.0-next.3
   "@zag-js/types": 2.0.0-next.3

@@ -1,11 +1,11 @@
-import { NavigationMenu } from "@ark-ui/solid/navigation-menu"
-import type { ComponentProps } from "solid-js"
+import { NavigationMenu, NavigationMenuContentBase, NavigationMenuRootBase } from "./navigation-menu-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { navigationMenu } from "@isbatak/panda-ds/recipes"
 
 const { withProvider, withContext } = createSlotRecipeContext(navigationMenu)
 
-export const NavigationMenuRoot = withProvider(NavigationMenu.Root, "root")
+export const NavigationMenuRoot = withProvider(NavigationMenuRootBase, "root")
 export type NavigationMenuRootProps = ComponentProps<typeof NavigationMenuRoot>
 
 export const NavigationMenuList = withContext(NavigationMenu.List, "list")
@@ -17,7 +17,7 @@ export type NavigationMenuItemProps = ComponentProps<typeof NavigationMenuItem>
 export const NavigationMenuTrigger = withContext(NavigationMenu.Trigger, "trigger")
 export type NavigationMenuTriggerProps = ComponentProps<typeof NavigationMenuTrigger>
 
-export const NavigationMenuContent = withContext(NavigationMenu.Content, "content")
+export const NavigationMenuContent = withContext(NavigationMenuContentBase, "content")
 export type NavigationMenuContentProps = ComponentProps<typeof NavigationMenuContent>
 
 export const NavigationMenuLink = withContext(NavigationMenu.Link, "link")
@@ -39,4 +39,4 @@ export const NavigationMenuArrow = withContext(NavigationMenu.Arrow, "arrow")
 export type NavigationMenuArrowProps = ComponentProps<typeof NavigationMenuArrow>
 
 export const NavigationMenuContext = NavigationMenu.Context
-export type NavigationMenuContextProps = NavigationMenu.ContextProps
+export type NavigationMenuContextProps = ComponentProps<typeof NavigationMenu.Context>

@@ -1,6 +1,8 @@
 import { createRecipeContext, styled } from "@isbatak/solid-ui/jsx"
 import { type KbdVariantProps, kbd } from "@isbatak/panda-ds/recipes"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
+import { pick } from "../../pick"
 
 const { withContext, PropsProvider } = createRecipeContext(kbd)
 
@@ -14,7 +16,8 @@ const StyledKbdGroup = styled("kbd", { base: { display: "inline-flex", alignItem
 export interface KbdGroupProps extends ComponentProps<typeof StyledKbdGroup>, KbdVariantProps {}
 
 export function KbdGroup(props: KbdGroupProps) {
-  const [variantProps, localProps] = splitProps(props, kbd.variantKeys)
+  const variantProps = pick(props, kbd.variantKeys)
+  const localProps = omit(props, ...kbd.variantKeys)
   return (
     <KbdPropsProvider value={variantProps}>
       <StyledKbdGroup {...localProps} />

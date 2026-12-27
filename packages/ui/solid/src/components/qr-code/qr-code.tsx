@@ -1,7 +1,21 @@
-import { QrCode } from "@ark-ui/solid/qr-code"
-import { type ComponentProps, splitProps } from "solid-js"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/qr-code"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { qrCode } from "@isbatak/panda-ds/recipes"
+
+const QrCode = createParts(
+  machine,
+  {
+    root: "div",
+    frame: "svg",
+    pattern: "path",
+    overlay: "div",
+    downloadTrigger: { tag: "button", props: ["fileName", "mimeType", "quality"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(qrCode)
 
@@ -18,8 +32,8 @@ const StyledQrCodeFrame = withContext(QrCode.Frame, "frame")
 export type QrCodeFrameProps = ComponentProps<typeof StyledQrCodeFrame>
 
 export function QrCodeFrame(props: QrCodeFrameProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledQrCodeFrame {...rest}>{local.children ?? <QrCodePattern />}</StyledQrCodeFrame>
+  const rest = omit(props, "children")
+  return <StyledQrCodeFrame {...rest}>{props.children ?? <QrCodePattern />}</StyledQrCodeFrame>
 }
 
 export const QrCodeOverlay = withContext(QrCode.Overlay, "overlay")
@@ -29,4 +43,9 @@ export const QrCodeDownloadTrigger = withContext(QrCode.DownloadTrigger, "downlo
 export type QrCodeDownloadTriggerProps = ComponentProps<typeof QrCodeDownloadTrigger>
 
 export const QrCodeContext = QrCode.Context
-export type QrCodeContextProps = QrCode.ContextProps
+export type QrCodeContextProps = ComponentProps<typeof QrCode.Context>
+
+export const useQrCode = QrCode.use
+export const useQrCodeContext = QrCode.useContext
+export type UseQrCodeProps = NonNullable<Parameters<typeof useQrCode>[0]>
+export type UseQrCodeReturn = ReturnType<typeof useQrCode>

@@ -9,7 +9,7 @@ export function SwapDemo() {
     <IconButton
       variant="outline"
       aria-label="Copy"
-      aria-pressed={swapped()}
+      aria-pressed={swapped() ? "true" : "false"}
       onClick={() => setSwapped((value) => !value)}
     >
       <Swap.Root swap={swapped()}>

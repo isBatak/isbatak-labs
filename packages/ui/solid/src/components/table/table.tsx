@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { table } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(table)
 
@@ -26,8 +27,8 @@ export interface TableRowProps extends ComponentProps<typeof StyledTableRow> {
 }
 
 export function TableRow(props: TableRowProps) {
-  const [local, rest] = splitProps(props, ["selected"])
-  return <StyledTableRow aria-selected={local.selected || undefined} {...rest} />
+  const rest = omit(props, "selected")
+  return <StyledTableRow aria-selected={props.selected ? "true" : undefined} {...rest} />
 }
 
 const StyledTableColumnHeader = withContext(ark.th, "columnHeader")
@@ -37,8 +38,8 @@ export interface TableColumnHeaderProps extends ComponentProps<typeof StyledTabl
 }
 
 export function TableColumnHeader(props: TableColumnHeaderProps) {
-  const [local, rest] = splitProps(props, ["sticky"])
-  return <StyledTableColumnHeader data-sticky={local.sticky} {...rest} />
+  const rest = omit(props, "sticky")
+  return <StyledTableColumnHeader data-sticky={props.sticky} {...rest} />
 }
 
 const StyledTableCell = withContext(ark.td, "cell")
@@ -48,8 +49,8 @@ export interface TableCellProps extends ComponentProps<typeof StyledTableCell> {
 }
 
 export function TableCell(props: TableCellProps) {
-  const [local, rest] = splitProps(props, ["sticky"])
-  return <StyledTableCell data-sticky={local.sticky} {...rest} />
+  const rest = omit(props, "sticky")
+  return <StyledTableCell data-sticky={props.sticky} {...rest} />
 }
 
 export const TableCaption = withContext(ark.caption, "caption")

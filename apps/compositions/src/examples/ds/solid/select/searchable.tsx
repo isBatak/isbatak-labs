@@ -1,8 +1,8 @@
 import { Icon } from "@isbatak/solid-ui/icon"
 import { InputGroup } from "@isbatak/solid-ui/input-group"
 import { Select, useFilter, createListCollection } from "@isbatak/solid-ui/select"
+import { Portal } from "@solidjs/web"
 import { createMemo, createSignal, For, Show } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const countries = [
   "Argentina",
@@ -28,7 +28,7 @@ const countries = [
 ]
 
 export function SelectSearchableDemo() {
-  const [searchRef, setSearchRef] = createSignal<HTMLInputElement>()
+  let searchEl: HTMLInputElement | undefined
   const [query, setQuery] = createSignal("")
   const filter = useFilter({ sensitivity: "base" })
   const collection = createMemo(() =>
@@ -40,7 +40,7 @@ export function SelectSearchableDemo() {
       collection={collection()}
       maxW="xs"
       onOpenChange={(details) => {
-        if (details.open) requestAnimationFrame(() => searchRef()?.focus())
+        if (details.open) requestAnimationFrame(() => searchEl?.focus())
         else setQuery("")
       }}
     >
@@ -59,7 +59,7 @@ export function SelectSearchableDemo() {
           <Select.Content maxH="72">
             <InputGroup startElement={<Icon name="search" />}>
               <Select.Search
-                ref={setSearchRef}
+                ref={(el) => (searchEl = el)}
                 value={query()}
                 placeholder="Search..."
                 aria-label="Search countries"

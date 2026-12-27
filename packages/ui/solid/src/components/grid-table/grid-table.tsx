@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { gridTable } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, type JSX, splitProps } from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { omit } from "solid-js"
 
 const { withProvider, withContext } = createSlotRecipeContext(gridTable)
 
@@ -14,13 +15,13 @@ export interface GridTableRootProps extends ComponentProps<typeof StyledGridTabl
 }
 
 export function GridTableRoot(props: GridTableRootProps) {
-  const [local, rest] = splitProps(props, ["columns", "style"])
+  const rest = omit(props, "columns", "style")
   return (
     <StyledGridTableRoot
       style={
         {
-          "--grid-template-columns": local.columns ?? "repeat(auto-fit, minmax(10rem, 1fr))",
-          ...(typeof local.style === "object" ? local.style : {}),
+          "--grid-template-columns": props.columns ?? "repeat(auto-fit, minmax(10rem, 1fr))",
+          ...(typeof props.style === "object" ? props.style : {}),
         } as JSX.CSSProperties
       }
       {...rest}
@@ -52,8 +53,8 @@ export interface GridTableColumnHeaderProps extends ComponentProps<typeof Styled
 }
 
 export function GridTableColumnHeader(props: GridTableColumnHeaderProps) {
-  const [local, rest] = splitProps(props, ["sticky"])
-  return <StyledGridTableColumnHeader data-sticky={local.sticky} {...rest} />
+  const rest = omit(props, "sticky")
+  return <StyledGridTableColumnHeader data-sticky={props.sticky} {...rest} />
 }
 
 const StyledGridTableRow = withContext(ark.div, "row", {
@@ -65,8 +66,8 @@ export interface GridTableRowProps extends ComponentProps<typeof StyledGridTable
 }
 
 export function GridTableRow(props: GridTableRowProps) {
-  const [local, rest] = splitProps(props, ["selected"])
-  return <StyledGridTableRow aria-selected={local.selected || undefined} {...rest} />
+  const rest = omit(props, "selected")
+  return <StyledGridTableRow aria-selected={props.selected ? "true" : undefined} {...rest} />
 }
 
 const StyledGridTableCell = withContext(ark.div, "cell", {
@@ -78,6 +79,6 @@ export interface GridTableCellProps extends ComponentProps<typeof StyledGridTabl
 }
 
 export function GridTableCell(props: GridTableCellProps) {
-  const [local, rest] = splitProps(props, ["sticky"])
-  return <StyledGridTableCell data-sticky={local.sticky} {...rest} />
+  const rest = omit(props, "sticky")
+  return <StyledGridTableCell data-sticky={props.sticky} {...rest} />
 }

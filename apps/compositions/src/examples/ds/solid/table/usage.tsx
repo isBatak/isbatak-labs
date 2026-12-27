@@ -29,7 +29,7 @@ export function TableDemo() {
       </Table.Body>
       <Table.Footer>
         <Table.Row>
-          <Table.Cell colSpan={2}>Total</Table.Cell>
+          <Table.Cell colspan={2}>Total</Table.Cell>
           <Table.Cell textAlign="end">$1,199.98</Table.Cell>
         </Table.Row>
       </Table.Footer>

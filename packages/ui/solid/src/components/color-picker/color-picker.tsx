@@ -1,5 +1,12 @@
-import { ColorPicker } from "@ark-ui/solid/color-picker"
-import { type ComponentProps, splitProps } from "solid-js"
+import {
+  ColorPicker,
+  ColorPickerChannelSliderValueTextBase,
+  ColorPickerValueSwatchBase,
+  ColorPickerValueTextBase,
+  ColorPickerViewBase,
+} from "./color-picker-parts"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { colorPicker } from "@isbatak/panda-ds/recipes"
 
@@ -43,7 +50,7 @@ export const ColorPickerChannelSliderThumb = withContext(ColorPicker.ChannelSlid
 export type ColorPickerChannelSliderThumbProps = ComponentProps<typeof ColorPickerChannelSliderThumb>
 
 export const ColorPickerChannelSliderValueText = withContext(
-  ColorPicker.ChannelSliderValueText,
+  ColorPickerChannelSliderValueTextBase,
   "channelSliderValueText",
 )
 export type ColorPickerChannelSliderValueTextProps = ComponentProps<typeof ColorPickerChannelSliderValueText>
@@ -63,10 +70,10 @@ export type ColorPickerSwatchTriggerProps = ComponentProps<typeof ColorPickerSwa
 export const ColorPickerSwatch = withContext(ColorPicker.Swatch, "swatch")
 export type ColorPickerSwatchProps = ComponentProps<typeof ColorPickerSwatch>
 
-export const ColorPickerValueSwatch = withContext(ColorPicker.ValueSwatch, "swatch")
+export const ColorPickerValueSwatch = withContext(ColorPickerValueSwatchBase, "swatch")
 export type ColorPickerValueSwatchProps = ComponentProps<typeof ColorPickerValueSwatch>
 
-export const ColorPickerValueText = withContext(ColorPicker.ValueText, "valueText")
+export const ColorPickerValueText = withContext(ColorPickerValueTextBase, "valueText")
 export type ColorPickerValueTextProps = ComponentProps<typeof ColorPickerValueText>
 
 export const ColorPickerEyeDropperTrigger = withContext(ColorPicker.EyeDropperTrigger, "eyeDropperTrigger")
@@ -78,25 +85,25 @@ export type ColorPickerFormatSelectProps = ComponentProps<typeof ColorPickerForm
 export const ColorPickerFormatTrigger = withContext(ColorPicker.FormatTrigger, "formatTrigger")
 export type ColorPickerFormatTriggerProps = ComponentProps<typeof ColorPickerFormatTrigger>
 
-export const ColorPickerView = withContext(ColorPicker.View, "view")
+export const ColorPickerView = withContext(ColorPickerViewBase, "view")
 export type ColorPickerViewProps = ComponentProps<typeof ColorPickerView>
 
 const StyledColorPickerTrigger = withContext(ColorPicker.Trigger, "trigger")
 export type ColorPickerTriggerProps = ComponentProps<typeof StyledColorPickerTrigger>
 
 export function ColorPickerTrigger(props: ColorPickerTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledColorPickerTrigger {...rest}>{local.children ?? <ColorPickerValueSwatch />}</StyledColorPickerTrigger>
+  const rest = omit(props, "children")
+  return <StyledColorPickerTrigger {...rest}>{props.children ?? <ColorPickerValueSwatch />}</StyledColorPickerTrigger>
 }
 
 const StyledColorPickerArea = withContext(ColorPicker.Area, "area")
 export type ColorPickerAreaProps = ComponentProps<typeof StyledColorPickerArea>
 
 export function ColorPickerArea(props: ColorPickerAreaProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledColorPickerArea {...rest}>
-      {local.children ?? (
+      {props.children ?? (
         <>
           <ColorPickerAreaBackground />
           <ColorPickerAreaThumb />
@@ -110,10 +117,10 @@ const StyledColorPickerChannelSlider = withContext(ColorPicker.ChannelSlider, "c
 export type ColorPickerChannelSliderProps = ComponentProps<typeof StyledColorPickerChannelSlider>
 
 export function ColorPickerChannelSlider(props: ColorPickerChannelSliderProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledColorPickerChannelSlider {...rest}>
-      {local.children ?? (
+      {props.children ?? (
         <>
           <ColorPickerTransparencyGrid size="0.6rem" />
           <ColorPickerChannelSliderTrack />
@@ -128,10 +135,10 @@ const StyledColorPickerSwatchIndicator = withContext(ColorPicker.SwatchIndicator
 export type ColorPickerSwatchIndicatorProps = ComponentProps<typeof StyledColorPickerSwatchIndicator>
 
 export function ColorPickerSwatchIndicator(props: ColorPickerSwatchIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledColorPickerSwatchIndicator {...rest}>
-      {local.children ?? <Icon name="check" />}
+      {props.children ?? <Icon name="check" />}
     </StyledColorPickerSwatchIndicator>
   )
 }

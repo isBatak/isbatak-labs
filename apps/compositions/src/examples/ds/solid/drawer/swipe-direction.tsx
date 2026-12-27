@@ -1,8 +1,8 @@
 import type { DrawerVariant } from "@isbatak/panda-ds/recipes"
 import { Button } from "@isbatak/solid-ui/button"
 import { Drawer } from "@isbatak/solid-ui/drawer"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 type Placement = NonNullable<DrawerVariant["placement"]>
 

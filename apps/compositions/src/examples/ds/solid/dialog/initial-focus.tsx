@@ -1,14 +1,13 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Dialog } from "@isbatak/solid-ui/dialog"
 import { input } from "@isbatak/panda-ds/recipes"
-import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DialogInitialFocusDemo() {
-  const [inputRef, setInputRef] = createSignal<HTMLInputElement>()
+  let inputEl: HTMLInputElement | undefined
 
   return (
-    <Dialog.Root initialFocusEl={() => inputRef() ?? null}>
+    <Dialog.Root initialFocusEl={() => inputEl ?? null}>
       <Dialog.Trigger
         asChild={(props) => (
           <Button {...props()} variant="outline">
@@ -24,7 +23,7 @@ export function DialogInitialFocusDemo() {
               <Dialog.Title>Rename file</Dialog.Title>
             </Dialog.Header>
             <Dialog.Body>
-              <input ref={setInputRef} class={input()} value="report-final.pdf" aria-label="File name" />
+              <input ref={(el) => (inputEl = el)} class={input()} value="report-final.pdf" aria-label="File name" />
             </Dialog.Body>
             <Dialog.Footer>
               <Dialog.ActionTrigger

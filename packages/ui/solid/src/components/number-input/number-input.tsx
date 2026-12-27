@@ -1,5 +1,5 @@
-import { NumberInput } from "@ark-ui/solid/number-input"
-import type { ComponentProps } from "solid-js"
+import { NumberInput, NumberInputScrubArea, NumberInputValue } from "./number-input-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { numberInput } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 
@@ -20,7 +20,7 @@ export type NumberInputControlProps = ComponentProps<typeof NumberInputControl>
 export const NumberInputInput = withContext(NumberInput.Input, "input")
 export type NumberInputInputProps = ComponentProps<typeof NumberInputInput>
 
-export const NumberInputValueText = withContext(NumberInput.ValueText, "valueText")
+export const NumberInputValueText = withContext(NumberInputValue, "valueText")
 export type NumberInputValueTextProps = ComponentProps<typeof NumberInputValueText>
 
 export const NumberInputIncrementTrigger = withContext(NumberInput.IncrementTrigger, "incrementTrigger")
@@ -29,8 +29,16 @@ export type NumberInputIncrementTriggerProps = ComponentProps<typeof NumberInput
 export const NumberInputDecrementTrigger = withContext(NumberInput.DecrementTrigger, "decrementTrigger")
 export type NumberInputDecrementTriggerProps = ComponentProps<typeof NumberInputDecrementTrigger>
 
-export const NumberInputScrubber = withContext(NumberInput.Scrubber, "scrubber")
+export const NumberInputScrubber = withContext(NumberInputScrubArea, "scrubber")
 export type NumberInputScrubberProps = ComponentProps<typeof NumberInputScrubber>
+
+export const NumberInputHiddenInput = NumberInput.HiddenInput
+export type NumberInputHiddenInputProps = ComponentProps<typeof NumberInputHiddenInput>
 
 export const NumberInputContext = NumberInput.Context
 export type NumberInputContextProps = ComponentProps<typeof NumberInputContext>
+
+export const useNumberInput = NumberInput.use
+export const useNumberInputContext = NumberInput.useContext
+export type UseNumberInputProps = NonNullable<Parameters<typeof useNumberInput>[0]>
+export type UseNumberInputReturn = ReturnType<typeof useNumberInput>

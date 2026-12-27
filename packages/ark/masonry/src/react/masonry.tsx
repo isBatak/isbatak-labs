@@ -3,7 +3,7 @@
 import { createParts, definePrimitive, locale } from "@isbatak/ark-kit/react"
 import { anatomy, itemProps, props } from "@isbatak/zag-masonry"
 import type { ComponentProps } from "react"
-import { connect, machine } from "./masonry-machine"
+import { connect, machine } from "../machine"
 
 const parts = createParts(
   definePrimitive({ anatomy, machine, connect, props, itemProps }),

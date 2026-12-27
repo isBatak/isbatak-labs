@@ -1,7 +1,22 @@
-import { ImageCropper } from "@ark-ui/solid/image-cropper"
-import { Show, splitProps, type ComponentProps } from "solid-js"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/image-cropper"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { imageCropper } from "@isbatak/panda-ds/recipes"
+
+const ImageCropper = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    image: "img",
+    selection: "div",
+    handle: { tag: "div", props: ["placement"] },
+    grid: { tag: "div", props: ["axis"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(imageCropper)
 
@@ -23,14 +38,8 @@ const StyledImageCropperHandle = withContext(ImageCropper.Handle, "handle")
 export type ImageCropperHandleProps = ComponentProps<typeof StyledImageCropperHandle>
 
 export function ImageCropperHandle(props: ImageCropperHandleProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return (
-    <StyledImageCropperHandle {...rest}>
-      <Show when={local.children} fallback={<div />}>
-        {local.children}
-      </Show>
-    </StyledImageCropperHandle>
-  )
+  const rest = omit(props, "children")
+  return <StyledImageCropperHandle {...rest}>{props.children ?? <div />}</StyledImageCropperHandle>
 }
 
 export const ImageCropperGrid = withContext(ImageCropper.Grid, "grid")
@@ -40,11 +49,12 @@ const StyledImageCropperSelection = withContext(ImageCropper.Selection, "selecti
 export type ImageCropperSelectionProps = ComponentProps<typeof StyledImageCropperSelection>
 
 export function ImageCropperSelection(props: ImageCropperSelectionProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <StyledImageCropperSelection {...rest}>
       <Show
-        when={local.children}
+        when={content()}
         fallback={
           <>
             <ImageCropperHandle placement="nw" />
@@ -60,11 +70,16 @@ export function ImageCropperSelection(props: ImageCropperSelectionProps) {
           </>
         }
       >
-        {local.children}
+        {content()}
       </Show>
     </StyledImageCropperSelection>
   )
 }
 
 export const ImageCropperContext = ImageCropper.Context
-export type ImageCropperContextProps = ImageCropper.ContextProps
+export type ImageCropperContextProps = ComponentProps<typeof ImageCropper.Context>
+
+export const useImageCropper = ImageCropper.use
+export const useImageCropperContext = ImageCropper.useContext
+export type UseImageCropperProps = NonNullable<Parameters<typeof useImageCropper>[0]>
+export type UseImageCropperReturn = ReturnType<typeof useImageCropper>

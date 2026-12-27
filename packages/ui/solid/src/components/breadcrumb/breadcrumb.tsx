@@ -1,5 +1,6 @@
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { breadcrumb } from "@isbatak/panda-ds/recipes"
 
@@ -22,28 +23,28 @@ export const BreadcrumbLink = withContext(ark.a, "link")
 export type BreadcrumbLinkProps = ComponentProps<typeof BreadcrumbLink>
 
 export const BreadcrumbCurrentLink = withContext(ark.span, "currentLink", {
-  defaultProps: { role: "link", "aria-current": "page", "aria-disabled": true },
+  defaultProps: { role: "link", "aria-current": "page", "aria-disabled": "true" },
 })
 export type BreadcrumbCurrentLinkProps = ComponentProps<typeof BreadcrumbCurrentLink>
 
 const StyledBreadcrumbSeparator = withContext(ark.li, "separator", {
-  defaultProps: { role: "presentation", "aria-hidden": true },
+  defaultProps: { role: "presentation", "aria-hidden": "true" },
 })
 export type BreadcrumbSeparatorProps = ComponentProps<typeof StyledBreadcrumbSeparator>
 
 export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
-    <StyledBreadcrumbSeparator {...rest}>{local.children ?? <Icon name="chevron-right" />}</StyledBreadcrumbSeparator>
+    <StyledBreadcrumbSeparator {...rest}>{props.children ?? <Icon name="chevron-right" />}</StyledBreadcrumbSeparator>
   )
 }
 
 const StyledBreadcrumbEllipsis = withContext(ark.li, "ellipsis", {
-  defaultProps: { role: "presentation", "aria-hidden": true },
+  defaultProps: { role: "presentation", "aria-hidden": "true" },
 })
 export type BreadcrumbEllipsisProps = ComponentProps<typeof StyledBreadcrumbEllipsis>
 
 export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledBreadcrumbEllipsis {...rest}>{local.children ?? <Icon name="dots" />}</StyledBreadcrumbEllipsis>
+  const rest = omit(props, "children")
+  return <StyledBreadcrumbEllipsis {...rest}>{props.children ?? <Icon name="dots" />}</StyledBreadcrumbEllipsis>
 }

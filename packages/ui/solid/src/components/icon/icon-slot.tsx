@@ -1,5 +1,6 @@
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, type JSX, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { omit } from "solid-js"
 
 type IconSlotProps = ComponentProps<typeof ark.span> & {
   /**
@@ -11,26 +12,26 @@ type IconSlotProps = ComponentProps<typeof ark.span> & {
 
 export type StartIconProps = IconSlotProps
 export function StartIcon(props: StartIconProps) {
-  const [local, rest] = splitProps(props, ["offset", "style"])
+  const rest = omit(props, "offset", "style")
   return (
     <ark.span
       data-icon-start=""
-      aria-hidden
+      aria-hidden="true"
       {...rest}
-      style={{ "--icon-offset": local.offset, ...(local.style as JSX.CSSProperties | undefined) }}
+      style={{ "--icon-offset": props.offset, ...(props.style as JSX.CSSProperties | undefined) }}
     />
   )
 }
 
 export type EndIconProps = IconSlotProps
 export function EndIcon(props: EndIconProps) {
-  const [local, rest] = splitProps(props, ["offset", "style"])
+  const rest = omit(props, "offset", "style")
   return (
     <ark.span
       data-icon-end=""
-      aria-hidden
+      aria-hidden="true"
       {...rest}
-      style={{ "--icon-offset": local.offset, ...(local.style as JSX.CSSProperties | undefined) }}
+      style={{ "--icon-offset": props.offset, ...(props.style as JSX.CSSProperties | undefined) }}
     />
   )
 }

@@ -2,7 +2,7 @@ import { Button } from "@isbatak/solid-ui/button"
 import { Input } from "@isbatak/solid-ui/input"
 import { Popover } from "@isbatak/solid-ui/popover"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function PopoverAnchorDemo() {
   return (

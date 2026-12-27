@@ -1,10 +1,29 @@
-import { Carousel, useCarouselContext } from "@ark-ui/solid/carousel"
-import { type ComponentProps, Index, Show, splitProps } from "solid-js"
+import { createParts, environment, locale, ark } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/carousel"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { For, omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { carousel } from "@isbatak/panda-ds/recipes"
 
 import { IconButton } from "../button/icon-button"
 import { Icon } from "../icon/icon"
+
+const Carousel = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    item: "div",
+    control: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    indicatorGroup: "div",
+    indicator: "button",
+    autoplayTrigger: "button",
+    progressText: "span",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(carousel)
 
@@ -14,7 +33,7 @@ export type CarouselRootProps = ComponentProps<typeof CarouselRoot>
 export const CarouselRootProvider = withProvider(Carousel.RootProvider, "root")
 export type CarouselRootProviderProps = ComponentProps<typeof CarouselRootProvider>
 
-export const CarouselItemGroup = withContext(Carousel.ItemGroup, "itemGroup")
+export const CarouselItemGroup = withContext(Carousel.Viewport, "itemGroup")
 export type CarouselItemGroupProps = ComponentProps<typeof CarouselItemGroup>
 
 export const CarouselItem = withContext(Carousel.Item, "item")
@@ -23,14 +42,15 @@ export type CarouselItemProps = ComponentProps<typeof CarouselItem>
 export const CarouselControl = withContext(Carousel.Control, "control")
 export type CarouselControlProps = ComponentProps<typeof CarouselControl>
 
-const StyledCarouselPrevTrigger = withContext(Carousel.PrevTrigger, "prevTrigger")
+const StyledCarouselPrevTrigger = withContext(Carousel.PreviousTrigger, "prevTrigger")
 export type CarouselPrevTriggerProps = ComponentProps<typeof StyledCarouselPrevTrigger>
 
 export function CarouselPrevTrigger(props: CarouselPrevTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledCarouselPrevTrigger
           asChild={(triggerProps) => (
@@ -42,7 +62,7 @@ export function CarouselPrevTrigger(props: CarouselPrevTriggerProps) {
         />
       }
     >
-      <StyledCarouselPrevTrigger {...rest}>{local.children}</StyledCarouselPrevTrigger>
+      <StyledCarouselPrevTrigger {...rest}>{content()}</StyledCarouselPrevTrigger>
     </Show>
   )
 }
@@ -51,10 +71,11 @@ const StyledCarouselNextTrigger = withContext(Carousel.NextTrigger, "nextTrigger
 export type CarouselNextTriggerProps = ComponentProps<typeof StyledCarouselNextTrigger>
 
 export function CarouselNextTrigger(props: CarouselNextTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledCarouselNextTrigger
           asChild={(triggerProps) => (
@@ -66,7 +87,7 @@ export function CarouselNextTrigger(props: CarouselNextTriggerProps) {
         />
       }
     >
-      <StyledCarouselNextTrigger {...rest}>{local.children}</StyledCarouselNextTrigger>
+      <StyledCarouselNextTrigger {...rest}>{content()}</StyledCarouselNextTrigger>
     </Show>
   )
 }
@@ -80,10 +101,12 @@ export type CarouselIndicatorProps = ComponentProps<typeof CarouselIndicator>
 export type CarouselIndicatorsProps = Omit<CarouselIndicatorProps, "index">
 
 export function CarouselIndicators(props: CarouselIndicatorsProps) {
-  const context = useCarouselContext()
+  const { api: context } = useCarouselContext()!
   return (
     <CarouselIndicatorGroup>
-      <Index each={context().pageSnapPoints}>{(_, index) => <CarouselIndicator {...props} index={index} />}</Index>
+      <For keyed={false} each={context().pageSnapPoints}>
+        {(_, index) => <CarouselIndicator {...props} index={index} />}
+      </For>
     </CarouselIndicatorGroup>
   )
 }
@@ -91,11 +114,40 @@ export function CarouselIndicators(props: CarouselIndicatorsProps) {
 export const CarouselAutoplayTrigger = withContext(Carousel.AutoplayTrigger, "autoplayTrigger")
 export type CarouselAutoplayTriggerProps = ComponentProps<typeof CarouselAutoplayTrigger>
 
-export const CarouselAutoplayIndicator = withContext(Carousel.AutoplayIndicator, "autoplayIndicator")
-export type CarouselAutoplayIndicatorProps = ComponentProps<typeof CarouselAutoplayIndicator>
+const StyledCarouselAutoplayIndicator = withContext(ark.span, "autoplayIndicator")
+export type CarouselAutoplayIndicatorProps = ComponentProps<typeof StyledCarouselAutoplayIndicator> & {
+  /** Shown while autoplay is paused. */
+  fallback?: JSX.Element | undefined
+}
 
-export const CarouselProgressText = withContext(Carousel.ProgressText, "progressText")
-export type CarouselProgressTextProps = ComponentProps<typeof CarouselProgressText>
+export function CarouselAutoplayIndicator(props: CarouselAutoplayIndicatorProps) {
+  const { api } = useCarouselContext()!
+  const rest = omit(props, "children", "fallback")
+  return (
+    <StyledCarouselAutoplayIndicator {...rest}>
+      <Show when={api().isPlaying} fallback={props.fallback}>
+        {props.children}
+      </Show>
+    </StyledCarouselAutoplayIndicator>
+  )
+}
+
+const StyledCarouselProgressText = withContext(Carousel.ProgressText, "progressText")
+export type CarouselProgressTextProps = ComponentProps<typeof StyledCarouselProgressText>
+
+export function CarouselProgressText(props: CarouselProgressTextProps) {
+  const { api } = useCarouselContext()!
+  return (
+    <StyledCarouselProgressText {...props}>
+      {props.children ?? `${api().page + 1} / ${api().pageSnapPoints.length}`}
+    </StyledCarouselProgressText>
+  )
+}
 
 export const CarouselContext = Carousel.Context
-export type CarouselContextProps = Carousel.ContextProps
+export type CarouselContextProps = ComponentProps<typeof Carousel.Context>
+
+export const useCarousel = Carousel.use
+export const useCarouselContext = Carousel.useContext
+export type UseCarouselProps = NonNullable<Parameters<typeof useCarousel>[0]>
+export type UseCarouselReturn = ReturnType<typeof useCarousel>

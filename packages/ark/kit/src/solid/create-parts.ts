@@ -158,13 +158,15 @@ export function createParts<
     return scope
   }
 
-  function useInput(props: Accessor<AnyRecord>) {
+  const pickOwn = (props: AnyRecord) => pick(props, ownKeys)
+
+  function useInput(props: Accessor<AnyRecord>, own: (props: AnyRecord) => AnyRecord = pickOwn) {
     const given = view(props, [...traitKeys, ...ownKeys])
     const inputs = traits.flatMap((trait) => trait.useInput?.(given) ?? [])
     return useScope(() => {
       const input: AnyRecord = {}
       for (const read of inputs) Object.assign(input, read())
-      return mergeProps(input, pick(props(), ownKeys))
+      return mergeProps(input, own(props()))
     })
   }
 
@@ -211,7 +213,8 @@ export function createParts<
   }
 
   function use(props: MaybeAccessor<AnyRecord> = {}) {
-    return useInput(() => access(props))
+    // A machine that lists no props gets everything `use` is given.
+    return useInput(() => access(props), source.props ? pickOwn : (all) => ({ ...all }))
   }
 
   function Root(props: AnyRecord) {
@@ -227,7 +230,7 @@ export function createParts<
       rooted,
       () => warnSharedController(name),
     )
-    return provideRoot(rooted, traitProps, () => pick(props, ownKeys), local)
+    return provideRoot(rooted, traitProps, () => pickOwn(props), local)
   }
 
   function RootProvider(props: AnyRecord) {

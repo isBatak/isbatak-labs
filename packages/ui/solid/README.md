@@ -1,6 +1,7 @@
 # @isbatak/solid-ui
 
-Styled [Ark UI](https://ark-ui.com) Solid components built on the [`@isbatak/panda-ds`](../../panda/ds) design system.
+Solid 2 components, made from Zag machines with [`@isbatak/ark-kit`](../../ark/kit) and styled with the
+[`@isbatak/panda-ds`](../../panda/ds) design system.
 
 ```ts
 import { Button } from "@isbatak/solid-ui/button"

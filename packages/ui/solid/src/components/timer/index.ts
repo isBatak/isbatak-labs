@@ -24,7 +24,8 @@ export type {
   TimerContextProps,
 } from "./timer"
 
-export { useTimer, useTimerContext } from "@ark-ui/solid/timer"
-export type { UseTimerProps, UseTimerReturn, UseTimerContext, TimerTickDetails } from "@ark-ui/solid/timer"
+export { useTimer, useTimerContext } from "./timer"
+export type { UseTimerProps, UseTimerReturn } from "./timer"
+export type { TickDetails as TimerTickDetails } from "@zag-js/timer"
 
 export * as Timer from "./namespace"

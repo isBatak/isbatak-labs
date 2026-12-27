@@ -357,8 +357,8 @@ export function Terms() {
 What differs from React:
 
 - **`api` is an accessor**: `use()` returns `{ api, service }`, read as `api().checked`. `Context`, `<Part>Context` and
-  `use<Part>Context` pass accessors too. `use` takes the props or an accessor of them, and picks the machine's own, so a
-  component can hand it all of its props.
+  `use<Part>Context` pass accessors too. `use` takes the props or an accessor of them. When the machine lists its
+  `props`, `use` picks those, so a component can hand it all of its own.
 - **`asChild` and `render` are functions** that spread the part's props:
   `render={(props, state) => <a {...props({ class: "link" })} data-open={state().open} />}`. Pass your own props to
   `props()` to merge them. A `ref` or `class` next to the spread replaces the part's.

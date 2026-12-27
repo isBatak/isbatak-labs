@@ -3,10 +3,12 @@
   "include": ["src", ".storybook/*.ts", "vite.config.ts"],
   "compilerOptions": {
     "paths": {
-      "styled-system/*": ["../compositions/styled-system/*"]
+      "styled-system/*": ["../compositions/styled-system/*"],
+      "@zag-js/core": ["../../packages/ui/solid/node_modules/@zag-js/core"],
+      "@zag-js/types": ["../../packages/ui/solid/node_modules/@zag-js/types"]
     },
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "types": ["vite/client"],
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo"
   }

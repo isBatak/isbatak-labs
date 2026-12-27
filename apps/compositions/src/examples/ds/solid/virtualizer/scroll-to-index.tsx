@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { ListVirtualizer, useListVirtualizer } from "@isbatak/solid-ui/virtualizer"
-import { Index } from "solid-js"
+import { For } from "solid-js"
 
 const items = Array.from({ length: 10000 }, (_, index) => `Item ${index + 1}`)
 
@@ -9,7 +9,7 @@ export function VirtualizerScrollToIndexDemo() {
   const virtualizer = useListVirtualizer({
     observeScrollElementSize: true,
     count: items.length,
-    estimatedSize: () => 48,
+    estimatedItemSize: () => 48,
   })
 
   return (
@@ -31,9 +31,9 @@ export function VirtualizerScrollToIndexDemo() {
       </Stack>
       <ListVirtualizer.Root value={virtualizer} striped h="96">
         <ListVirtualizer.Content>
-          <Index each={virtualizer.getVirtualItems()}>
+          <For keyed={false} each={virtualizer.getVirtualItems()}>
             {(item) => <ListVirtualizer.Item item={item()}>{items[item().index]}</ListVirtualizer.Item>}
-          </Index>
+          </For>
         </ListVirtualizer.Content>
       </ListVirtualizer.Root>
     </Stack>

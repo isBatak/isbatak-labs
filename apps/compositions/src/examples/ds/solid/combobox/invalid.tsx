@@ -1,7 +1,7 @@
 import { field } from "@isbatak/panda-ds/recipes"
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 

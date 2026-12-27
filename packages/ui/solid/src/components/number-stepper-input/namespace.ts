@@ -9,6 +9,7 @@ export {
   NumberStepperInputIncrementTrigger as IncrementTrigger,
   NumberStepperInputTriggerGroup as TriggerGroup,
   NumberStepperInputInlineLabel as InlineLabel,
+  NumberStepperInputHiddenInput as HiddenInput,
   NumberStepperInputContext as Context,
 } from "./number-stepper-input"
 
@@ -23,5 +24,6 @@ export type {
   NumberStepperInputIncrementTriggerProps as IncrementTriggerProps,
   NumberStepperInputTriggerGroupProps as TriggerGroupProps,
   NumberStepperInputInlineLabelProps as InlineLabelProps,
+  NumberStepperInputHiddenInputProps as HiddenInputProps,
   NumberStepperInputContextProps as ContextProps,
 } from "./number-stepper-input"

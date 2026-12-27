@@ -2,14 +2,14 @@ import { Menu } from "@isbatak/solid-ui/menu"
 import { Menubar, useMenubar } from "@isbatak/solid-ui/menubar"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { css } from "styled-system/css"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function MenubarRootProviderDemo() {
   const menubar = useMenubar()
 
   return (
     <Stack gap="3" align="flex-start">
-      <p class={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar().hasOpenMenu)}</p>
+      <p class={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar.api().hasOpenMenu)}</p>
       <Menubar.RootProvider value={menubar}>
         <Menu.Root>
           <Menubar.Trigger>File</Menubar.Trigger>

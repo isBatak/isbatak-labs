@@ -5,8 +5,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Wrap } from "@isbatak/solid-ui/wrap"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, Show, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For, Show } from "solid-js"
 
 export function CommandMultipleDemo() {
   const [value, setValue] = createSignal<string[]>(["bug", "a11y"])

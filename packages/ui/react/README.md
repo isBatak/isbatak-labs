@@ -1,6 +1,7 @@
 # @isbatak/react-ui
 
-Styled [Ark UI](https://ark-ui.com) React components built on the [`@isbatak/panda-ds`](../../panda/ds) design system.
+React components, made from Zag machines with [`@isbatak/ark-kit`](../../ark/kit) and styled with the
+[`@isbatak/panda-ds`](../../panda/ds) design system.
 
 ```tsx
 import { Button } from "@isbatak/react-ui/button"

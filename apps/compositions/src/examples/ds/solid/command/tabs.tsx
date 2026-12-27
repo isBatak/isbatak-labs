@@ -4,8 +4,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Tabs } from "@isbatak/solid-ui/tabs"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For } from "solid-js"
 
 export function CommandTabsDemo() {
   const [tab, setTab] = createSignal("all")

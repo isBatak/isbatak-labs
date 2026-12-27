@@ -1,5 +1,6 @@
-import { dataAttr } from "@ark-ui/solid/utils"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { dataAttr } from "@zag-js/dom-query"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show } from "solid-js"
 import { radiomark } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/solid-ui/jsx"
 
@@ -11,14 +12,14 @@ export interface RadiomarkProps extends ComponentProps<typeof StyledRadiomark> {
 }
 
 export function Radiomark(props: RadiomarkProps) {
-  const [local, rest] = splitProps(props, ["checked", "disabled"])
+  const rest = omit(props, "checked", "disabled")
   return (
     <StyledRadiomark
-      data-state={local.checked ? "checked" : "unchecked"}
-      data-disabled={dataAttr(local.disabled)}
+      data-state={props.checked ? "checked" : "unchecked"}
+      data-disabled={dataAttr(props.disabled)}
       {...rest}
     >
-      <Show when={local.checked}>
+      <Show when={props.checked}>
         <span class="dot" />
       </Show>
     </StyledRadiomark>

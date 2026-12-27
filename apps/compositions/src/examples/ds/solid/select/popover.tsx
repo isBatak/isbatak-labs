@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Popover } from "@isbatak/solid-ui/popover"
 import { createListCollection, Select } from "@isbatak/solid-ui/select"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 const frameworks = createListCollection({ items: ["React", "Vue", "Solid", "Svelte", "Angular"] })
 

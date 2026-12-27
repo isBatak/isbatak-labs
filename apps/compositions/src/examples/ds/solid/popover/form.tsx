@@ -4,7 +4,7 @@ import { Input } from "@isbatak/solid-ui/input"
 import { Popover } from "@isbatak/solid-ui/popover"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Textarea } from "@isbatak/solid-ui/textarea"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function PopoverFormDemo() {
   return (

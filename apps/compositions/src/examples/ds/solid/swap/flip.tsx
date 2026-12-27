@@ -9,7 +9,7 @@ export function SwapFlipDemo() {
     <IconButton
       variant="outline"
       aria-label="Toggle lock"
-      aria-pressed={swapped()}
+      aria-pressed={swapped() ? "true" : "false"}
       onClick={() => setSwapped((value) => !value)}
     >
       <Swap.Root variant="flip" swap={swapped()}>

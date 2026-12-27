@@ -1,7 +1,7 @@
 import { wheelPicker as wheelPickerRecipe } from "styled-system/recipes"
 import * as wheelPicker from "@isbatak/zag-wheel-picker"
 import { normalizeProps } from "@zag-js/solid"
-import { createEffect, createMemo, createSignal, createUniqueId, Index, on, onCleanup, onMount } from "solid-js"
+import { createEffect, createMemo, createSignal, createUniqueId, For, onSettled } from "solid-js"
 
 const items = Array.from({ length: 60 }, (_, minute) => {
   const label = String(minute).padStart(2, "0")
@@ -23,8 +23,8 @@ export function WheelPickerLoop() {
     onValueChange: (details) => setValue(details.value),
   }))
 
-  onMount(() => onCleanup(picker.mount(props)))
-  createEffect(on(value, () => picker.sync(props())))
+  onSettled(() => picker.mount(props))
+  createEffect(props, (latest) => picker.sync(latest))
 
   const api = createMemo(() => picker.connect(props(), normalizeProps))
 
@@ -36,13 +36,13 @@ export function WheelPickerLoop() {
       <div {...api().getControlProps()} class={styles.control}>
         <div {...api().getViewportProps()} class={styles.viewport}>
           <div {...api().getItemGroupProps()} class={styles.itemGroup}>
-            <Index each={api().rows}>
+            <For keyed={false} each={api().rows}>
               {(entry) => (
                 <div {...api().getItemProps({ row: entry().row })} class={styles.item}>
                   {entry().item.label}
                 </div>
               )}
-            </Index>
+            </For>
           </div>
         </div>
         <div {...api().getHighlightProps()} class={styles.highlight} />

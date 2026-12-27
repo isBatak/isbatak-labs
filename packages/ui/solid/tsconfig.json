@@ -1,9 +1,9 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src", "styled-system"],
+  "include": ["src", "tests", "styled-system"],
   "compilerOptions": {
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "exactOptionalPropertyTypes": false,
     "declaration": false,
     "types": ["node"],

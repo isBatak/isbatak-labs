@@ -1,12 +1,13 @@
 import type { JSX } from "@solidjs/web"
 import * as collapsible from "@zag-js/collapsible"
-import { normalizeProps, useMachine } from "@zag-js/solid"
+import { useMachine } from "@zag-js/solid"
 import { type Accessor, createComponent, createContext, createMemo, createUniqueId, useContext } from "solid-js"
 import { capitalize } from "../../core/names"
 import type { AnyRecord } from "../../core/types"
 import { defineTrait } from "../define-trait"
 import { useEnvironmentContext, useLocaleContext } from "../environment"
 import { mountKeys, type MountProps, useUnmounted, withoutControls } from "./presence"
+import { normalizeProps } from "../normalize-props"
 
 export interface EachCollapsibleOptions {
   /** The part around each one, such as an accordion's `item`. */

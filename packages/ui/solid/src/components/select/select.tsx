@@ -1,7 +1,10 @@
-import type { CollectionItem } from "@ark-ui/solid/collection"
-import { ark } from "@ark-ui/solid/factory"
-import { Select } from "@ark-ui/solid/select"
-import { type ComponentProps, createContext, type JSX, splitProps, useContext } from "solid-js"
+import type { CollectionItem } from "@zag-js/collection"
+import type * as machine from "@zag-js/select"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { WithCollectionProps } from "../collection/collection-types"
+import { Select, SelectItemGroupBase, SelectValueTextBase } from "./select-parts"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { createContext, omit, useContext } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { select } from "@isbatak/panda-ds/recipes"
 
@@ -20,48 +23,34 @@ const untrackedAnchorListeners = {
   layoutShift: false,
 }
 
-export type SelectRootProps<T extends CollectionItem = CollectionItem> = Omit<
+export type SelectRootProps<T extends CollectionItem = CollectionItem> = WithCollectionProps<
   ComponentProps<typeof StyledSelectRoot>,
-  keyof Select.RootProps<T>
-> &
-  Select.RootProps<T> & {
-    disableAnchorTracking?: boolean | undefined
-  }
+  machine.Props<T>
+> & {
+  disableAnchorTracking?: boolean | undefined
+}
 
 export function SelectRoot<T extends CollectionItem>(props: SelectRootProps<T>): JSX.Element {
-  const [local, rest] = splitProps(props as SelectRootProps, [
-    "alignItemWithTrigger",
-    "disableAnchorTracking",
-    "positioning",
-  ])
+  const rest = omit(props, "alignItemWithTrigger", "disableAnchorTracking", "positioning")
   const Root = StyledSelectRoot as (props: SelectRootProps) => JSX.Element
 
   return (
-    <AlignItemWithTriggerContext.Provider value={() => local.alignItemWithTrigger ?? false}>
+    <AlignItemWithTriggerContext value={() => props.alignItemWithTrigger ?? false}>
       <Root
-        alignItemWithTrigger={local.alignItemWithTrigger ?? false}
+        alignItemWithTrigger={props.alignItemWithTrigger ?? false}
         positioning={{
           sameWidth: true,
-          ...local.positioning,
-          ...(local.disableAnchorTracking && { listeners: untrackedAnchorListeners }),
+          ...props.positioning,
+          ...(props.disableAnchorTracking && { listeners: untrackedAnchorListeners }),
         }}
         {...rest}
       />
-    </AlignItemWithTriggerContext.Provider>
+    </AlignItemWithTriggerContext>
   )
 }
 
-const StyledSelectRootProvider = withProvider(Select.RootProvider, "root")
-
-export type SelectRootProviderProps<T extends CollectionItem = CollectionItem> = Omit<
-  ComponentProps<typeof StyledSelectRootProvider>,
-  keyof Select.RootProviderProps<T>
-> &
-  Select.RootProviderProps<T>
-
-export const SelectRootProvider = StyledSelectRootProvider as <T extends CollectionItem>(
-  props: SelectRootProviderProps<T>,
-) => JSX.Element
+export const SelectRootProvider = withProvider(Select.RootProvider, "root")
+export type SelectRootProviderProps = ComponentProps<typeof SelectRootProvider>
 
 export const SelectLabel = withContext(Select.Label, "label")
 export type SelectLabelProps = ComponentProps<typeof SelectLabel>
@@ -72,7 +61,7 @@ export type SelectControlProps = ComponentProps<typeof SelectControl>
 export const SelectTrigger = withContext(Select.Trigger, "trigger")
 export type SelectTriggerProps = ComponentProps<typeof SelectTrigger>
 
-export const SelectValueText = withContext(Select.ValueText, "valueText")
+export const SelectValueText = withContext(SelectValueTextBase, "valueText")
 export type SelectValueTextProps = ComponentProps<typeof SelectValueText>
 
 export const SelectIndicatorGroup = withContext(ark.div, "indicatorGroup")
@@ -82,18 +71,18 @@ const StyledSelectIndicator = withContext(Select.Indicator, "indicator")
 export type SelectIndicatorProps = ComponentProps<typeof StyledSelectIndicator>
 
 export function SelectIndicator(props: SelectIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledSelectIndicator {...rest}>{local.children ?? <Icon name="chevron-down" />}</StyledSelectIndicator>
+  const rest = omit(props, "children")
+  return <StyledSelectIndicator {...rest}>{props.children ?? <Icon name="chevron-down" />}</StyledSelectIndicator>
 }
 
 const StyledSelectClearTrigger = withContext(Select.ClearTrigger, "clearTrigger")
 export type SelectClearTriggerProps = ComponentProps<typeof StyledSelectClearTrigger>
 
 export function SelectClearTrigger(props: SelectClearTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledSelectClearTrigger aria-label="Clear selection" {...rest}>
-      {local.children ?? <Icon name="close" />}
+      {props.children ?? <Icon name="close" />}
     </StyledSelectClearTrigger>
   )
 }
@@ -112,7 +101,7 @@ export function SelectContent(props: SelectContentProps) {
 export const SelectList = withContext(Select.List, "list")
 export type SelectListProps = ComponentProps<typeof SelectList>
 
-export const SelectItemGroup = withContext(Select.ItemGroup, "itemGroup")
+export const SelectItemGroup = withContext(SelectItemGroupBase, "itemGroup")
 export type SelectItemGroupProps = ComponentProps<typeof SelectItemGroup>
 
 export const SelectItemGroupLabel = withContext(Select.ItemGroupLabel, "itemGroupLabel")
@@ -134,8 +123,8 @@ const StyledSelectItemIndicator = withContext(Select.ItemIndicator, "itemIndicat
 export type SelectItemIndicatorProps = ComponentProps<typeof StyledSelectItemIndicator>
 
 export function SelectItemIndicator(props: SelectItemIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledSelectItemIndicator {...rest}>{local.children ?? <Icon name="check" />}</StyledSelectItemIndicator>
+  const rest = omit(props, "children")
+  return <StyledSelectItemIndicator {...rest}>{props.children ?? <Icon name="check" />}</StyledSelectItemIndicator>
 }
 
 export const SelectSearch = withContext(ark.input, "search", {
@@ -152,7 +141,7 @@ export const SelectHiddenSelect = Select.HiddenSelect
 export type SelectHiddenSelectProps = ComponentProps<typeof SelectHiddenSelect>
 
 export const SelectContext = Select.Context
-export type SelectContextProps<T extends CollectionItem = CollectionItem> = Select.ContextProps<T>
+export type SelectContextProps = ComponentProps<typeof Select.Context>
 
 export const SelectItemContext = Select.ItemContext
-export type SelectItemContextProps = Select.ItemContextProps
+export type SelectItemContextProps = ComponentProps<typeof Select.ItemContext>

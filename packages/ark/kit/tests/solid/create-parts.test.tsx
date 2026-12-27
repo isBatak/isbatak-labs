@@ -129,6 +129,29 @@ describe("createParts", () => {
     expect(container.querySelector("label")!.dataset.state).toBe("checked")
   })
 
+  it("gives `use` everything it was passed when the machine lists no props", () => {
+    const { anatomy, machine, connect } = checkbox
+    const Unlisted = createParts(definePrimitive({ anatomy, machine, connect }), { root: "label" })
+    function Demo() {
+      const value = Unlisted.use({ defaultChecked: true })
+      return <Unlisted.RootProvider value={value} />
+    }
+    const { container } = mount(() => <Demo />)
+    expect(container.querySelector("label")!.dataset.state).toBe("checked")
+  })
+
+  it("writes out a `false` that the browser would otherwise ignore", () => {
+    const pane = definePrimitive({
+      name: "pane",
+      connect: <T extends PropTypes>(normalize: NormalizeProps<T>) => ({
+        getRootProps: () => normalize.element({ draggable: false, contentEditable: true, hidden: false }),
+      }),
+    })
+    const Pane = createParts(pane, { root: "div" })
+    const { container } = mount(() => <Pane.Root />)
+    expect(container.innerHTML).toBe('<div draggable="false" contenteditable="true"></div>')
+  })
+
   it("throws for a machine part outside Root", () => {
     expect(() => mount(() => <Checkbox.Control />)).toThrow("Checkbox.Control must be inside Checkbox.Root")
   })

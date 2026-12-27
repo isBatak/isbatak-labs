@@ -16,7 +16,8 @@ export type {
   CollapsibleContextProps,
 } from "./collapsible"
 
-export { useCollapsible, useCollapsibleContext } from "@ark-ui/solid/collapsible"
-export type { CollapsibleOpenChangeDetails, UseCollapsibleProps, UseCollapsibleReturn } from "@ark-ui/solid/collapsible"
+export { useCollapsible, useCollapsibleContext } from "./collapsible"
+export type { UseCollapsibleReturn } from "./collapsible"
+export type { OpenChangeDetails as CollapsibleOpenChangeDetails } from "@zag-js/collapsible"
 
 export * as Collapsible from "./namespace"

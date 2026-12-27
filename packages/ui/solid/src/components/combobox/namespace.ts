@@ -18,6 +18,7 @@ export {
   ComboboxItemDescription as ItemDescription,
   ComboboxItemIndicator as ItemIndicator,
   ComboboxEmpty as Empty,
+  ComboboxHiddenInput as HiddenInput,
   ComboboxContext as Context,
   ComboboxItemContext as ItemContext,
 } from "./combobox"
@@ -42,13 +43,14 @@ export type {
   ComboboxItemDescriptionProps as ItemDescriptionProps,
   ComboboxItemIndicatorProps as ItemIndicatorProps,
   ComboboxEmptyProps as EmptyProps,
+  ComboboxHiddenInputProps as HiddenInputProps,
   ComboboxContextProps as ContextProps,
   ComboboxItemContextProps as ItemContextProps,
 } from "./combobox"
 
 export type {
-  ComboboxHighlightChangeDetails as HighlightChangeDetails,
-  ComboboxInputValueChangeDetails as InputValueChangeDetails,
-  ComboboxOpenChangeDetails as OpenChangeDetails,
-  ComboboxValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/solid/combobox"
+  HighlightChangeDetails,
+  InputValueChangeDetails,
+  OpenChangeDetails,
+  ValueChangeDetails,
+} from "@zag-js/combobox"

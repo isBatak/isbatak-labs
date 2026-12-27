@@ -44,17 +44,17 @@ export function TextFlipControls() {
         </TextFlip.RootProvider>
       </p>
       <div class={classes.actions}>
-        <button type="button" class={classes.button} onClick={() => textFlip().prev()}>
+        <button type="button" class={classes.button} onClick={() => textFlip.api().prev()}>
           Previous
         </button>
         <button
           type="button"
           class={classes.button}
-          onClick={() => (textFlip().playing ? textFlip().pause() : textFlip().play())}
+          onClick={() => (textFlip.api().playing ? textFlip.api().pause() : textFlip.api().play())}
         >
-          {textFlip().playing ? "Pause" : "Play"}
+          {textFlip.api().playing ? "Pause" : "Play"}
         </button>
-        <button type="button" class={classes.button} onClick={() => textFlip().next()}>
+        <button type="button" class={classes.button} onClick={() => textFlip.api().next()}>
           Next
         </button>
       </div>

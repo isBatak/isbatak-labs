@@ -3,7 +3,7 @@ import { NumberInput } from "@isbatak/solid-ui/number-input"
 
 export function NumberInputDisabledDemo() {
   return (
-    <NumberInput.Root defaultValue="10" disabled maxW="xs">
+    <NumberInput.Root defaultValue={10} disabled maxW="xs">
       <NumberInput.Control>
         <NumberInput.IncrementTrigger>
           <Icon name="chevron-up" />

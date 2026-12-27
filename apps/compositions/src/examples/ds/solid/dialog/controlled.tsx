@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Dialog } from "@isbatak/solid-ui/dialog"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function DialogControlledDemo() {
   const [open, setOpen] = createSignal(false)

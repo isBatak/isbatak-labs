@@ -5,8 +5,8 @@ import { Kbd, KbdGroup } from "@isbatak/solid-ui/kbd"
 import { Separator } from "@isbatak/solid-ui/separator"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For } from "solid-js"
 
 export function CommandFooterActionsDemo() {
   const command = useCommandCollection({ initialItems: apps, groupBy: (item) => item.group })

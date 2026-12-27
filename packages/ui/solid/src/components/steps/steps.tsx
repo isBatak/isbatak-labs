@@ -1,10 +1,31 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Steps, useStepsItemContext } from "@ark-ui/solid/steps"
-import { type ComponentProps, type JSX, Match, Switch, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/steps"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { Match, omit, Switch } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { steps } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Steps = createParts(
+  machine,
+  {
+    root: "div",
+    list: "div",
+    item: { tag: "div", scope: true },
+    trigger: { tag: "button", from: "item" },
+    indicator: { tag: "div", from: "item" },
+    separator: { tag: "div", from: "item" },
+    content: { tag: "div", props: machine.itemProps },
+    completedContent: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    skipTrigger: "button",
+    progress: "div",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(steps)
 
@@ -42,19 +63,19 @@ export function StepsStatus(props: StepsStatusProps) {
 export type StepsNumberProps = ComponentProps<typeof ark.span>
 
 export function StepsNumber(props: StepsNumberProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   const item = useStepsItemContext()
-  return <ark.span {...rest}>{local.children ?? item().index + 1}</ark.span>
+  return <ark.span {...rest}>{props.children ?? item().index + 1}</ark.span>
 }
 
 const StyledStepsIndicator = withContext(Steps.Indicator, "indicator")
 export type StepsIndicatorProps = ComponentProps<typeof StyledStepsIndicator>
 
 export function StepsIndicator(props: StepsIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledStepsIndicator {...rest}>
-      {local.children ?? <StepsStatus complete={<Icon name="check" />} incomplete={<StepsNumber />} />}
+      {props.children ?? <StepsStatus complete={<Icon name="check" />} incomplete={<StepsNumber />} />}
     </StyledStepsIndicator>
   )
 }
@@ -74,7 +95,7 @@ export type StepsContentProps = ComponentProps<typeof StepsContent>
 export const StepsCompletedContent = withContext(Steps.CompletedContent, "content")
 export type StepsCompletedContentProps = ComponentProps<typeof StepsCompletedContent>
 
-export const StepsPrevTrigger = withContext(Steps.PrevTrigger, "prevTrigger")
+export const StepsPrevTrigger = withContext(Steps.PreviousTrigger, "prevTrigger")
 export type StepsPrevTriggerProps = ComponentProps<typeof StepsPrevTrigger>
 
 export const StepsNextTrigger = withContext(Steps.NextTrigger, "nextTrigger")
@@ -84,7 +105,13 @@ export const StepsProgress = withContext(Steps.Progress, "progress")
 export type StepsProgressProps = ComponentProps<typeof StepsProgress>
 
 export const StepsContext = Steps.Context
-export type StepsContextProps = Steps.ContextProps
+export type StepsContextProps = ComponentProps<typeof Steps.Context>
 
 export const StepsItemContext = Steps.ItemContext
-export type StepsItemContextProps = Steps.ItemContextProps
+export type StepsItemContextProps = ComponentProps<typeof Steps.ItemContext>
+
+export const useStepsItemContext = Steps.useItemContext
+export const useSteps = Steps.use
+export const useStepsContext = Steps.useContext
+export type UseStepsProps = NonNullable<Parameters<typeof useSteps>[0]>
+export type UseStepsReturn = ReturnType<typeof useSteps>

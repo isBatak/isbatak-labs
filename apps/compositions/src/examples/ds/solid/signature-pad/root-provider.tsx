@@ -9,7 +9,7 @@ export function SignaturePadRootProviderDemo() {
   return (
     <Stack gap="3" maxW="sm" w="full" align="flex-start">
       <Text textStyle="sm" color="fg.muted">
-        Paths: {signaturePad().paths.length}
+        Paths: {signaturePad.api().paths.length}
       </Text>
       <SignaturePad.RootProvider value={signaturePad}>
         <SignaturePad.Label>Sign below</SignaturePad.Label>
@@ -19,7 +19,7 @@ export function SignaturePadRootProviderDemo() {
           <SignaturePad.Guide />
         </SignaturePad.Control>
       </SignaturePad.RootProvider>
-      <Button variant="outline" size="sm" onClick={() => signaturePad().clear()}>
+      <Button variant="outline" size="sm" onClick={() => signaturePad.api().clear()}>
         Clear
       </Button>
     </Stack>

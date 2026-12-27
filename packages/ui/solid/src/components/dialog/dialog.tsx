@@ -1,9 +1,25 @@
-import { Dialog } from "@ark-ui/solid/dialog"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/dialog"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { dialog } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
+
+const Dialog = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: "div",
+    title: "h2",
+    description: "div",
+    closeTrigger: "button",
+  },
+  [locale, environment, presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(dialog)
 
@@ -39,15 +55,16 @@ const StyledDialogCloseTrigger = withContext(Dialog.CloseTrigger, "closeTrigger"
 export type DialogCloseTriggerProps = ComponentProps<typeof StyledDialogCloseTrigger>
 
 export function DialogCloseTrigger(props: DialogCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledDialogCloseTrigger asChild={(triggerProps) => <CloseButton {...triggerProps()} size="sm" />} {...rest} />
       }
     >
-      <StyledDialogCloseTrigger {...rest}>{local.children}</StyledDialogCloseTrigger>
+      <StyledDialogCloseTrigger {...rest}>{content()}</StyledDialogCloseTrigger>
     </Show>
   )
 }
@@ -66,3 +83,8 @@ export type DialogFooterProps = ComponentProps<typeof DialogFooter>
 
 export const DialogContext = Dialog.Context
 export type DialogContextProps = ComponentProps<typeof DialogContext>
+
+export const useDialog = Dialog.use
+export const useDialogContext = Dialog.useContext
+export type UseDialogProps = NonNullable<Parameters<typeof useDialog>[0]>
+export type UseDialogReturn = ReturnType<typeof useDialog>

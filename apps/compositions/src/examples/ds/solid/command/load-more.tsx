@@ -4,8 +4,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { Spinner } from "@isbatak/solid-ui/spinner"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { For, onSettled, Show } from "solid-js"
 
 export function CommandLoadMoreDemo() {
   const command = useCommandCollection<Artwork>({
@@ -75,10 +75,10 @@ export function CommandLoadMoreDemo() {
 }
 
 function LoadMore(props: { loading: boolean; onVisible: VoidFunction }) {
-  const [element, setElement] = createSignal<HTMLDivElement>()
+  let element: HTMLDivElement | undefined
 
-  onMount(() => {
-    const node = element()
+  onSettled(() => {
+    const node = element
     if (!node) return
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -87,11 +87,11 @@ function LoadMore(props: { loading: boolean; onVisible: VoidFunction }) {
       { root: node.closest("[role=listbox]"), rootMargin: "64px" },
     )
     observer.observe(node)
-    onCleanup(() => observer.disconnect())
+    return () => observer.disconnect()
   })
 
   return (
-    <Box ref={setElement} py="2" textAlign="center" textStyle="xs" color="fg.muted">
+    <Box ref={(el: HTMLDivElement) => (element = el)} py="2" textAlign="center" textStyle="xs" color="fg.muted">
       {props.loading && "Loading more…"}
     </Box>
   )

@@ -1,5 +1,5 @@
 import { Menu } from "@isbatak/solid-ui/menu"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function MenuContextMenuDemo() {
   return (

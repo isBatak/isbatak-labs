@@ -1,57 +1,82 @@
-export type { OpenChangeDetails } from "../core"
-export {
-  CodePreviewContent as Content,
-  type CodePreviewContentBaseProps as ContentBaseProps,
-  type CodePreviewContentProps as ContentProps,
-} from "./code-preview-content"
-export { CodePreviewContext as Context, type CodePreviewContextProps as ContextProps } from "./code-preview-context"
-export {
-  CodePreviewCopyTrigger as CopyTrigger,
-  type CodePreviewCopyTriggerBaseProps as CopyTriggerBaseProps,
-  type CodePreviewCopyTriggerProps as CopyTriggerProps,
-} from "./code-preview-copy-trigger"
-export {
-  CodePreviewDirTrigger as DirTrigger,
-  type CodePreviewDirTriggerBaseProps as DirTriggerBaseProps,
-  type CodePreviewDirTriggerProps as DirTriggerProps,
-} from "./code-preview-dir-trigger"
-export {
-  CodePreviewPreview as Preview,
-  type CodePreviewPreviewBaseProps as PreviewBaseProps,
-  type CodePreviewPreviewProps as PreviewProps,
-} from "./code-preview-preview"
-export {
-  CodePreviewResizer as Resizer,
-  type CodePreviewResizerBaseProps as ResizerBaseProps,
-  type CodePreviewResizerProps as ResizerProps,
-} from "./code-preview-resizer"
-export {
-  CodePreviewRoot as Root,
-  type CodePreviewRootBaseProps as RootBaseProps,
-  type CodePreviewRootProps as RootProps,
-} from "./code-preview-root"
-export {
-  CodePreviewRootProvider as RootProvider,
-  type CodePreviewRootProviderBaseProps as RootProviderBaseProps,
-  type CodePreviewRootProviderProps as RootProviderProps,
-} from "./code-preview-root-provider"
-export {
-  CodePreviewStage as Stage,
-  type CodePreviewStageBaseProps as StageBaseProps,
-  type CodePreviewStageProps as StageProps,
-} from "./code-preview-stage"
-export {
-  CodePreviewThemeTrigger as ThemeTrigger,
-  type CodePreviewThemeTriggerBaseProps as ThemeTriggerBaseProps,
-  type CodePreviewThemeTriggerProps as ThemeTriggerProps,
-} from "./code-preview-theme-trigger"
-export {
-  CodePreviewToolbar as Toolbar,
-  type CodePreviewToolbarBaseProps as ToolbarBaseProps,
-  type CodePreviewToolbarProps as ToolbarProps,
-} from "./code-preview-toolbar"
-export {
-  CodePreviewTrigger as Trigger,
-  type CodePreviewTriggerBaseProps as TriggerBaseProps,
-  type CodePreviewTriggerProps as TriggerProps,
-} from "./code-preview-trigger"
+import { createParts, definePrimitive, locale, LocaleProvider } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
+import { createComponent, merge } from "solid-js"
+import { anatomy, props } from "../core"
+import { connect, machine } from "../machine"
+
+const parts = createParts(
+  definePrimitive({ anatomy, machine, connect, props }),
+  {
+    root: "div",
+    stage: "div",
+    preview: "div",
+    resizer: "div",
+    content: "div",
+    toolbar: "div",
+    trigger: "button",
+    themeTrigger: "button",
+    dirTrigger: "button",
+    copyTrigger: "button",
+  },
+  [locale],
+)
+
+export const CodePreviewRoot = parts.Root
+export type CodePreviewRootProps = ComponentProps<typeof CodePreviewRoot>
+
+export const CodePreviewRootProvider = parts.RootProvider
+export type CodePreviewRootProviderProps = ComponentProps<typeof CodePreviewRootProvider>
+
+export const CodePreviewStage = parts.Stage
+export type CodePreviewStageProps = ComponentProps<typeof CodePreviewStage>
+
+/** Wraps its children in a `LocaleProvider`, so `DirTrigger` flips the components inside it to right-to-left. */
+export function CodePreviewPreview(props: CodePreviewPreviewProps) {
+  return createComponent(
+    parts.Preview,
+    merge(props, {
+      get children() {
+        const { api } = parts.useContext()!
+        return createComponent(LocaleProvider, {
+          get locale() {
+            return api().previewLocale
+          },
+          get children() {
+            return props.children
+          },
+        })
+      },
+    }),
+  )
+}
+export type CodePreviewPreviewProps = Omit<ComponentProps<typeof parts.Preview>, "asChild" | "render">
+
+export const CodePreviewResizer = parts.Resizer
+export type CodePreviewResizerProps = ComponentProps<typeof CodePreviewResizer>
+
+export const CodePreviewContent = parts.Content
+export type CodePreviewContentProps = ComponentProps<typeof CodePreviewContent>
+
+export const CodePreviewToolbar = parts.Toolbar
+export type CodePreviewToolbarProps = ComponentProps<typeof CodePreviewToolbar>
+
+export const CodePreviewTrigger = parts.Trigger
+export type CodePreviewTriggerProps = ComponentProps<typeof CodePreviewTrigger>
+
+export const CodePreviewThemeTrigger = parts.ThemeTrigger
+export type CodePreviewThemeTriggerProps = ComponentProps<typeof CodePreviewThemeTrigger>
+
+export const CodePreviewDirTrigger = parts.DirTrigger
+export type CodePreviewDirTriggerProps = ComponentProps<typeof CodePreviewDirTrigger>
+
+export const CodePreviewCopyTrigger = parts.CopyTrigger
+export type CodePreviewCopyTriggerProps = ComponentProps<typeof CodePreviewCopyTrigger>
+
+export const CodePreviewContext = parts.Context
+export type CodePreviewContextProps = ComponentProps<typeof CodePreviewContext>
+
+export const useCodePreview = parts.use
+export type UseCodePreviewProps = NonNullable<Parameters<typeof useCodePreview>[0]>
+export type UseCodePreviewReturn = ReturnType<typeof useCodePreview>
+
+export const useCodePreviewContext = parts.useContext

@@ -1,8 +1,28 @@
-import { useFocusVisible } from "@ark-ui/solid/interaction"
-import { Slider, useSliderContext } from "@ark-ui/solid/slider"
-import { type ComponentProps, createEffect, createSignal, For, type JSX, on, Show, splitProps } from "solid-js"
+import { isFocusVisible, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/slider"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { createEffect, createSignal, For, omit, onSettled, Show, untrack } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { slider } from "@isbatak/panda-ds/recipes"
+
+const Slider = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    valueText: "span",
+    control: "div",
+    track: "div",
+    range: "div",
+    thumb: { tag: "div", scope: true },
+    hiddenInput: { tag: "input", from: "thumb" },
+    draggingIndicator: { tag: "span", from: "thumb" },
+    markerGroup: "div",
+    marker: "span",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(slider)
 
@@ -15,7 +35,12 @@ export type SliderRootProviderProps = ComponentProps<typeof SliderRootProvider>
 export const SliderLabel = withContext(Slider.Label, "label")
 export type SliderLabelProps = ComponentProps<typeof SliderLabel>
 
-export const SliderValueText = withContext(Slider.ValueText, "valueText")
+function SliderValue(props: ComponentProps<typeof Slider.ValueText>) {
+  const { api } = Slider.useContext()!
+  return <Slider.ValueText {...props}>{props.children ?? api().value.join(", ")}</Slider.ValueText>
+}
+
+export const SliderValueText = withContext(SliderValue, "valueText")
 export type SliderValueTextProps = ComponentProps<typeof SliderValueText>
 
 export const SliderControl = withContext(Slider.Control, "control")
@@ -29,6 +54,15 @@ export type SliderRangeProps = ComponentProps<typeof SliderRange>
 
 const StyledSliderThumb = withContext(Slider.Thumb, "thumb")
 export type SliderThumbProps = ComponentProps<typeof StyledSliderThumb>
+
+function useFocusVisible() {
+  const [visible, setVisible] = createSignal(false)
+  onSettled(() => {
+    setVisible(isFocusVisible())
+    return trackFocusVisible({ onChange: () => setVisible(isFocusVisible()) })
+  })
+  return visible
+}
 
 function isUnderText(thumb: HTMLElement | undefined) {
   const root = thumb?.closest("[data-slider-root]")
@@ -46,27 +80,24 @@ function isUnderText(thumb: HTMLElement | undefined) {
 }
 
 export function SliderThumb(props: SliderThumbProps) {
-  const [local, rest] = splitProps(props, ["ref"])
+  const rest = omit(props, "ref")
   const focusVisible = useFocusVisible()
-  const slider = useSliderContext()
+  const { api: slider } = useSliderContext()!
   const [underText, setUnderText] = createSignal(false)
   let thumbEl: HTMLDivElement | undefined
 
   createEffect(
-    on(
-      () => slider().value,
-      () => setUnderText(isUnderText(thumbEl)),
-    ),
+    () => slider().value,
+    () => void setUnderText(isUnderText(thumbEl)),
   )
 
   const setRef = (el: HTMLDivElement) => {
     thumbEl = el
-    if (typeof local.ref === "function") (local.ref as (el: HTMLDivElement) => void)(el)
   }
 
   return (
     <StyledSliderThumb
-      ref={setRef}
+      ref={[setRef, untrack(() => props.ref)]}
       data-focus-visible={focusVisible() ? "" : undefined}
       data-under-text={underText() ? "" : undefined}
       {...rest}
@@ -89,20 +120,25 @@ export type SliderMarkerIndicatorProps = ComponentProps<typeof SliderMarkerIndic
 export const SliderMarkerLabel = withContext("span", "markerLabel")
 export type SliderMarkerLabelProps = ComponentProps<typeof SliderMarkerLabel>
 
-export const SliderDraggingIndicator = withContext(Slider.DraggingIndicator, "draggingIndicator")
+function DraggingValue(props: ComponentProps<typeof Slider.DraggingIndicator>) {
+  const thumb = Slider.useThumbContext()
+  return <Slider.DraggingIndicator {...props}>{props.children ?? thumb().value}</Slider.DraggingIndicator>
+}
+
+export const SliderDraggingIndicator = withContext(DraggingValue, "draggingIndicator")
 export type SliderDraggingIndicatorProps = ComponentProps<typeof SliderDraggingIndicator>
 
 export const SliderContext = Slider.Context
-export type SliderContextProps = Slider.ContextProps
+export type SliderContextProps = ComponentProps<typeof Slider.Context>
 
 export type SliderThumbsProps = Omit<SliderThumbProps, "index">
 
 export function SliderThumbs(props: SliderThumbsProps) {
-  const slider = useSliderContext()
+  const { api: slider } = useSliderContext()!
   return (
-    <For each={slider().value}>
+    <For keyed={false} each={slider().value}>
       {(_, index) => (
-        <SliderThumb index={index()} {...props}>
+        <SliderThumb index={index} {...props}>
           <SliderHiddenInput />
         </SliderThumb>
       )}
@@ -115,11 +151,11 @@ export type SliderMarksProps = SliderMarkerGroupProps & {
 }
 
 export function SliderMarks(props: SliderMarksProps) {
-  const [local, rest] = splitProps(props, ["marks"])
+  const rest = omit(props, "marks")
   return (
-    <Show when={local.marks?.length}>
+    <Show when={props.marks?.length}>
       <SliderMarkerGroup {...rest}>
-        <For each={local.marks}>
+        <For each={props.marks}>
           {(mark) => (
             <SliderMarker value={typeof mark === "number" ? mark : mark.value}>
               <SliderMarkerIndicator />
@@ -133,3 +169,8 @@ export function SliderMarks(props: SliderMarksProps) {
     </Show>
   )
 }
+
+export const useSlider = Slider.use
+export const useSliderContext = Slider.useContext
+export type UseSliderProps = NonNullable<Parameters<typeof useSlider>[0]>
+export type UseSliderReturn = ReturnType<typeof useSlider>

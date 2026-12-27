@@ -1,20 +1,8 @@
-import { Combobox, useComboboxContext } from "@ark-ui/solid/combobox"
-import { Dialog, useDialogContext } from "@ark-ui/solid/dialog"
-import { type HTMLArkProps, ark } from "@ark-ui/solid/factory"
-import {
-  type ComponentProps,
-  type JSX,
-  type ParentProps,
-  Show,
-  createContext,
-  createEffect,
-  createSignal,
-  createUniqueId,
-  Index,
-  onCleanup,
-  splitProps,
-  useContext,
-} from "solid-js"
+import { type HTMLArkProps, ark } from "@isbatak/ark-kit/solid"
+import { dataAttr } from "@zag-js/dom-query"
+import { mergeProps } from "@zag-js/solid"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { createContext, createUniqueId, For, omit, Show, useContext, untrack } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { command } from "@isbatak/panda-ds/recipes"
 
@@ -23,6 +11,7 @@ import {
   type DialogBackdropProps,
   DialogContent,
   type DialogContentProps,
+  DialogContext,
   DialogDescription,
   DialogPositioner,
   DialogRoot,
@@ -31,18 +20,21 @@ import {
   DialogTrigger,
   type DialogTriggerProps,
 } from "../dialog/dialog"
+import { Combobox, ComboboxEmptyBase, ComboboxItemGroupBase, useComboboxContext } from "../combobox/combobox-parts"
 import { Icon } from "../icon"
+import { pick } from "../../pick"
+import { type CommandItem as CommandItemData, getHighlightChunks, handleCommandInputKeyDown } from "./command-store"
 import {
-  type CommandItem as CommandItemData,
-  type UseCommandCollectionReturn,
-  getHighlightChunks,
-  handleCommandInputKeyDown,
-} from "./command-store"
-import { type UseCommandProps, type UseCommandReturn, commandPropKeys, useCommand } from "./use-command"
+  type CommandSource,
+  type UseCommandProps,
+  type UseCommandReturn,
+  commandPropKeys,
+  useCommand,
+} from "./use-command"
 
 const { withProvider, withContext } = createSlotRecipeContext(command)
 
-const CommandContextValue = createContext<UseCommandReturn<any>>()
+const CommandContextValue = createContext<UseCommandReturn<any> | null>(null)
 
 export function useCommandContext<T extends CommandItemData = CommandItemData>(): UseCommandReturn<T> {
   const context = useContext(CommandContextValue)
@@ -51,18 +43,19 @@ export function useCommandContext<T extends CommandItemData = CommandItemData>()
 }
 
 interface CommandProviderContextValue {
-  readonly value: UseCommandCollectionReturn<any>
+  readonly value: CommandSource<any>
   labelId: string
 }
 
-const CommandProviderContext = createContext<CommandProviderContextValue>()
-const CommandCloseContext = createContext<VoidFunction>()
+const CommandProviderContext = createContext<CommandProviderContextValue | null>(null)
+const CommandCloseContext = createContext<VoidFunction | null>(null)
 
-export interface CommandProviderProps<T extends CommandItemData = CommandItemData> extends ParentProps {
+export interface CommandProviderProps<T extends CommandItemData = CommandItemData> {
   /**
    * The value of `useCommandCollection`, shared with the dialog and every `Command.Root` inside.
    */
-  value: UseCommandCollectionReturn<T>
+  value: CommandSource<T>
+  children?: JSX.Element
 }
 
 export function CommandProvider<T extends CommandItemData>(props: CommandProviderProps<T>) {
@@ -73,40 +66,30 @@ export function CommandProvider<T extends CommandItemData>(props: CommandProvide
     },
     labelId,
   }
-  return <CommandProviderContext.Provider value={context}>{props.children}</CommandProviderContext.Provider>
+  return <CommandProviderContext value={context}>{props.children}</CommandProviderContext>
 }
 
 type RootProviderBaseProps = HTMLArkProps<"div"> & { value: UseCommandReturn<any> }
 
 function CommandRootProviderBase(props: RootProviderBaseProps) {
-  const [local, rest] = splitProps(props, ["value", "ref"])
-  const [element, setElement] = createSignal<HTMLDivElement>()
-
-  createEffect(() => {
-    const node = element()
-    if (!node) return
-    const track = (event: KeyboardEvent | PointerEvent) => local.value.trackModifiers(event)
+  const value = untrack(() => props.value)
+  const rest = omit(props, "value", "ref")
+  const track = (event: KeyboardEvent | PointerEvent) => value.trackModifiers(event)
+  const trackCapture = (node: HTMLDivElement) => {
     node.addEventListener("keydown", track, true)
     node.addEventListener("pointerdown", track, true)
-    onCleanup(() => {
-      node.removeEventListener("keydown", track, true)
-      node.removeEventListener("pointerdown", track, true)
-    })
-  })
+  }
 
   return (
-    <CommandContextValue.Provider value={local.value}>
+    <CommandContextValue value={value}>
       <Combobox.RootProvider
         {...rest}
-        ref={(node: HTMLDivElement) => {
-          setElement(node)
-          if (typeof local.ref === "function") (local.ref as (node: HTMLDivElement) => void)(node)
-        }}
-        value={local.value.combobox}
-        data-loading={local.value.loading ? "" : undefined}
-        data-empty={local.value.combobox().collection.size === 0 ? "" : undefined}
+        ref={[trackCapture, untrack(() => props.ref)]}
+        value={value.combobox}
+        data-loading={dataAttr(value.loading)}
+        data-empty={dataAttr(value.combobox.api().collection.size === 0)}
       />
-    </CommandContextValue.Provider>
+    </CommandContextValue>
   )
 }
 
@@ -116,14 +99,14 @@ export type CommandRootProviderProps = ComponentProps<typeof CommandRootProvider
 type RootBaseProps = Omit<HTMLArkProps<"div">, "onSelect"> & UseCommandProps<any>
 
 function CommandRootBase(props: RootBaseProps) {
-  const [commandProps, localProps] = splitProps(props, [...commandPropKeys])
+  const localProps = omit(props, ...commandPropKeys)
   const provider = useContext(CommandProviderContext)
   const close = useContext(CommandCloseContext)
   const value = useCommand<CommandItemData>(() => ({
-    ...commandProps,
-    onClose: commandProps.onClose ?? close,
-    command: commandProps.command ?? provider?.value,
-    ids: provider ? { label: provider.labelId, ...commandProps.ids } : commandProps.ids,
+    ...pick(props, commandPropKeys),
+    onClose: props.onClose ?? close ?? undefined,
+    command: props.command ?? provider?.value,
+    ids: provider ? { label: provider.labelId, ...props.ids } : props.ids,
   }))
   return <CommandRootProviderBase value={value} {...localProps} />
 }
@@ -143,32 +126,30 @@ export type CommandDialogTriggerProps = DialogTriggerProps
 
 export type CommandDialogProps = DialogRootProps
 
-function CommandDialogCloseProvider(props: ParentProps) {
-  const dialog = useDialogContext()
-  return (
-    <CommandCloseContext.Provider value={() => dialog().setOpen(false)}>{props.children}</CommandCloseContext.Provider>
-  )
-}
-
 export function CommandDialog(props: CommandDialogProps) {
   const provider = useContext(CommandProviderContext)
-  const [local, rest] = splitProps(props, ["children", "ids", "onEscapeKeyDown", "onExitComplete"])
+  const rest = omit(props, "children", "ids", "dismissable", "onExitComplete")
 
   return (
     <DialogRoot
       placement="top"
       {...rest}
-      ids={provider ? { title: provider.labelId, ...local.ids } : local.ids}
-      onEscapeKeyDown={(event) => {
-        local.onEscapeKeyDown?.(event)
-        if (!event.defaultPrevented && provider?.value.popPage()) event.preventDefault()
+      ids={provider ? { title: provider.labelId, ...props.ids } : props.ids}
+      dismissable={(details) => {
+        const escape = details.reason === "escape-key"
+        const { dismissable, modal } = props
+        const allowed =
+          typeof dismissable === "function" ? dismissable(details) : (dismissable ?? (modal !== false || escape))
+        return allowed && !(escape && provider?.value.popPage())
       }}
       onExitComplete={() => {
-        local.onExitComplete?.()
+        props.onExitComplete?.()
         provider?.value.reset()
       }}
     >
-      <CommandDialogCloseProvider>{local.children}</CommandDialogCloseProvider>
+      <DialogContext>
+        {(dialog) => <CommandCloseContext value={() => dialog().setOpen(false)}>{props.children}</CommandCloseContext>}
+      </DialogContext>
     </DialogRoot>
   )
 }
@@ -187,13 +168,13 @@ export interface CommandDialogContentProps extends Omit<DialogContentProps, "tit
 }
 
 export function CommandDialogContent(props: CommandDialogContentProps) {
-  const [local, rest] = splitProps(props, ["title", "description", "children"])
+  const rest = omit(props, "title", "description", "children")
   return (
     <DialogPositioner>
       <DialogContent overflow="hidden" {...rest}>
-        <DialogTitle srOnly>{local.title ?? "Command palette"}</DialogTitle>
-        <DialogDescription srOnly>{local.description ?? "Search for a command to run"}</DialogDescription>
-        {local.children}
+        <DialogTitle srOnly>{props.title ?? "Command palette"}</DialogTitle>
+        <DialogDescription srOnly>{props.description ?? "Search for a command to run"}</DialogDescription>
+        {props.children}
       </DialogContent>
     </DialogPositioner>
   )
@@ -209,11 +190,11 @@ export const CommandControl = withContext(Combobox.Control, "control")
 export type CommandControlProps = ComponentProps<typeof CommandControl>
 
 function CommandIndicatorBase(props: HTMLArkProps<"div">) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   const context = useCommandContext()
   return (
-    <ark.div {...rest} data-loading={context.loading ? "" : undefined}>
-      {local.children ?? <Icon name="search" />}
+    <ark.div {...rest} data-loading={dataAttr(context.loading)}>
+      {props.children ?? <Icon name="search" />}
     </ark.div>
   )
 }
@@ -231,17 +212,18 @@ const callHandler = (
   else handler?.[0](handler[1], event)
 }
 
-function CommandInputBase(props: Combobox.InputProps) {
-  const [local, rest] = splitProps(props, ["onKeyDown"])
+function CommandInputBase(props: ComponentProps<typeof Combobox.Input>) {
+  const rest = omit(props, "onKeyDown")
   const context = useCommandContext()
   const provider = useContext(CommandProviderContext)
   return (
     <Combobox.Input
+      data-autofocus=""
       aria-labelledby={provider?.labelId}
       {...rest}
       onKeyDown={(event) => {
-        callHandler(local.onKeyDown as KeyboardHandler | undefined, event)
-        const combobox = context.combobox()
+        callHandler(props.onKeyDown as KeyboardHandler | undefined, event)
+        const combobox = context.combobox.api()
         handleCommandInputKeyDown(event, {
           command: context.command,
           highlightedValue: combobox.highlightedValue,
@@ -260,18 +242,23 @@ const StyledCommandClearTrigger = withContext(Combobox.ClearTrigger, "clearTrigg
 export type CommandClearTriggerProps = ComponentProps<typeof StyledCommandClearTrigger>
 
 export function CommandClearTrigger(props: CommandClearTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledCommandClearTrigger aria-label="Clear search" {...rest}>
-      {local.children ?? <Icon name="close" />}
+      {props.children ?? <Icon name="close" />}
     </StyledCommandClearTrigger>
   )
 }
 
-export const CommandList = withContext(Combobox.Content, "list")
+function CommandListBase(props: HTMLArkProps<"div">) {
+  const { api } = useComboboxContext()!
+  return <ark.div {...mergeProps(() => api().getContentProps(), props)} />
+}
+
+export const CommandList = withContext(CommandListBase, "list")
 export type CommandListProps = ComponentProps<typeof CommandList>
 
-export const CommandItemGroup = withContext(Combobox.ItemGroup, "itemGroup")
+export const CommandItemGroup = withContext(ComboboxItemGroupBase, "itemGroup")
 export type CommandItemGroupProps = ComponentProps<typeof CommandItemGroup>
 
 export const CommandItemGroupLabel = withContext(Combobox.ItemGroupLabel, "itemGroupLabel")
@@ -280,7 +267,7 @@ export type CommandItemGroupLabelProps = ComponentProps<typeof CommandItemGroupL
 export const CommandItem = withContext(Combobox.Item, "item", { defaultProps: { persistFocus: true } })
 export type CommandItemProps = ComponentProps<typeof CommandItem>
 
-interface CommandItemTextBaseProps extends Combobox.ItemTextProps {
+interface CommandItemTextBaseProps extends ComponentProps<typeof Combobox.ItemText> {
   /**
    * Whether to bold the characters that match the search query. Applies when the children are a string.
    */
@@ -288,18 +275,22 @@ interface CommandItemTextBaseProps extends Combobox.ItemTextProps {
 }
 
 function CommandItemTextBase(props: CommandItemTextBaseProps) {
-  const [local, rest] = splitProps(props, ["highlight", "children"])
-  const combobox = useComboboxContext()
+  const rest = omit(props, "highlight", "children")
+  const { api: combobox } = useComboboxContext()!
   const context = useCommandContext()
 
   const content = () => {
-    const text = local.children
-    if (!local.highlight || typeof text !== "string") return text
+    const text = props.children
+    if (!props.highlight || typeof text !== "string") return text
     const query = context.command?.filterQuery ?? combobox().inputValue
     return (
-      <Index each={getHighlightChunks(text, query)}>
-        {(chunk) => (chunk().match ? <mark>{chunk().text}</mark> : chunk().text)}
-      </Index>
+      <For keyed={false} each={getHighlightChunks(text, query)}>
+        {(chunk) => (
+          <Show when={chunk().match} fallback={chunk().text}>
+            <mark>{chunk().text}</mark>
+          </Show>
+        )}
+      </For>
     )
   }
 
@@ -324,11 +315,11 @@ function CommandLoadingBase(props: HTMLArkProps<"div">) {
 export const CommandLoading = withContext(CommandLoadingBase, "loading")
 export type CommandLoadingProps = ComponentProps<typeof CommandLoading>
 
-function CommandEmptyBase(props: Combobox.EmptyProps) {
+function CommandEmptyBase(props: ComponentProps<typeof ComboboxEmptyBase>) {
   const context = useCommandContext()
   return (
     <Show when={!context.loading}>
-      <Combobox.Empty {...props} />
+      <ComboboxEmptyBase {...props} />
     </Show>
   )
 }
@@ -343,10 +334,10 @@ export const CommandFooter = withContext("div", "footer")
 export type CommandFooterProps = ComponentProps<typeof CommandFooter>
 
 export const CommandContext = Combobox.Context
-export type CommandContextProps = Combobox.ContextProps<CommandItemData>
+export type CommandContextProps = ComponentProps<typeof CommandContext>
 
-export const CommandDialogContext = Dialog.Context
-export type CommandDialogContextProps = Dialog.ContextProps
+export const CommandDialogContext = DialogContext
+export type CommandDialogContextProps = ComponentProps<typeof DialogContext>
 
 export const CommandItemContext = Combobox.ItemContext
-export type CommandItemContextProps = Combobox.ItemContextProps
+export type CommandItemContextProps = ComponentProps<typeof CommandItemContext>

@@ -3,8 +3,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function CommandKeywordsDemo() {
   const command = useCommandCollection({ initialItems: commands, groupBy: (item) => item.group })

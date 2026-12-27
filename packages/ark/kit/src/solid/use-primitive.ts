@@ -1,8 +1,9 @@
-import { normalizeProps, useMachine } from "@zag-js/solid"
+import { useMachine } from "@zag-js/solid"
 import { type Accessor, createEffect, createMemo, createUniqueId, onSettled, untrack } from "solid-js"
 import type { ControllerPrimitive, MachinePrimitive, Primitive } from "../core/define-primitive"
 import type { AnyRecord } from "../core/types"
 import type { Scope } from "./define-trait"
+import { normalizeProps } from "./normalize-props"
 
 export type UseScope = (own: Accessor<AnyRecord>) => Scope<AnyRecord>
 

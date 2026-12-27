@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Tooltip } from "@isbatak/solid-ui/tooltip"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function TooltipSizesDemo() {
   return (

@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Tooltip } from "@isbatak/solid-ui/tooltip"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function TooltipInteractiveDemo() {
   return (

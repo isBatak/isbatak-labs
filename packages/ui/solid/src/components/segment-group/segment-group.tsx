@@ -1,29 +1,35 @@
-import { SegmentGroup } from "@ark-ui/solid/segment-group"
-import type { ComponentProps } from "solid-js"
+import { RadioGroup, RadioIndicator } from "../radio-group/radio-group-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { segmentGroup } from "@isbatak/panda-ds/recipes"
 
 const { withProvider, withContext } = createSlotRecipeContext(segmentGroup)
 
-export const SegmentGroupRoot = withProvider(SegmentGroup.Root, "root")
+export const SegmentGroupRoot = withProvider(RadioGroup.Root, "root")
 export type SegmentGroupRootProps = ComponentProps<typeof SegmentGroupRoot>
 
-export const SegmentGroupIndicator = withContext(SegmentGroup.Indicator, "indicator")
+export const SegmentGroupIndicator = withContext(RadioIndicator, "indicator")
 export type SegmentGroupIndicatorProps = ComponentProps<typeof SegmentGroupIndicator>
 
-export const SegmentGroupItem = withContext(SegmentGroup.Item, "item")
+export const SegmentGroupItem = withContext(RadioGroup.Item, "item")
 export type SegmentGroupItemProps = ComponentProps<typeof SegmentGroupItem>
 
-export const SegmentGroupItemText = withContext(SegmentGroup.ItemText, "itemText")
+export const SegmentGroupItemText = withContext(RadioGroup.ItemText, "itemText")
 export type SegmentGroupItemTextProps = ComponentProps<typeof SegmentGroupItemText>
 
-export const SegmentGroupItemControl = withContext(SegmentGroup.ItemControl, "itemControl")
+export const SegmentGroupItemControl = withContext(RadioGroup.ItemControl, "itemControl")
 export type SegmentGroupItemControlProps = ComponentProps<typeof SegmentGroupItemControl>
 
-export const SegmentGroupItemHiddenInput = SegmentGroup.ItemHiddenInput
+export const SegmentGroupItemHiddenInput = RadioGroup.ItemHiddenInput
 
-export const SegmentGroupContext = SegmentGroup.Context
-export type SegmentGroupContextProps = SegmentGroup.ContextProps
+export const SegmentGroupContext = RadioGroup.Context
+export type SegmentGroupContextProps = ComponentProps<typeof SegmentGroupContext>
 
-export const SegmentGroupItemContext = SegmentGroup.ItemContext
-export type SegmentGroupItemContextProps = SegmentGroup.ItemContextProps
+export const SegmentGroupItemContext = RadioGroup.ItemContext
+export type SegmentGroupItemContextProps = ComponentProps<typeof SegmentGroupItemContext>
+
+export const useSegmentGroup = RadioGroup.use
+export const useSegmentGroupContext = RadioGroup.useContext
+export const useSegmentGroupItemContext = RadioGroup.useItemContext
+export type UseSegmentGroupProps = NonNullable<Parameters<typeof useSegmentGroup>[0]>
+export type UseSegmentGroupReturn = ReturnType<typeof useSegmentGroup>

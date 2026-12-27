@@ -34,8 +34,4 @@ export type {
   TourContextProps as ContextProps,
 } from "./tour"
 
-import type { TourStepDetails, UseTourProps } from "@ark-ui/solid/tour"
-
-export type StepDetails = TourStepDetails
-export type StepAction = NonNullable<TourStepDetails["actions"]>[number]
-export type StatusChangeDetails = Parameters<NonNullable<UseTourProps["onStatusChange"]>>[0]
+export type { StatusChangeDetails, StepAction, StepDetails } from "@zag-js/tour"

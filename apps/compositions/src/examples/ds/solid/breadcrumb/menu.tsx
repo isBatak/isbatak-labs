@@ -1,7 +1,7 @@
 import { Breadcrumb } from "@isbatak/solid-ui/breadcrumb"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { Menu } from "@isbatak/solid-ui/menu"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 import { css } from "styled-system/css"
 
 export function BreadcrumbMenuDemo() {

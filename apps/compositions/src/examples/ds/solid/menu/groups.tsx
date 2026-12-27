@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Menu } from "@isbatak/solid-ui/menu"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function MenuGroupsDemo() {
   return (

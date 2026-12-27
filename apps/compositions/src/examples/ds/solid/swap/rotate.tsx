@@ -9,7 +9,7 @@ export function SwapRotateDemo() {
     <IconButton
       variant="outline"
       aria-label="Toggle theme"
-      aria-pressed={swapped()}
+      aria-pressed={swapped() ? "true" : "false"}
       onClick={() => setSwapped((value) => !value)}
     >
       <Swap.Root variant="rotate" swap={swapped()}>

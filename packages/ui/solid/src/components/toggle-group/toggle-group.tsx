@@ -1,7 +1,10 @@
-import { ToggleGroup } from "@ark-ui/solid/toggle-group"
-import type { ComponentProps } from "solid-js"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/toggle-group"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { toggleGroup } from "@isbatak/panda-ds/recipes"
+
+const ToggleGroup = createParts(machine, { root: "div", item: "button" }, [locale, environment])
 
 const { withProvider, withContext } = createSlotRecipeContext(toggleGroup)
 
@@ -15,4 +18,8 @@ export const ToggleGroupItem = withContext(ToggleGroup.Item, "item")
 export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupItem>
 
 export const ToggleGroupContext = ToggleGroup.Context
-export type ToggleGroupContextProps = ToggleGroup.ContextProps
+export type ToggleGroupContextProps = ComponentProps<typeof ToggleGroup.Context>
+
+export const useToggleGroup = ToggleGroup.use
+export const useToggleGroupContext = ToggleGroup.useContext
+export type UseToggleGroupReturn = ReturnType<typeof useToggleGroup>

@@ -17,8 +17,8 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Check each machine's `props` against its demos: `next.7` drops some (`defaultValue` on progress). Then look at it in
   Storybook, since types and jsdom miss styling changes such as the tabs indicator's transition.
 - A machine may rename props between `next.3` and `next.7` (steps `index` is now `value` with `items`, virtualizer
-  `estimatedSize` is `estimatedItemSize`). React takes the new names; Vue, Solid and Svelte keep the old ones until they
-  move, so shared docs pages name both. Drop the old names there when they do.
+  `estimatedSize` is `estimatedItemSize`). React and Solid take the new names; Vue and Svelte keep the old ones until
+  they move, so shared docs pages name both. Drop the old names there when they do.
 - Our part names stay (`Carousel.ItemGroup`, `PrevTrigger`) even where Zag renamed its own.
 - `next.7` drops state it now leaves to the app, and types don't show it: the radio indicator, the pin placeholder, the
   editable value, its triggers and its `name`. Our wrapper puts back what a demo or a form needs. Test new controls in
@@ -27,12 +27,15 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - `Menu.Content` wraps its items in `Menu.List`, because `next.7` finds and scrolls the items there. A toast measures
   its height from `Toast.Body`.
 - Nested popups find their parent from the trigger's place in the DOM, so we never pass `parentId`.
-- Vite keeps one prebundled copy per package name, so `apps/storybook-react` leaves `@zag-js/*` out of prebundling.
-  Remove that when the two catalogs merge. A wrong Zag version there looks like a component bug.
+- Vite keeps one prebundled copy per package name, so `apps/storybook-react` and `apps/storybook-solid` leave
+  `@zag-js/*` out of prebundling. Remove that when the two catalogs merge. A wrong Zag version there looks like a
+  component bug.
 - A hook in a kit file that `react/factory` imports breaks server components. Only the website shows it.
-- Masonry, wheel-picker, search-input and code-preview had no machine. Their React adapters wrap the shared controller
-  in one, in `src/react/<name>-machine.ts`. Move it next to the controller when Vue, Solid and Svelte switch to it.
+- Masonry, wheel-picker, search-input and code-preview had no machine. The React and Solid adapters wrap the controller
+  in one, in `src/machine.ts`. Vue and Svelte still use the controller.
 - `packages/ark/text-flip` casts its `next.3` machine to `next.7`'s type. Drop the cast when the catalogs merge.
+- The website's React Compiler would compile the Solid, Vue and Svelte bundles of `apps/compositions` too, and break
+  Solid's, so `scripts/build.mjs` marks them `"use no memo"`.
 - `apps/compositions` leaves `@isbatak/ark-kit` out of the React bundle. A second copy has its own `LocaleProvider`, so
   examples would ignore the page's direction.
 - Shared docs pages say "Built on Ark UI's X", and the prototypes' API picker says "Ark UI", until the other frameworks
@@ -41,7 +44,13 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - In Solid, a ref runs before the machine starts and Zag drops events until then, so `usePresence` sends its node a
   microtask after the element settles. Without that, content open from the start skips its exit animation.
 - `@zag-js/solid` `next.7` logs `FLUSH_IN_EFFECT_CALLBACK` in development when a collapsible opens. It is harmless.
-- Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
+- Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`, and `.api().value` in Solid.
+- Solid 2 removes an attribute that is `false`, so the Solid kit writes `draggable`, `spellcheck` and `contenteditable`
+  as words. In our own JSX, write `draggable="false"`.
+- `@zag-js/solid` sets `checked` where Zag means `defaultChecked`, so Solid logs `UNCOMMITTED_INPUT_OVERWRITTEN` when a
+  checkbox or switch is clicked in development. The state ends up right.
+- The Zag demos in `apps/compositions` run `next.3` machines with `@zag-js/solid@next`. Our `tsconfig.solid.json` maps
+  the types; whoever copies one sees type errors until `packages/zag/*` moves.
 
 ## React
 
@@ -67,11 +76,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Kit for Solid 2: `@isbatak/ark-kit/solid`. `src/core` holds what it shares with React.
 - [x] Panda `2.8.0`. The move to Solid 2 sets `jsxFramework: "solid-v2"` in `packages/ui/solid/panda.config.ts`;
       `"solid"` stays Solid 1.
-- [ ] Fix `styled()` in the `solid-v2` output before using it, with a `codegen:prepare` hook, and report it to Panda. In
-      2.8.0 reading `children` also tracks every other prop, so a machine update re-creates everything inside a part and
-      loses focus. Adding `get children() { return mergedProps.children }` next to `get component()` in `jsx/factory.js`
-      fixes it. Test that an element inside a styled `Root` survives a machine update.
-- [ ] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`, together:
-      `solid-js` 1 and 2 cannot share a page.
-- [ ] Kit for web components, on `@zag-js/vanilla`, once Solid has moved.
+- [x] `styled()` in the `solid-v2` output re-created a part's children on every machine update in 2.8.0. A
+      `codegen:prepare` plugin in `packages/ui/solid` fixes it.
+- [ ] Report that bug to Panda, then drop the plugin.
+- [x] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`. No Solid
+      code imports Ark.
+- [ ] Kit for web components, on `@zag-js/vanilla`.
 - [ ] Kit for Vue and Svelte, then their UI packages.

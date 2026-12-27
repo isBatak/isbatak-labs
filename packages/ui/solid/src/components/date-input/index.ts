@@ -1,3 +1,3 @@
-export { parseDate } from "@ark-ui/solid/date-picker"
-export { useDateInput, useDateInputContext } from "@ark-ui/solid/date-input"
+export { parse as parseDate } from "@zag-js/date-input"
+export { useDateInput, useDateInputContext } from "./date-input"
 export * as DateInput from "./namespace"

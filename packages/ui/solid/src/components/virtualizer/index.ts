@@ -38,22 +38,21 @@ export {
   useListVirtualizerContext,
   useWindowVirtualizer,
   useWindowVirtualizerContext,
-} from "@ark-ui/solid/virtualizer"
+} from "./virtualizer-parts"
+export type {
+  UseGridVirtualizerReturn,
+  UseListVirtualizerReturn,
+  UseWindowVirtualizerReturn,
+} from "./virtualizer-parts"
 export type {
   GridVirtualizerOptions,
   ListVirtualizerOptions,
   ScrollToIndexOptions,
-  UseGridVirtualizerProps,
-  UseGridVirtualizerReturn,
-  UseListVirtualizerProps,
-  UseListVirtualizerReturn,
-  UseWindowVirtualizerProps,
-  UseWindowVirtualizerReturn,
   VirtualColumn,
   VirtualItem,
   VirtualRow,
   WindowVirtualizerOptions,
-} from "@ark-ui/solid/virtualizer"
+} from "@zag-js/virtualizer"
 
 export * as GridVirtualizer from "./grid-virtualizer"
 export * as ListVirtualizer from "./list-virtualizer"

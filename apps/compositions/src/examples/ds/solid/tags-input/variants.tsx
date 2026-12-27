@@ -1,5 +1,5 @@
 import { Icon } from "@isbatak/solid-ui/icon"
-import { Index } from "solid-js"
+import { For } from "solid-js"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { TagsInput } from "@isbatak/solid-ui/tags-input"
 
@@ -11,7 +11,7 @@ export function TagsInputVariantsDemo() {
         <TagsInput.Control>
           <TagsInput.Context>
             {(tagsInput) => (
-              <Index each={tagsInput().value}>
+              <For keyed={false} each={tagsInput().value}>
                 {(value, index) => (
                   <TagsInput.Item index={index} value={value()}>
                     <TagsInput.ItemPreview>
@@ -23,7 +23,7 @@ export function TagsInputVariantsDemo() {
                     <TagsInput.ItemInput />
                   </TagsInput.Item>
                 )}
-              </Index>
+              </For>
             )}
           </TagsInput.Context>
           <TagsInput.Input placeholder="Add framework" />
@@ -35,7 +35,7 @@ export function TagsInputVariantsDemo() {
         <TagsInput.Control>
           <TagsInput.Context>
             {(tagsInput) => (
-              <Index each={tagsInput().value}>
+              <For keyed={false} each={tagsInput().value}>
                 {(value, index) => (
                   <TagsInput.Item index={index} value={value()}>
                     <TagsInput.ItemPreview>
@@ -47,7 +47,7 @@ export function TagsInputVariantsDemo() {
                     <TagsInput.ItemInput />
                   </TagsInput.Item>
                 )}
-              </Index>
+              </For>
             )}
           </TagsInput.Context>
           <TagsInput.Input placeholder="Add framework" />
@@ -59,7 +59,7 @@ export function TagsInputVariantsDemo() {
         <TagsInput.Control>
           <TagsInput.Context>
             {(tagsInput) => (
-              <Index each={tagsInput().value}>
+              <For keyed={false} each={tagsInput().value}>
                 {(value, index) => (
                   <TagsInput.Item index={index} value={value()}>
                     <TagsInput.ItemPreview>
@@ -71,7 +71,7 @@ export function TagsInputVariantsDemo() {
                     <TagsInput.ItemInput />
                   </TagsInput.Item>
                 )}
-              </Index>
+              </For>
             )}
           </TagsInput.Context>
           <TagsInput.Input placeholder="Add framework" />

@@ -1,9 +1,9 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Popover } from "@isbatak/solid-ui/popover"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
-import { css } from "styled-system/css"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
+import { css } from "styled-system/css"
 
 export function PopoverControlledDemo() {
   const [open, setOpen] = createSignal(false)

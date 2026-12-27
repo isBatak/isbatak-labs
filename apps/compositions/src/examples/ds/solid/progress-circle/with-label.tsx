@@ -2,7 +2,7 @@ import { ProgressCircle } from "@isbatak/solid-ui/progress-circle"
 
 export function ProgressCircleWithLabelDemo() {
   return (
-    <ProgressCircle.Root defaultValue={65} gap="2" alignItems="center">
+    <ProgressCircle.Root value={65} gap="2" alignItems="center">
       <ProgressCircle.Label>Upload</ProgressCircle.Label>
       <ProgressCircle.Circle>
         <ProgressCircle.Track />

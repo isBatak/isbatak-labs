@@ -1,5 +1,5 @@
 import { Image } from "@isbatak/solid-ui/image"
-import { Show, createSignal } from "solid-js"
+import { createSignal, Show } from "solid-js"
 import { SignaturePad } from "@isbatak/solid-ui/signature-pad"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"

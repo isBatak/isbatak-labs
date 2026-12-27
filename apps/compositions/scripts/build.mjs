@@ -12,7 +12,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte"
 import vue from "@vitejs/plugin-vue"
 import { format } from "oxfmt"
 import { build } from "vite"
-import solid from "vite-plugin-solid"
+import solid from "@solidjs/vite-plugin"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const watch = process.argv.includes("--watch")
@@ -95,11 +95,11 @@ const frameworks = [
   },
   {
     id: "solid",
-    ark: ["@ark-ui/solid", "@zag-js/solid"],
+    ark: ["@isbatak/ark-kit", "@zag-js/solid@next"],
     label: "Solid",
     ext: "tsx",
     lang: "tsx",
-    runtime: ["solid-js"],
+    runtime: ["solid-js", "@solidjs/web"],
     target: "src/components",
     exportName: (name) => name,
     plugins: () => [solid()],
@@ -438,7 +438,7 @@ await Promise.all(
         },
         rollupOptions: {
           external: framework.external ?? [/^@isbatak\/icons($|\/)/],
-          output: { banner: framework.banner ?? "" },
+          output: { banner: framework.banner ?? '"use no memo";' },
           onLog: (level, log, handler) => log.code !== "MODULE_LEVEL_DIRECTIVE" && handler(level, log),
         },
       },

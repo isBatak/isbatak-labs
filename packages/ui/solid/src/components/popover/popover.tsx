@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Popover } from "@ark-ui/solid/popover"
-import { usePresenceContext } from "@ark-ui/solid/presence"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { Popover } from "./popover-parts"
+import { usePresenceContext } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { popover } from "@isbatak/panda-ds/recipes"
 
@@ -20,8 +21,8 @@ const StyledPopoverIndicator = withContext(Popover.Indicator, "indicator")
 export type PopoverIndicatorProps = ComponentProps<typeof StyledPopoverIndicator>
 
 export function PopoverIndicator(props: PopoverIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledPopoverIndicator {...rest}>{local.children ?? <Icon name="chevron-down" />}</StyledPopoverIndicator>
+  const rest = omit(props, "children")
+  return <StyledPopoverIndicator {...rest}>{props.children ?? <Icon name="chevron-down" />}</StyledPopoverIndicator>
 }
 
 const StyledPopoverBackdrop = withContext(ark.div, "backdrop")
@@ -30,8 +31,8 @@ export type PopoverBackdropProps = ComponentProps<typeof StyledPopoverBackdrop>
 export function PopoverBackdrop(props: PopoverBackdropProps) {
   const presence = usePresenceContext()
   return (
-    <Show when={!presence().unmounted}>
-      <StyledPopoverBackdrop {...presence().presenceProps} {...props} />
+    <Show when={presence && !presence.unmounted()}>
+      <StyledPopoverBackdrop {...presence?.getPresenceProps()} {...props} />
     </Show>
   )
 }
@@ -61,10 +62,11 @@ const StyledPopoverCloseTrigger = withContext(Popover.CloseTrigger, "closeTrigge
 export type PopoverCloseTriggerProps = ComponentProps<typeof StyledPopoverCloseTrigger>
 
 export function PopoverCloseTrigger(props: PopoverCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledPopoverCloseTrigger
           asChild={(triggerProps) => <CloseButton {...triggerProps()} size="sm" />}
@@ -72,7 +74,7 @@ export function PopoverCloseTrigger(props: PopoverCloseTriggerProps) {
         />
       }
     >
-      <StyledPopoverCloseTrigger {...rest}>{local.children}</StyledPopoverCloseTrigger>
+      <StyledPopoverCloseTrigger {...rest}>{content()}</StyledPopoverCloseTrigger>
     </Show>
   )
 }
@@ -90,4 +92,4 @@ export const PopoverActionTrigger = Popover.CloseTrigger
 export type PopoverActionTriggerProps = ComponentProps<typeof PopoverActionTrigger>
 
 export const PopoverContext = Popover.Context
-export type PopoverContextProps = Popover.ContextProps
+export type PopoverContextProps = ComponentProps<typeof Popover.Context>

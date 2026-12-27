@@ -1,8 +1,8 @@
 import { createListCollection, Select } from "@isbatak/solid-ui/select"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const frameworks = createListCollection({ items: ["React", "Vue", "Solid", "Svelte", "Angular"] })
 

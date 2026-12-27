@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Tour, useTour } from "@isbatak/solid-ui/tour"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function TourDemo() {
   const tour = useTour({
@@ -22,7 +22,7 @@ export function TourDemo() {
         title: "Share",
         description: "Sends a link to your team.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -33,7 +33,7 @@ export function TourDemo() {
         title: "Export",
         description: "Downloads a copy as a PDF.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Done", action: "dismiss" },
         ],
       },
@@ -43,7 +43,7 @@ export function TourDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour().start()}>Start tour</Button>
+        <Button onClick={() => tour.api().start()}>Start tour</Button>
         <Button id="tour-usage-save" variant="outline">
           Save
         </Button>
@@ -75,7 +75,7 @@ export function TourDemo() {
                         <Tour.ActionTrigger
                           action={action}
                           asChild={(props) => (
-                            <Button {...props()} size="xs" variant={action.action === "prev" ? "outline" : "solid"}>
+                            <Button {...props()} size="xs" variant={action.action === "previous" ? "outline" : "solid"}>
                               {action.label}
                             </Button>
                           )}

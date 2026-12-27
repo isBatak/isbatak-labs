@@ -1,6 +1,6 @@
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const plans = [
   { label: "Free", value: "free", description: "For personal projects. 1 seat." },

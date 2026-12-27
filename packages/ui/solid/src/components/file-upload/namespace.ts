@@ -44,8 +44,4 @@ export type {
   FileUploadContextProps as ContextProps,
 } from "./file-upload"
 
-export type {
-  FileUploadFileAcceptDetails as FileAcceptDetails,
-  FileUploadFileChangeDetails as FileChangeDetails,
-  FileUploadFileRejectDetails as FileRejectDetails,
-} from "@ark-ui/solid/file-upload"
+export type { FileAcceptDetails, FileChangeDetails, FileRejectDetails } from "@zag-js/file-upload"

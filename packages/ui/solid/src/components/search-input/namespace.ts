@@ -19,3 +19,5 @@ export type {
   SearchInputClearTriggerProps as ClearTriggerProps,
   SearchInputContextProps as ContextProps,
 } from "./search-input"
+
+export type { SearchInputValueChangeDetails as ValueChangeDetails } from "@isbatak/ark-search-input/solid"

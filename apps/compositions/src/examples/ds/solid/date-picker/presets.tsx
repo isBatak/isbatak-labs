@@ -1,6 +1,6 @@
 import { DatePicker } from "@isbatak/solid-ui/date-picker"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DatePickerPresetsDemo() {
   return (

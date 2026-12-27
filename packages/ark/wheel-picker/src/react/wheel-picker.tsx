@@ -3,7 +3,7 @@
 import { createParts, definePrimitive } from "@isbatak/ark-kit/react"
 import { anatomy, itemProps } from "@isbatak/zag-wheel-picker"
 import type { ComponentProps } from "react"
-import { connect, machine, props } from "./wheel-picker-machine"
+import { connect, machine, props } from "../machine"
 
 const parts = createParts(definePrimitive({ anatomy, machine, connect, props, itemProps }), {
   root: "div",

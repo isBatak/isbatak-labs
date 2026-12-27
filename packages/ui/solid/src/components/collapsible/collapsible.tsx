@@ -1,9 +1,17 @@
-import { Collapsible } from "@ark-ui/solid/collapsible"
-import { type ComponentProps, splitProps } from "solid-js"
+import { createParts, environment, locale, mount } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/collapsible"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { collapsible } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Collapsible = createParts(machine, { root: "div", trigger: "button", content: "div", indicator: "span" }, [
+  locale,
+  environment,
+  mount({ part: "content", visible: (api) => api.visible }),
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(collapsible)
 
@@ -23,11 +31,15 @@ const StyledCollapsibleIndicator = withContext(Collapsible.Indicator, "indicator
 export type CollapsibleIndicatorProps = ComponentProps<typeof StyledCollapsibleIndicator>
 
 export function CollapsibleIndicator(props: CollapsibleIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
-    <StyledCollapsibleIndicator {...rest}>{local.children ?? <Icon name="chevron-down" />}</StyledCollapsibleIndicator>
+    <StyledCollapsibleIndicator {...rest}>{props.children ?? <Icon name="chevron-down" />}</StyledCollapsibleIndicator>
   )
 }
 
 export const CollapsibleContext = Collapsible.Context
-export type CollapsibleContextProps = Collapsible.ContextProps
+export type CollapsibleContextProps = ComponentProps<typeof Collapsible.Context>
+
+export const useCollapsible = Collapsible.use
+export const useCollapsibleContext = Collapsible.useContext
+export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>

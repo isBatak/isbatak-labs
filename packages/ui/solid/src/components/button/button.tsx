@@ -1,8 +1,9 @@
-import { ark, type HTMLArkProps } from "@ark-ui/solid/factory"
-import { dataAttr } from "@ark-ui/solid/utils"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/solid"
+import { dataAttr } from "@zag-js/dom-query"
 import { createRecipeContext } from "@isbatak/solid-ui/jsx"
 import { button } from "@isbatak/panda-ds/recipes"
-import { type Component, type ComponentProps, type JSX, Show, splitProps } from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { type Component, omit, Show } from "solid-js"
 
 import { Loader } from "../loader"
 
@@ -32,7 +33,8 @@ const blockClick = (event: MouseEvent) => {
 }
 
 export function Button(props: ButtonProps) {
-  const [local, rest] = splitProps(props, [
+  const rest = omit(
+    props,
     "loading",
     "loadingText",
     "spinner",
@@ -41,22 +43,22 @@ export function Button(props: ButtonProps) {
     "disabled",
     "onClick",
     "children",
-  ])
-  const disabled = () => local.loading || local.disabled
-  const accessiblyDisabled = () => Boolean(local.accessibleWhenDisabled && disabled())
+  )
+  const disabled = () => Boolean(props.loading || props.disabled)
+  const accessiblyDisabled = () => Boolean(props.accessibleWhenDisabled && disabled())
   return (
     <StyledButton
       type="button"
       {...rest}
-      data-loading={dataAttr(local.loading)}
+      data-loading={dataAttr(props.loading)}
       data-disabled={dataAttr(disabled())}
-      disabled={local.accessibleWhenDisabled ? undefined : disabled()}
-      aria-disabled={accessiblyDisabled() || undefined}
-      onClick={accessiblyDisabled() ? blockClick : local.onClick}
+      disabled={props.accessibleWhenDisabled ? undefined : disabled()}
+      aria-disabled={accessiblyDisabled() ? "true" : undefined}
+      onClick={accessiblyDisabled() ? blockClick : props.onClick}
     >
-      <Show when={!rest.asChild && local.loading} fallback={local.children}>
-        <Loader spinner={local.spinner} text={local.loadingText} spinnerPlacement={local.spinnerPlacement}>
-          {local.children}
+      <Show when={!rest.asChild && props.loading} fallback={props.children}>
+        <Loader spinner={props.spinner} text={props.loadingText} spinnerPlacement={props.spinnerPlacement}>
+          {props.children}
         </Loader>
       </Show>
     </StyledButton>

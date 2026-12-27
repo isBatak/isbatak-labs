@@ -9,10 +9,10 @@ export function SearchInputRootProviderDemo() {
   return (
     <Stack gap="3" w="full" maxW="xs" alignItems="flex-start">
       <HStack gap="2">
-        <Button variant="outline" size="sm" onClick={() => searchInput().setValue("tooltip")}>
+        <Button variant="outline" size="sm" onClick={() => searchInput.api().setValue("tooltip")}>
           Search tooltip
         </Button>
-        <Button variant="outline" size="sm" onClick={() => searchInput().clearValue()}>
+        <Button variant="outline" size="sm" onClick={() => searchInput.api().clearValue()}>
           Clear
         </Button>
       </HStack>

@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { styled } from "@isbatak/solid-ui/jsx"
 import { image } from "@isbatak/panda-ds/recipes"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 const StyledImage = styled(ark.img, image)
 
@@ -18,6 +19,6 @@ export interface ImageProps extends Omit<ComponentProps<typeof StyledImage>, "al
 }
 
 export function Image(props: ImageProps) {
-  const [local, rest] = splitProps(props, ["fit", "align"])
-  return <StyledImage objectFit={local.fit ?? "cover"} objectPosition={local.align} {...rest} />
+  const rest = omit(props, "fit", "align")
+  return <StyledImage objectFit={props.fit ?? "cover"} objectPosition={props.align} {...rest} />
 }

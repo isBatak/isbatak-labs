@@ -45,7 +45,6 @@
     "typecheck": "panda codegen && tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.preact.json && tsc --noEmit -p tsconfig.solid.json && vue-tsc --noEmit -p tsconfig.vue.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings"
   },
   "dependencies": {
-    "@ark-ui/solid": "catalog:",
     "@ark-ui/svelte": "catalog:",
     "@ark-ui/vue": "catalog:",
     "@isbatak/ark-kit": "workspace:*",
@@ -63,16 +62,17 @@
     "@isbatak/zag-masonry": "workspace:*",
     "@isbatak/zag-text-flip": "workspace:*",
     "@isbatak/zag-wheel-picker": "workspace:*",
+    "@solidjs/web": "^2.0.6",
     "@zag-js/preact": "catalog:",
     "@zag-js/react": "catalog:",
-    "@zag-js/solid": "catalog:",
+    "@zag-js/solid": "catalog:zag-next",
     "@zag-js/svelte": "catalog:",
     "@zag-js/vanilla": "catalog:",
     "@zag-js/vue": "catalog:",
     "lit": "catalog:",
     "preact": "^10.29.8",
     "react": "catalog:",
-    "solid-js": "^1.9.19",
+    "solid-js": "^2.0.6",
     "svelte": "^5.57.3",
     "vue": "^3.5.43"
   },
@@ -85,13 +85,13 @@
     "@pandacss/preset-base": "catalog:",
     "@pandacss/transformer": "catalog:",
     "@preact/preset-vite": "^2.10.6",
+    "@solidjs/vite-plugin": "^3.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/react": "catalog:",
     "@vitejs/plugin-vue": "^6.0.11",
     "oxfmt": "0.70.0",
     "svelte-check": "^4.7.8",
     "vite": "catalog:",
-    "vite-plugin-solid": "^2.11.16",
     "vue-tsc": "3.3.11"
   }
 }

@@ -2,7 +2,7 @@ import { PinInput } from "@isbatak/solid-ui/pin-input"
 
 export function PinInputAlphanumericDemo() {
   return (
-    <PinInput.Root count={4} type="alphanumeric">
+    <PinInput.Root count={4} validationType="alphanumeric">
       <PinInput.HiddenInput />
       <PinInput.Label>Invite code</PinInput.Label>
       <PinInput.Control>

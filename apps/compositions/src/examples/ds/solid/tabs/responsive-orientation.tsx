@@ -1,5 +1,5 @@
 import { Tabs } from "@isbatak/solid-ui/tabs"
-import { createSignal, onCleanup, onMount } from "solid-js"
+import { createSignal, onSettled } from "solid-js"
 import { token } from "styled-system/tokens"
 
 const query = `(min-width: ${token("breakpoints.md")})`
@@ -7,12 +7,12 @@ const query = `(min-width: ${token("breakpoints.md")})`
 export function TabsResponsiveOrientationDemo() {
   const [wide, setWide] = createSignal(false)
 
-  onMount(() => {
+  onSettled(() => {
     const media = window.matchMedia(query)
     const update = () => setWide(media.matches)
     update()
     media.addEventListener("change", update)
-    onCleanup(() => media.removeEventListener("change", update))
+    return () => media.removeEventListener("change", update)
   })
 
   return (

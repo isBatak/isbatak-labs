@@ -1,7 +1,7 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { timeline } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(timeline)
 

@@ -4,7 +4,7 @@
   "compilerOptions": {
     "jsx": "preserve",
     "exactOptionalPropertyTypes": false,
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo.solid"
   }

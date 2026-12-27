@@ -4,15 +4,15 @@ import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Kbd, KbdGroup } from "@isbatak/solid-ui/kbd"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, createSignal, onCleanup, onMount } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For, onSettled } from "solid-js"
 
 export function CommandRootProviderDemo() {
   const [open, setOpen] = createSignal(false)
   const command = useCommandCollection({ initialItems: commands })
   const store = useCommand({ command, onClose: () => setOpen(false) })
 
-  onMount(() => {
+  onSettled(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== "k") return
       if (!(event.metaKey || event.ctrlKey)) return
@@ -20,7 +20,7 @@ export function CommandRootProviderDemo() {
       setOpen((prev) => !prev)
     }
     document.addEventListener("keydown", onKeyDown)
-    onCleanup(() => document.removeEventListener("keydown", onKeyDown))
+    return () => document.removeEventListener("keydown", onKeyDown)
   })
 
   return (
@@ -42,7 +42,7 @@ export function CommandRootProviderDemo() {
       <Text textStyle="sm" color="fg.muted">
         Last search:{" "}
         <Text as="span" color="fg">
-          {store.combobox().inputValue || "None"}
+          {store.combobox.api().inputValue || "None"}
         </Text>
       </Text>
       <Command.Provider value={command}>

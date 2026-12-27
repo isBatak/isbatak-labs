@@ -6,9 +6,6 @@ settings:
 
 catalogs:
   default:
-    '@ark-ui/solid':
-      specifier: 6.0.0-next.0
-      version: 6.0.0-next.0
     '@ark-ui/svelte':
       specifier: 6.0.0-next.0
       version: 6.0.0-next.0
@@ -97,9 +94,6 @@ catalogs:
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
     '@zag-js/react':
-      specifier: 2.0.0-next.3
-      version: 2.0.0-next.3
-    '@zag-js/solid':
       specifier: 2.0.0-next.3
       version: 2.0.0-next.3
     '@zag-js/store':
@@ -402,9 +396,6 @@ importers:
 
   apps/compositions:
     dependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -456,6 +447,9 @@ importers:
       '@isbatak/zag-wheel-picker':
         specifier: workspace:*
         version: link:../../packages/zag/wheel-picker
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@zag-js/preact':
         specifier: 'catalog:'
         version: 2.0.0-next.3(preact@10.29.8)
@@ -463,8 +457,8 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
@@ -484,8 +478,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -517,6 +511,9 @@ importers:
       '@preact/preset-vite':
         specifier: ^2.10.6
         version: 2.10.6(@babel/core@7.29.7(supports-color@10.2.2))(preact@10.29.8)(rollup@4.66.0)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.5(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.6(solid-js@2.0.6))(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.1
         version: 7.3.1(svelte@5.57.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
@@ -535,9 +532,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
-      vite-plugin-solid:
-        specifier: ^2.11.16
-        version: 2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       vue-tsc:
         specifier: 3.3.11
         version: 3.3.11(typescript@6.0.3)
@@ -834,31 +828,34 @@ importers:
       '@isbatak/zag-wheel-picker':
         specifier: workspace:*
         version: link:../../packages/zag/wheel-picker
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@zag-js/date-input':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(@internationalized/date@3.12.4)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/popover':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
     devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.5(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.6(solid-js@2.0.6))(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       storybook:
         specifier: 'catalog:'
         version: 10.6.7(@types/react@19.3.0)(react@19.3.1)
       storybook-solidjs-vite:
         specifier: 'catalog:'
-        version: 10.7.4(@solidjs/web@2.0.6(solid-js@1.9.19))(solid-js@1.9.19)(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))(typescript@6.0.3)(vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+        version: 10.7.4(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))(typescript@6.0.3)(vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
-      vite-plugin-solid:
-        specifier: ^2.11.16
-        version: 2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
 
   apps/storybook-svelte:
     dependencies:
@@ -1153,9 +1150,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -1165,6 +1159,9 @@ importers:
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../kit
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1175,23 +1172,20 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
       '@zag-js/vue':
         specifier: 'catalog:'
         version: 2.0.0-next.3(vue@3.5.45(typescript@6.0.3))
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -1293,9 +1287,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -1305,6 +1296,9 @@ importers:
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../kit
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1315,23 +1309,20 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
       '@zag-js/vue':
         specifier: 'catalog:'
         version: 2.0.0-next.3(vue@3.5.45(typescript@6.0.3))
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -1360,9 +1351,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -1372,6 +1360,9 @@ importers:
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../kit
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1382,23 +1373,20 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
       '@zag-js/vue':
         specifier: 'catalog:'
         version: 2.0.0-next.3(vue@3.5.45(typescript@6.0.3))
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -1418,9 +1406,6 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
     devDependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -1430,6 +1415,9 @@ importers:
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../kit
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1440,23 +1428,20 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
       '@zag-js/vue':
         specifier: 'catalog:'
         version: 2.0.0-next.3(vue@3.5.45(typescript@6.0.3))
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -1479,9 +1464,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
@@ -1491,6 +1473,9 @@ importers:
       '@isbatak/ark-kit':
         specifier: workspace:*
         version: link:../kit
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1501,23 +1486,20 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(solid-js@1.9.19)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@zag-js/svelte':
         specifier: 'catalog:'
         version: 2.0.0-next.3(svelte@5.57.3)
       '@zag-js/vue':
         specifier: 'catalog:'
         version: 2.0.0-next.3(vue@3.5.45(typescript@6.0.3))
-      esbuild-plugin-solid:
-        specifier: ^0.6.0
-        version: 0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2)
       react:
         specifier: 'catalog:'
         version: 19.3.1
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
       svelte:
         specifier: ^5.57.3
         version: 5.57.3
@@ -2067,9 +2049,9 @@ importers:
 
   packages/ui/solid:
     dependencies:
-      '@ark-ui/solid':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(solid-js@1.9.19)
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../../ark/kit
       '@isbatak/ark-search-input':
         specifier: workspace:*
         version: link:../../ark/search-input
@@ -2079,6 +2061,192 @@ importers:
       '@isbatak/panda-ds':
         specifier: workspace:*
         version: link:../../panda/ds
+      '@zag-js/accordion':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/anatomy':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7
+      '@zag-js/angle-slider':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/avatar':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/carousel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/checkbox':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/clipboard':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/collapsible':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/collection':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/color-picker':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/combobox':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/date-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/date-picker':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dialog':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/drawer':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/editable':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/field':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/fieldset':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/file-upload':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/floating-panel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/hotkeys':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/hover-card':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/image-cropper':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/listbox':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/marquee':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/menu':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/menubar':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/navigation-menu':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/number-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/pagination':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/password-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/pin-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popover':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/popper':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/presence':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/progress':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/qr-code':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/radio-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/rating-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/scroll-area':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/select':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/signature-pad':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/slider':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/solid':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@zag-js/splitter':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/steps':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/switch':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tabs':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tags-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/timer':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toast':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toc':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toggle':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toggle-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tooltip':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tour':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tree-view':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7
+      '@zag-js/utils':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/virtualizer':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
     devDependencies:
       '@pandacss/dev':
         specifier: 'catalog:'
@@ -2086,9 +2254,21 @@ importers:
       '@pandacss/preset-base':
         specifier: 'catalog:'
         version: 2.8.0
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@babel/core@7.29.7(supports-color@10.2.2))(@solidjs/babel-plugin@2.0.5(@babel/core@7.29.7(supports-color@10.2.2)))(@solidjs/web@2.0.6(solid-js@2.0.6))(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      '@solidjs/web':
+        specifier: ^2.0.6
+        version: 2.0.6(solid-js@2.0.6)
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3
       solid-js:
-        specifier: ^1.9.19
-        version: 1.9.19
+        specifier: ^2.0.6
+        version: 2.0.6
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@25.9.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
@@ -2304,11 +2484,6 @@ packages:
     resolution: {integrity: sha512-30iZtAPgz+LTIYoeivqYo853f02jBYSd5uGnGpkFV0M3xOt9aN73erkgYAmZU43x4VfqcnLxW9Kpg3R5LC4YYw==}
     engines: {node: '>=6.0.0'}
 
-  '@ark-ui/solid@6.0.0-next.0':
-    resolution: {integrity: sha512-2TT5XrCEY0QbCZAVALS2OlGKfhCXNw8rGaxRgOYeKPELFwuMsbVOyzg2S6q1LfmT5lKUdcIY58eHYdXfEzF1vw==}
-    peerDependencies:
-      solid-js: '>=1.6.0'
-
   '@ark-ui/svelte@6.0.0-next.0':
     resolution: {integrity: sha512-0AoJXo7I4LzFLQtFeNGplVgECPXVs3HceUMNvUD+JqkTnY7wu6c33HllwRm/7/g6xmugWw/RL/UV7GJirc+Ahw==}
     peerDependencies:
@@ -2351,18 +2526,8 @@ packages:
     resolution: {integrity: sha512-wem6WaBj4NaVYVdNhLPPVacES6ZJ+KBBfSkTMD3YZxbP3rm3Di85tJU5ljaUNhaOynt+Aj0xruhYuzQBt8n71g==}
     engines: {node: '>=6.9.0'}
 
-  '@babel/helper-create-class-features-plugin@7.29.7':
-    resolution: {integrity: sha512-IY3ZD9Tmooqr3TUhc3DUWxiuo8xx1DWLhd5M7hQ+ZWJamqM2BbalrBJb2MisSLoYorOj75U03qULCxQTY9r3hg==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0
-
   '@babel/helper-globals@7.29.7':
     resolution: {integrity: sha512-3nQVUAtvkKH9zahfWgw96Jc/uFOmjACE1kQz82E2lqWmHBgjzbNlsC22nuQTfahmWeQtTq5nQ/4Nnd2A1wj4zA==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/helper-member-expression-to-functions@7.29.7':
-    resolution: {integrity: sha512-j+7JYmk1JYDtACIGj0QJqqWZjoUpMoEikQGADMaHgCMCSDqd2+P32rfcibUNrGOMWrlzK1WJBdxrB3JJQZwWtg==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-module-imports@7.18.6':
@@ -2379,22 +2544,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0
 
-  '@babel/helper-optimise-call-expression@7.29.7':
-    resolution: {integrity: sha512-+kmGVjcT9RGYzoDwdwEqEvGgKe3BYq+O1iGzjFubaNgZHwYHP6lsF2Yghf4kEuv9BV7tYDZ913aBW9am6YKong==}
-    engines: {node: '>=6.9.0'}
-
   '@babel/helper-plugin-utils@7.29.7':
     resolution: {integrity: sha512-G7sHYigPY17oO5SYWnfD/0MTBwVR781S/JI643e/JhUYgVgWE/61SoW3NH9KWUKyKq5LVh3npif99Wkt6j86Jw==}
-    engines: {node: '>=6.9.0'}
-
-  '@babel/helper-replace-supers@7.29.7':
-    resolution: {integrity: sha512-atfGXWSeCiF4DnKZIfmJfQRkSw9b9gNNXR1kqKjbhG4pGYCOnkp8OcTB8E3NXjBu8NpheSnOeNKz8KT7UNFTmQ==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0
-
-  '@babel/helper-skip-transparent-expression-wrappers@7.29.7':
-    resolution: {integrity: sha512-brcMGQaVzIeUb+6/bs1Av0f8YuNNjKY2JyvfRCsFuFsdKccEQ5Ges2y74D74NZ1Rz8lKJ9ksJkfqwQFJ/iNEyQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-string-parser@7.29.14':
@@ -2433,18 +2584,6 @@ packages:
     peerDependencies:
       '@babel/core': ^7.0.0-0
 
-  '@babel/plugin-syntax-typescript@7.29.7':
-    resolution: {integrity: sha512-ngr+82Sh0xMz25TPCZi+nC2iTzjfCdWS2ONXTp/PtSCHCgaCNBpdMqgvJ2ccdLlClVZ7sisIgB914j/JFe+RZA==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-
-  '@babel/plugin-transform-modules-commonjs@7.29.7':
-    resolution: {integrity: sha512-j0vCldybPC5b5dwCQOJ21uKtHzt7hxLygJTg9eF1ScfaikEDNfzn94XoW5Fi+seBR0nCyL23xaBFFkq7dTM8XQ==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-
   '@babel/plugin-transform-react-jsx-development@7.29.7':
     resolution: {integrity: sha512-Xfy3UVMF04+ypnFbkhvfqtmvwfe92qwQdbGZVonhE+6v35GzlofmOnA1szaZqzb9xYWr0nl1e5EMmzi0DNON1g==}
     engines: {node: '>=6.9.0'}
@@ -2453,18 +2592,6 @@ packages:
 
   '@babel/plugin-transform-react-jsx@7.29.7':
     resolution: {integrity: sha512-WsZulLVBUHXVj2cUcPVx6UE21TpalB6bHbSFErKT0Ib++ax24jjXe73FqlWvdylFOjiuPHYi6VCcgRad1ItN+A==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-
-  '@babel/plugin-transform-typescript@7.29.9':
-    resolution: {integrity: sha512-FFwIwzU+7SCOuxxV4YtJql6T9981ZVTm+FHO5GhVsRqCTdy0WwrEZh3l42ARpXruJUDGOptdduHW6Zr7pNPLNg==}
-    engines: {node: '>=6.9.0'}
-    peerDependencies:
-      '@babel/core': ^7.0.0-0
-
-  '@babel/preset-typescript@7.29.7':
-    resolution: {integrity: sha512-/Foi8vKY2EVbed/1eZx0gJEEwHAIxogrySI7rULcRIvhZzbvoE/b5qG5Ghc0WKAFKOHA9SD1x7RsFlOYdutIiQ==}
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
@@ -5056,11 +5183,6 @@ packages:
       '@rspack/core':
         optional: true
 
-  '@solid-primitives/keyed@1.5.3':
-    resolution: {integrity: sha512-zNadtyYBhJSOjXtogkGHmRxjGdz9KHc8sGGVAGlUABkE8BED2tbIZoxkwSqzOwde8OcUEH0bb5DLZUWIMvyBSA==}
-    peerDependencies:
-      solid-js: ^1.6.12
-
   '@solidjs/babel-plugin@2.0.5':
     resolution: {integrity: sha512-KM1UmWsJJI+1ldYPsJpbrxyUEf7VlUUjflx93Gzqqo+Y+FReNsVzg/5I5sI3rPe5zILKhC3GpS/JJZxsXHG98g==}
     peerDependencies:
@@ -6114,11 +6236,6 @@ packages:
   '@zag-js/slider@2.0.0-next.7':
     resolution: {integrity: sha512-Vd/rhNkUBk5TL+dy//xW8whCAqfRy+sIt4wckCVFDp8zQEFU77CEOOT7gkM/INpyP9TzaxCd8HT29Qu1CSG8hQ==}
 
-  '@zag-js/solid@2.0.0-next.3':
-    resolution: {integrity: sha512-j2E2g2VLmwq0gnMnICq2hk4qybb2eyZsObq4SbMWkdzxwxMS/KAsGMOVY1WzZ9VTE1XYMKD5fFvHD0RcUQGZxQ==}
-    peerDependencies:
-      solid-js: '>=1.1.3'
-
   '@zag-js/solid@2.0.0-next.7':
     resolution: {integrity: sha512-O3LyrOkfOQJEX4eCNAJC6m9epgQBs7bgo7VUI/ZpbpalPIUpdgo6X9FgodwYaGlfsIJPDZuJ/WofP1ViwMRejQ==}
     peerDependencies:
@@ -6852,12 +6969,6 @@ packages:
   esbuild-plugin-file-path-extensions@2.1.4:
     resolution: {integrity: sha512-lNjylaAsJMprYg28zjUyBivP3y0ms9b7RJZ5tdhDUFLa3sCbqZw4wDnbFUSmnyZYWhCYDPxxp7KkXM2TXGw3PQ==}
     engines: {node: '>=v14.0.0', npm: '>=7.0.0'}
-
-  esbuild-plugin-solid@0.6.0:
-    resolution: {integrity: sha512-V1FvDALwLDX6K0XNYM9CMRAnMzA0+Ecu55qBUT9q/eAJh1KIDsTMFoOzMSgyHqbOfvrVfO3Mws3z7TW2GVnIZA==}
-    peerDependencies:
-      esbuild: '>=0.20'
-      solid-js: '>= 1.0'
 
   esbuild@0.25.12:
     resolution: {integrity: sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==}
@@ -8408,21 +8519,11 @@ packages:
     resolution: {integrity: sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==}
     engines: {node: '>= 18'}
 
-  seroval-plugins@1.6.12:
-    resolution: {integrity: sha512-+reiwp/lYxiyctSrdvX7OQ1YLrcbWYgBiZrhSFL+V43b0/DGRLNVSDyZINbQe+tWplPOI2fw2dPrdv6hcc09kQ==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      seroval: ^1.0
-
   seroval-plugins@1.8.0:
     resolution: {integrity: sha512-96vBb12rDvPPwdKUgWw1op3fGq8AVBFOr0IllbnM72yR5J9WWXF18cQ4g1XfDO7HCyh2dt70P3XdtyRayP8FWg==}
     engines: {node: '>=20'}
     peerDependencies:
       seroval: ^1.8.0
-
-  seroval@1.6.12:
-    resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
-    engines: {node: '>=10'}
 
   seroval@1.8.1:
     resolution: {integrity: sha512-7z9x1flFYfZBz+LfDkXNfm5UIhZJ/97ASaV8Q1wctoVkeqVfv+tLPsWebeMXBNw6XprvwxDE5wC5Ylqmr+iSrA==}
@@ -8495,9 +8596,6 @@ packages:
 
   snake-case@3.0.4:
     resolution: {integrity: sha512-LAOh4z89bGQvl9pFfNF8V146i7o7/CqFPbqzYgP+yYzDIDeS9HaNFtXABamRW+AQzEVODcvE79ljJ+8a9YSdMg==}
-
-  solid-js@1.9.19:
-    resolution: {integrity: sha512-NIrV/6o1FtmrA9iuAAYvnQJZaHrGcaH3LKSVj4kCiZfwqjCtJNDgIgR9XcqYl6KR/Lb3oRx1HrlyswPWR8SRvw==}
 
   solid-js@2.0.6:
     resolution: {integrity: sha512-DhF2/EuNONgW5WLzfqnNC6mdCD5ubSjBZjnj1SW5/8U+B+pPRL6jg6pv82uJHRjtyOT05otgF1vzai9SHk6Lxg==}
@@ -9253,81 +9351,6 @@ snapshots:
       '@jridgewell/gen-mapping': 0.3.13
       '@jridgewell/trace-mapping': 0.3.31
 
-  '@ark-ui/solid@6.0.0-next.0(solid-js@1.9.19)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@zag-js/accordion': 2.0.0-next.3
-      '@zag-js/anatomy': 2.0.0-next.3
-      '@zag-js/angle-slider': 2.0.0-next.3
-      '@zag-js/async-list': 2.0.0-next.3
-      '@zag-js/auto-resize': 2.0.0-next.3
-      '@zag-js/avatar': 2.0.0-next.3
-      '@zag-js/carousel': 2.0.0-next.3
-      '@zag-js/cascade-select': 2.0.0-next.3
-      '@zag-js/checkbox': 2.0.0-next.3
-      '@zag-js/clipboard': 2.0.0-next.3
-      '@zag-js/collapsible': 2.0.0-next.3
-      '@zag-js/collection': 2.0.0-next.3
-      '@zag-js/color-picker': 2.0.0-next.3
-      '@zag-js/color-utils': 2.0.0-next.3
-      '@zag-js/combobox': 2.0.0-next.3
-      '@zag-js/core': 2.0.0-next.3
-      '@zag-js/date-input': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/date-picker': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/date-utils': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/dialog': 2.0.0-next.3
-      '@zag-js/dom-query': 2.0.0-next.3
-      '@zag-js/drawer': 2.0.0-next.3
-      '@zag-js/editable': 2.0.0-next.3
-      '@zag-js/file-upload': 2.0.0-next.3
-      '@zag-js/file-utils': 2.0.0-next.3
-      '@zag-js/floating-panel': 2.0.0-next.3
-      '@zag-js/focus-trap': 2.0.0-next.3
-      '@zag-js/focus-visible': 2.0.0-next.3
-      '@zag-js/highlight-word': 2.0.0-next.3
-      '@zag-js/hotkeys': 2.0.0-next.3
-      '@zag-js/hover-card': 2.0.0-next.3
-      '@zag-js/i18n-utils': 2.0.0-next.3
-      '@zag-js/image-cropper': 2.0.0-next.3
-      '@zag-js/json-tree-utils': 2.0.0-next.3
-      '@zag-js/listbox': 2.0.0-next.3
-      '@zag-js/marquee': 2.0.0-next.3
-      '@zag-js/menu': 2.0.0-next.3
-      '@zag-js/menubar': 2.0.0-next.3
-      '@zag-js/navigation-menu': 2.0.0-next.3
-      '@zag-js/number-input': 2.0.0-next.3
-      '@zag-js/pagination': 2.0.0-next.3
-      '@zag-js/password-input': 2.0.0-next.3
-      '@zag-js/pin-input': 2.0.0-next.3
-      '@zag-js/popover': 2.0.0-next.3
-      '@zag-js/presence': 2.0.0-next.3
-      '@zag-js/progress': 2.0.0-next.3
-      '@zag-js/qr-code': 2.0.0-next.3
-      '@zag-js/radio-group': 2.0.0-next.3
-      '@zag-js/rating-group': 2.0.0-next.3
-      '@zag-js/scroll-area': 2.0.0-next.3
-      '@zag-js/select': 2.0.0-next.3
-      '@zag-js/signature-pad': 2.0.0-next.3
-      '@zag-js/slider': 2.0.0-next.3
-      '@zag-js/solid': 2.0.0-next.3(solid-js@1.9.19)
-      '@zag-js/splitter': 2.0.0-next.3
-      '@zag-js/steps': 2.0.0-next.3
-      '@zag-js/switch': 2.0.0-next.3
-      '@zag-js/tabs': 2.0.0-next.3
-      '@zag-js/tags-input': 2.0.0-next.3
-      '@zag-js/timer': 2.0.0-next.3
-      '@zag-js/toast': 2.0.0-next.3
-      '@zag-js/toc': 2.0.0-next.3
-      '@zag-js/toggle': 2.0.0-next.3
-      '@zag-js/toggle-group': 2.0.0-next.3
-      '@zag-js/tooltip': 2.0.0-next.3
-      '@zag-js/tour': 2.0.0-next.3
-      '@zag-js/tree-view': 2.0.0-next.3
-      '@zag-js/types': 2.0.0-next.3
-      '@zag-js/utils': 2.0.0-next.3
-      '@zag-js/virtualizer': 2.0.0-next.3
-      solid-js: 1.9.19
-
   '@ark-ui/svelte@6.0.0-next.0(svelte@5.57.3)':
     dependencies:
       '@internationalized/date': 3.12.3
@@ -9541,27 +9564,7 @@ snapshots:
       lru-cache: 5.1.1
       semver: 6.3.1
 
-  '@babel/helper-create-class-features-plugin@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-annotate-as-pure': 7.29.7
-      '@babel/helper-member-expression-to-functions': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-optimise-call-expression': 7.29.7
-      '@babel/helper-replace-supers': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      '@babel/helper-skip-transparent-expression-wrappers': 7.29.7(supports-color@10.2.2)
-      '@babel/traverse': 7.29.8(supports-color@10.2.2)
-      semver: 6.3.1
-    transitivePeerDependencies:
-      - supports-color
-
   '@babel/helper-globals@7.29.7': {}
-
-  '@babel/helper-member-expression-to-functions@7.29.7(supports-color@10.2.2)':
-    dependencies:
-      '@babel/traverse': 7.29.8(supports-color@10.2.2)
-      '@babel/types': 7.29.14
-    transitivePeerDependencies:
-      - supports-color
 
   '@babel/helper-module-imports@7.18.6':
     dependencies:
@@ -9583,27 +9586,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@babel/helper-optimise-call-expression@7.29.7':
-    dependencies:
-      '@babel/types': 7.29.14
-
   '@babel/helper-plugin-utils@7.29.7': {}
-
-  '@babel/helper-replace-supers@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-member-expression-to-functions': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-optimise-call-expression': 7.29.7
-      '@babel/traverse': 7.29.8(supports-color@10.2.2)
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/helper-skip-transparent-expression-wrappers@7.29.7(supports-color@10.2.2)':
-    dependencies:
-      '@babel/traverse': 7.29.8(supports-color@10.2.2)
-      '@babel/types': 7.29.14
-    transitivePeerDependencies:
-      - supports-color
 
   '@babel/helper-string-parser@7.29.14': {}
 
@@ -9631,19 +9614,6 @@ snapshots:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/helper-plugin-utils': 7.29.7
 
-  '@babel/plugin-syntax-typescript@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-plugin-utils': 7.29.7
-
-  '@babel/plugin-transform-modules-commonjs@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-module-transforms': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      '@babel/helper-plugin-utils': 7.29.7
-    transitivePeerDependencies:
-      - supports-color
-
   '@babel/plugin-transform-react-jsx-development@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
@@ -9659,28 +9629,6 @@ snapshots:
       '@babel/helper-plugin-utils': 7.29.7
       '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
       '@babel/types': 7.29.8
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/plugin-transform-typescript@7.29.9(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-annotate-as-pure': 7.29.7
-      '@babel/helper-create-class-features-plugin': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      '@babel/helper-plugin-utils': 7.29.7
-      '@babel/helper-skip-transparent-expression-wrappers': 7.29.7(supports-color@10.2.2)
-      '@babel/plugin-syntax-typescript': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
-    transitivePeerDependencies:
-      - supports-color
-
-  '@babel/preset-typescript@7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)':
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/helper-plugin-utils': 7.29.7
-      '@babel/helper-validator-option': 7.29.7
-      '@babel/plugin-syntax-jsx': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))
-      '@babel/plugin-transform-modules-commonjs': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      '@babel/plugin-transform-typescript': 7.29.9(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
     transitivePeerDependencies:
       - supports-color
 
@@ -11877,10 +11825,6 @@ snapshots:
     optionalDependencies:
       '@rspack/core': 2.3.0(@swc/helpers@0.5.23)
 
-  '@solid-primitives/keyed@1.5.3(solid-js@1.9.19)':
-    dependencies:
-      solid-js: 1.9.19
-
   '@solidjs/babel-plugin@2.0.5(@babel/core@7.29.7(supports-color@10.2.2))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
@@ -11938,14 +11882,6 @@ snapshots:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@solidjs/babel-plugin': 2.0.5(@babel/core@7.29.7(supports-color@10.2.2))
       '@testing-library/jest-dom': 6.9.1
-
-  '@solidjs/web@2.0.6(solid-js@1.9.19)':
-    dependencies:
-      csstype: 3.2.4
-      seroval: 1.8.1
-      seroval-plugins: 1.8.0(seroval@1.8.1)
-      solid-js: 1.9.19
-    optional: true
 
   '@solidjs/web@2.0.6(solid-js@2.0.6)':
     dependencies:
@@ -12552,7 +12488,7 @@ snapshots:
       '@vue/reactivity': 3.5.45
       '@vue/runtime-core': 3.5.45
       '@vue/shared': 3.5.45
-      csstype: 3.2.3
+      csstype: 3.2.4
 
   '@vue/server-renderer@3.5.45':
     dependencies:
@@ -13589,15 +13525,6 @@ snapshots:
     transitivePeerDependencies:
       - '@internationalized/date'
 
-  '@zag-js/solid@2.0.0-next.3(solid-js@1.9.19)':
-    dependencies:
-      '@solid-primitives/keyed': 1.5.3(solid-js@1.9.19)
-      '@zag-js/core': 2.0.0-next.3
-      '@zag-js/store': 2.0.0-next.3
-      '@zag-js/types': 2.0.0-next.3
-      '@zag-js/utils': 2.0.0-next.3
-      solid-js: 1.9.19
-
   '@zag-js/solid@2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)':
     dependencies:
       '@solidjs/web': 2.0.6(solid-js@2.0.6)
@@ -14039,12 +13966,12 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
 
-  babel-preset-solid@1.9.15(@babel/core@7.29.7(supports-color@10.2.2))(solid-js@1.9.19):
+  babel-preset-solid@1.9.15(@babel/core@7.29.7(supports-color@10.2.2))(solid-js@2.0.6):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       babel-plugin-jsx-dom-expressions: 0.40.10(@babel/core@7.29.7(supports-color@10.2.2))
     optionalDependencies:
-      solid-js: 1.9.19
+      solid-js: 2.0.6
 
   babel-walk@3.0.0-canary-5:
     dependencies:
@@ -14456,16 +14383,6 @@ snapshots:
       vfile-message: 4.0.3
 
   esbuild-plugin-file-path-extensions@2.1.4: {}
-
-  esbuild-plugin-solid@0.6.0(esbuild@0.28.1)(solid-js@1.9.19)(supports-color@10.2.2):
-    dependencies:
-      '@babel/core': 7.29.7(supports-color@10.2.2)
-      '@babel/preset-typescript': 7.29.7(@babel/core@7.29.7(supports-color@10.2.2))(supports-color@10.2.2)
-      babel-preset-solid: 1.9.15(@babel/core@7.29.7(supports-color@10.2.2))(solid-js@1.9.19)
-      esbuild: 0.28.1
-      solid-js: 1.9.19
-    transitivePeerDependencies:
-      - supports-color
 
   esbuild@0.25.12:
     optionalDependencies:
@@ -16466,15 +16383,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  seroval-plugins@1.6.12(seroval@1.6.12):
-    dependencies:
-      seroval: 1.6.12
-
   seroval-plugins@1.8.0(seroval@1.8.1):
     dependencies:
       seroval: 1.8.1
-
-  seroval@1.6.12: {}
 
   seroval@1.8.1: {}
 
@@ -16607,24 +16518,18 @@ snapshots:
       dot-case: 3.0.4
       tslib: 2.8.1
 
-  solid-js@1.9.19:
-    dependencies:
-      csstype: 3.2.3
-      seroval: 1.6.12
-      seroval-plugins: 1.6.12(seroval@1.6.12)
-
   solid-js@2.0.6:
     dependencies:
       '@solidjs/signals': 2.0.6
       seroval: 1.8.1
       seroval-plugins: 1.8.0(seroval@1.8.1)
 
-  solid-refresh@0.6.3(solid-js@1.9.19)(supports-color@10.2.2):
+  solid-refresh@0.6.3(solid-js@2.0.6)(supports-color@10.2.2):
     dependencies:
       '@babel/generator': 7.29.8
       '@babel/helper-module-imports': 7.29.7(supports-color@10.2.2)
       '@babel/types': 7.29.14
-      solid-js: 1.9.19
+      solid-js: 2.0.6
     transitivePeerDependencies:
       - supports-color
 
@@ -16649,7 +16554,7 @@ snapshots:
 
   std-env@4.3.0: {}
 
-  storybook-solidjs-vite@10.7.4(@solidjs/web@2.0.6(solid-js@1.9.19))(solid-js@1.9.19)(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))(typescript@6.0.3)(vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)):
+  storybook-solidjs-vite@10.7.4(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))(typescript@6.0.3)(vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)))(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
       '@storybook/builder-vite': 10.6.7(storybook@10.6.7(@types/react@19.3.0)(react@19.3.1))(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       '@storybook/global': 5.0.0
@@ -16657,12 +16562,12 @@ snapshots:
       '@volar/language-core': 2.4.30
       '@volar/typescript': 2.4.28(typescript@6.0.3)
       semver: 7.8.5
-      solid-js: 1.9.19
+      solid-js: 2.0.6
       storybook: 10.6.7(@types/react@19.3.0)(react@19.3.1)
       vite: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
-      vite-plugin-solid: 2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      vite-plugin-solid: 2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
     optionalDependencies:
-      '@solidjs/web': 2.0.6(solid-js@1.9.19)
+      '@solidjs/web': 2.0.6(solid-js@2.0.6)
       typescript: 6.0.3
 
   storybook@10.6.7(@types/react@19.3.0)(react@19.3.1):
@@ -17083,14 +16988,14 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@1.9.19)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)):
+  vite-plugin-solid@2.11.16(@testing-library/jest-dom@6.9.1)(solid-js@2.0.6)(supports-color@10.2.2)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)):
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@types/babel__core': 7.20.5
-      babel-preset-solid: 1.9.15(@babel/core@7.29.7(supports-color@10.2.2))(solid-js@1.9.19)
+      babel-preset-solid: 1.9.15(@babel/core@7.29.7(supports-color@10.2.2))(solid-js@2.0.6)
       merge-anything: 5.1.7
-      solid-js: 1.9.19
-      solid-refresh: 0.6.3(solid-js@1.9.19)(supports-color@10.2.2)
+      solid-js: 2.0.6
+      solid-refresh: 0.6.3(solid-js@2.0.6)(supports-color@10.2.2)
       vite: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
       vitefu: 1.1.3(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
     optionalDependencies:

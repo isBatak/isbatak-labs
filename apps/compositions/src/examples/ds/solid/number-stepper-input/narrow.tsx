@@ -3,7 +3,7 @@ import { NumberStepperInput } from "@isbatak/solid-ui/number-stepper-input"
 
 export function NumberStepperInputNarrowDemo() {
   return (
-    <NumberStepperInput.Root defaultValue="1" min={0} w="20">
+    <NumberStepperInput.Root defaultValue={1} min={0} w="20">
       <NumberStepperInput.Label>Qty</NumberStepperInput.Label>
       <NumberStepperInput.Control>
         <NumberStepperInput.Input />

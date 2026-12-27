@@ -1,6 +1,6 @@
-import { Menu } from "@ark-ui/solid/menu"
-import { Menubar } from "@ark-ui/solid/menubar"
-import type { ComponentProps } from "solid-js"
+import { Menu } from "../menu/menu-parts"
+import { Menubar } from "./menubar-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { menubar } from "@isbatak/panda-ds/recipes"
 
@@ -16,4 +16,4 @@ export const MenubarTrigger = withContext(Menu.Trigger, "trigger")
 export type MenubarTriggerProps = ComponentProps<typeof MenubarTrigger>
 
 export const MenubarContext = Menubar.Context
-export type MenubarContextProps = Menubar.ContextProps
+export type MenubarContextProps = ComponentProps<typeof Menubar.Context>

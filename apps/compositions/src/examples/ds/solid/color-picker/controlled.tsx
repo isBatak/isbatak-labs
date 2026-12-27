@@ -1,8 +1,8 @@
 import { ColorPicker, parseColor } from "@isbatak/solid-ui/color-picker"
 import { HStack, Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function ColorPickerControlledDemo() {
   const [color, setColor] = createSignal(parseColor("#eb5e41"))

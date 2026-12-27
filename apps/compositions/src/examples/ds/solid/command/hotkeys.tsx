@@ -1,4 +1,4 @@
-import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@ark-ui/solid/hotkeys"
+import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@isbatak/solid-ui/hotkeys"
 import { Button } from "@isbatak/solid-ui/button"
 import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
@@ -6,8 +6,8 @@ import { Kbd, KbdGroup } from "@isbatak/solid-ui/kbd"
 import { SegmentGroup } from "@isbatak/solid-ui/segment-group"
 import { HStack, Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, createEffect, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createEffect, createSignal, For } from "solid-js"
 
 export function CommandHotkeysDemo() {
   const [open, setOpen] = createSignal(false)
@@ -15,7 +15,7 @@ export function CommandHotkeysDemo() {
   const [lastRun, setLastRun] = createSignal<string>()
   const store = useHotkeyStore()
 
-  createEffect(() => store.setScope(scope()))
+  createEffect(scope, (next) => void store.setScope(next))
 
   const run = (item: HotkeyItem, via: string) => {
     setLastRun(`${item.label} (${via})`)

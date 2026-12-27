@@ -1,10 +1,24 @@
-import { ark } from "@ark-ui/solid/factory"
-import { RatingGroup, useRatingGroupContext, useRatingGroupItemContext } from "@ark-ui/solid/rating-group"
-import { type ComponentProps, For, type JSX, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/rating-group"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { For, omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { ratingGroup } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon"
+
+const RatingGroup = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    item: { tag: "span", scope: true },
+    hiddenInput: "input",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(ratingGroup)
 
@@ -32,15 +46,15 @@ export type RatingGroupItemIndicatorProps = ComponentProps<typeof StyledRatingGr
 }
 
 export function RatingGroupItemIndicator(props: RatingGroupItemIndicatorProps) {
-  const [local, rest] = splitProps(props, ["icon"])
+  const rest = omit(props, "icon")
   const item = useRatingGroupItemContext()
   const layer = (attrs: RatingGroupIconProps) =>
-    local.icon ? local.icon(attrs) : <Icon name="star-filled" {...attrs} />
+    props.icon ? props.icon(attrs) : <Icon name="star-filled" {...attrs} />
   return (
     <StyledRatingGroupItemIndicator
       data-highlighted={item().highlighted ? "" : undefined}
       data-checked={item().checked ? "" : undefined}
-      data-half={item().half ? "" : undefined}
+      data-half={item().fill > 0 && item().fill < 1 ? "" : undefined}
       {...rest}
     >
       {layer({ "data-bg": "" })}
@@ -54,13 +68,13 @@ export type RatingGroupItemsProps = Omit<RatingGroupItemProps, "index"> & {
 }
 
 export function RatingGroupItems(props: RatingGroupItemsProps) {
-  const [local, rest] = splitProps(props, ["icon"])
-  const ratingGroup = useRatingGroupContext()
+  const rest = omit(props, "icon")
+  const { api: ratingGroup } = useRatingGroupContext()!
   return (
     <For each={ratingGroup().items}>
       {(index) => (
         <RatingGroupItem index={index} {...rest}>
-          <RatingGroupItemIndicator icon={local.icon} />
+          <RatingGroupItemIndicator icon={props.icon} />
         </RatingGroupItem>
       )}
     </For>
@@ -75,3 +89,9 @@ export type RatingGroupContextProps = ComponentProps<typeof RatingGroupContext>
 
 export const RatingGroupItemContext = RatingGroup.ItemContext
 export type RatingGroupItemContextProps = ComponentProps<typeof RatingGroupItemContext>
+
+export const useRatingGroup = RatingGroup.use
+export const useRatingGroupContext = RatingGroup.useContext
+export type UseRatingGroupProps = NonNullable<Parameters<typeof useRatingGroup>[0]>
+export type UseRatingGroupReturn = ReturnType<typeof useRatingGroup>
+export const useRatingGroupItemContext = RatingGroup.useItemContext

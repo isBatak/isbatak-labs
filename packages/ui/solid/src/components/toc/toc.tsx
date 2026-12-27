@@ -1,9 +1,24 @@
-import { Toc, useTocContext } from "@ark-ui/solid/toc"
-import { type ComponentProps, Show, createEffect, createSignal, onCleanup, onMount } from "solid-js"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/toc"
+import type { ComponentProps } from "@solidjs/web"
+import { createEffect, createSignal, onSettled, Show } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { toc } from "@isbatak/panda-ds/recipes"
 
 import { type Track, measureTrack, watchScrollDirection } from "./toc-track-measure"
+
+const Toc = createParts(
+  machine,
+  {
+    root: "div",
+    title: "h2",
+    list: "ul",
+    item: { tag: "li", scope: true },
+    link: { tag: "a", from: "item" },
+    indicator: "div",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(toc)
 
@@ -26,7 +41,7 @@ export const TocIndicator = withContext(Toc.Indicator, "indicator")
 export type TocIndicatorProps = ComponentProps<typeof TocIndicator>
 
 export const TocContext = Toc.Context
-export type TocContextProps = Toc.ContextProps
+export type TocContextProps = ComponentProps<typeof Toc.Context>
 
 const TrackSvg = withContext("svg", "track")
 
@@ -39,13 +54,13 @@ export function TocTrack(props: TocTrackProps) {
   const [track, setTrack] = createSignal<Track | null>(null)
   const [direction, setDirection] = createSignal<"up" | "down">("down")
   const [listEl, setListEl] = createSignal<HTMLElement | null>(null)
-  const api = useTocContext()
+  const { api } = useTocContext()!
   const edge = () => {
     const ids = api().activeIds
     return direction() === "up" ? ids[0] : ids[ids.length - 1]
   }
 
-  onMount(() => {
+  onSettled(() => {
     const list = svgEl?.parentElement
     if (!list) return
     setListEl(list)
@@ -54,19 +69,23 @@ export function TocTrack(props: TocTrackProps) {
     const observer = new ResizeObserver(update)
     observer.observe(list)
     const stopScroll = watchScrollDirection(props.scrollEl, setDirection)
-    onCleanup(() => {
+    return () => {
       observer.disconnect()
       stopScroll()
-    })
+    }
   })
 
-  createEffect(() => {
-    const list = listEl()
-    if (!list) return
-    const id = edge()
-    list.dataset.scrollDirection = direction()
-    list.style.setProperty("--toc-dot-x", `${(id && track()?.x[id]) ?? 1}px`)
-  })
+  createEffect(
+    () => {
+      const id = edge()
+      return { list: listEl(), direction: direction(), x: (id && track()?.x[id]) ?? 1 }
+    },
+    ({ list, direction, x }) => {
+      if (!list) return
+      list.dataset.scrollDirection = direction
+      list.style.setProperty("--toc-dot-x", `${x}px`)
+    },
+  )
 
   const viewBox = () => {
     const current = track()
@@ -88,3 +107,8 @@ export function TocTrack(props: TocTrackProps) {
     </>
   )
 }
+
+export const useToc = Toc.use
+export const useTocContext = Toc.useContext
+export type UseTocProps = NonNullable<Parameters<typeof useToc>[0]>
+export type UseTocReturn = ReturnType<typeof useToc>

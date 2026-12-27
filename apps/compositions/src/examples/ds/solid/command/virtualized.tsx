@@ -3,14 +3,17 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Text } from "@isbatak/solid-ui/text"
 import { ListVirtualizer, useListVirtualizer } from "@isbatak/solid-ui/virtualizer"
-import { Index, Show, createEffect } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createEffect, For, Show } from "solid-js"
 
 export function CommandVirtualizedDemo() {
   const command = useCommandCollection({ initialItems: commands })
-  const virtualizer = useListVirtualizer({ count: commands.length, estimatedSize: () => 36, overscan: 10 })
+  const virtualizer = useListVirtualizer({ count: commands.length, estimatedItemSize: () => 36, overscan: 10 })
 
-  createEffect(() => virtualizer.updateOptions({ count: command.collection.size }))
+  createEffect(
+    () => command.collection.size,
+    (count) => void virtualizer.updateOptions({ count }),
+  )
 
   return (
     <Command.Provider value={command}>
@@ -34,7 +37,7 @@ export function CommandVirtualizedDemo() {
                 asChild={(listProps) => (
                   <ListVirtualizer.Root {...listProps()} value={virtualizer}>
                     <ListVirtualizer.Content>
-                      <Index each={virtualizer.getVirtualItems()}>
+                      <For keyed={false} each={virtualizer.getVirtualItems()}>
                         {(virtualItem) => (
                           <Show when={command.collection.items[virtualItem().index]}>
                             {(item) => (
@@ -53,7 +56,7 @@ export function CommandVirtualizedDemo() {
                             )}
                           </Show>
                         )}
-                      </Index>
+                      </For>
                     </ListVirtualizer.Content>
                     <Command.Empty>No commands found</Command.Empty>
                   </ListVirtualizer.Root>
