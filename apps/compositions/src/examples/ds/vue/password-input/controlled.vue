@@ -13,7 +13,7 @@ const visible = ref(false)
     <PasswordInput.Root :visible="visible" @visibility-change="(details) => (visible = details.visible)">
       <PasswordInput.Label>Password</PasswordInput.Label>
       <PasswordInput.Control>
-        <PasswordInput.Input value="boring-but-safe" />
+        <PasswordInput.Input defaultValue="boring-but-safe" />
         <PasswordInput.VisibilityTrigger>
           <PasswordInput.Indicator>
             <template #fallback><Icon name="view-off" /></template>

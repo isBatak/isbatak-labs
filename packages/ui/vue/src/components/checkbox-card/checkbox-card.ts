@@ -1,10 +1,10 @@
-import { Checkbox, useCheckboxContext } from "@ark-ui/vue/checkbox"
 import { ark } from "@isbatak/ark-kit/vue"
 import { dataAttr } from "@zag-js/dom-query"
 import { checkboxCard } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
+import { Checkbox } from "../checkbox/checkbox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(checkboxCard)
 
@@ -29,7 +29,7 @@ export type CheckboxCardDescriptionProps = ComponentProps<typeof CheckboxCardDes
 const CheckboxCardMark = defineComponent({
   name: "CheckboxCardMark",
   setup() {
-    const api = useCheckboxContext()
+    const { api } = Checkbox.useContext()!
     return () => {
       const { checked, indeterminate, disabled } = api.value
       return h(
@@ -62,7 +62,12 @@ export const CheckboxCardAddon = withContext(ark.div, "addon")
 export type CheckboxCardAddonProps = ComponentProps<typeof CheckboxCardAddon>
 
 export const CheckboxCardHiddenInput = Checkbox.HiddenInput
-export type CheckboxCardHiddenInputProps = Checkbox.HiddenInputProps
+export type CheckboxCardHiddenInputProps = ComponentProps<typeof CheckboxCardHiddenInput>
 
 export const CheckboxCardContext = Checkbox.Context
-export type CheckboxCardContextProps = Checkbox.ContextProps
+export type CheckboxCardContextProps = ComponentProps<typeof CheckboxCardContext>
+
+export const useCheckboxCard = Checkbox.useMachine
+export const useCheckboxCardContext = Checkbox.useContext
+export type UseCheckboxCardProps = NonNullable<Parameters<typeof useCheckboxCard>[0]>
+export type UseCheckboxCardReturn = ReturnType<typeof useCheckboxCard>

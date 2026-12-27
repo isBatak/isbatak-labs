@@ -67,6 +67,11 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   run it once with `vueCompilerOptions.strictTemplates` and read the errors in the demos of the ported components.
 - The docs of the form controls and overlays still say "in React, … the other frameworks", though Solid has React's API
   now. Fix each page when the Vue component moves.
+- In Vue, Ark's select, combobox, date-picker and color-picker don't see our `Field` and `Fieldset` until they move.
+- Zag's Vue adapter turns `children` from a getter into `innerHTML`. Return text under another name and render it, as
+  `previewText` in the editable does.
+- Vue writes `value` to an input again on every render, so an uncontrolled demo input takes `defaultValue`.
+- `next.7`'s file upload counts `maxFiles` only with `multiple`.
 - Until `packages/ui/vue` is done, its `LocaleProvider` sets the locale for Ark and for the kit.
 
 ## React
@@ -104,7 +109,7 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] `packages/ui/vue` 1: `ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
       progress-circle.
 - [x] `packages/ui/vue` 2: the rest of the uncoupled components.
-- [ ] `packages/ui/vue` 3: forms.
+- [x] `packages/ui/vue` 3: forms.
 - [ ] `packages/ui/vue` 4: overlays and collections.
 - [ ] The Vue adapters in `packages/ark/*`, then remove `@ark-ui/vue`.
 - [ ] Kit for Svelte, then its UI package.

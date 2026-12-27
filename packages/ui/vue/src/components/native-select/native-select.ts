@@ -1,10 +1,10 @@
-import { type HTMLArkProps, ark } from "@isbatak/ark-kit/vue"
-import { Field } from "@ark-ui/vue/field"
-import { type Component, type FunctionalComponent, defineComponent, h } from "vue"
+import { ark } from "@isbatak/ark-kit/vue"
+import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { nativeSelect } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 
+import { FieldSelect } from "../field/field-control"
 import { Icon } from "../icon"
 
 const { withProvider, withContext } = createSlotRecipeContext(nativeSelect)
@@ -12,10 +12,7 @@ const { withProvider, withContext } = createSlotRecipeContext(nativeSelect)
 export const NativeSelectRoot = withProvider(ark.div, "root")
 export type NativeSelectRootProps = ComponentProps<typeof NativeSelectRoot>
 
-export const NativeSelectField = withContext(
-  Field.Select as unknown as FunctionalComponent<HTMLArkProps<"select">>,
-  "field",
-)
+export const NativeSelectField = withContext(FieldSelect, "field")
 export type NativeSelectFieldProps = ComponentProps<typeof NativeSelectField>
 
 const StyledNativeSelectIndicator = withContext(ark.div, "indicator")

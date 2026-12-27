@@ -9,13 +9,13 @@ links:
   ark: https://ark-ui.com/docs/components/tags-input
 ---
 
-Built on Ark UI's Tags Input. Enter or a comma adds a tag, Backspace in an empty input selects the last tag, and
-double-clicking a tag edits it. The control grows to fit the tags.
+Built on Ark UI's Tags Input. Enter or a comma adds a tag, and Backspace in an empty input selects the last tag. Set
+`editable` on the root to edit a tag by double-clicking it. The control grows to fit the tags.
 
 Render one `TagsInput.Item` per tag from `TagsInput.Context`, with its `index` and `value`.
 
-`TagsInput.HiddenInput` sends the tags with a form. React sends one value per tag, so read them with
-`formData.getAll(name)`; the other frameworks send one comma-separated string.
+`TagsInput.HiddenInput` sends the tags with a form, one value per tag, so read them with `formData.getAll(name)`. Svelte
+sends one comma-separated string.
 
 ## Examples
 

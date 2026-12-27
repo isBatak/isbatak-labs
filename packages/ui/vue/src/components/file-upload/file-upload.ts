@@ -1,11 +1,99 @@
-import { ark } from "@isbatak/ark-kit/vue"
-import { FileUpload, useFileUploadContext } from "@ark-ui/vue/file-upload"
-import { type Component, type PropType, defineComponent, h } from "vue"
+import {
+  ark,
+  createParts,
+  definePrimitive,
+  environment,
+  field,
+  locale,
+  type PartComponent,
+  type PolymorphicSlots,
+} from "@isbatak/ark-kit/vue"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
+import * as machine from "@zag-js/file-upload"
+import { type Component, type PropType, defineComponent, h, ref, watch } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { fileUpload } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon"
+
+function connect<T extends PropTypes>(service: machine.Service, normalize: NormalizeProps<T>) {
+  const api = machine.connect(service, normalize)
+  return { ...api, getItemState: (props: machine.ItemProps) => ({ ...api.getItemState(props), file: props.file }) }
+}
+
+const FileUpload = createParts(
+  definePrimitive({ anatomy: machine.anatomy, machine: machine.machine, props: machine.props, connect }),
+  {
+    root: { tag: "div", model: "acceptedFiles" },
+    label: "label",
+    dropzone: { tag: "div", props: ["disableClick"] },
+    trigger: "button",
+    clearTrigger: "button",
+    itemGroup: { tag: "ul", props: ["type"], scope: true },
+    item: { tag: "li", props: machine.itemProps, scope: true, from: "itemGroup" },
+    itemPreview: { tag: "div", from: "item" },
+    itemPreviewImage: { tag: "img", props: ["url"], from: "item" },
+    itemName: { tag: "div", from: "item" },
+    itemSizeText: { tag: "div", from: "item" },
+    itemRemoveTrigger: { tag: "button", from: "item" },
+    hiddenInput: "input",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
+
+type PreviewPartProps = ComponentProps<typeof FileUpload.ItemPreview>
+
+interface ItemPreviewProps extends PreviewPartProps {
+  /** A pattern for the MIME type, such as `image/*`. Files of another type render nothing. */
+  type?: string | undefined
+}
+
+const ItemPreview = defineComponent({
+  name: "FileUploadPreview",
+  inheritAttrs: false,
+  props: { type: { type: String, default: ".*" } },
+  setup(props, { attrs, slots }) {
+    const item = FileUpload.useItemContext()
+    return () => (item.value.file.type.match(props.type) ? h(FileUpload.ItemPreview as Component, attrs, slots) : null)
+  },
+}) as unknown as PartComponent<ItemPreviewProps, PolymorphicSlots>
+
+const ItemPreviewImage = defineComponent({
+  name: "FileUploadPreviewImage",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const item = FileUpload.useItemContext()
+    const { api } = FileUpload.useContext()!
+    const url = ref("")
+    watch(
+      () => item.value.file,
+      (file, _previous, onCleanup) => onCleanup(api.value.createFileUrl(file, (next) => (url.value = next))),
+      { immediate: true },
+    )
+    return () => (url.value ? h(FileUpload.ItemPreviewImage as Component, { ...attrs, url: url.value }, slots) : null)
+  },
+}) as unknown as PartComponent<Omit<ComponentProps<typeof FileUpload.ItemPreviewImage>, "url">, PolymorphicSlots>
+
+const ItemName = defineComponent({
+  name: "FileUploadName",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const item = FileUpload.useItemContext()
+    return () => h(FileUpload.ItemName as Component, attrs, () => slots.default?.() ?? item.value.file.name)
+  },
+}) as unknown as typeof FileUpload.ItemName
+
+const ItemSizeText = defineComponent({
+  name: "FileUploadSizeText",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const item = FileUpload.useItemContext()
+    const { api } = FileUpload.useContext()!
+    return () =>
+      h(FileUpload.ItemSizeText as Component, attrs, () => slots.default?.() ?? api.value.getFileSize(item.value.file))
+  },
+}) as unknown as typeof FileUpload.ItemSizeText
 
 const { withProvider, withContext } = createSlotRecipeContext(fileUpload)
 
@@ -36,19 +124,19 @@ export type FileUploadItemGroupProps = ComponentProps<typeof FileUploadItemGroup
 export const FileUploadItem = withContext(FileUpload.Item, "item")
 export type FileUploadItemProps = ComponentProps<typeof FileUploadItem>
 
-export const FileUploadItemPreviewImage = withContext(FileUpload.ItemPreviewImage, "itemPreviewImage")
+export const FileUploadItemPreviewImage = withContext(ItemPreviewImage, "itemPreviewImage")
 export type FileUploadItemPreviewImageProps = ComponentProps<typeof FileUploadItemPreviewImage>
 
 export const FileUploadItemContent = withContext(ark.div, "itemContent")
 export type FileUploadItemContentProps = ComponentProps<typeof FileUploadItemContent>
 
-export const FileUploadItemName = withContext(FileUpload.ItemName, "itemName")
+export const FileUploadItemName = withContext(ItemName, "itemName")
 export type FileUploadItemNameProps = ComponentProps<typeof FileUploadItemName>
 
-export const FileUploadItemSizeText = withContext(FileUpload.ItemSizeText, "itemSizeText")
+export const FileUploadItemSizeText = withContext(ItemSizeText, "itemSizeText")
 export type FileUploadItemSizeTextProps = ComponentProps<typeof FileUploadItemSizeText>
 
-const StyledFileUploadItemPreview = withContext(FileUpload.ItemPreview, "itemPreview")
+const StyledFileUploadItemPreview = withContext(ItemPreview, "itemPreview")
 export type FileUploadItemPreviewProps = ComponentProps<typeof StyledFileUploadItemPreview>
 
 export const FileUploadItemPreview = defineComponent({
@@ -60,7 +148,7 @@ export const FileUploadItemPreview = defineComponent({
   },
 }) as unknown as typeof StyledFileUploadItemPreview
 
-const StyledFileUploadItemDeleteTrigger = withContext(FileUpload.ItemDeleteTrigger, "itemDeleteTrigger")
+const StyledFileUploadItemDeleteTrigger = withContext(FileUpload.ItemRemoveTrigger, "itemDeleteTrigger")
 export type FileUploadItemDeleteTriggerProps = ComponentProps<typeof StyledFileUploadItemDeleteTrigger>
 
 export const FileUploadItemDeleteTrigger = defineComponent({
@@ -89,9 +177,9 @@ export const FileUploadFileText = defineComponent({
     fallback: { type: String, default: "Select file" },
   },
   setup(props, { attrs, slots }) {
-    const fileUpload = useFileUploadContext()
+    const { api } = FileUpload.useContext()!
     return () => {
-      const files = fileUpload.value.acceptedFiles
+      const files = api.value.acceptedFiles
       const text = files.length === 0 ? props.fallback : files.length === 1 ? files[0]?.name : `${files.length} files`
       return h(StyledFileUploadFileText as Component, attrs, () => slots.default?.() ?? text)
     }
@@ -111,9 +199,9 @@ export const FileUploadItems = defineComponent({
     clearable: { type: Boolean as PropType<boolean | undefined>, default: undefined },
   },
   setup(props, { attrs }) {
-    const fileUpload = useFileUploadContext()
+    const { api } = FileUpload.useContext()!
     return () =>
-      fileUpload.value.acceptedFiles.map((file) =>
+      api.value.acceptedFiles.map((file) =>
         h(FileUploadItem as Component, { key: file.name, file, ...attrs }, () => [
           h(FileUploadItemPreview as Component),
           props.showSize
@@ -150,3 +238,8 @@ export type FileUploadHiddenInputProps = ComponentProps<typeof FileUploadHiddenI
 
 export const FileUploadContext = FileUpload.Context
 export type FileUploadContextProps = ComponentProps<typeof FileUploadContext>
+
+export const useFileUpload = FileUpload.useMachine
+export const useFileUploadContext = FileUpload.useContext
+export type UseFileUploadProps = NonNullable<Parameters<typeof useFileUpload>[0]>
+export type UseFileUploadReturn = ReturnType<typeof useFileUpload>

@@ -5,7 +5,7 @@ import { Icon } from "@isbatak/vue-ui/icon"
 </script>
 
 <template>
-  <FileUpload.Root accept="image/*" :maxFiles="3" maxW="sm">
+  <FileUpload.Root accept="image/*" multiple :maxFiles="3" maxW="sm">
     <FileUpload.HiddenInput />
     <FileUpload.Trigger :asChild="true">
       <Button variant="outline" size="sm"> <Icon name="upload" /> Upload images </Button>

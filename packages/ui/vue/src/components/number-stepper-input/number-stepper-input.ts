@@ -1,7 +1,6 @@
-import { type HTMLArkProps, ark } from "@isbatak/ark-kit/vue"
-import { NumberInput } from "@ark-ui/vue/number-input"
-import type { FunctionalComponent } from "vue"
+import { ark } from "@isbatak/ark-kit/vue"
 import type { ComponentProps } from "vue-component-type-helpers"
+import { NumberInput, NumberInputValue } from "../number-input/number-input-parts"
 import { numberStepperInput } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 
@@ -19,13 +18,10 @@ export type NumberStepperInputLabelProps = ComponentProps<typeof NumberStepperIn
 export const NumberStepperInputControl = withContext(NumberInput.Control, "control")
 export type NumberStepperInputControlProps = ComponentProps<typeof NumberStepperInputControl>
 
-export const NumberStepperInputInput = withContext(
-  NumberInput.Input as unknown as FunctionalComponent<HTMLArkProps<"input">>,
-  "input",
-)
+export const NumberStepperInputInput = withContext(NumberInput.Input, "input")
 export type NumberStepperInputInputProps = ComponentProps<typeof NumberStepperInputInput>
 
-export const NumberStepperInputValueText = withContext(NumberInput.ValueText, "valueText")
+export const NumberStepperInputValueText = withContext(NumberInputValue, "valueText")
 export type NumberStepperInputValueTextProps = ComponentProps<typeof NumberStepperInputValueText>
 
 export const NumberStepperInputDecrementTrigger = withContext(NumberInput.DecrementTrigger, "decrementTrigger")
@@ -42,5 +38,13 @@ export const NumberStepperInputInlineLabel = withContext(ark.span, "inlineLabel"
 })
 export type NumberStepperInputInlineLabelProps = ComponentProps<typeof NumberStepperInputInlineLabel>
 
+export const NumberStepperInputHiddenInput = NumberInput.HiddenInput
+export type NumberStepperInputHiddenInputProps = ComponentProps<typeof NumberStepperInputHiddenInput>
+
 export const NumberStepperInputContext = NumberInput.Context
 export type NumberStepperInputContextProps = ComponentProps<typeof NumberStepperInputContext>
+
+export const useNumberStepperInput = NumberInput.useMachine
+export const useNumberStepperInputContext = NumberInput.useContext
+export type UseNumberStepperInputProps = NonNullable<Parameters<typeof useNumberStepperInput>[0]>
+export type UseNumberStepperInputReturn = ReturnType<typeof useNumberStepperInput>

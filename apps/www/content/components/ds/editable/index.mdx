@@ -12,8 +12,8 @@ links:
 Built on Ark UI's Editable. Enter saves the value and Escape cancels the edit. By default the input also saves when it
 loses focus.
 
-In React, `onValueChange` runs when an edit is saved, and `Editable.HiddenInput` sends the saved text with a form under
-the root's `name`. In the other frameworks it runs on every keystroke, and the input sends itself.
+`onValueChange` runs when an edit is saved, and `Editable.HiddenInput` sends the saved text with a form under the root's
+`name`. In Svelte it runs on every keystroke, and the input sends itself.
 
 ## Examples
 
@@ -32,8 +32,8 @@ editing, and the cancel and submit triggers hide otherwise.
 
 ### Double click
 
-Set `activationMode` to `dblclick` to start editing on a double click, or to edit only from the trigger, to `manual` in
-React or `none` in the other frameworks.
+Set `activationMode` to `dblclick` to start editing on a double click, or to edit only from the trigger, to `manual`
+(`none` in Svelte).
 
 <Example id="editable/double-click" />
 

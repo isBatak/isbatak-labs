@@ -1,8 +1,8 @@
-import { RadioGroup, useRadioGroupItemContext } from "@ark-ui/vue/radio-group"
 import { radioGroup } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { type FunctionalComponent, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
+import { RadioGroup, RadioIndicator } from "./radio-group-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(radioGroup)
 
@@ -24,7 +24,7 @@ export type RadioGroupItemTextProps = ComponentProps<typeof RadioGroupItemText>
 const RadioGroupDot = defineComponent({
   name: "RadioGroupDot",
   setup() {
-    const item = useRadioGroupItemContext()
+    const item = RadioGroup.useItemContext()
     return () => (item.value.checked ? h("span", { class: "dot" }) : null)
   },
 })
@@ -38,14 +38,20 @@ export const RadioGroupItemControl: FunctionalComponent<RadioGroupItemControlPro
 export const RadioGroupItemIndicator = RadioGroupItemControl
 export type RadioGroupItemIndicatorProps = RadioGroupItemControlProps
 
-export const RadioGroupIndicator = withContext(RadioGroup.Indicator, "indicator")
+export const RadioGroupIndicator = withContext(RadioIndicator, "indicator")
 export type RadioGroupIndicatorProps = ComponentProps<typeof RadioGroupIndicator>
 
 export const RadioGroupItemHiddenInput = RadioGroup.ItemHiddenInput
-export type RadioGroupItemHiddenInputProps = RadioGroup.ItemHiddenInputProps
+export type RadioGroupItemHiddenInputProps = ComponentProps<typeof RadioGroupItemHiddenInput>
 
 export const RadioGroupContext = RadioGroup.Context
-export type RadioGroupContextProps = ComponentProps<typeof RadioGroup.Context>
+export type RadioGroupContextProps = ComponentProps<typeof RadioGroupContext>
 
 export const RadioGroupItemContext = RadioGroup.ItemContext
-export type RadioGroupItemContextProps = ComponentProps<typeof RadioGroup.ItemContext>
+export type RadioGroupItemContextProps = ComponentProps<typeof RadioGroupItemContext>
+
+export const useRadioGroup = RadioGroup.useMachine
+export const useRadioGroupContext = RadioGroup.useContext
+export const useRadioGroupItemContext = RadioGroup.useItemContext
+export type UseRadioGroupProps = NonNullable<Parameters<typeof useRadioGroup>[0]>
+export type UseRadioGroupReturn = ReturnType<typeof useRadioGroup>

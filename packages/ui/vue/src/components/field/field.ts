@@ -1,8 +1,9 @@
-import { Field, useFieldContext } from "@ark-ui/vue/field"
+import { ark, type HTMLArkProps, type PartComponent } from "@isbatak/ark-kit/vue"
 import { field } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
-import { type FunctionalComponent, type HTMLAttributes, defineComponent, h } from "vue"
+import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
+import { Field } from "./field-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(field)
 
@@ -21,23 +22,38 @@ export type FieldHelperTextProps = ComponentProps<typeof FieldHelperText>
 export const FieldErrorText = withContext(Field.ErrorText, "errorText")
 export type FieldErrorTextProps = ComponentProps<typeof FieldErrorText>
 
-const StyledRequiredIndicator = withContext(Field.RequiredIndicator, "requiredIndicator")
+const RequiredIndicator = defineComponent({
+  name: "FieldRequiredIndicator",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const field = Field.useContext()
+    return () =>
+      field?.api.value.required
+        ? h(Field.Indicator as Component, { ...attrs, type: "required" }, () => slots.default?.() ?? "*")
+        : slots.fallback?.()
+  },
+}) as unknown as PartComponent<HTMLArkProps<"span">, { default?: () => any; fallback?: () => any }>
 
-export type FieldRequiredIndicatorProps = ComponentProps<typeof StyledRequiredIndicator>
-export const FieldRequiredIndicator: FunctionalComponent<FieldRequiredIndicatorProps> = (props, { slots }) =>
-  h(StyledRequiredIndicator, props, { ...slots, default: () => slots.default?.() ?? "*" })
+export const FieldRequiredIndicator = withContext(RequiredIndicator, "requiredIndicator")
+export type FieldRequiredIndicatorProps = ComponentProps<typeof FieldRequiredIndicator>
 
 const OptionalText = defineComponent({
   name: "FieldOptionalText",
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
-    const fieldContext = useFieldContext()
-    return () => (fieldContext?.value.required ? null : h("span", attrs, slots.default?.() ?? "(optional)"))
+    const field = Field.useContext()
+    return () =>
+      field?.api.value.required ? null : h(ark.span as Component, attrs, () => slots.default?.() ?? "(optional)")
   },
-}) as unknown as FunctionalComponent<HTMLAttributes>
+}) as unknown as PartComponent<HTMLArkProps<"span">, { default?: () => any }>
 
 export const FieldOptionalText = withContext(OptionalText, "optionalText")
 export type FieldOptionalTextProps = ComponentProps<typeof FieldOptionalText>
 
 export const FieldContext = Field.Context
-export type FieldContextProps = Field.ContextProps
+export type FieldContextProps = ComponentProps<typeof FieldContext>
+
+export const useField = Field.useMachine
+export const useFieldContext = Field.useContext
+export type UseFieldProps = NonNullable<Parameters<typeof useField>[0]>
+export type UseFieldReturn = ReturnType<typeof useField>

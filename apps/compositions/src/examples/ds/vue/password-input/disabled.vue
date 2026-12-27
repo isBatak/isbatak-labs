@@ -7,7 +7,7 @@ import { PasswordInput } from "@isbatak/vue-ui/password-input"
   <PasswordInput.Root :disabled="true" maxW="xs">
     <PasswordInput.Label>Password</PasswordInput.Label>
     <PasswordInput.Control>
-      <PasswordInput.Input value="boring-but-safe" />
+      <PasswordInput.Input defaultValue="boring-but-safe" />
       <PasswordInput.VisibilityTrigger>
         <PasswordInput.Indicator>
           <template #fallback><Icon name="view-off" /></template>

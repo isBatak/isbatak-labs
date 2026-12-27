@@ -4,6 +4,7 @@ import { AngleSlider, useAngleSlider } from "@isbatak/vue-ui/angle-slider"
 import { Stack } from "@isbatak/vue-ui/stack"
 
 const angleSlider = useAngleSlider()
+const { api } = angleSlider
 </script>
 
 <template>
@@ -26,6 +27,6 @@ const angleSlider = useAngleSlider()
       <AngleSlider.ValueText />
       <AngleSlider.HiddenInput />
     </AngleSlider.RootProvider>
-    <Button variant="outline" size="sm" @click="angleSlider.setValue(90)">Set to 90</Button>
+    <Button variant="outline" size="sm" @click="api.setValue(90)">Set to 90</Button>
   </Stack>
 </template>

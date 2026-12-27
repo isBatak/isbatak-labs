@@ -22,14 +22,11 @@ export type {
   SignaturePadContextProps,
 } from "./signature-pad"
 
-export { useSignaturePad, useSignaturePadContext } from "@ark-ui/vue/signature-pad"
+export { useSignaturePad, useSignaturePadContext } from "./signature-pad"
+export type { UseSignaturePadProps, UseSignaturePadReturn } from "./signature-pad"
 export type {
-  UseSignaturePadProps,
-  UseSignaturePadReturn,
-  UseSignaturePadContext,
-  SignaturePadDrawDetails,
-  SignaturePadDrawEndDetails,
-  SignaturePadDrawingOptions,
-} from "@ark-ui/vue/signature-pad"
+  DrawDetails as SignaturePadDrawDetails,
+  DrawEndDetails as SignaturePadDrawEndDetails,
+} from "@zag-js/signature-pad"
 
 export * as SignaturePad from "./namespace"

@@ -1,9 +1,31 @@
-import { SignaturePad, type SignaturePadContextProps as ArkSignaturePadContextProps } from "@ark-ui/vue/signature-pad"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/signature-pad"
 import { defineComponent, h, type Component } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { signaturePad } from "@isbatak/panda-ds/recipes"
 import { Icon } from "../icon"
+
+const SignaturePad = createParts(
+  machine,
+  {
+    root: { tag: "div", model: "paths" },
+    label: "label",
+    control: "div",
+    segment: {
+      tag: "svg",
+      children: (api) => [
+        h("title", "Signature"),
+        ...api.paths.map((path) => h("path", api.getSegmentPathProps({ path }))),
+        api.currentPath && h("path", api.getSegmentPathProps({ path: api.currentPath })),
+      ],
+    },
+    guide: "div",
+    clearTrigger: "button",
+    hiddenInput: { tag: "input", props: ["value"] },
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(signaturePad)
 
@@ -41,4 +63,9 @@ export const SignaturePadHiddenInput = SignaturePad.HiddenInput
 export type SignaturePadHiddenInputProps = ComponentProps<typeof SignaturePadHiddenInput>
 
 export const SignaturePadContext = SignaturePad.Context
-export type SignaturePadContextProps = ArkSignaturePadContextProps
+export type SignaturePadContextProps = ComponentProps<typeof SignaturePadContext>
+
+export const useSignaturePad = SignaturePad.useMachine
+export const useSignaturePadContext = SignaturePad.useContext
+export type UseSignaturePadProps = NonNullable<Parameters<typeof useSignaturePad>[0]>
+export type UseSignaturePadReturn = ReturnType<typeof useSignaturePad>

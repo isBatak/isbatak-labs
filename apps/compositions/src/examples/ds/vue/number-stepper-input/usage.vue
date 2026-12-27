@@ -4,7 +4,7 @@ import { NumberStepperInput } from "@isbatak/vue-ui/number-stepper-input"
 </script>
 
 <template>
-  <NumberStepperInput.Root defaultValue="1" :min="0" maxW="40">
+  <NumberStepperInput.Root :defaultValue="1" :min="0" maxW="40">
     <NumberStepperInput.Label>Quantity</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />
