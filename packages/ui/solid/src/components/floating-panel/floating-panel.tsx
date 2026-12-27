@@ -117,7 +117,7 @@ export type FloatingPanelResizeTriggerProps = ComponentProps<typeof FloatingPane
 export const FloatingPanelContext = FloatingPanel.Context
 export type FloatingPanelContextProps = ComponentProps<typeof FloatingPanel.Context>
 
-export const useFloatingPanel = FloatingPanel.use
+export const useFloatingPanel = FloatingPanel.useMachine
 export const useFloatingPanelContext = FloatingPanel.useContext
 export type UseFloatingPanelProps = NonNullable<Parameters<typeof useFloatingPanel>[0]>
 export type UseFloatingPanelReturn = ReturnType<typeof useFloatingPanel>

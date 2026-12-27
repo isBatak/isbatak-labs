@@ -79,7 +79,7 @@ export type DialogFooterProps = ComponentProps<typeof DialogFooter>
 export const DialogContext = Dialog.Context
 export type DialogContextProps = ComponentProps<typeof DialogContext>
 
-export const useDialog = Dialog.use
+export const useDialog = Dialog.useMachine
 export const useDialogContext = Dialog.useContext
 export type UseDialogProps = NonNullable<Parameters<typeof useDialog>[0]>
 export type UseDialogReturn = ReturnType<typeof useDialog>

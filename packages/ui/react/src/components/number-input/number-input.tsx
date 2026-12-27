@@ -41,7 +41,7 @@ export type NumberInputHiddenInputProps = ComponentProps<typeof NumberInputHidde
 export const NumberInputContext = NumberInput.Context
 export type NumberInputContextProps = ComponentProps<typeof NumberInputContext>
 
-export const useNumberInput = NumberInput.use
+export const useNumberInput = NumberInput.useMachine
 export const useNumberInputContext = NumberInput.useContext
 export type UseNumberInputProps = NonNullable<Parameters<typeof useNumberInput>[0]>
 export type UseNumberInputReturn = ReturnType<typeof useNumberInput>

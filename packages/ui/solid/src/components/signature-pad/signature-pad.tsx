@@ -65,7 +65,7 @@ export type SignaturePadHiddenInputProps = ComponentProps<typeof SignaturePadHid
 export const SignaturePadContext = SignaturePad.Context
 export type SignaturePadContextProps = ComponentProps<typeof SignaturePad.Context>
 
-export const useSignaturePad = SignaturePad.use
+export const useSignaturePad = SignaturePad.useMachine
 export const useSignaturePadContext = SignaturePad.useContext
 export type UseSignaturePadProps = NonNullable<Parameters<typeof useSignaturePad>[0]>
 export type UseSignaturePadReturn = ReturnType<typeof useSignaturePad>

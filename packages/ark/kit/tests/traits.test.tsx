@@ -69,7 +69,7 @@ const Menu = createParts(
 
 function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
   const parent = Menu.useContext()
-  const menu = Menu.use(props)
+  const menu = Menu.useMachine(props)
   return (
     <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
       {children}
@@ -353,7 +353,7 @@ describe("use, RootProvider and useContext", () => {
   it("renders the parts from a scope started outside", () => {
     let checked: boolean | undefined
     function Controlled() {
-      const scope = Checkbox.use({ defaultChecked: true })
+      const scope = Checkbox.useMachine({ defaultChecked: true })
       checked = scope.api.checked
       return (
         <Checkbox.RootProvider value={scope} className="terms">
@@ -417,7 +417,7 @@ describe("defineTrait", () => {
     expectTypeOf(Menu.Root).parameter(0).toHaveProperty("lazyMount")
     expectTypeOf(Menu.Root).parameter(0).toHaveProperty("unmountOnExit")
     expectTypeOf(Menu.RootProvider).parameter(0).toHaveProperty("lazyMount")
-    expectTypeOf(Checkbox.use).returns.toHaveProperty("service")
+    expectTypeOf(Checkbox.useMachine).returns.toHaveProperty("service")
     expectTypeOf(Menu.TriggerItem).toBeFunction()
     expectTypeOf(Menu.PartProps).parameter(0).toHaveProperty("parts")
     // @ts-expect-error menu has no `nope` part

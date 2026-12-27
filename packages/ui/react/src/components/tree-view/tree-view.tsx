@@ -87,11 +87,11 @@ export type TreeViewNodeContextProps = ComponentProps<typeof TreeViewNodeContext
 export const TreeViewContext = TreeView.Context
 export type TreeViewContextProps = ComponentProps<typeof TreeViewContext>
 
-export const useTreeView = TreeView.use as <T extends TreeNode>(props: TreeViewOwnProps<T>) => UseTreeViewReturn
+export const useTreeView = TreeView.useMachine as <T extends TreeNode>(props: TreeViewOwnProps<T>) => UseTreeViewReturn
 export const useTreeViewContext = TreeView.useContext
 export const useTreeViewNodeContext = TreeView.useNodeProviderContext
 export type UseTreeViewProps<T extends TreeNode = TreeNode> = TreeViewOwnProps<T>
-export type UseTreeViewReturn = ReturnType<typeof TreeView.use>
+export type UseTreeViewReturn = ReturnType<typeof TreeView.useMachine>
 
 export interface TreeViewNodeRenderProps<T extends TreeNode = TreeNode> {
   node: T

@@ -4,12 +4,13 @@ Everything that composes into the parts is React. Reach for the pieces in this o
 
 1. **`PartProps` or the `parts` prop** for a one-off change to some parts: props, a ref, another getter, an unmount or a
    wrapper. It stops at the next `Root` of the same parts.
-2. **`use`, `RootProvider` and `useContext`** to build a component of your own around the parts, such as a submenu:
+2. **`useMachine`, `RootProvider` and `useContext`** to build a component of your own around the parts, such as a
+   submenu:
 
    ```tsx
    function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
      const parent = Menu.useContext()
-     const menu = Menu.use(props)
+     const menu = Menu.useMachine(props)
      return (
        <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
          {children}
@@ -48,12 +49,12 @@ const Checkbox = createParts(checkbox, tags, [
 
 ## Write a trait
 
-| Stage                    | Runs                                              | Returns                                               |
-| ------------------------ | ------------------------------------------------- | ----------------------------------------------------- |
-| `useInput(props)`        | in `Root` and `use`, before the machine starts    | machine props; the user's win, handlers from both run |
-| `useScope(ctx)`          | in `Root` and `RootProvider`, once the api exists | state for the parts                                   |
-| `provide(children, ctx)` | around what `Root` renders                        | a node                                                |
-| `part(name, ctx)`        | in every part, `Root` included                    | `{ props, ref, getProps, unmount, wrap }` or nothing  |
+| Stage                    | Runs                                                  | Returns                                               |
+| ------------------------ | ----------------------------------------------------- | ----------------------------------------------------- |
+| `useInput(props)`        | in `Root` and `useMachine`, before the machine starts | machine props; the user's win, handlers from both run |
+| `useScope(ctx)`          | in `Root` and `RootProvider`, once the api exists     | state for the parts                                   |
+| `provide(children, ctx)` | around what `Root` renders                            | a node                                                |
+| `part(name, ctx)`        | in every part, `Root` included                        | `{ props, ref, getProps, unmount, wrap }` or nothing  |
 
 - `useInput` and `useScope` are hooks: they run on every render, in the order the traits are listed. `part` may call
   hooks too, as long as only the part's name decides which.

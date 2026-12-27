@@ -65,7 +65,7 @@ export type CheckboxCardHiddenInputProps = ComponentProps<typeof Checkbox.Hidden
 export const CheckboxCardContext = Checkbox.Context
 export type CheckboxCardContextProps = ComponentProps<typeof Checkbox.Context>
 
-export const useCheckboxCard = Checkbox.use
+export const useCheckboxCard = Checkbox.useMachine
 export const useCheckboxCardContext = Checkbox.useContext
 export type UseCheckboxCardProps = NonNullable<Parameters<typeof useCheckboxCard>[0]>
 export type UseCheckboxCardReturn = ReturnType<typeof useCheckboxCard>

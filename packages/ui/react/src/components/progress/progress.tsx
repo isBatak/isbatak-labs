@@ -43,7 +43,7 @@ export type ProgressValueTextProps = ComponentProps<typeof ProgressValueText>
 
 export const ProgressContext = Progress.Context
 
-export const useProgress = Progress.use
+export const useProgress = Progress.useMachine
 export const useProgressContext = Progress.useContext
 export type UseProgressReturn = ReturnType<typeof useProgress>
 export type ProgressContextProps = ComponentProps<typeof ProgressContext>

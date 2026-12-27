@@ -189,7 +189,7 @@ export type DrawerFooterProps = ComponentProps<typeof DrawerFooter>
 export const DrawerContext = Drawer.Context
 export type DrawerContextProps = ComponentProps<typeof DrawerContext>
 
-export const useDrawer = Drawer.use
+export const useDrawer = Drawer.useMachine
 export const useDrawerContext = Drawer.useContext
 export type UseDrawerProps = NonNullable<Parameters<typeof useDrawer>[0]>
 export type UseDrawerReturn = ReturnType<typeof useDrawer>

@@ -37,7 +37,7 @@ export function CollapsibleIndicator({ children, ...props }: CollapsibleIndicato
 
 export const CollapsibleContext = Collapsible.Context
 
-export const useCollapsible = Collapsible.use
+export const useCollapsible = Collapsible.useMachine
 export const useCollapsibleContext = Collapsible.useContext
 export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>
 export type CollapsibleContextProps = ComponentProps<typeof CollapsibleContext>

@@ -63,7 +63,7 @@ export function SplitterResizeTrigger({ children, ...props }: SplitterResizeTrig
 export const SplitterContext = Splitter.Context
 export type SplitterContextProps = ComponentProps<typeof SplitterContext>
 
-export const useSplitter = Splitter.use
+export const useSplitter = Splitter.useMachine
 export const useSplitterContext = Splitter.useContext
 export type UseSplitterProps = NonNullable<Parameters<typeof useSplitter>[0]>
 export type UseSplitterReturn = ReturnType<typeof useSplitter>

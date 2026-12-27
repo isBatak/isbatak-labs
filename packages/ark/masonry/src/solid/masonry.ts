@@ -21,7 +21,7 @@ export type MasonryItemProps = ComponentProps<typeof MasonryItem>
 export const MasonryContext = parts.Context
 export type MasonryContextProps = ComponentProps<typeof MasonryContext>
 
-export const useMasonry = parts.use
+export const useMasonry = parts.useMachine
 export type UseMasonryProps = NonNullable<Parameters<typeof useMasonry>[0]>
 export type UseMasonryReturn = ReturnType<typeof useMasonry>
 

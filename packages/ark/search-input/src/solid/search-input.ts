@@ -40,7 +40,7 @@ export type SearchInputClearTriggerProps = ComponentProps<typeof SearchInputClea
 export const SearchInputContext = parts.Context
 export type SearchInputContextProps = ComponentProps<typeof SearchInputContext>
 
-export const useSearchInput = parts.use
+export const useSearchInput = parts.useMachine
 export type UseSearchInputProps = NonNullable<Parameters<typeof useSearchInput>[0]>
 export type UseSearchInputReturn = ReturnType<typeof useSearchInput>
 

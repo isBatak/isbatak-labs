@@ -103,6 +103,6 @@ describe("createController", () => {
 
   it("stays off the element and types the api", () => {
     expect(renderToStaticMarkup(tree(Tabs.createController()))).not.toContain("controller")
-    expectTypeOf<TabsController["api"]>().toEqualTypeOf<ReturnType<typeof Tabs.use>["api"] | undefined>()
+    expectTypeOf<TabsController["api"]>().toEqualTypeOf<ReturnType<typeof Tabs.useMachine>["api"] | undefined>()
   })
 })

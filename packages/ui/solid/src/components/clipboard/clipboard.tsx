@@ -63,7 +63,7 @@ export function ClipboardValueText(props: ClipboardValueTextProps) {
 
 export const ClipboardContext = Clipboard.Context
 
-export const useClipboard = Clipboard.use
+export const useClipboard = Clipboard.useMachine
 export const useClipboardContext = Clipboard.useContext
 export type UseClipboardProps = NonNullable<Parameters<typeof useClipboard>[0]>
 export type UseClipboardReturn = ReturnType<typeof useClipboard>

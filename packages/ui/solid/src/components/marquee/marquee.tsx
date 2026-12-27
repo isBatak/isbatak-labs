@@ -50,7 +50,7 @@ export type MarqueeItemProps = ComponentProps<typeof MarqueeItem>
 export const MarqueeContext = Marquee.Context
 export type MarqueeContextProps = ComponentProps<typeof Marquee.Context>
 
-export const useMarquee = Marquee.use
+export const useMarquee = Marquee.useMachine
 export const useMarqueeContext = Marquee.useContext
 export type UseMarqueeProps = NonNullable<Parameters<typeof useMarquee>[0]>
 export type UseMarqueeReturn = ReturnType<typeof useMarquee>

@@ -133,7 +133,7 @@ describe("createParts", () => {
     const { anatomy, machine, connect } = checkbox
     const Unlisted = createParts(definePrimitive({ anatomy, machine, connect }), { root: "label" })
     function Demo() {
-      const value = Unlisted.use({ defaultChecked: true })
+      const value = Unlisted.useMachine({ defaultChecked: true })
       return <Unlisted.RootProvider value={value} />
     }
     const { container } = mount(() => <Demo />)

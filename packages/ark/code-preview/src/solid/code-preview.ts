@@ -75,7 +75,7 @@ export type CodePreviewCopyTriggerProps = ComponentProps<typeof CodePreviewCopyT
 export const CodePreviewContext = parts.Context
 export type CodePreviewContextProps = ComponentProps<typeof CodePreviewContext>
 
-export const useCodePreview = parts.use
+export const useCodePreview = parts.useMachine
 export type UseCodePreviewProps = NonNullable<Parameters<typeof useCodePreview>[0]>
 export type UseCodePreviewReturn = ReturnType<typeof useCodePreview>
 

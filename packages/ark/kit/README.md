@@ -114,12 +114,12 @@ same getter warn.
 
 ### Start the machine above the parts
 
-`use(props)` starts the machine with the traits' input and returns `{ api, service }`, `RootProvider` renders `Root`
-from that value, and `useContext()` reads the nearest `Root`'s scope:
+`useMachine(props)` starts the machine with the traits' input and returns `{ api, service }`, `RootProvider` renders
+`Root` from that value, and `useContext()` reads the nearest `Root`'s scope:
 
 ```tsx
 function Terms() {
-  const checkbox = Checkbox.use({ defaultChecked: true })
+  const checkbox = Checkbox.useMachine({ defaultChecked: true })
   return (
     <Checkbox.RootProvider value={checkbox}>
       <Checkbox.Control />
@@ -137,7 +137,7 @@ import { useSubmenu } from "@isbatak/ark-kit/react"
 
 function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
   const parent = Menu.useContext()
-  const menu = Menu.use(props)
+  const menu = Menu.useMachine(props)
   return (
     <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
       {children}
@@ -186,8 +186,8 @@ const read = () => controller.api?.value ?? null
 const value = useSyncExternalStore(controller.subscribe, read, read)
 ```
 
-A controller drives one `Root`. In development, a second one warns. Use `use` and `RootProvider` when the component
-above needs the api in its first render, or on the server.
+A controller drives one `Root`. In development, a second one warns. Use `useMachine` and `RootProvider` when the
+component above needs the api in its first render, or on the server.
 
 ### Items
 
@@ -343,7 +343,7 @@ import * as checkbox from "@zag-js/checkbox"
 const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" })
 
 export function Terms() {
-  const checkbox = Checkbox.use({ defaultChecked: true })
+  const checkbox = Checkbox.useMachine({ defaultChecked: true })
   return (
     <Checkbox.RootProvider value={checkbox}>
       <Checkbox.Control />
@@ -356,9 +356,9 @@ export function Terms() {
 
 What differs from React:
 
-- **`api` is an accessor**: `use()` returns `{ api, service }`, read as `api().checked`. `Context`, `<Part>Context` and
-  `use<Part>Context` pass accessors too. `use` takes the props or an accessor of them. When the machine lists its
-  `props`, `use` picks those, so a component can hand it all of its own.
+- **`api` is an accessor**: `useMachine()` returns `{ api, service }`, read as `api().checked`. `Context`,
+  `<Part>Context` and `use<Part>Context` pass accessors too. `useMachine` takes the props or an accessor of them. When
+  the machine lists its `props`, `useMachine` picks those, so a component can hand it all of its own.
 - **`asChild` and `render` are functions** that spread the part's props:
   `render={(props, state) => <a {...props({ class: "link" })} data-open={state().open} />}`. Pass your own props to
   `props()` to merge them. A `ref` or `class` next to the spread replaces the part's.

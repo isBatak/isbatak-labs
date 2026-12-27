@@ -49,7 +49,7 @@ export type ScrollAreaCornerProps = ComponentProps<typeof ScrollAreaCorner>
 export const ScrollAreaContext = ScrollArea.Context
 export type ScrollAreaContextProps = ComponentProps<typeof ScrollAreaContext>
 
-export const useScrollArea = ScrollArea.use
+export const useScrollArea = ScrollArea.useMachine
 export const useScrollAreaContext = ScrollArea.useContext
 export type UseScrollAreaProps = NonNullable<Parameters<typeof useScrollArea>[0]>
 export type UseScrollAreaReturn = ReturnType<typeof useScrollArea>

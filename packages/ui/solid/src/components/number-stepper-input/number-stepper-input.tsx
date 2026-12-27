@@ -44,7 +44,7 @@ export type NumberStepperInputHiddenInputProps = ComponentProps<typeof NumberSte
 export const NumberStepperInputContext = NumberInput.Context
 export type NumberStepperInputContextProps = ComponentProps<typeof NumberStepperInputContext>
 
-export const useNumberStepperInput = NumberInput.use
+export const useNumberStepperInput = NumberInput.useMachine
 export const useNumberStepperInputContext = NumberInput.useContext
 export type UseNumberStepperInputProps = NonNullable<Parameters<typeof useNumberStepperInput>[0]>
 export type UseNumberStepperInputReturn = ReturnType<typeof useNumberStepperInput>

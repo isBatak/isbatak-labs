@@ -235,7 +235,7 @@ export function useEditable({
   const [localValue, setLocalValue] = useState(defaultValue)
   const value = controlledValue ?? localValue
   const readOnly = props.readOnly ?? field?.readOnly
-  return Editable.use({
+  return Editable.useMachine({
     dir,
     getRootNode,
     ids: field && { input: field.ids.control },

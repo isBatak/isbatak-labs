@@ -48,7 +48,7 @@ export type TabsIndicatorProps = ComponentProps<typeof TabsIndicator>
 
 export const TabsContext = Tabs.Context
 
-export const useTabs = Tabs.use
+export const useTabs = Tabs.useMachine
 export const useTabsContext = Tabs.useContext
 export type UseTabsReturn = ReturnType<typeof useTabs>
 export type TabsContextProps = ComponentProps<typeof TabsContext>

@@ -234,7 +234,7 @@ export function useEditable(props: MaybeAccessor<UseEditableProps> = {}) {
   const locale = useLocaleContext()
   const getRootNode = useEnvironmentContext()
   const [localValue, setLocalValue] = createSignal(untrack(() => own().defaultValue) ?? "")
-  return Editable.use(() => {
+  return Editable.useMachine(() => {
     const { value: _value, defaultValue: _defaultValue, edit, defaultEdit, ...given } = { ...pick(own(), editableKeys) }
     const around = field()
     const readOnly = given.readOnly ?? around?.readOnly

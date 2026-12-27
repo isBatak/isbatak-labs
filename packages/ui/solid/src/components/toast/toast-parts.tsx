@@ -1,4 +1,5 @@
 import { createParts, definePrimitive, environment, locale } from "@isbatak/ark-kit/solid"
+import { styled } from "@isbatak/solid-ui/jsx"
 import * as machine from "@zag-js/toast"
 import type { ComponentProps, JSX } from "@solidjs/web"
 import { type Accessor, createContext, For, omit, useContext } from "solid-js"
@@ -22,7 +23,7 @@ export const Toast = createParts(
   [environment],
 )
 
-type ToastScope = ReturnType<typeof Toast.use>
+type ToastScope = ReturnType<typeof Toast.useMachine>
 
 const ToastScopeContext = createContext<ToastScope | null>(null)
 
@@ -52,9 +53,11 @@ const Group = createParts(
   [locale, environment],
 )
 
+const StyledGroup = styled(Group.Group, { base: { zIndex: "toast" } })
+
 type RenderToast = (toast: Accessor<machine.Options<JSX.Element>>) => JSX.Element
 
-export interface ToasterBaseProps extends Omit<ComponentProps<typeof Group.Group>, "children"> {
+export interface ToasterBaseProps extends Omit<ComponentProps<typeof StyledGroup>, "children"> {
   /** The value of `createToaster`. */
   toaster: machine.Store
   dir?: "ltr" | "rtl" | undefined
@@ -65,9 +68,9 @@ export function ToasterBase(props: ToasterBaseProps) {
   const rest = omit(props, "toaster", "dir", "children")
   return (
     <Group.Root store={props.toaster} dir={props.dir}>
-      <Group.Group {...rest}>
+      <StyledGroup {...rest}>
         <Toasts render={props.children} />
-      </Group.Group>
+      </StyledGroup>
     </Group.Root>
   )
 }
@@ -84,6 +87,6 @@ function Toasts(props: { render: RenderToast }) {
 }
 
 function ToastActor(props: { toast: machine.Props; children: JSX.Element }) {
-  const scope = Toast.use(() => props.toast)
+  const scope = Toast.useMachine(() => props.toast)
   return <ToastScopeContext value={scope}>{props.children}</ToastScopeContext>
 }

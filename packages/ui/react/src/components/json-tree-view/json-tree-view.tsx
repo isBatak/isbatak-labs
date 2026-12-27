@@ -40,10 +40,10 @@ interface JsonTreeViewDataProps extends JsonTreeViewOptions {
   defaultExpandedDepth?: number | undefined
 }
 
-export type UseJsonTreeViewProps = Omit<NonNullable<Parameters<typeof TreeView.use>[0]>, "collection"> &
+export type UseJsonTreeViewProps = Omit<NonNullable<Parameters<typeof TreeView.useMachine>[0]>, "collection"> &
   JsonTreeViewDataProps
 
-export type UseJsonTreeViewReturn = ReturnType<typeof TreeView.use> & { options: JsonTreeViewOptions }
+export type UseJsonTreeViewReturn = ReturnType<typeof TreeView.useMachine> & { options: JsonTreeViewOptions }
 
 const OptionsContext = createContext<JsonTreeViewOptions>({})
 
@@ -85,7 +85,7 @@ export function useJsonTreeView({
     }
     return Object.fromEntries(Object.entries(given).filter(([, value]) => value !== undefined)) as JsonTreeViewOptions
   }, [quotesOnKeys, maxPreviewItems, collapseStringsAfterLength, groupArraysAfterLength, showNonenumerable])
-  const tree = TreeView.use({
+  const tree = TreeView.useMachine({
     defaultExpandedValue,
     typeahead: false,
     ...props,

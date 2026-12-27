@@ -194,6 +194,7 @@ describe("toast", () => {
     act(() => void toaster.create({ title: "Saved", description: "All good" }))
     await settle()
     expect(document.querySelector("[data-toast-content]")!.textContent).toBe("SavedAll good")
+    expect(document.querySelector("[data-toast-root]")!.hasAttribute("data-mounted")).toBe(true)
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })

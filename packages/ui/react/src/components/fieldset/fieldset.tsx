@@ -34,7 +34,7 @@ export type FieldsetErrorTextProps = ComponentProps<typeof FieldsetErrorText>
 export const FieldsetContext = Fieldset.Context
 export type FieldsetContextProps = ComponentProps<typeof FieldsetContext>
 
-export const useFieldset = Fieldset.use
+export const useFieldset = Fieldset.useMachine
 export const useFieldsetContext = Fieldset.useContext
 export type UseFieldsetProps = NonNullable<Parameters<typeof useFieldset>[0]>
 export type UseFieldsetReturn = ReturnType<typeof useFieldset>

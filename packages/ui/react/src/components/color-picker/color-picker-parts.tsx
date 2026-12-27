@@ -84,7 +84,7 @@ export const ColorPicker = createParts(
 
 export const parseColor = machine.parse
 
-export const useColorPicker = ColorPicker.use
+export const useColorPicker = ColorPicker.useMachine
 export const useColorPickerContext = ColorPicker.useContext
 export type UseColorPickerProps = NonNullable<Parameters<typeof useColorPicker>[0]>
 export type UseColorPickerReturn = ReturnType<typeof useColorPicker>

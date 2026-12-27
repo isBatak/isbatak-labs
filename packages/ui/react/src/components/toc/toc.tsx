@@ -149,7 +149,7 @@ export function TocTrack({ scrollEl }: TocTrackProps) {
 export const TocContext = Toc.Context
 export type TocContextProps = ComponentProps<typeof TocContext>
 
-export const useToc = Toc.use
+export const useToc = Toc.useMachine
 export const useTocContext = Toc.useContext
 export type UseTocProps = NonNullable<Parameters<typeof useToc>[0]>
 export type UseTocReturn = ReturnType<typeof useToc>

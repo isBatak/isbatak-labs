@@ -61,7 +61,7 @@ export type SwapRootProviderProps = ComponentProps<typeof SwapRootProvider>
 export const SwapIndicator = withContext(Swap.Indicator, "indicator")
 export type SwapIndicatorProps = ComponentProps<typeof SwapIndicator>
 
-export const useSwap = Swap.use
+export const useSwap = Swap.useMachine
 export const useSwapContext = Swap.useContext
 export type UseSwapProps = NonNullable<Parameters<typeof useSwap>[0]>
 export type UseSwapReturn = ReturnType<typeof useSwap>

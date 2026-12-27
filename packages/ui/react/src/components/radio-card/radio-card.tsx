@@ -48,7 +48,7 @@ export type RadioCardContextProps = ComponentProps<typeof RadioCardContext>
 export const RadioCardItemContext = RadioGroup.ItemContext
 export type RadioCardItemContextProps = ComponentProps<typeof RadioCardItemContext>
 
-export const useRadioCard = RadioGroup.use
+export const useRadioCard = RadioGroup.useMachine
 export const useRadioCardContext = RadioGroup.useContext
 export const useRadioCardItemContext = RadioGroup.useItemContext
 export type UseRadioCardProps = NonNullable<Parameters<typeof useRadioCard>[0]>

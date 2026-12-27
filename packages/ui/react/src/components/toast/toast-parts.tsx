@@ -1,6 +1,7 @@
 "use client"
 
 import { createParts, definePrimitive, environment, locale } from "@isbatak/ark-kit/react"
+import { styled } from "@isbatak/panda-ds/jsx"
 import * as machine from "@zag-js/toast"
 import { type ComponentProps, createContext, type ReactNode, useContext } from "react"
 
@@ -23,7 +24,7 @@ export const Toast = createParts(
   [environment],
 )
 
-type ToastScope = ReturnType<typeof Toast.use>
+type ToastScope = ReturnType<typeof Toast.useMachine>
 
 const ToastScopeContext = createContext<ToastScope | undefined>(undefined)
 
@@ -52,9 +53,11 @@ const Group = createParts(
   [locale, environment],
 )
 
+const StyledGroup = styled(Group.Group, { base: { zIndex: "toast" } })
+
 type RenderToast = (toast: machine.Options<ReactNode>) => ReactNode
 
-export interface ToasterBaseProps extends Omit<ComponentProps<typeof Group.Group>, "children"> {
+export interface ToasterBaseProps extends Omit<ComponentProps<typeof StyledGroup>, "children"> {
   /** The value of `createToaster`. */
   toaster: machine.Store
   dir?: "ltr" | "rtl" | undefined
@@ -64,9 +67,9 @@ export interface ToasterBaseProps extends Omit<ComponentProps<typeof Group.Group
 export function ToasterBase({ toaster, dir, children, ...props }: ToasterBaseProps) {
   return (
     <Group.Root store={toaster} dir={dir}>
-      <Group.Group {...props}>
+      <StyledGroup {...props}>
         <Toasts render={children} />
-      </Group.Group>
+      </StyledGroup>
     </Group.Root>
   )
 }
@@ -81,5 +84,5 @@ function Toasts({ render }: { render: RenderToast }) {
 }
 
 function ToastActor({ toast, children }: { toast: machine.Props; children: ReactNode }) {
-  return <ToastScopeContext.Provider value={Toast.use(toast)}>{children}</ToastScopeContext.Provider>
+  return <ToastScopeContext.Provider value={Toast.useMachine(toast)}>{children}</ToastScopeContext.Provider>
 }

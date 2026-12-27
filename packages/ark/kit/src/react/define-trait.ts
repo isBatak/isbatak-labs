@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react"
 import type { AnyRecord } from "../core/types"
 
-/** What a `Root` shares with its parts, and what `Parts.use` returns. */
+/** What a `Root` shares with its parts, and what `Parts.useMachine` returns. */
 export interface Scope<Api = AnyRecord, Service = unknown> {
   api: Api
   service: Service
@@ -39,7 +39,7 @@ export interface PartPatch {
  * A piece of behaviour composed into the parts, such as presence, a field, the locale or a parent menu. Every stage is
  * optional and runs in the order the traits are listed:
  *
- * 1. `useInput(props)` runs in `Root` and `Parts.use` before the machine starts and returns props for it, such as
+ * 1. `useInput(props)` runs in `Root` and `Parts.useMachine` before the machine starts and returns props for it, such as
  *    `dir` from the locale. The user's props win, and event handlers from both run.
  * 2. `useScope(ctx)` runs in `Root` once the api exists and returns state for the parts, such as a presence machine.
  * 3. `provide(children, ctx)` wraps what `Root` renders, such as in a React context for another component.
@@ -48,7 +48,7 @@ export interface PartPatch {
  * `useInput` and `useScope` are hooks: they run during render, every render, in the order the traits are listed. `part`
  * runs during the part's render too, so it may call hooks as long as only the part's name decides which.
  * `props` lists the `Root` props the trait takes, which reach neither the machine nor the element. A trait is shorthand:
- * the same composition is open to JSX through `Parts.use`, `Parts.RootProvider` and `Parts.PartProps`.
+ * the same composition is open to JSX through `Parts.useMachine`, `Parts.RootProvider` and `Parts.PartProps`.
  */
 export interface Trait<Props extends AnyRecord = {}, State = unknown> {
   name: string

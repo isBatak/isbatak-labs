@@ -55,7 +55,7 @@ export type PasswordInputIndicatorProps = ComponentProps<typeof PasswordInputInd
 export const PasswordInputContext = PasswordInput.Context
 export type PasswordInputContextProps = ComponentProps<typeof PasswordInputContext>
 
-export const usePasswordInput = PasswordInput.use
+export const usePasswordInput = PasswordInput.useMachine
 export const usePasswordInputContext = PasswordInput.useContext
 export type UsePasswordInputProps = NonNullable<Parameters<typeof usePasswordInput>[0]>
 export type UsePasswordInputReturn = ReturnType<typeof usePasswordInput>

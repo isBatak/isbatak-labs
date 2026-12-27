@@ -23,7 +23,11 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - `next.7` drops state it now leaves to the app, and types don't show it: the radio indicator, the pin placeholder, the
   editable value, its triggers and its `name`. Our wrapper puts back what a demo or a form needs. Test new controls in
   `packages/ui/react/tests/forms.test.tsx`, which submits each one.
-- `next.7` no longer copies the content's `z-index` to the positioner, so the recipe's `positioner` slot sets it.
+- `next.7` no longer copies the content's `z-index` to the positioner, so the recipe's `positioner` slot sets it. The
+  toast group lost its own too, so `Toaster` sets the `toast` layer.
+- The React Compiler takes only `useX` calls for hooks and caches the result of any other function. That is why the
+  kit's hook is `Parts.useMachine` and not `Parts.use`, which left toasts invisible. Only the website runs the compiler;
+  tests and Storybook don't show it.
 - `Menu.Content` wraps its items in `Menu.List`, because `next.7` finds and scrolls the items there. A toast measures
   its height from `Toast.Body`.
 - Nested popups find their parent from the trigger's place in the DOM, so we never pass `parentId`.

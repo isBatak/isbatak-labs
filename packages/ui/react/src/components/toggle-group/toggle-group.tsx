@@ -21,7 +21,7 @@ export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupItem>
 
 export const ToggleGroupContext = ToggleGroup.Context
 
-export const useToggleGroup = ToggleGroup.use
+export const useToggleGroup = ToggleGroup.useMachine
 export const useToggleGroupContext = ToggleGroup.useContext
 export type UseToggleGroupReturn = ReturnType<typeof useToggleGroup>
 export type ToggleGroupContextProps = ComponentProps<typeof ToggleGroupContext>

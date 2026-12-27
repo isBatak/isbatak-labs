@@ -32,7 +32,7 @@ export const NavigationMenu = createParts(
   ],
 )
 
-export const useNavigationMenu = NavigationMenu.use
+export const useNavigationMenu = NavigationMenu.useMachine
 export const useNavigationMenuContext = NavigationMenu.useContext
 export type UseNavigationMenuProps = NonNullable<Parameters<typeof useNavigationMenu>[0]>
 export type UseNavigationMenuReturn = ReturnType<typeof useNavigationMenu>

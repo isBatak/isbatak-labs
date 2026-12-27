@@ -23,7 +23,7 @@ export const Tour = createParts(
   [locale, environment, presence({ parts: ["content", "backdrop", "spotlight"], gate: ["positioner"] })],
 )
 
-export const useTour = Tour.use
+export const useTour = Tour.useMachine
 export const useTourContext = Tour.useContext
 export type UseTourProps = NonNullable<Parameters<typeof useTour>[0]>
 export type UseTourReturn = ReturnType<typeof useTour>

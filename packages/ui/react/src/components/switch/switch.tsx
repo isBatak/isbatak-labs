@@ -56,7 +56,7 @@ export type SwitchHiddenInputProps = ComponentProps<typeof SwitchHiddenInput>
 export const SwitchContext = Switch.Context
 export type SwitchContextProps = ComponentProps<typeof SwitchContext>
 
-export const useSwitch = Switch.use
+export const useSwitch = Switch.useMachine
 export const useSwitchContext = Switch.useContext
 export type UseSwitchProps = NonNullable<Parameters<typeof useSwitch>[0]>
 export type UseSwitchReturn = ReturnType<typeof useSwitch>

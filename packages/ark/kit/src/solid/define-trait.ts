@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web"
 import type { Accessor } from "solid-js"
 import type { AnyRecord } from "../core/types"
 
-/** What a `Root` shares with its parts, and what `Parts.use` returns. */
+/** What a `Root` shares with its parts, and what `Parts.useMachine` returns. */
 export interface Scope<Api = AnyRecord, Service = unknown> {
   api: Accessor<Api>
   service: Service
@@ -45,15 +45,15 @@ export interface PartPatch {
  * A piece of behaviour composed into the parts, such as presence, a field, the locale or a parent menu. Every stage is
  * optional and runs once per component, in the order the traits are listed:
  *
- * 1. `useInput(props)` runs in `Root` and `Parts.use` before the machine starts and returns an accessor of props for
- *    it, such as `dir` from the locale. The user's props win, and event handlers from both run.
+ * 1. `useInput(props)` runs in `Root` and `Parts.useMachine` before the machine starts and returns an accessor of
+ *    props for it, such as `dir` from the locale. The user's props win, and event handlers from both run.
  * 2. `useScope(ctx)` runs in `Root` once the api exists and returns state for the parts, such as a presence machine.
  * 3. `provide(children, ctx)` wraps what `Root` renders, such as in a context for another component. Call `children`
  *    inside the wrapper.
  * 4. `part(name, ctx)` runs in every part and returns a `PartPatch`, or nothing to leave the part alone.
  *
  * `props` lists the `Root` props the trait takes, which reach neither the machine nor the element. A trait is shorthand:
- * the same composition is open to JSX through `Parts.use`, `Parts.RootProvider` and `Parts.PartProps`.
+ * the same composition is open to JSX through `Parts.useMachine`, `Parts.RootProvider` and `Parts.PartProps`.
  */
 export interface Trait<Props extends AnyRecord = {}, State = unknown> {
   name: string

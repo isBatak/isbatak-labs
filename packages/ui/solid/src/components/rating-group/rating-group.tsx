@@ -90,7 +90,7 @@ export type RatingGroupContextProps = ComponentProps<typeof RatingGroupContext>
 export const RatingGroupItemContext = RatingGroup.ItemContext
 export type RatingGroupItemContextProps = ComponentProps<typeof RatingGroupItemContext>
 
-export const useRatingGroup = RatingGroup.use
+export const useRatingGroup = RatingGroup.useMachine
 export const useRatingGroupContext = RatingGroup.useContext
 export type UseRatingGroupProps = NonNullable<Parameters<typeof useRatingGroup>[0]>
 export type UseRatingGroupReturn = ReturnType<typeof useRatingGroup>

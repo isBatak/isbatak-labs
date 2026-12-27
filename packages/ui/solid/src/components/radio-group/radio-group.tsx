@@ -53,7 +53,7 @@ export type RadioGroupContextProps = ComponentProps<typeof RadioGroup.Context>
 export const RadioGroupItemContext = RadioGroup.ItemContext
 export type RadioGroupItemContextProps = ComponentProps<typeof RadioGroup.ItemContext>
 
-export const useRadioGroup = RadioGroup.use
+export const useRadioGroup = RadioGroup.useMachine
 export const useRadioGroupContext = RadioGroup.useContext
 export const useRadioGroupItemContext = RadioGroup.useItemContext
 export type UseRadioGroupProps = NonNullable<Parameters<typeof useRadioGroup>[0]>

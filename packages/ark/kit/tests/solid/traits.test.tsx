@@ -79,7 +79,7 @@ const Accordion = createParts(
 
 function MenuSub(props: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
   const parent = Menu.useContext()
-  const child = Menu.use(props)
+  const child = Menu.useMachine(props)
   const parts = useSubmenu(parent, child)
   return (
     <Menu.RootProvider value={child} parts={parts}>
@@ -437,7 +437,7 @@ describe("PartProps", () => {
 describe("use, RootProvider and createController", () => {
   it("renders the parts from a scope started outside", async () => {
     const Controlled = () => {
-      const scope = Checkbox.use({ defaultChecked: true })
+      const scope = Checkbox.useMachine({ defaultChecked: true })
       return (
         <Checkbox.RootProvider value={scope} class="terms">
           <Checkbox.Label>{scope.api().checked ? "Agreed" : "Agree"}</Checkbox.Label>
@@ -475,7 +475,9 @@ describe("use, RootProvider and createController", () => {
     setShown(false)
     await settle()
     expect(output.textContent).toBe("none")
-    expectTypeOf(controller.api).returns.toEqualTypeOf<ReturnType<ReturnType<typeof Tabs.use>["api"]> | undefined>()
+    expectTypeOf(controller.api).returns.toEqualTypeOf<
+      ReturnType<ReturnType<typeof Tabs.useMachine>["api"]> | undefined
+    >()
   })
 
   it("warns when two Roots share a controller and keeps the last", async () => {

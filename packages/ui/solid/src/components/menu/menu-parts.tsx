@@ -68,7 +68,7 @@ export const Menu = createParts(
   [locale, environment, menubar, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
 )
 
-export const useMenu = Menu.use
+export const useMenu = Menu.useMachine
 export const useMenuContext = Menu.useContext
 export type UseMenuProps = NonNullable<Parameters<typeof useMenu>[0]>
 export type UseMenuReturn = ReturnType<typeof useMenu>
@@ -86,7 +86,7 @@ function SubmenuProvider(props: MenuRootProviderBaseProps) {
 
 function Submenu(props: MenuRootBaseProps) {
   const rest = omit(props, "controller", ...machine.props)
-  const menu = Menu.use(() => props)
+  const menu = Menu.useMachine(() => props)
   return <SubmenuProvider {...rest} value={menu} />
 }
 

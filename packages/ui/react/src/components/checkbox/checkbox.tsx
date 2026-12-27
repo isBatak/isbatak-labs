@@ -59,7 +59,7 @@ export type CheckboxHiddenInputProps = ComponentProps<typeof CheckboxHiddenInput
 export const CheckboxContext = Checkbox.Context
 export type CheckboxContextProps = ComponentProps<typeof CheckboxContext>
 
-export const useCheckbox = Checkbox.use
+export const useCheckbox = Checkbox.useMachine
 export const useCheckboxContext = Checkbox.useContext
 export type UseCheckboxProps = NonNullable<Parameters<typeof useCheckbox>[0]>
 export type UseCheckboxReturn = ReturnType<typeof useCheckbox>

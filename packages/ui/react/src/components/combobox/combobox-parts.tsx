@@ -34,7 +34,7 @@ export const Combobox = createParts(
   ],
 )
 
-export const useCombobox = Combobox.use
+export const useCombobox = Combobox.useMachine
 export const useComboboxContext = Combobox.useContext
 export type UseComboboxProps = NonNullable<Parameters<typeof useCombobox>[0]>
 export type UseComboboxReturn = ReturnType<typeof useCombobox>

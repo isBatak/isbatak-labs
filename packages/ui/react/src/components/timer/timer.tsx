@@ -56,7 +56,7 @@ export type TimerActionTriggerProps = ComponentProps<typeof TimerActionTrigger>
 export const TimerContext = Timer.Context
 export type TimerContextProps = ComponentProps<typeof TimerContext>
 
-export const useTimer = Timer.use
+export const useTimer = Timer.useMachine
 export const useTimerContext = Timer.useContext
 export type UseTimerProps = NonNullable<Parameters<typeof useTimer>[0]>
 export type UseTimerReturn = ReturnType<typeof useTimer>

@@ -35,7 +35,7 @@ interface JsonTreeViewDataProps extends JsonTreeViewOptions {
 
 export type UseJsonTreeViewProps = Omit<Partial<treeView.Props>, "collection"> & JsonTreeViewDataProps
 
-export type UseJsonTreeViewReturn = ReturnType<typeof TreeView.use> & { options: Accessor<JsonTreeViewOptions> }
+export type UseJsonTreeViewReturn = ReturnType<typeof TreeView.useMachine> & { options: Accessor<JsonTreeViewOptions> }
 
 const OptionsContext = createContext<Accessor<JsonTreeViewOptions>>(() => ({}))
 
@@ -71,7 +71,7 @@ export function useJsonTreeView(props: MaybeAccessor<UseJsonTreeViewProps>): Use
         Object.entries({ ...pick(own(), optionKeys) }).filter(([, value]) => value !== undefined),
       ) as JsonTreeViewOptions,
   )
-  const tree = TreeView.use(() => ({
+  const tree = TreeView.useMachine(() => ({
     defaultExpandedValue: defaultExpandedValue(),
     typeahead: false,
     ...pick(own(), treeView.props as readonly (keyof UseJsonTreeViewProps)[]),

@@ -31,7 +31,7 @@ export type SegmentGroupContextProps = ComponentProps<typeof SegmentGroupContext
 export const SegmentGroupItemContext = RadioGroup.ItemContext
 export type SegmentGroupItemContextProps = ComponentProps<typeof SegmentGroupItemContext>
 
-export const useSegmentGroup = RadioGroup.use
+export const useSegmentGroup = RadioGroup.useMachine
 export const useSegmentGroupContext = RadioGroup.useContext
 export const useSegmentGroupItemContext = RadioGroup.useItemContext
 export type UseSegmentGroupProps = NonNullable<Parameters<typeof useSegmentGroup>[0]>

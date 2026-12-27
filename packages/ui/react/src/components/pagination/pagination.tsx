@@ -120,7 +120,7 @@ export function PaginationPageText({ format = "compact", children, ...props }: P
 export const PaginationContext = Pagination.Context
 export type PaginationContextProps = ComponentProps<typeof PaginationContext>
 
-export const usePagination = Pagination.use
+export const usePagination = Pagination.useMachine
 export const usePaginationContext = Pagination.useContext
 export type UsePaginationProps = NonNullable<Parameters<typeof usePagination>[0]>
 export type UsePaginationReturn = ReturnType<typeof usePagination>

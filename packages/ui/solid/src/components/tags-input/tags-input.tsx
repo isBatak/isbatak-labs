@@ -77,7 +77,7 @@ export type TagsInputContextProps = ComponentProps<typeof TagsInputContext>
 export const TagsInputItemContext = TagsInput.ItemContext
 export type TagsInputItemContextProps = ComponentProps<typeof TagsInputItemContext>
 
-export const useTagsInput = TagsInput.use
+export const useTagsInput = TagsInput.useMachine
 export const useTagsInputContext = TagsInput.useContext
 export type UseTagsInputProps = NonNullable<Parameters<typeof useTagsInput>[0]>
 export type UseTagsInputReturn = ReturnType<typeof useTagsInput>

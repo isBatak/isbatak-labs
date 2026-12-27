@@ -107,7 +107,7 @@ export const StepsItemContext = Steps.ItemContext
 export type StepsItemContextProps = ComponentProps<typeof StepsItemContext>
 export const useStepsItemContext = Steps.useItemContext
 
-export const useSteps = Steps.use
+export const useSteps = Steps.useMachine
 export const useStepsContext = Steps.useContext
 export type UseStepsProps = NonNullable<Parameters<typeof useSteps>[0]>
 export type UseStepsReturn = ReturnType<typeof useSteps>

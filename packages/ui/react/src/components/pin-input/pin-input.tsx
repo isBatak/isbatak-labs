@@ -43,7 +43,7 @@ export type PinInputHiddenInputProps = ComponentProps<typeof PinInputHiddenInput
 export const PinInputContext = PinInput.Context
 export type PinInputContextProps = ComponentProps<typeof PinInputContext>
 
-export const usePinInput = PinInput.use
+export const usePinInput = PinInput.useMachine
 export const usePinInputContext = PinInput.useContext
 export type UsePinInputProps = NonNullable<Parameters<typeof usePinInput>[0]>
 export type UsePinInputReturn = ReturnType<typeof usePinInput>

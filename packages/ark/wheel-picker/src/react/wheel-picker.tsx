@@ -46,7 +46,7 @@ export type WheelPickerHiddenInputProps = ComponentProps<typeof WheelPickerHidde
 export const WheelPickerContext = parts.Context
 export type WheelPickerContextProps = ComponentProps<typeof WheelPickerContext>
 
-export const useWheelPicker = parts.use
+export const useWheelPicker = parts.useMachine
 export type UseWheelPickerProps = NonNullable<Parameters<typeof useWheelPicker>[0]>
 export type UseWheelPickerReturn = ReturnType<typeof useWheelPicker>
 

@@ -63,7 +63,7 @@ export const AccordionItemContext = Accordion.ItemContext
 export type AccordionItemContextProps = ComponentProps<typeof AccordionItemContext>
 export const useAccordionItemContext = Accordion.useItemContext
 
-export const useAccordion = Accordion.use
+export const useAccordion = Accordion.useMachine
 export const useAccordionContext = Accordion.useContext
 export type UseAccordionProps = NonNullable<Parameters<typeof useAccordion>[0]>
 export type UseAccordionReturn = ReturnType<typeof useAccordion>

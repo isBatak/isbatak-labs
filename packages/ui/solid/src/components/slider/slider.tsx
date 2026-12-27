@@ -170,7 +170,7 @@ export function SliderMarks(props: SliderMarksProps) {
   )
 }
 
-export const useSlider = Slider.use
+export const useSlider = Slider.useMachine
 export const useSliderContext = Slider.useContext
 export type UseSliderProps = NonNullable<Parameters<typeof useSlider>[0]>
 export type UseSliderReturn = ReturnType<typeof useSlider>

@@ -57,7 +57,7 @@ export type FieldOptionalTextProps = ComponentProps<typeof FieldOptionalText>
 export const FieldContext = Field.Context
 export type FieldContextProps = ComponentProps<typeof FieldContext>
 
-export const useField = Field.use
+export const useField = Field.useMachine
 export const useFieldContext = Field.useContext
 export type UseFieldProps = NonNullable<Parameters<typeof useField>[0]>
 export type UseFieldReturn = ReturnType<typeof useField>

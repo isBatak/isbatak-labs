@@ -52,7 +52,7 @@ export const Select = createParts(
   ],
 )
 
-export const useSelect = Select.use
+export const useSelect = Select.useMachine
 export const useSelectContext = Select.useContext
 export type UseSelectProps = NonNullable<Parameters<typeof useSelect>[0]>
 export type UseSelectReturn = ReturnType<typeof useSelect>

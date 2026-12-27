@@ -85,7 +85,7 @@ export function DateInputSegmentContext(props: DateInputSegmentContextProps) {
   )
 }
 
-export const useDateInput = DateInput.use
+export const useDateInput = DateInput.useMachine
 export const useDateInputContext = DateInput.useContext
 export type UseDateInputProps = NonNullable<Parameters<typeof useDateInput>[0]>
 export type UseDateInputReturn = ReturnType<typeof useDateInput>

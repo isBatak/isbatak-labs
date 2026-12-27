@@ -23,7 +23,7 @@ export const Listbox = createParts(
   [locale, environment],
 )
 
-export const useListbox = Listbox.use
+export const useListbox = Listbox.useMachine
 export const useListboxContext = Listbox.useContext
 export type UseListboxProps = NonNullable<Parameters<typeof useListbox>[0]>
 export type UseListboxReturn = ReturnType<typeof useListbox>

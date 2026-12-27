@@ -58,7 +58,7 @@ export type AngleSliderHiddenInputProps = ComponentProps<typeof AngleSliderHidde
 export const AngleSliderContext = AngleSlider.Context
 export type AngleSliderContextProps = ComponentProps<typeof AngleSliderContext>
 
-export const useAngleSlider = AngleSlider.use
+export const useAngleSlider = AngleSlider.useMachine
 export const useAngleSliderContext = AngleSlider.useContext
 export type UseAngleSliderProps = NonNullable<Parameters<typeof useAngleSlider>[0]>
 export type UseAngleSliderReturn = ReturnType<typeof useAngleSlider>

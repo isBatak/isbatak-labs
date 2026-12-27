@@ -124,7 +124,7 @@ export function CarouselProgressText({ children, ...props }: CarouselProgressTex
 export const CarouselContext = Carousel.Context
 export type CarouselContextProps = ComponentProps<typeof CarouselContext>
 
-export const useCarousel = Carousel.use
+export const useCarousel = Carousel.useMachine
 export const useCarouselContext = Carousel.useContext
 export type UseCarouselProps = NonNullable<Parameters<typeof useCarousel>[0]>
 export type UseCarouselReturn = ReturnType<typeof useCarousel>

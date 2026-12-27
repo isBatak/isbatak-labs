@@ -66,7 +66,7 @@ export function AvatarFallback({ name, children, ...props }: AvatarFallbackProps
 
 export const AvatarContext = Avatar.Context
 
-export const useAvatar = Avatar.use
+export const useAvatar = Avatar.useMachine
 export const useAvatarContext = Avatar.useContext
 export type UseAvatarReturn = ReturnType<typeof useAvatar>
 export type AvatarContextProps = ComponentProps<typeof AvatarContext>

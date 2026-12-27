@@ -18,7 +18,7 @@ export const Popover = createParts(
   [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
 )
 
-export const usePopover = Popover.use
+export const usePopover = Popover.useMachine
 export const usePopoverContext = Popover.useContext
 export type UsePopoverProps = NonNullable<Parameters<typeof usePopover>[0]>
 export type UsePopoverReturn = ReturnType<typeof usePopover>

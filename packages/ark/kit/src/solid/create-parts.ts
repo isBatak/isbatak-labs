@@ -44,7 +44,7 @@ type PartOwn<M, K extends string, Def> = Pick<
 
 type Component<P> = (props: P) => JSX.Element
 
-/** What `Parts.use` returns and `Parts.RootProvider` takes. */
+/** What `Parts.useMachine` returns and `Parts.RootProvider` takes. */
 export type ScopeOf<M> = Scope<ApiOf<M>, ServiceOf<M>>
 
 type RootOf<M, D, Extra> = D extends { root: infer R }
@@ -64,7 +64,7 @@ type WithParts<D> = {
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
   /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
   Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D> & WithController<M>>
-  /** `Root` for a scope from `use`, when the component above needs the api, such as to link a submenu. */
+  /** `Root` for a scope from `useMachine`, when the component above needs the api, such as to link a submenu. */
   RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
   /**
    * Patches the parts below it, up to the next `Root` of these parts: props, a ref, another getter, an unmount or a
@@ -75,7 +75,7 @@ export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
    * Starts the machine or controller with the traits' input and returns its `api`, an accessor, and `service`. Takes
    * the props or an accessor of them.
    */
-  use: (props?: MaybeAccessor<OwnOf<M>>) => ScopeOf<M>
+  useMachine: (props?: MaybeAccessor<OwnOf<M>>) => ScopeOf<M>
   /** A handle to pass as `Root`'s `controller`, to call the api from outside, such as from a shortcut or a store. */
   createController: () => PartsController<ApiOf<M>, ServiceOf<M>>
   /** The scope of the nearest `Root`, the standalone api outside one, or `undefined`. */
@@ -212,8 +212,8 @@ export function createParts<
     }) as JSX.Element
   }
 
-  function use(props: MaybeAccessor<AnyRecord> = {}) {
-    // A machine that lists no props gets everything `use` is given.
+  function usePartsMachine(props: MaybeAccessor<AnyRecord> = {}) {
+    // A machine that lists no props gets everything `useMachine` is given.
     return useInput(() => access(props), source.props ? pickOwn : (all) => ({ ...all }))
   }
 
@@ -273,7 +273,7 @@ export function createParts<
 
   const parts: AnyRecord = {
     PartProps,
-    use,
+    useMachine: usePartsMachine,
     createController,
     useContext: useRootedContext,
   }

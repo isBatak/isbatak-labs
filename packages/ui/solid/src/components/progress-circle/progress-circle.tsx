@@ -50,6 +50,6 @@ export type ProgressCircleValueTextProps = ComponentProps<typeof ProgressCircleV
 export const ProgressCircleContext = Progress.Context
 export type ProgressCircleContextProps = ComponentProps<typeof Progress.Context>
 
-export const useProgressCircle = Progress.use
+export const useProgressCircle = Progress.useMachine
 export const useProgressCircleContext = Progress.useContext
 export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>

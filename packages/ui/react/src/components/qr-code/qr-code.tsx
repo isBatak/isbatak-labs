@@ -45,7 +45,7 @@ export type QrCodeDownloadTriggerProps = ComponentProps<typeof QrCodeDownloadTri
 export const QrCodeContext = QrCode.Context
 export type QrCodeContextProps = ComponentProps<typeof QrCodeContext>
 
-export const useQrCode = QrCode.use
+export const useQrCode = QrCode.useMachine
 export const useQrCodeContext = QrCode.useContext
 export type UseQrCodeProps = NonNullable<Parameters<typeof useQrCode>[0]>
 export type UseQrCodeReturn = ReturnType<typeof useQrCode>

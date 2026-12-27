@@ -187,7 +187,7 @@ export type FileUploadHiddenInputProps = ComponentProps<typeof FileUploadHiddenI
 export const FileUploadContext = FileUpload.Context
 export type FileUploadContextProps = ComponentProps<typeof FileUploadContext>
 
-export const useFileUpload = FileUpload.use
+export const useFileUpload = FileUpload.useMachine
 export const useFileUploadContext = FileUpload.useContext
 export type UseFileUploadProps = NonNullable<Parameters<typeof useFileUpload>[0]>
 export type UseFileUploadReturn = ReturnType<typeof useFileUpload>

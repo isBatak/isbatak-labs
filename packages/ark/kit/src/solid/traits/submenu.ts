@@ -14,7 +14,7 @@ export interface SubmenuOptions {
  * @example
  * function MenuSub(props: MenuSubProps) {
  *   const parent = Menu.useContext()
- *   const menu = Menu.use(props)
+ *   const menu = Menu.useMachine(props)
  *   const parts = useSubmenu(parent, menu)
  *   return (
  *     <Menu.RootProvider value={menu} parts={parts}>

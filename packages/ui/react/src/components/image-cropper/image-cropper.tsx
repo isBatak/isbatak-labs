@@ -72,7 +72,7 @@ export function ImageCropperSelection({ children, ...props }: ImageCropperSelect
 export const ImageCropperContext = ImageCropper.Context
 export type ImageCropperContextProps = ComponentProps<typeof ImageCropperContext>
 
-export const useImageCropper = ImageCropper.use
+export const useImageCropper = ImageCropper.useMachine
 export const useImageCropperContext = ImageCropper.useContext
 export type UseImageCropperProps = NonNullable<Parameters<typeof useImageCropper>[0]>
 export type UseImageCropperReturn = ReturnType<typeof useImageCropper>

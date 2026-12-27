@@ -30,6 +30,6 @@ export type ToggleIndicatorProps = ComponentProps<typeof ToggleIndicator>
 
 export const ToggleContext = Toggle.Context
 
-export const useToggle = Toggle.use
+export const useToggle = Toggle.useMachine
 export const useToggleContext = Toggle.useContext
 export type UseToggleReturn = ReturnType<typeof useToggle>

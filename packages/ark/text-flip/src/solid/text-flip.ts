@@ -22,7 +22,7 @@ export type TextFlipItemProps = ComponentProps<typeof TextFlipItem>
 export const TextFlipContext = parts.Context
 export type TextFlipContextProps = ComponentProps<typeof TextFlipContext>
 
-export const useTextFlip = parts.use
+export const useTextFlip = parts.useMachine
 export type UseTextFlipProps = NonNullable<Parameters<typeof useTextFlip>[0]>
 export type UseTextFlipReturn = ReturnType<typeof useTextFlip>
 

@@ -102,7 +102,7 @@ export const DatePicker = createParts(
 
 export const parseDate = machine.parse
 
-export const useDatePicker = DatePicker.use
+export const useDatePicker = DatePicker.useMachine
 export const useDatePickerContext = DatePicker.useContext
 export type UseDatePickerProps = NonNullable<Parameters<typeof useDatePicker>[0]>
 export type UseDatePickerReturn = ReturnType<typeof useDatePicker>

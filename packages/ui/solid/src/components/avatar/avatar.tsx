@@ -93,6 +93,6 @@ export function AvatarGroup(props: AvatarGroupProps) {
   )
 }
 
-export const useAvatar = Avatar.use
+export const useAvatar = Avatar.useMachine
 export const useAvatarContext = Avatar.useContext
 export type UseAvatarReturn = ReturnType<typeof useAvatar>
