@@ -4,7 +4,7 @@ import { Icon } from "@isbatak/react-ui/icon"
 
 export function FileUploadImagePreviewDemo() {
   return (
-    <FileUpload.Root accept="image/*" maxFiles={3} maxW="sm">
+    <FileUpload.Root accept="image/*" multiple maxFiles={3} maxW="sm">
       <FileUpload.HiddenInput />
       <FileUpload.Trigger asChild>
         <Button variant="outline" size="sm">
