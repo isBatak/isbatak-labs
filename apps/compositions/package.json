@@ -46,7 +46,6 @@
   },
   "dependencies": {
     "@ark-ui/svelte": "catalog:",
-    "@ark-ui/vue": "catalog:",
     "@isbatak/ark-kit": "workspace:*",
     "@isbatak/ark-masonry": "workspace:*",
     "@isbatak/ark-text-flip": "workspace:*",

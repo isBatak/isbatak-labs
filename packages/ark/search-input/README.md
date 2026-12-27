@@ -8,8 +8,8 @@ Unstyled search input components for React, Solid, Vue and Svelte, built on Zag.
 pnpm add @isbatak/ark-search-input @isbatak/ark-kit @zag-js/react@next
 ```
 
-That is for React. In Solid 2, add `@zag-js/solid@next` and `@solidjs/web` in place of `@zag-js/react@next`. In Vue and
-Svelte the parts are built on Ark UI, so add `@ark-ui/<framework>` and `@zag-js/<framework>` instead.
+That is for React. In Vue, add `@zag-js/vue@next` in place of `@zag-js/react@next`; in Solid 2, `@zag-js/solid@next` and
+`@solidjs/web`. In Svelte the parts are built on Ark UI, so add `@ark-ui/svelte` and `@zag-js/svelte` instead.
 
 ## Usage
 
@@ -36,7 +36,8 @@ Also available from `/solid`, `/vue` and `/svelte`. Parts: `Root`, `RootProvider
 - Control the value with `value` and `onValueChange`, or `v-model` in Vue
 - Every part gets `data-empty`, `data-disabled`, `data-readonly` and `data-invalid` for styling
 
-In React and Solid, `useSearchInput` returns `{ api, service }`. In Solid, `api` is an accessor: `api().…`.
+In React, Vue and Solid, `useSearchInput` returns `{ api, service }`. In Vue, `api` is a computed ref: `api.value.…`. In
+Solid, it is an accessor: `api().…`.
 
 ## License
 

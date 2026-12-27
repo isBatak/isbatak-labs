@@ -14,6 +14,7 @@ import { PasswordInput } from "../src/components/password-input"
 import { PinInput } from "../src/components/pin-input"
 import { RadioGroup } from "../src/components/radio-group"
 import { RatingGroup } from "../src/components/rating-group"
+import { SearchInput, useSearchInput } from "../src/components/search-input"
 import { SignaturePad } from "../src/components/signature-pad"
 import { Slider } from "../src/components/slider"
 import { Switch } from "../src/components/switch"
@@ -39,6 +40,7 @@ const components = {
   PinInput,
   RadioGroup,
   RatingGroup,
+  SearchInput,
   SignaturePad,
   Slider,
   Switch,
@@ -298,5 +300,42 @@ describe("checkbox group", () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["one"])
     expect(onCheckedChange).toHaveBeenCalledTimes(1)
     expect([one!.checked, one!.disabled, two!.disabled]).toEqual([true, false, true])
+  })
+})
+
+describe("search input", () => {
+  it("binds the value, submits it and clears it", async () => {
+    const value = ref("tabs")
+    const container = await mount(
+      `<form>
+        <SearchInputRoot name="query" v-model="value">
+          <SearchInputInput placeholder="Search" /><SearchInputClearTrigger>Clear</SearchInputClearTrigger>
+        </SearchInputRoot>
+      </form>`,
+      { value },
+    )
+    const input = container.querySelector("input")!
+    const submitted = () => new FormData(container.querySelector("form")!).get("query")
+    expect([input.placeholder, submitted()]).toEqual(["Search", "tabs"])
+    await type(input, "toast")
+    expect(value.value).toBe("toast")
+    await click(container.querySelector("button")!)
+    expect([value.value, submitted()]).toEqual(["", ""])
+  })
+
+  it("is driven from outside through RootProvider", async () => {
+    const container = render(
+      `<button @click="api.setValue('menu')">{{ api.value }}</button>
+      <SearchInputRootProvider :value="search"><SearchInputInput /></SearchInputRootProvider>`,
+      components,
+      () => {
+        const search = useSearchInput({ defaultValue: "tabs" })
+        return { search, api: search.api }
+      },
+    )
+    const button = container.querySelector("button")!
+    expect(button.textContent).toBe("tabs")
+    await click(button)
+    expect([button.textContent, container.querySelector("input")!.value]).toEqual(["menu", "menu"])
   })
 })

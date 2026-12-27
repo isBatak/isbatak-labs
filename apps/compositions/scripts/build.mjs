@@ -75,7 +75,7 @@ const frameworks = [
   },
   {
     id: "vue",
-    ark: ["@ark-ui/vue", "@zag-js/vue"],
+    ark: ["@isbatak/ark-kit", "@zag-js/vue@next"],
     label: "Vue",
     ext: "vue",
     lang: "vue",

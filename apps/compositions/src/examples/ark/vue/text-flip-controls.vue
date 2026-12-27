@@ -21,6 +21,7 @@ const classes = {
 }
 
 const textFlip = useTextFlip()
+const { api } = textFlip
 </script>
 
 <template>
@@ -35,11 +36,11 @@ const textFlip = useTextFlip()
       </TextFlip.RootProvider>
     </p>
     <div :class="classes.actions">
-      <button type="button" :class="classes.button" @click="textFlip.prev()">Previous</button>
-      <button type="button" :class="classes.button" @click="textFlip.playing ? textFlip.pause() : textFlip.play()">
-        {{ textFlip.playing ? "Pause" : "Play" }}
+      <button type="button" :class="classes.button" @click="api.prev()">Previous</button>
+      <button type="button" :class="classes.button" @click="api.playing ? api.pause() : api.play()">
+        {{ api.playing ? "Pause" : "Play" }}
       </button>
-      <button type="button" :class="classes.button" @click="textFlip.next()">Next</button>
+      <button type="button" :class="classes.button" @click="api.next()">Next</button>
     </div>
   </div>
 </template>

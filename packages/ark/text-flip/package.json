@@ -89,13 +89,12 @@
   },
   "peerDependencies": {
     "@ark-ui/svelte": ">=5.0.0",
-    "@ark-ui/vue": ">=5.0.0",
     "@isbatak/ark-kit": "workspace:^",
     "@solidjs/web": ">=2.0.0",
     "@zag-js/react": ">=2.0.0-next.7",
     "@zag-js/solid": ">=2.0.0-next.7",
     "@zag-js/svelte": ">=1.0.0",
-    "@zag-js/vue": ">=1.0.0",
+    "@zag-js/vue": ">=2.0.0-next.7",
     "react": ">=19.0.0",
     "solid-js": ">=2.0.0",
     "svelte": ">=5.20.0",
@@ -103,9 +102,6 @@
   },
   "peerDependenciesMeta": {
     "@ark-ui/svelte": {
-      "optional": true
-    },
-    "@ark-ui/vue": {
       "optional": true
     },
     "@isbatak/ark-kit": {
@@ -141,7 +137,6 @@
   },
   "devDependencies": {
     "@ark-ui/svelte": "catalog:",
-    "@ark-ui/vue": "catalog:",
     "@isbatak/ark-kit": "workspace:*",
     "@solidjs/web": "^2.0.6",
     "@sveltejs/package": "^2.5.8",
@@ -149,7 +144,7 @@
     "@zag-js/react": "catalog:zag-next",
     "@zag-js/solid": "catalog:zag-next",
     "@zag-js/svelte": "catalog:",
-    "@zag-js/vue": "catalog:",
+    "@zag-js/vue": "catalog:zag-next",
     "react": "catalog:",
     "solid-js": "^2.0.6",
     "svelte": "^5.57.3",

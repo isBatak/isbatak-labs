@@ -71,7 +71,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - `next.7`'s file upload counts `maxFiles` only with `multiple`.
 - A Vue parent passes a new object for an inline prop on every render. A menu's api reads its submenus, so that looped.
   `useStableProps` in `src/vue/props.ts` compares plain objects by content and keeps listeners stable.
-- Until the Vue code preview moves, its RTL switch provides Ark's locale, which our Vue components no longer read.
 - Vite's dev server keeps one `@zag-js/dom-query`. When `next.7` wins, the Vue wheel picker, still on `next.3`, throws
   that `getByTypeahead` is missing. Builds are fine. Moving `packages/zag/*` fixes it.
 
@@ -111,6 +110,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       progress-circle.
 - [x] `packages/ui/vue` 2: the rest of the uncoupled components.
 - [x] `packages/ui/vue` 3: forms.
-- [x] `packages/ui/vue` 4: overlays and collections. `packages/ui/vue` no longer imports Ark; its adapters still do.
-- [ ] The Vue adapters in `packages/ark/*`, then remove `@ark-ui/vue`.
+- [x] `packages/ui/vue` 4: overlays and collections.
+- [x] The Vue adapters in `packages/ark/*`. No Vue code imports Ark, and `@ark-ui/vue` is gone from the workspace.
 - [ ] Kit for Svelte, then its UI package.

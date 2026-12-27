@@ -9,8 +9,8 @@ scroll snapping.
 pnpm add @isbatak/ark-wheel-picker @isbatak/ark-kit @zag-js/react@next
 ```
 
-That is for React. In Solid 2, add `@zag-js/solid@next` and `@solidjs/web` in place of `@zag-js/react@next`. In Vue and
-Svelte the parts are built on Ark UI, so add `@ark-ui/<framework>` and `@zag-js/<framework>` instead.
+That is for React. In Vue, add `@zag-js/vue@next` in place of `@zag-js/react@next`; in Solid 2, `@zag-js/solid@next` and
+`@solidjs/web`. In Svelte the parts are built on Ark UI, so add `@ark-ui/svelte` and `@zag-js/svelte` instead.
 
 ## Usage
 
@@ -21,7 +21,8 @@ import { WheelPicker } from "@isbatak/ark-wheel-picker/react"
 Also available from `/solid`, `/vue` and `/svelte`. Parts: `Root`, `RootProvider`, `Label`, `Control`, `Viewport`,
 `ItemGroup`, `Item`, `Highlight`, `HiddenInput` and `Context`, plus `useWheelPicker` and `useWheelPickerContext`.
 
-In React and Solid, `useWheelPicker` returns `{ api, service }`. In Solid, `api` is an accessor: `api().…`.
+In React, Vue and Solid, `useWheelPicker` returns `{ api, service }`. In Vue, `api` is a computed ref: `api.value.…`. In
+Solid, it is an accessor: `api().…`.
 
 ## License
 
