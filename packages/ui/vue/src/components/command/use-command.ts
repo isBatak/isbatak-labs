@@ -1,6 +1,8 @@
-import { type ListCollection, createListCollection } from "@ark-ui/vue/collection"
-import { type UseComboboxProps, type UseComboboxReturn, useCombobox } from "@ark-ui/vue/combobox"
+import { type ListCollection, createListCollection } from "@zag-js/collection"
+import type * as machine from "@zag-js/combobox"
 import { type MaybeRefOrGetter, computed, ref, toValue, watchEffect } from "vue"
+
+import { type UseComboboxReturn, useCombobox } from "../combobox/combobox-parts"
 
 import {
   type CommandItem,
@@ -26,7 +28,7 @@ export const comboboxPropKeys = [
   "scrollToIndexFn",
 ] as const
 
-type ComboboxOnlyProps<T extends CommandItem> = Pick<UseComboboxProps<T>, (typeof comboboxPropKeys)[number]>
+type ComboboxOnlyProps<T extends CommandItem> = Partial<Pick<machine.Props<T>, (typeof comboboxPropKeys)[number]>>
 
 export interface UseCommandProps<T extends CommandItem = CommandItem> extends ComboboxOnlyProps<T> {
   /**
@@ -73,9 +75,9 @@ export interface UseCommandReturn<T extends CommandItem = CommandItem> {
    */
   readonly command: UseCommandCollectionReturn<T> | undefined
   /**
-   * The underlying combobox API, such as `highlightedValue` and `focus`.
+   * The combobox behind it. Its `api.value` has `highlightedValue` and `focus`, among others.
    */
-  combobox: UseComboboxReturn<T>
+  combobox: UseComboboxReturn
   /**
    * Selects an item as if the user picked it.
    */
@@ -103,45 +105,43 @@ export function useCommand<T extends CommandItem = CommandItem>(
     runCommandSelect({ details, item, command, closeOnSelect, onSelect, onClose })
   }
 
-  const combobox = useCombobox<T>(
-    computed(() => {
-      const {
-        loading: _loading,
-        closeOnSelect: _closeOnSelect,
-        onClose: _onClose,
-        onSelect: _onSelect,
-        inputValue,
-        defaultInputValue: _defaultInputValue,
-        onInputValueChange,
-        command,
-        collection: _collection,
-        ...rest
-      } = resolved.value
+  const combobox = useCombobox(() => {
+    const {
+      loading: _loading,
+      closeOnSelect: _closeOnSelect,
+      onClose: _onClose,
+      onSelect: _onSelect,
+      inputValue,
+      defaultInputValue: _defaultInputValue,
+      onInputValueChange,
+      command,
+      collection: _collection,
+      ...rest
+    } = resolved.value
 
-      return {
-        inputBehavior: "autohighlight",
-        selectionBehavior: "preserve",
-        loopFocus: false,
-        defaultHighlightedValue: collection.value.firstValue,
-        ...rest,
-        collection: collection.value,
-        inputValue: command ? command.query : (inputValue ?? ownInputValue.value),
-        onInputValueChange(details) {
-          ownInputValue.value = details.inputValue
-          command?.search(details.inputValue)
-          onInputValueChange?.(details)
-        },
-        open: true,
-        disableLayer: true,
-        onSelect(details) {
-          const held = modifiers
-          modifiers = NO_MODIFIERS
-          runSelect({ ...details, modifiers: held }, collection.value.find(details.itemValue))
-        },
-        value: [],
-      } satisfies UseComboboxProps<T>
-    }),
-  )
+    return {
+      autoHighlight: true,
+      selectionBehavior: "preserve",
+      loopFocus: false,
+      defaultHighlightedValue: collection.value.firstValue,
+      ...rest,
+      collection: collection.value,
+      inputValue: command ? command.query : (inputValue ?? ownInputValue.value),
+      onInputValueChange(details) {
+        ownInputValue.value = details.inputValue
+        command?.search(details.inputValue)
+        onInputValueChange?.(details)
+      },
+      open: true,
+      inline: true,
+      onSelect(details) {
+        const held = modifiers
+        modifiers = NO_MODIFIERS
+        runSelect({ ...details, modifiers: held }, collection.value.find(details.itemValue))
+      },
+      value: [],
+    }
+  })
 
   const restoreHighlight = createHighlightRestorer(resolved.value.command?.highlightedValue ?? null)
 
@@ -149,8 +149,8 @@ export function useCommand<T extends CommandItem = CommandItem>(
     const cleanup = restoreHighlight({
       collection: collection.value,
       preferred: resolved.value.command?.highlightedValue ?? null,
-      highlighted: combobox.value.highlightedValue,
-      setHighlight: (value) => combobox.value.setHighlightValue(value),
+      highlighted: combobox.api.value.highlightedValue,
+      setHighlight: (value) => combobox.api.value.setHighlightedValue(value),
     })
     if (cleanup) onCleanup(cleanup)
   })

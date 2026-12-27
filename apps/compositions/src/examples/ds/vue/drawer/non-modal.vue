@@ -4,7 +4,7 @@ import { Drawer } from "@isbatak/vue-ui/drawer"
 </script>
 
 <template>
-  <Drawer.Root :modal="false" :trapFocus="false" :preventScroll="false" :closeOnInteractOutside="false">
+  <Drawer.Root :modal="false">
     <Drawer.Trigger :asChild="true">
       <Button>Open non-modal drawer</Button>
     </Drawer.Trigger>

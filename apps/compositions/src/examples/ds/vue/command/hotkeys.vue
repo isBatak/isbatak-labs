@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@ark-ui/vue/hotkeys"
+import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@isbatak/vue-ui/hotkeys"
 import { Button } from "@isbatak/vue-ui/button"
 import { Command, useCommandCollection } from "@isbatak/vue-ui/command"
 import { Icon, type IconName } from "@isbatak/vue-ui/icon"
@@ -68,7 +68,7 @@ const command = useCommandCollection(() => ({
 }))
 
 const formatHotkey = useFormatHotkey()
-const keysOf = (hotkey: string) => hotkey.split(">").flatMap((step) => formatHotkey.value(step).split(" "))
+const keysOf = (hotkey: string) => hotkey.split(">").flatMap((step) => formatHotkey(step).split(" "))
 
 const onSelect = (details: Command.SelectionDetails) => {
   const item = command.collection.find(details.itemValue)

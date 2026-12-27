@@ -3,7 +3,7 @@ import * as checkbox from "@zag-js/checkbox"
 import * as dialog from "@zag-js/dialog"
 import * as tabs from "@zag-js/tabs"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
-import { defineComponent, h, nextTick, ref, shallowRef } from "vue"
+import { defineComponent, h, nextTick, reactive, ref, shallowRef } from "vue"
 import { ark, createParts, definePrimitive } from "../../src/vue"
 import { mount, named, settle, unmountAll } from "./mount"
 
@@ -256,6 +256,59 @@ describe("createParts", () => {
     expectTypeOf<PropsOf<typeof Tabs.Trigger>["value"]>().toEqualTypeOf<string>()
     // @ts-expect-error checkbox has no `nope` part
     createParts(checkbox, { nope: "div" })
+  })
+})
+
+describe("inline props", () => {
+  const mountProbe = () => {
+    const connects: unknown[] = []
+    const Probe = createParts(
+      definePrimitive({
+        anatomy: dialog.anatomy,
+        machine: dialog.machine,
+        connect: (service, normalize) => {
+          connects.push({ ...service.prop("ids") })
+          return dialog.connect(service, normalize)
+        },
+        props: dialog.props,
+      }),
+      { trigger: "button", content: "div" },
+    )
+    const state = { count: ref(0), title: ref("a"), shared: reactive({ title: "a" }), calls: [] as number[] }
+    return { Probe, connects, state }
+  }
+
+  it("count as changed only when their content does, while a listener stays the latest", async () => {
+    const { Probe, connects, state } = mountProbe()
+    const { container } = mount({
+      components: named("Probe", Probe),
+      setup: () => state,
+      template: `{{ count }}<ProbeRoot :ids="{ title }" @open-change="calls.push(count)"><ProbeTrigger /></ProbeRoot>`,
+    })
+    await settle()
+    const before = connects.length
+    state.count.value = 1
+    await settle()
+    expect(connects).toHaveLength(before)
+    state.title.value = "b"
+    await settle()
+    expect(connects.at(-1)).toEqual({ title: "b" })
+    container.querySelector("button")!.click()
+    await settle()
+    expect(state.calls).toEqual([1])
+  })
+
+  it("follow an object that is changed in place", async () => {
+    const { Probe, connects, state } = mountProbe()
+    mount({
+      components: named("Probe", Probe),
+      setup: () => state,
+      template: `<ProbeRoot :ids="shared"><ProbeTrigger /></ProbeRoot>`,
+    })
+    await settle()
+    state.shared.title = "b"
+    await settle()
+    expect(connects.at(-1)).toEqual({ title: "b" })
   })
 })
 

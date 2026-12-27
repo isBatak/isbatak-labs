@@ -1,12 +1,11 @@
-import { ark } from "@isbatak/ark-kit/vue"
-import { Popover } from "@ark-ui/vue/popover"
-import { usePresenceContext } from "@ark-ui/vue/presence"
+import { ark, usePresenceContext } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { popover } from "@isbatak/panda-ds/recipes"
 import { CloseButton } from "../button"
 import { Icon } from "../icon"
+import { Popover } from "./popover-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(popover)
 
@@ -36,11 +35,10 @@ export const PopoverBackdrop = defineComponent({
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     const presence = usePresenceContext()
-    return () => {
-      if (presence.value.unmounted) return null
-      const { hidden, "data-state": state } = presence.value.presenceProps
-      return h(StyledPopoverBackdrop as Component, { hidden, "data-state": state, ...attrs }, slots)
-    }
+    return () =>
+      presence && !presence.unmounted.value
+        ? h(StyledPopoverBackdrop as Component, { ...presence.presenceProps.value, ...attrs }, slots)
+        : null
   },
 }) as unknown as typeof StyledPopoverBackdrop
 
@@ -92,4 +90,4 @@ export const PopoverActionTrigger = Popover.CloseTrigger
 export type PopoverActionTriggerProps = ComponentProps<typeof PopoverActionTrigger>
 
 export const PopoverContext = Popover.Context
-export type PopoverContextProps = Popover.ContextProps
+export type PopoverContextProps = ComponentProps<typeof PopoverContext>

@@ -2,7 +2,7 @@
 import { Icon } from "@isbatak/vue-ui/icon"
 import { InputGroup } from "@isbatak/vue-ui/input-group"
 import { createListCollection, Select, type SelectOpenChangeDetails, useFilter } from "@isbatak/vue-ui/select"
-import { ref, computed } from "vue"
+import { type ComponentPublicInstance, computed, ref } from "vue"
 
 const countries = [
   "Argentina",
@@ -27,14 +27,14 @@ const countries = [
   "Sweden",
 ]
 
-const searchRef = ref<HTMLInputElement | null>(null)
+const searchRef = ref<ComponentPublicInstance | null>(null)
 const query = ref("")
 const filter = useFilter({ sensitivity: "base" })
 const items = computed(() => countries.filter((country) => filter.contains(country, query.value)))
 const collection = computed(() => createListCollection({ items: items.value }))
 
 function onOpenChange(details: SelectOpenChangeDetails) {
-  if (details.open) requestAnimationFrame(() => searchRef.value?.focus())
+  if (details.open) requestAnimationFrame(() => searchRef.value?.$el.focus())
   else query.value = ""
 }
 </script>

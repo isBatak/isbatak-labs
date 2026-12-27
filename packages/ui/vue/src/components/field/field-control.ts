@@ -3,19 +3,8 @@ import { autoresizeTextarea } from "@zag-js/dom-query/auto-resize"
 import { type Component, type ComponentPublicInstance, defineComponent, h, mergeProps, shallowRef, watch } from "vue"
 
 import { elementOf } from "../../utils/element-of"
+import { type ModelValueProps, useModelValue } from "../../utils/use-model-value"
 import { Field } from "./field-parts"
-
-interface ModelValueProps {
-  modelValue?: string | number | undefined
-  "onUpdate:modelValue"?: ((value: string) => void) | undefined
-}
-
-type ControlListener = (event: Event) => void
-
-function useModel(props: { modelValue?: unknown }, emit: (event: "update:modelValue", value: string) => void) {
-  const onInput: ControlListener = (event) => emit("update:modelValue", (event.target as HTMLInputElement).value)
-  return () => (props.modelValue === undefined ? { onInput } : { value: props.modelValue, onInput })
-}
 
 export type FieldInputProps = HTMLArkProps<"input"> & ModelValueProps
 
@@ -26,7 +15,7 @@ export const FieldInput = defineComponent({
   emits: ["update:modelValue"],
   setup(props, { attrs, emit, slots }) {
     const field = Field.useContext()
-    const model = useModel(props, emit)
+    const model = useModelValue(props, emit)
     return () => h(ark.input as Component, mergeProps(field?.api.value.getInputProps() ?? {}, model(), attrs), slots)
   },
 }) as unknown as PartComponent<FieldInputProps, PolymorphicSlots>
@@ -40,7 +29,7 @@ export const FieldSelect = defineComponent({
   emits: ["update:modelValue"],
   setup(props, { attrs, emit, slots }) {
     const field = Field.useContext()
-    const model = useModel(props, emit)
+    const model = useModelValue(props, emit)
     return () => h(ark.select as Component, mergeProps(field?.api.value.getSelectProps() ?? {}, model(), attrs), slots)
   },
 }) as unknown as PartComponent<FieldSelectProps, PolymorphicSlots>
@@ -58,7 +47,7 @@ export const FieldTextarea = defineComponent({
   emits: ["update:modelValue"],
   setup(props, { attrs, emit, slots }) {
     const field = Field.useContext()
-    const model = useModel(props, emit)
+    const model = useModelValue(props, emit)
     const textarea = shallowRef<HTMLElement | null>(null)
     const ref = (target: Element | ComponentPublicInstance | null) => {
       textarea.value = elementOf(target)

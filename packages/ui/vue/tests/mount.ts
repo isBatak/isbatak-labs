@@ -5,10 +5,12 @@ const mounted = new Set<() => void>()
 /** Panda's recipe context injects without a default. */
 const pandaWarning = 'injection "Symbol(PropsContext)" not found'
 
+type State = Record<string, unknown>
+
 /** Mounts a template with the components it uses. A Vue warning of ours fails the test. */
-export function mount(template: string, components: Record<string, unknown>, state: Record<string, unknown> = {}) {
+export function mount(template: string, components: Record<string, unknown>, state: State | (() => State) = {}) {
   const container = document.body.appendChild(document.createElement("div"))
-  const app: App = createApp({ template, setup: () => state })
+  const app: App = createApp({ template, setup: typeof state === "function" ? state : () => state })
   for (const [name, value] of Object.entries(components)) {
     if (/^[A-Z]/.test(name) && isNamespace(value)) {
       for (const [part, component] of Object.entries(value)) app.component(name + part, component as Component)

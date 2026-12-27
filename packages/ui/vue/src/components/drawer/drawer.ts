@@ -1,9 +1,84 @@
-import { Drawer } from "@ark-ui/vue/drawer"
-import { type Component, computed, defineComponent, h } from "vue"
+import { ark, createParts, defineTrait, environment, type HTMLArkProps, locale, presence } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/drawer"
+import { normalizeProps } from "@zag-js/vue"
+import {
+  type Component,
+  computed,
+  defineComponent,
+  type FunctionalComponent,
+  h,
+  inject,
+  type InjectionKey,
+  mergeProps,
+  onScopeDispose,
+  provide,
+  shallowRef,
+} from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { drawer } from "@isbatak/panda-ds/recipes"
 import { CloseButton } from "../button"
+
+type Stack = ReturnType<typeof machine.createStack>
+
+const StackKey: InjectionKey<Stack> = Symbol("DrawerStack")
+
+const stack = defineTrait({
+  name: "stack",
+  useInput: () => ({ stack: inject(StackKey, undefined) }),
+})
+
+const Drawer = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: { tag: "div", props: ["draggable"] },
+    title: "h2",
+    description: "div",
+    grabber: "div",
+    grabberIndicator: "div",
+    closeTrigger: "button",
+    swipeArea: { tag: "div", props: ["disabled", "swipeDirection"] },
+  },
+  [
+    locale,
+    environment,
+    stack,
+    presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] }),
+  ],
+)
+
+function useStackApi(part: string) {
+  const stack = inject(StackKey, undefined)
+  if (!stack) throw new Error(`Drawer.${part} must be inside Drawer.Stack`)
+  const snapshot = shallowRef(stack.getSnapshot())
+  onScopeDispose(
+    stack.subscribe(() => {
+      snapshot.value = stack.getSnapshot()
+    }),
+  )
+  return computed(() => machine.connectStack(snapshot.value, normalizeProps))
+}
+
+const DrawerIndentBase = defineComponent({
+  name: "DrawerIndentBase",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const api = useStackApi("Indent")
+    return () => h(ark.div as Component, mergeProps({ ...api.value.getIndentProps() }, attrs), slots)
+  },
+}) as unknown as FunctionalComponent<HTMLArkProps<"div">>
+
+const DrawerIndentBackgroundBase = defineComponent({
+  name: "DrawerIndentBackgroundBase",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const api = useStackApi("IndentBackground")
+    return () => h(ark.div as Component, mergeProps({ ...api.value.getIndentBackgroundProps() }, attrs), slots)
+  },
+}) as unknown as FunctionalComponent<HTMLArkProps<"div">>
 
 const { withProvider, withRootProvider, withContext } = createSlotRecipeContext(drawer)
 
@@ -108,13 +183,19 @@ export type DrawerGrabberIndicatorProps = ComponentProps<typeof DrawerGrabberInd
 export const DrawerSwipeArea = withContext(Drawer.SwipeArea, "swipeArea")
 export type DrawerSwipeAreaProps = ComponentProps<typeof DrawerSwipeArea>
 
-export const DrawerStack = Drawer.Stack
+export const DrawerStack = defineComponent({
+  name: "DrawerStack",
+  setup(_, { slots }) {
+    provide(StackKey, machine.createStack())
+    return () => slots.default?.()
+  },
+})
 export type DrawerStackProps = ComponentProps<typeof DrawerStack>
 
-export const DrawerIndent = withProvider(Drawer.Indent, "indent")
+export const DrawerIndent = withProvider(DrawerIndentBase, "indent")
 export type DrawerIndentProps = ComponentProps<typeof DrawerIndent>
 
-export const DrawerIndentBackground = withProvider(Drawer.IndentBackground, "indentBackground")
+export const DrawerIndentBackground = withProvider(DrawerIndentBackgroundBase, "indentBackground")
 export type DrawerIndentBackgroundProps = ComponentProps<typeof DrawerIndentBackground>
 
 export const DrawerHeader = withContext("div", "header")
@@ -128,3 +209,8 @@ export type DrawerFooterProps = ComponentProps<typeof DrawerFooter>
 
 export const DrawerContext = Drawer.Context
 export type DrawerContextProps = ComponentProps<typeof DrawerContext>
+
+export const useDrawer = Drawer.useMachine
+export const useDrawerContext = Drawer.useContext
+export type UseDrawerProps = NonNullable<Parameters<typeof useDrawer>[0]>
+export type UseDrawerReturn = ReturnType<typeof useDrawer>

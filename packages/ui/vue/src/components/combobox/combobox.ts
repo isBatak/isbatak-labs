@@ -1,11 +1,11 @@
-import { Combobox } from "@ark-ui/vue/combobox"
-import { ark, type HTMLArkProps } from "@isbatak/ark-kit/vue"
-import { type Component, defineComponent, type FunctionalComponent, h } from "vue"
+import { ark } from "@isbatak/ark-kit/vue"
+import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { combobox } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon"
+import { Combobox, ComboboxEmptyBase, ComboboxHiddenInputBase, ComboboxItemGroupBase } from "./combobox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(combobox)
 
@@ -21,10 +21,7 @@ export type ComboboxLabelProps = ComponentProps<typeof ComboboxLabel>
 export const ComboboxControl = withContext(Combobox.Control, "control")
 export type ComboboxControlProps = ComponentProps<typeof ComboboxControl>
 
-export const ComboboxInput = withContext(
-  Combobox.Input as unknown as FunctionalComponent<HTMLArkProps<"input">>,
-  "input",
-)
+export const ComboboxInput = withContext(Combobox.Input, "input")
 export type ComboboxInputProps = ComponentProps<typeof ComboboxInput>
 
 export const ComboboxIndicatorGroup = withContext(ark.div, "indicatorGroup")
@@ -67,7 +64,7 @@ export type ComboboxContentProps = ComponentProps<typeof ComboboxContent>
 export const ComboboxList = withContext(Combobox.List, "list")
 export type ComboboxListProps = ComponentProps<typeof ComboboxList>
 
-export const ComboboxItemGroup = withContext(Combobox.ItemGroup, "itemGroup")
+export const ComboboxItemGroup = withContext(ComboboxItemGroupBase, "itemGroup")
 export type ComboboxItemGroupProps = ComponentProps<typeof ComboboxItemGroup>
 
 export const ComboboxItemGroupLabel = withContext(Combobox.ItemGroupLabel, "itemGroupLabel")
@@ -97,11 +94,16 @@ export const ComboboxItemIndicator = defineComponent({
   },
 }) as unknown as typeof StyledComboboxItemIndicator
 
-export const ComboboxEmpty = withContext(Combobox.Empty, "empty")
+export const ComboboxEmpty = withContext(ComboboxEmptyBase, "empty")
 export type ComboboxEmptyProps = ComponentProps<typeof ComboboxEmpty>
+
+export const ComboboxHiddenInput = ComboboxHiddenInputBase
+export type ComboboxHiddenInputProps = ComponentProps<typeof ComboboxHiddenInput>
 
 export const ComboboxContext = Combobox.Context
 export type ComboboxContextProps = ComponentProps<typeof ComboboxContext>
 
 export const ComboboxItemContext = Combobox.ItemContext
 export type ComboboxItemContextProps = ComponentProps<typeof ComboboxItemContext>
+
+export const useComboboxItemContext = Combobox.useItemContext

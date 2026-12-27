@@ -65,14 +65,15 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Vue's `provide` is a call, so its traits have no `provide` or `wrap` stage.
 - `vue-tsc` ignores a prop a component doesn't have, so a demo with a prop Zag dropped fails silently. After each wave
   run it once with `vueCompilerOptions.strictTemplates` and read the errors in the demos of the ported components.
-- The docs of the form controls and overlays still say "in React, … the other frameworks", though Solid has React's API
-  now. Fix each page when the Vue component moves.
-- In Vue, Ark's select, combobox, date-picker and color-picker don't see our `Field` and `Fieldset` until they move.
 - Zag's Vue adapter turns `children` from a getter into `innerHTML`. Return text under another name and render it, as
   `previewText` in the editable does.
 - Vue writes `value` to an input again on every render, so an uncontrolled demo input takes `defaultValue`.
 - `next.7`'s file upload counts `maxFiles` only with `multiple`.
-- Until `packages/ui/vue` is done, its `LocaleProvider` sets the locale for Ark and for the kit.
+- A Vue parent passes a new object for an inline prop on every render. A menu's api reads its submenus, so that looped.
+  `useStableProps` in `src/vue/props.ts` compares plain objects by content and keeps listeners stable.
+- Until the Vue code preview moves, its RTL switch provides Ark's locale, which our Vue components no longer read.
+- Vite's dev server keeps one `@zag-js/dom-query`. When `next.7` wins, the Vue wheel picker, still on `next.3`, throws
+  that `getByTypeahead` is missing. Builds are fine. Moving `packages/zag/*` fixes it.
 
 ## React
 
@@ -110,6 +111,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       progress-circle.
 - [x] `packages/ui/vue` 2: the rest of the uncoupled components.
 - [x] `packages/ui/vue` 3: forms.
-- [ ] `packages/ui/vue` 4: overlays and collections.
+- [x] `packages/ui/vue` 4: overlays and collections. `packages/ui/vue` no longer imports Ark; its adapters still do.
 - [ ] The Vue adapters in `packages/ark/*`, then remove `@ark-ui/vue`.
 - [ ] Kit for Svelte, then its UI package.

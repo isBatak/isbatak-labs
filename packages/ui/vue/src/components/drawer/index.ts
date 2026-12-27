@@ -44,7 +44,8 @@ export type {
   DrawerContextProps,
 } from "./drawer"
 
-export { useDrawer, useDrawerContext } from "@ark-ui/vue/drawer"
-export type { DrawerOpenChangeDetails, UseDrawerProps, UseDrawerReturn } from "@ark-ui/vue/drawer"
+export { useDrawer, useDrawerContext } from "./drawer"
+export type { UseDrawerProps, UseDrawerReturn } from "./drawer"
+export type { OpenChangeDetails as DrawerOpenChangeDetails } from "@zag-js/drawer"
 
 export * as Drawer from "./namespace"

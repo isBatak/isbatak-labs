@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useFormatHotkey, useHotkeys } from "@ark-ui/vue/hotkeys"
+import { useFormatHotkey, useHotkeys } from "@isbatak/vue-ui/hotkeys"
 import { Avatar } from "@isbatak/vue-ui/avatar"
 import { Badge } from "@isbatak/vue-ui/badge"
 import { Box } from "@isbatak/vue-ui/box"
@@ -243,7 +243,7 @@ useHotkeys({
 })
 
 const formatHotkey = useFormatHotkey()
-const keysOf = (hotkey: string) => formatHotkey.value(hotkey).split(" ")
+const keysOf = (hotkey: string) => formatHotkey(hotkey).split(" ")
 
 const isSelected = (item: IssueCommand) => {
   if (!item.field || !item.option) return false

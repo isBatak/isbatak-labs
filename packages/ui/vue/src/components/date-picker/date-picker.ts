@@ -1,4 +1,3 @@
-import { DatePicker, useDatePickerContext } from "@ark-ui/vue/date-picker"
 import { ark } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
@@ -6,6 +5,7 @@ import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon"
+import { DatePicker, DatePickerTableBase, DatePickerValueTextBase, useDatePickerContext } from "./date-picker-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(datePicker)
 
@@ -45,10 +45,10 @@ export type DatePickerViewTriggerProps = ComponentProps<typeof DatePickerViewTri
 export const DatePickerRangeText = withContext(DatePicker.RangeText, "rangeText")
 export type DatePickerRangeTextProps = ComponentProps<typeof DatePickerRangeText>
 
-export const DatePickerValueText = withContext(DatePicker.ValueText, "valueText")
+export const DatePickerValueText = withContext(DatePickerValueTextBase, "valueText")
 export type DatePickerValueTextProps = ComponentProps<typeof DatePickerValueText>
 
-export const DatePickerTable = withContext(DatePicker.Table, "table")
+export const DatePickerTable = withContext(DatePickerTableBase, "table")
 export type DatePickerTableProps = ComponentProps<typeof DatePickerTable>
 
 export const DatePickerTableHead = withContext(DatePicker.TableHead, "tableHead")
@@ -151,7 +151,7 @@ export const DatePickerDayTable = defineComponent({
   name: "DatePickerDayTable",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const datePicker = useDatePickerContext()
+    const { api: datePicker } = useDatePickerContext()!
     return () =>
       h(DatePickerTable as Component, attrs, () => [
         h(DatePickerTableHead as Component, null, () =>
@@ -182,7 +182,7 @@ export const DatePickerMonthTable = defineComponent({
   name: "DatePickerMonthTable",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const datePicker = useDatePickerContext()
+    const { api: datePicker } = useDatePickerContext()!
     return () =>
       h(DatePickerTable as Component, { columns: 4, ...attrs }, () =>
         h(DatePickerTableBody as Component, null, () =>
@@ -208,7 +208,7 @@ export const DatePickerYearTable = defineComponent({
   name: "DatePickerYearTable",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const datePicker = useDatePickerContext()
+    const { api: datePicker } = useDatePickerContext()!
     return () =>
       h(DatePickerTable as Component, { columns: 4, ...attrs }, () =>
         h(DatePickerTableBody as Component, null, () =>

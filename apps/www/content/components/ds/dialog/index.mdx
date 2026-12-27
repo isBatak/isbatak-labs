@@ -16,9 +16,9 @@ Escape or a click on the backdrop closes it. Focus goes back to the trigger when
 closes the dialog too, but takes no styles, so use it for buttons in the footer. The dialog mounts when it first opens
 and unmounts when it closes.
 
-In React, `dismissable` decides what closes it: pass `false`, or a function that gets the `reason`, such as `escape-key`
-or `interact-outside`, and returns whether to close. The other frameworks use `closeOnEscape` and
-`closeOnInteractOutside`. Popover and Drawer work the same way.
+`dismissable` decides what closes it: pass `false`, or a function that gets the `reason`, such as `escape-key` or
+`interact-outside`, and returns whether to close. Svelte uses `closeOnEscape` and `closeOnInteractOutside`. Popover and
+Drawer work the same way.
 
 ## Examples
 

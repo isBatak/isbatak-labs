@@ -1,9 +1,24 @@
-import { Dialog } from "@ark-ui/vue/dialog"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/dialog"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { dialog } from "@isbatak/panda-ds/recipes"
 import { CloseButton } from "../button"
+
+const Dialog = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: "div",
+    title: "h2",
+    description: "div",
+    closeTrigger: "button",
+  },
+  [locale, environment, presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(dialog)
 
@@ -63,3 +78,8 @@ export type DialogFooterProps = ComponentProps<typeof DialogFooter>
 
 export const DialogContext = Dialog.Context
 export type DialogContextProps = ComponentProps<typeof DialogContext>
+
+export const useDialog = Dialog.useMachine
+export const useDialogContext = Dialog.useContext
+export type UseDialogProps = NonNullable<Parameters<typeof useDialog>[0]>
+export type UseDialogReturn = ReturnType<typeof useDialog>

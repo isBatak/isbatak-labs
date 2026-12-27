@@ -5,11 +5,12 @@ import { Stack } from "@isbatak/vue-ui/stack"
 import { css } from "styled-system/css"
 
 const menubar = useMenubar()
+const { api } = menubar
 </script>
 
 <template>
   <Stack gap="3" align="flex-start">
-    <p :class="css({ color: 'fg.muted', textStyle: 'sm' })">Menu open: {{ String(menubar.hasOpenMenu) }}</p>
+    <p :class="css({ color: 'fg.muted', textStyle: 'sm' })">Menu open: {{ String(api.hasOpenMenu) }}</p>
     <Menubar.RootProvider :value="menubar">
       <Menu.Root>
         <Menubar.Trigger>File</Menubar.Trigger>

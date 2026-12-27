@@ -19,7 +19,7 @@ import { warnReplacedGetters, warnSharedController, warnSharedTraitProps } from 
 import { createController, type PartsController, useController } from "./controller"
 import type { AnyTrait, PartPatch, PartPatches, Scope, TraitProps } from "./define-trait"
 import { createModel } from "./model"
-import { declareProps, mergeInput, pick, view } from "./props"
+import { declareProps, mergeInput, pick, useStableProps, view } from "./props"
 import { useRenderedPart } from "./render-part"
 import type { ElementProps, ModelProps, PartComponent, PartElement, PolymorphicSlots } from "./types"
 import { scopesOf } from "./use-primitive"
@@ -195,10 +195,11 @@ export function createParts<
   function useInput(given: () => AnyRecord, keys?: string[]) {
     const traitInput = view(given, [...traitKeys, ...ownKeys])
     const inputs = traits.flatMap((trait) => trait.useInput?.(traitInput) ?? [])
+    const stable = useStableProps(given)
     return useScope(() => {
       const input: AnyRecord = {}
       for (const read of inputs) Object.assign(input, toValue(read))
-      const props = given()
+      const props = stable.value
       return mergeInput(input, model.apply(pick(props, keys), props))
     })
   }
