@@ -63,19 +63,14 @@ const componentOf = (id) => components.find((component) => id.startsWith(`${comp
 const frameworks = [
   {
     id: "react",
-    ark: ["@ark-ui/react", "@zag-js/react"],
+    ark: ["@isbatak/ark-kit", "@zag-js/react@next"],
     label: "React",
     ext: "tsx",
     lang: "tsx",
     runtime: ["react", "react-dom"],
     target: "src/components",
     exportName: (name) => name,
-    external: [
-      /^react($|\/)/,
-      /^react-dom($|\/)/,
-      /^@ark-ui\/react($|\/)/,
-      /^@isbatak\/(react-ui|panda-ds|icons)($|\/)/,
-    ],
+    external: [/^react($|\/)/, /^react-dom($|\/)/, /^@isbatak\/(react-ui|ark-kit|panda-ds|icons)($|\/)/],
     banner: '"use client";',
   },
   {
@@ -112,7 +107,7 @@ const frameworks = [
   {
     id: "preact",
     label: "Preact",
-    ark: ["@ark-ui/react", "@zag-js/react"],
+    ark: ["@isbatak/ark-kit", "@zag-js/react@next"],
     arkSource: "react",
     ext: "tsx",
     lang: "tsx",

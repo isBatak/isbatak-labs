@@ -1,5 +1,5 @@
+import { Checkbox } from "@isbatak/react-ui/checkbox"
 import { checkbox } from "@isbatak/panda-ds/recipes"
-import { Checkbox } from "../canvas/primitives"
 import { defineComponentMatrix } from "../component-matrix/define-component-matrix"
 
 export const checkboxMatrix = defineComponentMatrix({

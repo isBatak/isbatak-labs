@@ -30,6 +30,13 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Vite keeps one prebundled copy per package name, so `apps/storybook-react` leaves `@zag-js/*` out of prebundling.
   Remove that when the two catalogs merge. A wrong Zag version there looks like a component bug.
 - A hook in a kit file that `react/factory` imports breaks server components. Only the website shows it.
+- Masonry, wheel-picker, search-input and code-preview had no machine. Their React adapters wrap the shared controller
+  in one, in `src/react/<name>-machine.ts`. Move it next to the controller when Vue, Solid and Svelte switch to it.
+- `packages/ark/text-flip` casts its `next.3` machine to `next.7`'s type. Drop the cast when the catalogs merge.
+- `apps/compositions` leaves `@isbatak/ark-kit` out of the React bundle. A second copy has its own `LocaleProvider`, so
+  examples would ignore the page's direction.
+- Shared docs pages say "Built on Ark UI's X", and the prototypes' API picker says "Ark UI", until the other frameworks
+  move.
 - Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
 
 ## React
@@ -46,8 +53,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Overlays: dialog, drawer, popover, hover-card, tooltip, menu, menubar, navigation-menu, select, combobox, listbox,
       command, date-picker, color-picker, tour, toast, action-bar, portal, presence. `packages/ui/react` no longer
       depends on Ark.
-- [ ] `packages/ark/*` React adapters, the rest of studio and www, promos, the ark demos in `apps/compositions`. The
-      installation page still says to install Ark.
+- [x] `packages/ark/*` React adapters, the rest of studio and www, promos, the ark demos in `apps/compositions` and the
+      installation page. `@isbatak/react-ui/hotkeys` replaces Ark's hooks. No React code imports Ark.
+- [ ] `packages/zag/*` to `next.7`, with the zag demos in `apps/compositions` and `apps/storybook-react`. Vue, Solid and
+      Svelte use the same machines through `next.3`, so this waits for them.
 
 ## Other frameworks
 

@@ -15,4 +15,5 @@ themselves.
 A part takes the props its source lists as `<part>Props` without naming them in `props`, so `trigger: "button"` is
 enough for `@zag-js/tabs`. A part's `fallback` gives the props to use outside the part in `from`, and `eachPresence`
 takes several parts that share one `present`. `useComposedRefs` makes one ref of several. `Parts.createController` makes
-a handle that reaches the api from outside `Root`.
+a handle that reaches the api from outside `Root`. `hideMode="activity"` falls back to `hidden` where React has no
+`Activity`, so the kit works on React 19.0 and `preact/compat`.

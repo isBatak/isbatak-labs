@@ -1,6 +1,17 @@
 # @isbatak/ark-code-preview
 
-[Ark UI](https://ark-ui.com) style code preview components for React, Solid, Vue and Svelte, built on Zag.js helpers.
+Unstyled code preview components for React, Solid, Vue and Svelte, built on Zag.js.
+
+## Installation
+
+```sh
+pnpm add @isbatak/ark-code-preview @isbatak/ark-kit @zag-js/react@next
+```
+
+That is for React. In Vue, Solid and Svelte the parts are built on Ark UI, so add `@ark-ui/<framework>` and
+`@zag-js/<framework>` instead.
+
+## Usage
 
 ```tsx
 import { CodePreview } from "@isbatak/ark-code-preview/react"
@@ -22,8 +33,10 @@ import { CodePreview } from "@isbatak/ark-code-preview/react"
 
 Also available from `/solid`, `/vue` and `/svelte`. Parts: `Root`, `RootProvider`, `Stage`, `Preview`, `Resizer`,
 `Content`, `Toolbar`, `Trigger`, `ThemeTrigger`, `DirTrigger`, `CopyTrigger` and `Context`, plus `useCodePreview` and
-`useCodePreviewContext`. `Preview` wraps its children in Ark's `LocaleProvider`, so `DirTrigger` flips the Ark
-components inside it to right-to-left. The anatomy is exported from `/anatomy`.
+`useCodePreviewContext`. `Preview` wraps its children in a `LocaleProvider`, so `DirTrigger` flips the components inside
+it to right-to-left. The anatomy is exported from `/anatomy`.
+
+In React, `useCodePreview` returns `{ api, service }`.
 
 ## License
 

@@ -31,7 +31,6 @@ copy that call into the project with the imports it uses, and leave out `createS
 
 - Keep the traits. They carry what the tags don't show, such as unmounting closed tab panels.
 - Install the `@zag-js/*` module at the same version as the project's `@zag-js/react`.
-- The file still imports `@ark-ui/react`? Then it has no call to copy yet: write one from the rest of this page.
 
 ## Choose each part's element
 

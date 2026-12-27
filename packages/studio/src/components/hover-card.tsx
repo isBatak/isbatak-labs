@@ -1,7 +1,7 @@
+import { Avatar } from "@isbatak/react-ui/avatar"
 import { HoverCard } from "@isbatak/react-ui/hover-card"
 import { hoverCard } from "@isbatak/panda-ds/recipes"
 
-import { Avatar } from "../canvas/primitives"
 import { defineComponentMatrix } from "../component-matrix/define-component-matrix"
 
 export const hoverCardMatrix = defineComponentMatrix({

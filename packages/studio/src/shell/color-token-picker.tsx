@@ -1,7 +1,5 @@
-import { type Color, ColorPicker, parseColor } from "@ark-ui/react/color-picker"
-import { Portal } from "@ark-ui/react/portal"
-import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
-import { colorPicker } from "@isbatak/panda-ds/recipes"
+import { ColorPicker, parseColor } from "@isbatak/react-ui/color-picker"
+import { Portal } from "@isbatak/react-ui/portal"
 import { type ReactNode, useState } from "react"
 import { css, cx } from "styled-system/css"
 import { styled } from "styled-system/jsx"
@@ -10,26 +8,10 @@ import { getRawToken, listTokens, resolveReferences } from "../lib/theme-meta"
 import { Icon, IconButton, ResetIcon, TextInput, Toggle, ToggleItem } from "./ui"
 
 /**
- * DS Manager-style color picker for tokens and color properties, built on Ark UI's color picker and styled by the
- * design system's own `colorPicker` recipe. "Tokens" picks a token reference; "Custom" picks a raw color.
+ * DS Manager-style color picker for tokens and color properties, built on the design system's color picker. "Tokens" picks a token reference; "Custom" picks a raw color.
  */
 
-const { withProvider, withContext } = createSlotRecipeContext(colorPicker)
-
-const Root = withProvider(ColorPicker.Root, "root")
-const Positioner = withContext(ColorPicker.Positioner, "positioner")
-const Content = withContext(ColorPicker.Content, "content")
-const Area = withContext(ColorPicker.Area, "area")
-const AreaBackground = withContext(ColorPicker.AreaBackground, "areaBackground")
-const AreaThumb = withContext(ColorPicker.AreaThumb, "areaThumb")
-const ChannelSlider = withContext(ColorPicker.ChannelSlider, "channelSlider")
-const ChannelSliderTrack = withContext(ColorPicker.ChannelSliderTrack, "channelSliderTrack")
-const ChannelSliderThumb = withContext(ColorPicker.ChannelSliderThumb, "channelSliderThumb")
-const TransparencyGrid = withContext(ColorPicker.TransparencyGrid, "transparencyGrid")
-const ChannelInput = withContext(ColorPicker.ChannelInput, "channelInput")
-const EyeDropperTrigger = withContext(ColorPicker.EyeDropperTrigger, "eyeDropperTrigger")
-const FormatSelect = withContext(ColorPicker.FormatSelect, "formatSelect")
-const View = withContext(ColorPicker.View, "view")
+type Color = ReturnType<typeof parseColor>
 
 /* -------------------------------------------------------------------------------------------------
  * Colors
@@ -178,7 +160,7 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
   }
 
   return (
-    <Root
+    <ColorPicker.Root
       size="xs"
       flex="1"
       minW="0"
@@ -207,12 +189,14 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
         setRecent(readRecent())
       }}
     >
-      <ColorPicker.Control className={css({ display: "flex", minW: "0" })}>
-        <ColorPicker.Trigger asChild>{props.children}</ColorPicker.Trigger>
+      <ColorPicker.Control unstyled className={css({ display: "flex", minW: "0" })}>
+        <ColorPicker.Trigger unstyled asChild>
+          {props.children}
+        </ColorPicker.Trigger>
       </ColorPicker.Control>
       <Portal>
-        <Positioner>
-          <Content w="20rem" gap="3">
+        <ColorPicker.Positioner>
+          <ColorPicker.Content w="20rem" gap="3">
             <styled.div display="flex" alignItems="center" justifyContent="space-between">
               <styled.span textStyle="sm" fontWeight="semibold" fontFamily="mono" truncate>
                 {props.label}
@@ -231,12 +215,12 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
 
             {tab === "custom" ? (
               <>
-                <Area>
-                  <AreaBackground />
-                  <AreaThumb />
-                </Area>
+                <ColorPicker.Area>
+                  <ColorPicker.AreaBackground />
+                  <ColorPicker.AreaThumb />
+                </ColorPicker.Area>
                 <styled.div display="flex" gap="2" alignItems="center">
-                  <EyeDropperTrigger asChild>
+                  <ColorPicker.EyeDropperTrigger asChild>
                     <IconButton
                       label="Pick a color from the screen"
                       className={css({ borderWidth: "1px", borderColor: "border" })}
@@ -247,23 +231,23 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
                         <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
                       </Icon>
                     </IconButton>
-                  </EyeDropperTrigger>
+                  </ColorPicker.EyeDropperTrigger>
                   <styled.div display="flex" flexDirection="column" gap="2" flex="1">
-                    <ChannelSlider channel="hue">
-                      <ChannelSliderTrack />
-                      <ChannelSliderThumb />
-                    </ChannelSlider>
-                    <ChannelSlider channel="alpha">
-                      <TransparencyGrid size="8px" />
-                      <ChannelSliderTrack />
-                      <ChannelSliderThumb />
-                    </ChannelSlider>
+                    <ColorPicker.ChannelSlider channel="hue">
+                      <ColorPicker.ChannelSliderTrack />
+                      <ColorPicker.ChannelSliderThumb />
+                    </ColorPicker.ChannelSlider>
+                    <ColorPicker.ChannelSlider channel="alpha">
+                      <ColorPicker.TransparencyGrid size="8px" />
+                      <ColorPicker.ChannelSliderTrack />
+                      <ColorPicker.ChannelSliderThumb />
+                    </ColorPicker.ChannelSlider>
                   </styled.div>
                 </styled.div>
                 <styled.div display="flex" gap="1.5" alignItems="center">
-                  <FormatSelect h="7" flexShrink="0" />
-                  <View format="rgba" flex="1" flexDirection="row">
-                    <ChannelInput
+                  <ColorPicker.FormatSelect h="7" flexShrink="0" />
+                  <ColorPicker.View format="rgba" flex="1" flexDirection="row">
+                    <ColorPicker.ChannelInput
                       channel="hex"
                       flex="1"
                       h="7"
@@ -272,18 +256,18 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
                       textStyle="xs"
                       fontFamily="mono"
                     />
-                    <ChannelInput channel="alpha" w="12" h="7" px="2" borderWidth="1px" textStyle="xs" />
-                  </View>
-                  <View format="hsla" flex="1" flexDirection="row">
-                    <ChannelInput channel="hue" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                    <ChannelInput channel="saturation" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                    <ChannelInput channel="lightness" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                  </View>
-                  <View format="hsba" flex="1" flexDirection="row">
-                    <ChannelInput channel="hue" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                    <ChannelInput channel="saturation" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                    <ChannelInput channel="brightness" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
-                  </View>
+                    <ColorPicker.ChannelInput channel="alpha" w="12" h="7" px="2" borderWidth="1px" textStyle="xs" />
+                  </ColorPicker.View>
+                  <ColorPicker.View format="hsla" flex="1" flexDirection="row">
+                    <ColorPicker.ChannelInput channel="hue" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                    <ColorPicker.ChannelInput channel="saturation" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                    <ColorPicker.ChannelInput channel="lightness" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                  </ColorPicker.View>
+                  <ColorPicker.View format="hsba" flex="1" flexDirection="row">
+                    <ColorPicker.ChannelInput channel="hue" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                    <ColorPicker.ChannelInput channel="saturation" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                    <ColorPicker.ChannelInput channel="brightness" h="7" px="1.5" borderWidth="1px" textStyle="xs" />
+                  </ColorPicker.View>
                 </styled.div>
                 <styled.div h="1px" bg="border.muted" />
                 <SwatchRow title="Light">
@@ -337,10 +321,10 @@ export function ColorTokenPicker(props: ColorTokenPickerProps) {
                 className={css({ fontFamily: "mono" })}
               />
             </styled.form>
-          </Content>
-        </Positioner>
+          </ColorPicker.Content>
+        </ColorPicker.Positioner>
       </Portal>
-    </Root>
+    </ColorPicker.Root>
   )
 }
 

@@ -6,9 +6,6 @@ settings:
 
 catalogs:
   default:
-    '@ark-ui/react':
-      specifier: 6.0.0-next.0
-      version: 6.0.0-next.0
     '@ark-ui/solid':
       specifier: 6.0.0-next.0
       version: 6.0.0-next.0
@@ -214,6 +211,9 @@ catalogs:
     '@zag-js/floating-panel':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/hotkeys':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/hover-card':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
@@ -399,9 +399,6 @@ importers:
 
   apps/compositions:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -411,6 +408,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../../packages/ark/kit
       '@isbatak/ark-masonry':
         specifier: workspace:*
         version: link:../../packages/ark/masonry
@@ -541,9 +541,6 @@ importers:
 
   apps/promos:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@isbatak/ark-caliper':
         specifier: workspace:*
         version: link:../../packages/ark/caliper
@@ -566,8 +563,8 @@ importers:
         specifier: 4.0.545
         version: 4.0.545(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1003,12 +1000,9 @@ importers:
 
   apps/www:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@internationalized/date':
-        specifier: 3.12.3
-        version: 3.12.3
+        specifier: 3.12.4
+        version: 3.12.4
       '@isbatak/ark-caliper':
         specifier: workspace:*
         version: link:../../packages/ark/caliper
@@ -1070,8 +1064,8 @@ importers:
         specifier: 2.0.1
         version: 2.0.1(next@16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.65.0)(@types/node@25.9.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(svelte@5.57.3)(vue@3.5.45(typescript@6.0.3))
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.7(supports-color@10.2.2))(@playwright/test@1.65.0)(@types/node@25.9.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1143,6 +1137,9 @@ importers:
       '@zag-js/anatomy':
         specifier: 'catalog:'
         version: 2.0.0-next.3
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/dom-query':
         specifier: 'catalog:'
         version: 2.0.0-next.3
@@ -1153,9 +1150,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -1165,6 +1159,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1172,8 +1169,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
         specifier: 'catalog:'
         version: 2.0.0-next.3(solid-js@1.9.19)
@@ -1271,10 +1268,13 @@ importers:
       '@isbatak/zag-masonry':
         specifier: workspace:*
         version: link:../../zag/masonry
-    devDependencies:
-      '@ark-ui/react':
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types':
         specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.0.0-next.3
+    devDependencies:
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -1284,6 +1284,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1291,8 +1294,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
         specifier: 'catalog:'
         version: 2.0.0-next.3(solid-js@1.9.19)
@@ -1326,6 +1329,9 @@ importers:
       '@zag-js/anatomy':
         specifier: 'catalog:'
         version: 2.0.0-next.3
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/dom-query':
         specifier: 'catalog:'
         version: 2.0.0-next.3
@@ -1336,9 +1342,6 @@ importers:
         specifier: 'catalog:'
         version: 2.0.0-next.3
     devDependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -1348,6 +1351,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1355,8 +1361,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
         specifier: 'catalog:'
         version: 2.0.0-next.3(solid-js@1.9.19)
@@ -1390,10 +1396,10 @@ importers:
       '@isbatak/zag-text-flip':
         specifier: workspace:*
         version: link:../../zag/text-flip
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
     devDependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -1403,6 +1409,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1410,8 +1419,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
         specifier: 'catalog:'
         version: 2.0.0-next.3(solid-js@1.9.19)
@@ -1445,10 +1454,13 @@ importers:
       '@isbatak/zag-wheel-picker':
         specifier: workspace:*
         version: link:../../zag/wheel-picker
-    devDependencies:
-      '@ark-ui/react':
+      '@zag-js/core':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types':
         specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.0.0-next.3
+    devDependencies:
       '@ark-ui/solid':
         specifier: 'catalog:'
         version: 6.0.0-next.0(solid-js@1.9.19)
@@ -1458,6 +1470,9 @@ importers:
       '@ark-ui/vue':
         specifier: 'catalog:'
         version: 6.0.0-next.0(vue@3.5.45(typescript@6.0.3))
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@sveltejs/package':
         specifier: ^2.5.8
         version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
@@ -1465,8 +1480,8 @@ importers:
         specifier: 'catalog:'
         version: 19.3.0
       '@zag-js/react':
-        specifier: 'catalog:'
-        version: 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@zag-js/solid':
         specifier: 'catalog:'
         version: 2.0.0-next.3(solid-js@1.9.19)
@@ -1708,9 +1723,6 @@ importers:
 
   packages/studio:
     dependencies:
-      '@ark-ui/react':
-        specifier: 'catalog:'
-        version: 6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@isbatak/panda-ds':
         specifier: workspace:*
         version: link:../panda/ds
@@ -1893,6 +1905,9 @@ importers:
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/floating-panel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/hotkeys':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/hover-card':
@@ -2266,12 +2281,6 @@ packages:
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
-
-  '@ark-ui/react@6.0.0-next.0':
-    resolution: {integrity: sha512-gglIcecr08ocV9C0BiAdth4PgDbw6qWtzG/dNEDINQaBm821gPzQ+xnxvfxkhLE2tlb4C7fo49PAYLrZ104wwQ==}
-    peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
 
   '@ark-ui/solid@6.0.0-next.0':
     resolution: {integrity: sha512-2TT5XrCEY0QbCZAVALS2OlGKfhCXNw8rGaxRgOYeKPELFwuMsbVOyzg2S6q1LfmT5lKUdcIY58eHYdXfEzF1vw==}
@@ -5836,6 +5845,9 @@ packages:
   '@zag-js/hotkeys@2.0.0-next.3':
     resolution: {integrity: sha512-di1lc6NYniKR3Vrmdpl+YI6KIdkTovQOus+pEOr5BdCA4w5VlHB9sRJ2/PIo2FbSm45nWcnf9pm0dhEB4a8L1Q==}
 
+  '@zag-js/hotkeys@2.0.0-next.7':
+    resolution: {integrity: sha512-ha8aRNUNfPwzKNT4SVTbiGDourG6ZQj4gPoeqSkNXcYi5UsArepXtUKdy4jLu/quQ0vTn/AGgku6ku0SP4r8lQ==}
+
   '@zag-js/hover-card@2.0.0-next.3':
     resolution: {integrity: sha512-TKTDfvySlDJasxSd/QjcQeWDFIWBTgn9F+fWN6b2xbR8KV1i0G73JsASxMO0XQ5dbpAfE/5RfHXL+TON7RueCA==}
 
@@ -9139,82 +9151,6 @@ packages:
 snapshots:
 
   '@adobe/css-tools@4.5.0': {}
-
-  '@ark-ui/react@6.0.0-next.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@internationalized/date': 3.12.3
-      '@zag-js/accordion': 2.0.0-next.3
-      '@zag-js/anatomy': 2.0.0-next.3
-      '@zag-js/angle-slider': 2.0.0-next.3
-      '@zag-js/async-list': 2.0.0-next.3
-      '@zag-js/auto-resize': 2.0.0-next.3
-      '@zag-js/avatar': 2.0.0-next.3
-      '@zag-js/carousel': 2.0.0-next.3
-      '@zag-js/cascade-select': 2.0.0-next.3
-      '@zag-js/checkbox': 2.0.0-next.3
-      '@zag-js/clipboard': 2.0.0-next.3
-      '@zag-js/collapsible': 2.0.0-next.3
-      '@zag-js/collection': 2.0.0-next.3
-      '@zag-js/color-picker': 2.0.0-next.3
-      '@zag-js/color-utils': 2.0.0-next.3
-      '@zag-js/combobox': 2.0.0-next.3
-      '@zag-js/core': 2.0.0-next.3
-      '@zag-js/date-input': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/date-picker': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/date-utils': 2.0.0-next.3(@internationalized/date@3.12.3)
-      '@zag-js/dialog': 2.0.0-next.3
-      '@zag-js/dom-query': 2.0.0-next.3
-      '@zag-js/drawer': 2.0.0-next.3
-      '@zag-js/editable': 2.0.0-next.3
-      '@zag-js/file-upload': 2.0.0-next.3
-      '@zag-js/file-utils': 2.0.0-next.3
-      '@zag-js/floating-panel': 2.0.0-next.3
-      '@zag-js/focus-trap': 2.0.0-next.3
-      '@zag-js/focus-visible': 2.0.0-next.3
-      '@zag-js/highlight-word': 2.0.0-next.3
-      '@zag-js/hotkeys': 2.0.0-next.3
-      '@zag-js/hover-card': 2.0.0-next.3
-      '@zag-js/i18n-utils': 2.0.0-next.3
-      '@zag-js/image-cropper': 2.0.0-next.3
-      '@zag-js/json-tree-utils': 2.0.0-next.3
-      '@zag-js/listbox': 2.0.0-next.3
-      '@zag-js/marquee': 2.0.0-next.3
-      '@zag-js/menu': 2.0.0-next.3
-      '@zag-js/menubar': 2.0.0-next.3
-      '@zag-js/navigation-menu': 2.0.0-next.3
-      '@zag-js/number-input': 2.0.0-next.3
-      '@zag-js/pagination': 2.0.0-next.3
-      '@zag-js/password-input': 2.0.0-next.3
-      '@zag-js/pin-input': 2.0.0-next.3
-      '@zag-js/popover': 2.0.0-next.3
-      '@zag-js/presence': 2.0.0-next.3
-      '@zag-js/progress': 2.0.0-next.3
-      '@zag-js/qr-code': 2.0.0-next.3
-      '@zag-js/radio-group': 2.0.0-next.3
-      '@zag-js/rating-group': 2.0.0-next.3
-      '@zag-js/react': 2.0.0-next.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@zag-js/scroll-area': 2.0.0-next.3
-      '@zag-js/select': 2.0.0-next.3
-      '@zag-js/signature-pad': 2.0.0-next.3
-      '@zag-js/slider': 2.0.0-next.3
-      '@zag-js/splitter': 2.0.0-next.3
-      '@zag-js/steps': 2.0.0-next.3
-      '@zag-js/switch': 2.0.0-next.3
-      '@zag-js/tabs': 2.0.0-next.3
-      '@zag-js/tags-input': 2.0.0-next.3
-      '@zag-js/timer': 2.0.0-next.3
-      '@zag-js/toast': 2.0.0-next.3
-      '@zag-js/toc': 2.0.0-next.3
-      '@zag-js/toggle': 2.0.0-next.3
-      '@zag-js/toggle-group': 2.0.0-next.3
-      '@zag-js/tooltip': 2.0.0-next.3
-      '@zag-js/tour': 2.0.0-next.3
-      '@zag-js/tree-view': 2.0.0-next.3
-      '@zag-js/types': 2.0.0-next.3
-      '@zag-js/utils': 2.0.0-next.3
-      '@zag-js/virtualizer': 2.0.0-next.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@ark-ui/solid@6.0.0-next.0(solid-js@1.9.19)':
     dependencies:
@@ -13000,6 +12936,12 @@ snapshots:
   '@zag-js/hotkeys@2.0.0-next.3':
     dependencies:
       '@zag-js/dom-query': 2.0.0-next.3
+
+  '@zag-js/hotkeys@2.0.0-next.7(@internationalized/date@3.12.4)':
+    dependencies:
+      '@zag-js/dom-query': 2.0.0-next.7(@internationalized/date@3.12.4)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/hover-card@2.0.0-next.3':
     dependencies:

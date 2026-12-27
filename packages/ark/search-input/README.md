@@ -1,7 +1,17 @@
 # @isbatak/ark-search-input
 
-[Ark UI](https://ark-ui.com) style search input components for React, Solid, Vue and Svelte, built on Zag.js helpers
-rather than a state machine.
+Unstyled search input components for React, Solid, Vue and Svelte, built on Zag.js.
+
+## Installation
+
+```sh
+pnpm add @isbatak/ark-search-input @isbatak/ark-kit @zag-js/react@next
+```
+
+That is for React. In Vue, Solid and Svelte the parts are built on Ark UI, so add `@ark-ui/<framework>` and
+`@zag-js/<framework>` instead.
+
+## Usage
 
 ```tsx
 import { SearchInput } from "@isbatak/ark-search-input/react"
@@ -25,6 +35,8 @@ Also available from `/solid`, `/vue` and `/svelte`. Parts: `Root`, `RootProvider
 - `Icon` is hidden from assistive technology, and clicking it focuses the input
 - Control the value with `value` and `onValueChange`, or `v-model` in Vue
 - Every part gets `data-empty`, `data-disabled`, `data-readonly` and `data-invalid` for styling
+
+In React, `useSearchInput` returns `{ api, service }`.
 
 ## License
 

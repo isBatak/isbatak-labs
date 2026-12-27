@@ -1,9 +1,9 @@
 "use client"
 
-import { DateInput } from "@ark-ui/react/date-input"
 import { Portal } from "@isbatak/react-ui/portal"
 import { type DateValue, DateFormatter } from "@internationalized/date"
 import { Button } from "@isbatak/react-ui/button"
+import { DateInput } from "@isbatak/react-ui/date-input"
 import { Popover } from "@isbatak/react-ui/popover"
 import { useMemo, useState } from "react"
 import { css } from "styled-system/css"
@@ -46,6 +46,7 @@ export function TimeInput({ locale = "en-US" }: { locale?: string }) {
 
   return (
     <DateInput.Root
+      unstyled
       locale={locale}
       granularity="minute"
       formatter={formatter}
@@ -57,14 +58,17 @@ export function TimeInput({ locale = "en-US" }: { locale?: string }) {
         <DateInput.Context>
           {(dateInput) => (
             <>
-              <DateInput.Label className={css({ display: "block", mb: "2", textStyle: "sm", fontWeight: "medium" })}>
+              <DateInput.Label
+                unstyled
+                className={css({ display: "block", mb: "2", textStyle: "sm", fontWeight: "medium" })}
+              >
                 Time
               </DateInput.Label>
               <Popover.Anchor className={controlStyles}>
-                <DateInput.Control>
-                  <DateInput.SegmentGroup className={css({ display: "flex" })}>
+                <DateInput.Control unstyled>
+                  <DateInput.SegmentGroup unstyled className={css({ display: "flex" })}>
                     {dateInput.getSegments().map((segment, index) => (
-                      <DateInput.Segment key={index} segment={segment} className={segmentStyles}>
+                      <DateInput.Segment unstyled key={index} segment={segment} className={segmentStyles}>
                         {segment.text}
                       </DateInput.Segment>
                     ))}

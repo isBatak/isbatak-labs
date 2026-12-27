@@ -28,7 +28,7 @@ export function installPrompt({ example, frameworkLabel, docsUrl, ...item }: Ins
     !panda && "- The component imports its own stylesheet, so there's no styling setup.",
     item.framework === "preact" &&
       ark &&
-      "- Preact: Ark UI has no Preact adapter, so this uses the React components. Make sure `react` and `react-dom` resolve to `preact/compat`. `@preact/preset-vite` does this by default; with another bundler, add the aliases.",
+      "- Preact: there is no Preact adapter, so this uses the React components. Make sure `react` and `react-dom` resolve to `preact/compat`. `@preact/preset-vite` does this by default; with another bundler, add the aliases.",
   ].filter(Boolean)
 
   return `Add the ${meta.name} from isbatak-labs to this project. ${meta.summary} Use the ${frameworkLabel} version styled with ${panda ? "Panda CSS" : "plain CSS"} and built on ${ark ? "Ark UI components" : "the Zag state machine"}. Docs: ${docsUrl}

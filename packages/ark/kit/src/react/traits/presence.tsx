@@ -1,4 +1,5 @@
-import { Activity, useRef } from "react"
+import { useRef } from "react"
+import { activityWrap, supportedHideMode } from "../activity"
 import { defineTrait, type PartPatch } from "../define-trait"
 import { PresenceProvider, usePresence, type UsePresenceProps, type UsePresenceReturn } from "../presence"
 import type { AnyRecord } from "../types"
@@ -19,10 +20,7 @@ function patchOf(presence: UsePresenceReturn): PartPatch {
     unmount: presence.unmounted,
     props: presence.getPresenceProps(),
     ref: presence.ref,
-    wrap:
-      presence.hideMode === "activity"
-        ? (element) => <Activity mode={presence.present ? "visible" : "hidden"}>{element}</Activity>
-        : undefined,
+    wrap: presence.hideMode === "activity" ? activityWrap(presence.present) : undefined,
   }
 }
 
@@ -103,11 +101,11 @@ export const mountKeys = ["hideMode", "lazyMount", "unmountOnExit"] as const sat
 export function useMountPatch(visible: boolean, { hideMode, lazyMount, unmountOnExit }: MountProps): PartPatch {
   const wasVisible = useRef(false)
   if (visible) wasVisible.current = true
-  const activity = hideMode === "activity"
+  const activity = supportedHideMode(hideMode) === "activity"
   return {
     unmount: !visible && Boolean(wasVisible.current ? unmountOnExit : lazyMount),
     props: activity ? { hidden: false } : undefined,
-    wrap: activity ? (element) => <Activity mode={visible ? "visible" : "hidden"}>{element}</Activity> : undefined,
+    wrap: activity ? activityWrap(visible) : undefined,
   }
 }
 

@@ -1,6 +1,7 @@
 import * as machine from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { createContext, useContext, useRef } from "react"
+import { supportedHideMode } from "./activity"
 import { useEvent } from "./use-event"
 
 export interface UsePresenceProps extends machine.Props {
@@ -8,7 +9,7 @@ export interface UsePresenceProps extends machine.Props {
   lazyMount?: boolean | undefined
   /** Unmount once the exit animation ends. */
   unmountOnExit?: boolean | undefined
-  /** How mounted content hides: with the `hidden` attribute, or with React's `<Activity>`. */
+  /** How mounted content hides: with the `hidden` attribute, or with React's `<Activity>` where React has it. */
   hideMode?: "display-none" | "activity" | undefined
   /** Skip the enter animation of content that is open on the first render. */
   skipAnimationOnMount?: boolean | undefined
@@ -17,10 +18,11 @@ export interface UsePresenceProps extends machine.Props {
 export function usePresence({
   lazyMount,
   unmountOnExit,
-  hideMode = "display-none",
+  hideMode: requestedHideMode,
   skipAnimationOnMount,
   ...props
 }: UsePresenceProps = {}) {
+  const hideMode = supportedHideMode(requestedHideMode)
   const wasPresent = useRef(false)
   const service = useMachine(machine.machine, {
     ...props,

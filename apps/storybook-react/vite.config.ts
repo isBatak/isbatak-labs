@@ -17,6 +17,6 @@ export default defineConfig({
   resolve: {
     alias: { "styled-system": fromRoot("../compositions/styled-system") },
   },
-  optimizeDeps: { exclude: ["@ark-ui/react", ...zagPackages] },
+  optimizeDeps: { exclude: zagPackages },
   plugins: [react()],
 })

@@ -18,8 +18,7 @@
     "studio:analog": "panda-studio --config ../../packages/panda/themes/analog/panda.config.ts"
   },
   "dependencies": {
-    "@ark-ui/react": "catalog:",
-    "@internationalized/date": "3.12.3",
+    "@internationalized/date": "3.12.4",
     "@isbatak/ark-caliper": "workspace:*",
     "@isbatak/ark-code-preview": "workspace:*",
     "@isbatak/ark-kit": "workspace:*",
@@ -40,7 +39,7 @@
     "@isbatak/zag-text-flip": "workspace:*",
     "@isbatak/zag-wheel-picker": "workspace:*",
     "@vercel/analytics": "2.0.1",
-    "@zag-js/react": "catalog:",
+    "@zag-js/react": "catalog:zag-next",
     "next": "16.4.6",
     "next-themes": "0.4.6",
     "react": "catalog:",

@@ -41,6 +41,7 @@
     "@zag-js/fieldset": "catalog:zag-next",
     "@zag-js/file-upload": "catalog:zag-next",
     "@zag-js/floating-panel": "catalog:zag-next",
+    "@zag-js/hotkeys": "catalog:zag-next",
     "@zag-js/hover-card": "catalog:zag-next",
     "@zag-js/image-cropper": "catalog:zag-next",
     "@zag-js/listbox": "catalog:zag-next",

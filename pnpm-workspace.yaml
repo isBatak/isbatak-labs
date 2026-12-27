@@ -103,6 +103,7 @@ catalogs:
     "@zag-js/fieldset": 2.0.0-next.7
     "@zag-js/file-upload": 2.0.0-next.7
     "@zag-js/floating-panel": 2.0.0-next.7
+    "@zag-js/hotkeys": 2.0.0-next.7
     "@zag-js/hover-card": 2.0.0-next.7
     "@zag-js/image-cropper": 2.0.0-next.7
     "@zag-js/listbox": 2.0.0-next.7

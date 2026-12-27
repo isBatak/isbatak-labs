@@ -83,14 +83,15 @@
     }
   },
   "dependencies": {
-    "@isbatak/zag-text-flip": "workspace:*"
+    "@isbatak/zag-text-flip": "workspace:*",
+    "@zag-js/core": "catalog:zag-next"
   },
   "peerDependencies": {
-    "@ark-ui/react": ">=5.0.0",
     "@ark-ui/solid": ">=5.0.0",
     "@ark-ui/svelte": ">=5.0.0",
     "@ark-ui/vue": ">=5.0.0",
-    "@zag-js/react": ">=1.0.0",
+    "@isbatak/ark-kit": "workspace:^",
+    "@zag-js/react": ">=2.0.0-next.7",
     "@zag-js/solid": ">=1.0.0",
     "@zag-js/svelte": ">=1.0.0",
     "@zag-js/vue": ">=1.0.0",
@@ -100,9 +101,6 @@
     "vue": ">=3.5.0"
   },
   "peerDependenciesMeta": {
-    "@ark-ui/react": {
-      "optional": true
-    },
     "@ark-ui/solid": {
       "optional": true
     },
@@ -110,6 +108,9 @@
       "optional": true
     },
     "@ark-ui/vue": {
+      "optional": true
+    },
+    "@isbatak/ark-kit": {
       "optional": true
     },
     "@zag-js/react": {
@@ -138,13 +139,13 @@
     }
   },
   "devDependencies": {
-    "@ark-ui/react": "catalog:",
     "@ark-ui/solid": "catalog:",
     "@ark-ui/svelte": "catalog:",
     "@ark-ui/vue": "catalog:",
+    "@isbatak/ark-kit": "workspace:*",
     "@sveltejs/package": "^2.5.8",
     "@types/react": "catalog:",
-    "@zag-js/react": "catalog:",
+    "@zag-js/react": "catalog:zag-next",
     "@zag-js/solid": "catalog:",
     "@zag-js/svelte": "catalog:",
     "@zag-js/vue": "catalog:",

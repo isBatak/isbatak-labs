@@ -13,19 +13,19 @@ links:
 The code preview frames a live example: drag the handle to resize it, switch its theme or text direction, open its
 source and copy it. Every example on these pages runs inside one.
 
-It ships as two packages. `@isbatak/ark-code-preview` has Ark UI style parts for React, Solid, Vue and Svelte, built on
-Zag.js helpers rather than a state machine. `@isbatak/panda-code-preview` is a Panda CSS preset with the `codePreview`
-slot recipe.
+It ships as two packages. `@isbatak/ark-code-preview` has unstyled parts for React, Solid, Vue and Svelte, built on
+Zag.js. `@isbatak/panda-code-preview` is a Panda CSS preset with the `codePreview` slot recipe.
 
 - Resize the preview by dragging the handle or with the arrow keys, Home and End. Double-click the handle to reset it
 - Switch the preview between light and dark without changing the page
-- Flip the preview to right-to-left through Ark's `LocaleProvider`, so Ark components inside follow it
+- Flip the preview to right-to-left through a `LocaleProvider`, so the components inside follow it. In React it comes
+  from `@isbatak/ark-kit/react`; in Vue, Solid and Svelte, from Ark UI
 - Show or hide the source, and copy it to the clipboard
 
 ## Installation
 
 ```bash
-pnpm add @isbatak/ark-code-preview @isbatak/panda-code-preview
+pnpm add @isbatak/ark-code-preview @isbatak/panda-code-preview @isbatak/ark-kit @zag-js/react@next
 ```
 
 Add the preset to your Panda config.
@@ -79,8 +79,8 @@ theme or direction controls.
 
 ### Right-to-left
 
-`CodePreview.Preview` wraps its children in Ark's `LocaleProvider`. `DirTrigger` switches it to `rtlLocale`, `"ar"` by
-default, so Ark components inside read right-to-left from context: this slider fills and moves the other way. When the
+`CodePreview.Preview` wraps its children in a `LocaleProvider`. `DirTrigger` switches it to `rtlLocale`, `"ar"` by
+default, so the components inside read right-to-left from context: this slider fills and moves the other way. When the
 page is right-to-left already, it switches to `ltrLocale` instead.
 
 <Example id="code-preview/rtl-locale" />

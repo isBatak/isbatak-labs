@@ -22,7 +22,6 @@
     "typecheck": "panda && pnpm icons && tsc --noEmit"
   },
   "dependencies": {
-    "@ark-ui/react": "catalog:",
     "@isbatak/ark-caliper": "workspace:*",
     "@isbatak/icons": "workspace:*",
     "@isbatak/panda-caliper": "workspace:*",
@@ -30,7 +29,7 @@
     "@isbatak/react-ui": "workspace:*",
     "@remotion/cli": "4.0.545",
     "@remotion/google-fonts": "4.0.545",
-    "@zag-js/react": "catalog:",
+    "@zag-js/react": "catalog:zag-next",
     "react": "catalog:",
     "react-dom": "catalog:",
     "remotion": "4.0.545",
