@@ -1,8 +1,14 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Tabs } from "@ark-ui/vue/tabs"
+import { ark, createParts, eachPresence, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/tabs"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { tabs } from "@isbatak/panda-ds/recipes"
+
+const Tabs = createParts(machine, { root: "div", list: "div", trigger: "button", content: "div", indicator: "span" }, [
+  locale,
+  environment,
+  eachPresence({ part: "content", present: (api, own) => api.value === own.value, immediate: true }),
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(tabs)
 
@@ -28,4 +34,8 @@ export const TabsIndicator = withContext(Tabs.Indicator, "indicator")
 export type TabsIndicatorProps = ComponentProps<typeof TabsIndicator>
 
 export const TabsContext = Tabs.Context
-export type TabsContextProps = Tabs.ContextProps
+export type TabsContextProps = ComponentProps<typeof Tabs.Context>
+
+export const useTabs = Tabs.useMachine
+export const useTabsContext = Tabs.useContext
+export type UseTabsReturn = ReturnType<typeof useTabs>

@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { linkOverlay } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/vue-ui/jsx"
 import type { ComponentProps } from "vue-component-type-helpers"

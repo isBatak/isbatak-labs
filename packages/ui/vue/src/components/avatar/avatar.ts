@@ -1,4 +1,5 @@
-import { Avatar } from "@ark-ui/vue/avatar"
+import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/avatar"
 import { splitProps } from "@isbatak/panda-ds/helpers"
 import { type AvatarVariantProps, avatar } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
@@ -7,6 +8,8 @@ import type { ComponentProps } from "vue-component-type-helpers"
 
 import { Group, type GroupProps } from "../group"
 import { Icon, type IconProps } from "../icon"
+
+const Avatar = createParts(machine, { root: "span", image: "img", fallback: "span" }, [locale, environment])
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(avatar)
 
@@ -67,7 +70,7 @@ export const AvatarFallback = defineComponent({
 }) as unknown as FunctionalComponent<AvatarFallbackProps>
 
 export const AvatarContext = Avatar.Context
-export type AvatarContextProps = Avatar.ContextProps
+export type AvatarContextProps = ComponentProps<typeof Avatar.Context>
 
 export type AvatarGroupProps = Omit<GroupProps, "ring"> & AvatarVariantProps
 
@@ -75,3 +78,7 @@ export const AvatarGroup: FunctionalComponent<AvatarGroupProps> = (props, { slot
   const [variantProps, groupProps] = splitProps(props, avatar.variantKeys)
   return h(PropsProvider, { value: variantProps }, () => h(Group, { gap: "0", spaceX: "-3", ...groupProps }, slots))
 }
+
+export const useAvatar = Avatar.useMachine
+export const useAvatarContext = Avatar.useContext
+export type UseAvatarReturn = ReturnType<typeof useAvatar>

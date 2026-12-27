@@ -1,4 +1,4 @@
-import { dataAttr } from "@ark-ui/vue/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { styled } from "@isbatak/vue-ui/jsx"
 import { group } from "@isbatak/panda-ds/recipes"
 import { Comment, Fragment, Text, type PropType, type VNode, cloneVNode, defineComponent, h } from "vue"

@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { RatingGroup, useRatingGroupContext, useRatingGroupItemContext } from "@ark-ui/vue/rating-group"
 import { type Component, type VNode, cloneVNode, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

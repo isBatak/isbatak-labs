@@ -1,6 +1,6 @@
 import { Combobox, useComboboxContext } from "@ark-ui/vue/combobox"
 import { Dialog, useDialogContext } from "@ark-ui/vue/dialog"
-import { dataAttr } from "@ark-ui/vue/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import {
   type Component,
   type InjectionKey,

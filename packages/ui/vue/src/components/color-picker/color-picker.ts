@@ -1,5 +1,5 @@
 import { ColorPicker } from "@ark-ui/vue/color-picker"
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
+import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, type FunctionalComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"

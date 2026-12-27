@@ -1,4 +1,4 @@
-import { dataAttr } from "@ark-ui/vue/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { type RadiomarkVariantProps, radiomark } from "@isbatak/panda-ds/recipes"
 import { type FunctionalComponent, type HTMLAttributes, h } from "vue"
 

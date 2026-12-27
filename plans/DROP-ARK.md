@@ -63,6 +63,9 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - `v-model:<prop>` works for props with a `default` counterpart. One without an `on<Prop>Change`, such as
   `highlightedValue`, is read from any callback whose details carry it.
 - Vue's `provide` is a call, so its traits have no `provide` or `wrap` stage.
+- `vue-tsc` ignores a prop a component doesn't have, so a demo with a prop Zag dropped fails silently. After each wave
+  run it once with `vueCompilerOptions.strictTemplates` and read the errors in the demos of the ported components.
+- Until `packages/ui/vue` is done, its `LocaleProvider` sets the locale for Ark and for the kit.
 
 ## React
 
@@ -96,5 +99,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Kit for web components: `@isbatak/ark-kit/web`, on `@zag-js/vanilla`, with `presence`.
 - [ ] Web components: portals, and the field, submenu and collapsible traits. No UI package uses the kit yet.
 - [x] Kit for Vue: `@isbatak/ark-kit/vue`.
-- [ ] `packages/ui/vue`, the Vue adapters in `packages/ark/*`, the Vue demos and `apps/storybook-vue`.
+- [x] `packages/ui/vue` 1: `ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
+      progress-circle.
+- [ ] `packages/ui/vue` 2: the rest of the uncoupled components.
+- [ ] `packages/ui/vue` 3: forms.
+- [ ] `packages/ui/vue` 4: overlays and collections.
+- [ ] The Vue adapters in `packages/ark/*`, then remove `@ark-ui/vue`.
 - [ ] Kit for Svelte, then its UI package.

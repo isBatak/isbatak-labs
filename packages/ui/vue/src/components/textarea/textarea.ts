@@ -1,4 +1,4 @@
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
+import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { Field } from "@ark-ui/vue/field"
 import { textarea } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/vue-ui/jsx"

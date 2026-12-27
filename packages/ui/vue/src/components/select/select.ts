@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { type CollectionItem, Select } from "@ark-ui/vue/select"
 import {
   type Component,

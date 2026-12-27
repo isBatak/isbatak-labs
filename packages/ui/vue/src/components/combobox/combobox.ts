@@ -1,5 +1,5 @@
 import { Combobox } from "@ark-ui/vue/combobox"
-import { ark, type HTMLArkProps } from "@ark-ui/vue/factory"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, type FunctionalComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"

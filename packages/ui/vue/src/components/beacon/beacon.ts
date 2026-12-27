@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { createRecipeContext } from "@isbatak/vue-ui/jsx"
 import { beacon } from "@isbatak/panda-ds/recipes"
 import type { ComponentProps } from "vue-component-type-helpers"

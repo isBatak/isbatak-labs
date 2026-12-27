@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { Splitter } from "@ark-ui/vue/splitter"
 import { type Component, defineComponent, Fragment, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

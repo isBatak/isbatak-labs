@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { Menu, useMenuContext } from "@ark-ui/vue/menu"
 import { usePresenceContext } from "@ark-ui/vue/presence"
 import { type Component, defineComponent, h } from "vue"

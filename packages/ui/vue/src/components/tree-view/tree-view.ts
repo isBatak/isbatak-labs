@@ -1,6 +1,6 @@
 import type { TreeNode } from "@ark-ui/vue/collection"
 import { TreeView, useTreeViewContext } from "@ark-ui/vue/tree-view"
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
+import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
 import {
   type Component,
   type FunctionalComponent,

@@ -1,6 +1,6 @@
 import { Checkbox, useCheckboxContext } from "@ark-ui/vue/checkbox"
-import { ark } from "@ark-ui/vue/factory"
-import { dataAttr } from "@ark-ui/vue/utils"
+import { ark } from "@isbatak/ark-kit/vue"
+import { dataAttr } from "@zag-js/dom-query"
 import { checkboxCard } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { defineComponent, h } from "vue"

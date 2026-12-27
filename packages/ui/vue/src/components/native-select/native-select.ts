@@ -1,4 +1,4 @@
-import { type HTMLArkProps, ark } from "@ark-ui/vue/factory"
+import { type HTMLArkProps, ark } from "@isbatak/ark-kit/vue"
 import { Field } from "@ark-ui/vue/field"
 import { type Component, type FunctionalComponent, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

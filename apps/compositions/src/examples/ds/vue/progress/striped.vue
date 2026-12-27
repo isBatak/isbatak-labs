@@ -5,12 +5,12 @@ import { VStack } from "@isbatak/vue-ui/stack"
 
 <template>
   <VStack gap="6">
-    <Progress.Root :striped="true" :defaultValue="40" w="full" maxW="xs">
+    <Progress.Root :striped="true" :value="40" w="full" maxW="xs">
       <Progress.Track>
         <Progress.Range />
       </Progress.Track>
     </Progress.Root>
-    <Progress.Root :striped="true" :animated="true" :defaultValue="40" w="full" maxW="xs">
+    <Progress.Root :striped="true" :animated="true" :value="40" w="full" maxW="xs">
       <Progress.Track>
         <Progress.Range />
       </Progress.Track>

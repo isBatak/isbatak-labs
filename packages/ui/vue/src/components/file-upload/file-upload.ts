@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { FileUpload, useFileUploadContext } from "@ark-ui/vue/file-upload"
 import { type Component, type PropType, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

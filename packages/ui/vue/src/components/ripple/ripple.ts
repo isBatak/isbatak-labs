@@ -1,4 +1,4 @@
-import { ark, type HTMLArkProps } from "@ark-ui/vue/factory"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { createRecipeContext } from "@isbatak/vue-ui/jsx"
 import { ripple } from "@isbatak/panda-ds/recipes"
 import { type FunctionalComponent, defineComponent, h } from "vue"

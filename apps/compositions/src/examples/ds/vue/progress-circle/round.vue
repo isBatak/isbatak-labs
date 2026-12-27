@@ -5,13 +5,13 @@ import { HStack } from "@isbatak/vue-ui/stack"
 
 <template>
   <HStack gap="6">
-    <ProgressCircle.Root :defaultValue="65">
+    <ProgressCircle.Root :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />
       </ProgressCircle.Circle>
     </ProgressCircle.Root>
-    <ProgressCircle.Root :defaultValue="65" round>
+    <ProgressCircle.Root :value="65" round>
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />

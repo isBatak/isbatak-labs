@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { Pagination, usePaginationContext } from "@ark-ui/vue/pagination"
 import { type Component, type PropType, computed, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

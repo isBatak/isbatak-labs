@@ -1,4 +1,4 @@
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
+import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { NumberInput } from "@ark-ui/vue/number-input"
 import type { ComponentProps } from "vue-component-type-helpers"
 import type { FunctionalComponent } from "vue"

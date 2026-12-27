@@ -5,11 +5,12 @@ import { Stack } from "@isbatak/vue-ui/stack"
 import { Tabs, useTabs } from "@isbatak/vue-ui/tabs"
 
 const tabs = useTabs({ defaultValue: "members" })
+const { api } = tabs
 </script>
 
 <template>
   <Stack alignItems="flex-start">
-    <Code>selected: {{ tabs.value }}</Code>
+    <Code>selected: {{ api.value }}</Code>
     <Tabs.RootProvider minW="sm" :value="tabs">
       <Tabs.List>
         <Tabs.Trigger value="members">

@@ -1,4 +1,4 @@
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
+import type { HTMLArkProps } from "@isbatak/ark-kit/vue"
 import { Listbox } from "@ark-ui/vue/listbox"
 import type { FunctionalComponent } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"

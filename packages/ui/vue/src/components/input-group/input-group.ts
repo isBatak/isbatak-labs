@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { inputAddon, inputElement } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/vue-ui/jsx"
 import { type FunctionalComponent, type VNode, h } from "vue"

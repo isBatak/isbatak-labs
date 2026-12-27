@@ -1,4 +1,4 @@
-import { dataAttr } from "@ark-ui/vue/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { type CheckmarkVariantProps, checkmark } from "@isbatak/panda-ds/recipes"
 import { type FunctionalComponent, type SVGAttributes, h } from "vue"
 
