@@ -1,13 +1,11 @@
 import { mergeProps } from "@zag-js/react"
 import type { ReactElement, ReactNode } from "react"
+import { capitalize } from "../core/names"
+import type { AnyRecord } from "../core/types"
 import { useComposedRefs } from "./use-composed-refs"
 import type { PartPatch } from "./define-trait"
 import { ark } from "./factory"
-import type { AnyRecord, PartElement } from "./types"
-
-export const capitalize = (name: string) => name.charAt(0).toUpperCase() + name.slice(1)
-
-export const pascal = (name: string) => name.split("-").map(capitalize).join("")
+import type { PartElement } from "./types"
 
 export function split(props: AnyRecord, keys: readonly PropertyKey[] = []) {
   const own: AnyRecord = {}

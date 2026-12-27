@@ -3,8 +3,8 @@ import { normalizeProps, useMachine } from "@zag-js/react"
 import { createContext, useContext, useId } from "react"
 import { defineTrait } from "../define-trait"
 import { useEnvironmentContext, useLocaleContext } from "../environment"
-import { capitalize } from "../render-part"
-import type { AnyRecord } from "../types"
+import { capitalize } from "../../core/names"
+import type { AnyRecord } from "../../core/types"
 import { type MountProps, mountKeys, useMountPatch } from "./presence"
 
 export interface EachCollapsibleOptions {

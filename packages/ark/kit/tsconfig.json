@@ -1,6 +1,7 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src", "tests"],
+  "include": ["src/core", "src/react", "tests"],
+  "exclude": ["tests/solid"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "exactOptionalPropertyTypes": false,

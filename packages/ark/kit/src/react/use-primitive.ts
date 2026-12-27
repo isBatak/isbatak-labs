@@ -1,8 +1,8 @@
 import { normalizeProps, useMachine } from "@zag-js/react"
 import { useEffect, useId, useLayoutEffect, useRef } from "react"
-import type { Controller, ControllerPrimitive, MachinePrimitive, Primitive } from "./define-primitive"
+import type { Controller, ControllerPrimitive, MachinePrimitive, Primitive } from "../core/define-primitive"
 import type { Scope } from "./define-trait"
-import type { AnyRecord } from "./types"
+import type { AnyRecord } from "../core/types"
 
 export type UseScope = (own: AnyRecord) => Scope<AnyRecord>
 

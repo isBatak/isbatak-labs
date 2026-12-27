@@ -1,5 +1,5 @@
 import { useLayoutEffect } from "react"
-import type { AnyRecord } from "./types"
+import type { AnyRecord } from "../core/types"
 
 /** Reaches a `Root` from outside it. Make one with `Parts.createController` and pass it as `Root`'s `controller`. */
 export interface PartsController<Api = AnyRecord, Service = unknown> {

@@ -2,7 +2,7 @@ import { useRef } from "react"
 import { activityWrap, supportedHideMode } from "../activity"
 import { defineTrait, type PartPatch } from "../define-trait"
 import { PresenceProvider, usePresence, type UsePresenceProps, type UsePresenceReturn } from "../presence"
-import type { AnyRecord } from "../types"
+import type { AnyRecord } from "../../core/types"
 
 const keys = [
   "hideMode",

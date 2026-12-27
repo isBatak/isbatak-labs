@@ -3,8 +3,12 @@ import { defineConfig } from "tsup"
 export default defineConfig({
   clean: true,
   dts: true,
-  entry: { "react/index": "src/react/index.ts", "react/factory": "src/react/factory.ts" },
+  entry: {
+    "react/index": "src/react/index.ts",
+    "react/factory": "src/react/factory.ts",
+    "solid/index": "src/solid/index.ts",
+  },
   target: "es2020",
   format: ["esm", "cjs"],
-  external: ["react", "@zag-js/react"],
+  external: ["react", "@zag-js/react", "solid-js", "@solidjs/web", "@zag-js/solid"],
 })

@@ -1,6 +1,7 @@
 export { useComposedRefs } from "./use-composed-refs"
 export type { PartsController } from "./controller"
-export { createParts, type PartConfig, type Parts, type ScopeOf, type ServiceOf, type TagsConfig } from "./create-parts"
+export { createParts, type PartConfig, type Parts, type ScopeOf, type TagsConfig } from "./create-parts"
+export type { ServiceOf } from "../core/part-types"
 export {
   type ApiOf,
   type Controller,
@@ -10,7 +11,7 @@ export {
   type OwnOf,
   type Primitive,
   type StaticPrimitive,
-} from "./define-primitive"
+} from "../core/define-primitive"
 export {
   type AnyTrait,
   defineTrait,
@@ -41,4 +42,5 @@ export {
   type UsePresenceReturn,
 } from "./presence"
 export * from "./traits"
-export type { ElementProps, PartElement, PartName, PartPropsOf, PartStateOf } from "./types"
+export type { PartName, PartPropsOf, PartStateOf } from "../core/types"
+export type { ElementProps, PartElement } from "./types"

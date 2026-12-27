@@ -1,7 +1,7 @@
 import type { FieldContext as FieldState } from "@zag-js/types"
 import { createContext, useContext } from "react"
 import { defineTrait } from "../define-trait"
-import type { AnyRecord } from "../types"
+import type { AnyRecord } from "../../core/types"
 
 /** What `field` reads from the api of `@zag-js/field`. */
 export interface FieldContextValue extends FieldState {

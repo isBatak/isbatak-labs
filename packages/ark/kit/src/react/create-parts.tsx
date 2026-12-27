@@ -1,11 +1,14 @@
-import type { Service } from "@zag-js/core"
 import { mergeProps } from "@zag-js/react"
 import { type Context, createContext, type ReactElement, type ReactNode, useContext, useRef } from "react"
+import { type ApiOf, nameOf, type OwnOf, type Primitive } from "../core/define-primitive"
+import { capitalize, pascal } from "../core/names"
+import type { PartKeys, ScopedPart, ServiceOf } from "../core/part-types"
+import type { AnyRecord, PartName, PartPropsOf, PartStateOf } from "../core/types"
+import { warnReplacedGetters, warnSharedController, warnSharedTraitProps } from "../core/warnings"
 import { createController, type PartsController, useController } from "./controller"
-import { type ApiOf, type MachinePrimitive, nameOf, type OwnOf, type Primitive } from "./define-primitive"
 import type { AnyTrait, PartPatch, PartPatchInput, PartPatches, Scope, TraitProps } from "./define-trait"
-import { capitalize, pascal, split, useRenderedPart } from "./render-part"
-import type { AnyRecord, ElementProps, PartElement, PartName, PartPropsOf, PartStateOf } from "./types"
+import { split, useRenderedPart } from "./render-part"
+import type { ElementProps, PartElement } from "./types"
 import { scopesOf } from "./use-primitive"
 
 export interface PartConfig<Api, P> {
@@ -30,28 +33,14 @@ export type TagsConfig<Api, D> = {
       : never
 }
 
-type ListedIn<M, K extends string> = M extends { [P in `${K}Props`]: readonly (infer Key extends PropertyKey)[] }
-  ? Key
-  : never
-
-type KeysOf<M, K extends string, Def> = Def extends { props: readonly (infer Key extends PropertyKey)[] }
-  ? Key
-  : ListedIn<M, K>
-
 type TagOf<Def> = Def extends { tag: infer T extends PartElement } ? T : Def extends PartElement ? Def : never
 
 type PartOwn<M, K extends string, Def> = Pick<
   PartPropsOf<ApiOf<M>, K>,
-  KeysOf<M, K, Def> & keyof PartPropsOf<ApiOf<M>, K>
+  PartKeys<M, K, Def> & keyof PartPropsOf<ApiOf<M>, K>
 >
 
-type ScopedPart<D> = { [K in keyof D & string]: D[K] extends { scope: true } ? K : never }[keyof D & string]
-
 type Component<P> = (props: P) => ReactElement | null
-
-/** The service behind a primitive: the Zag service of a machine, the controller, or nothing for a static api. */
-export type ServiceOf<M> =
-  M extends MachinePrimitive<infer S> ? Service<S> : M extends { create: () => infer C } ? C : undefined
 
 /** What `Parts.use` returns and `Parts.RootProvider` takes. */
 export type ScopeOf<M> = Scope<ApiOf<M>, ServiceOf<M>>
@@ -106,8 +95,6 @@ interface Rooted extends Scope<AnyRecord, unknown> {
   patches: Record<string, PartPatchInput[]>
 }
 
-const dev = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !== "production"
-
 function withPatches(patches: Record<string, PartPatchInput[]>, parts: PartPatches | undefined) {
   if (!parts) return patches
   const next = { ...patches }
@@ -143,17 +130,7 @@ export function createParts<
   const { useScope, standalone } = scopesOf(source)
   const ScopeContext = createContext<Rooted | null>(null)
   const traitKeys = traits.flatMap((trait) => trait.props ?? [])
-  if (dev) {
-    const claimed = new Map<string, string>()
-    for (const trait of traits) {
-      for (const key of trait.props ?? []) {
-        const other = claimed.get(key)
-        if (other)
-          console.warn(`[ark-kit] ${name}: traits "${other}" and "${trait.name}" both take the \`${key}\` prop.`)
-        else claimed.set(key, trait.name)
-      }
-    }
-  }
+  warnSharedTraitProps(name, traits)
   const definitions = tags as Record<string, PartElement | PartConfig<AnyRecord, AnyRecord>>
   const rootDef = definitions.root
   const rootTag =
@@ -202,9 +179,7 @@ export function createParts<
       const patch = typeof input === "function" ? input(props) : input
       if (patch) patches.push(patch)
     }
-    if (dev && patches.filter((patch) => patch.getProps).length > 1) {
-      console.warn(`[ark-kit] ${name}.${capitalize(part)}: more than one patch replaces its getter; the last one wins.`)
-    }
+    warnReplacedGetters(`${name}.${capitalize(part)}`, patches)
     return patches
   }
 
@@ -223,15 +198,11 @@ export function createParts<
     return useInput(props, {})
   }
 
-  function onControllerConflict() {
-    if (dev) console.warn(`[ark-kit] ${name}: one controller drives two Roots; the last one wins.`)
-  }
-
   function Root({ parts: partPatches, controller, ...props }: AnyRecord) {
     const [own, rest] = split(props, source.props)
     const [traitProps, local] = split(rest, traitKeys)
     const rooted = useRooted(useInput(own, traitProps), traitProps, partPatches)
-    useController(controller, useRef(null), rooted, onControllerConflict)
+    useController(controller, useRef(null), rooted, () => warnSharedController(name))
     return useProvided(rooted, traitProps, own, local)
   }
   Root.displayName = `${name}Root`

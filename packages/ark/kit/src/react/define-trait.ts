@@ -1,5 +1,5 @@
 import type { ReactNode, Ref } from "react"
-import type { AnyRecord } from "./types"
+import type { AnyRecord } from "../core/types"
 
 /** What a `Root` shares with its parts, and what `Parts.use` returns. */
 export interface Scope<Api = AnyRecord, Service = unknown> {

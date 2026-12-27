@@ -1,9 +1,12 @@
 # @isbatak/ark-kit
 
-Build your own headless React components from a primitive, with Zag machines and no component library underneath.
-`definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts: `Root` plus one
-component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props, passes
-`api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the primitive.
+Build your own headless React or Solid components from a primitive, with Zag machines and no component library
+underneath. `definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts:
+`Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props,
+passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the
+primitive.
+
+The examples use React. [Solid](#solid) has the same api with accessors.
 
 ## Installation
 
@@ -324,6 +327,66 @@ withContext(ark.div, "dimension", { forwardProps: ["order"] })
 
 Parts that are already built take the same wrappers from the outside: `withContext(Caliper.Frame, "frame")` or
 `styled(Caliper.Frame)`.
+
+## Solid
+
+`@isbatak/ark-kit/solid` is the same kit for Solid 2: the same `createParts` call, tags, traits and `PartProps`.
+
+```sh
+pnpm add @isbatak/ark-kit @zag-js/solid@next solid-js @solidjs/web
+```
+
+```tsx
+import { createParts } from "@isbatak/ark-kit/solid"
+import * as checkbox from "@zag-js/checkbox"
+
+const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" })
+
+export function Terms() {
+  const checkbox = Checkbox.use({ defaultChecked: true })
+  return (
+    <Checkbox.RootProvider value={checkbox}>
+      <Checkbox.Control />
+      <Checkbox.Label>{checkbox.api().checked ? "Agreed" : "I agree"}</Checkbox.Label>
+      <Checkbox.HiddenInput />
+    </Checkbox.RootProvider>
+  )
+}
+```
+
+What differs from React:
+
+- **`api` is an accessor**: `use()` returns `{ api, service }`, read as `api().checked`. `Context`, `<Part>Context` and
+  `use<Part>Context` pass accessors too. `use` takes the props or an accessor of them, and picks the machine's own, so a
+  component can hand it all of its props.
+- **`asChild` and `render` are functions** that spread the part's props:
+  `render={(props, state) => <a {...props({ class: "link" })} data-open={state().open} />}`. Pass your own props to
+  `props()` to merge them. A `ref` or `class` next to the spread replaces the part's.
+- **A controller is reactive**: read `controller.api()?.value` in JSX. It has no `subscribe`.
+- **A part's `children` option gets accessors** and runs once.
+- **Traits run once per component.** `useInput` returns an accessor, `provide` and `wrap` get `children` as a function
+  to call inside the wrapper, and `part` gets its `props` as an accessor. Keep a patch reactive with getters:
+
+  ```tsx
+  const tone = defineTrait<{ tone?: "warm" | "cool" }, () => string>({
+    name: "tone",
+    props: ["tone"],
+    useScope:
+      ({ props }) =>
+      () =>
+        props.tone ?? "cool",
+    provide: (children, { state }) => <ToneContext value={state}>{children()}</ToneContext>,
+    part: (part, { state }) => ({
+      get props() {
+        return { "data-tone": state?.() }
+      },
+    }),
+  })
+  ```
+
+- **There is no `hideMode`**, which needs React's `Activity`.
+
+The package has no compiled JSX, so it needs no Solid plugin of its own, and it renders on the server.
 
 ## Agent skill
 

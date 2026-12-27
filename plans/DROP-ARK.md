@@ -37,6 +37,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   examples would ignore the page's direction.
 - Shared docs pages say "Built on Ark UI's X", and the prototypes' API picker says "Ark UI", until the other frameworks
   move.
+- The Solid kit has no JSX, so it builds without a Solid compiler. Elements come from `dynamic(…, { static: true })`.
+- In Solid, a ref runs before the machine starts and Zag drops events until then, so `usePresence` sends its node a
+  microtask after the element settles. Without that, content open from the start skips its exit animation.
+- `@zag-js/solid` `next.7` logs `FLUSH_IN_EFFECT_CALLBACK` in development when a collapsible opens. It is harmless.
 - Hooks return `{ api, service }`, so `useTabs().value` becomes `useTabs().api.value`.
 
 ## React
@@ -60,5 +64,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 
 ## Other frameworks
 
-- [ ] Kit for Solid 2, then `packages/ui/solid`, straight on Solid 2.
+- [x] Kit for Solid 2: `@isbatak/ark-kit/solid`. `src/core` holds what it shares with React.
+- [ ] Panda `2.6.0` to `2.8.0`: 2.6 generates Solid 1 imports (`solid-js/web`, `splitProps`). The 2.8 compiler contains
+      `@solidjs/web`; check its `styled-system/jsx` and `createSlotRecipeContext` before moving components.
+- [ ] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`, together:
+      `solid-js` 1 and 2 cannot share a page.
+- [ ] Kit for web components, on `@zag-js/vanilla`, once Solid has moved.
 - [ ] Kit for Vue and Svelte, then their UI packages.

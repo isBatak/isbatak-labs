@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import type { PartPatches, Scope } from "../define-trait"
-import type { AnyRecord } from "../types"
+import type { AnyRecord } from "../../core/types"
 
 export interface SubmenuOptions {
   /** The part that opens the submenu from the parent menu. Defaults to `"triggerItem"`. */
