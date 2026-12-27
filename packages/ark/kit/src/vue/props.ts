@@ -1,0 +1,82 @@
+import { mergeProps } from "@zag-js/core"
+import { normalizeClass, normalizeStyle, type Prop } from "vue"
+import type { AnyRecord } from "../core/types"
+
+/** The boolean props of Zag's machines and their parts. None of them is a string elsewhere, so `""` means `true`. */
+const zagBooleans = new Set(
+  (
+    "addOnPaste alignItemWithTrigger allowCustomValue allowDrop allowDuplicates allowMouseDrag allowMouseWheel " +
+    "allowOutOfRange allowOutsideDaySelection allowOverflow allowUnavailableInRange autoFill autoFocus autoHighlight " +
+    "autoPlay autoScroll autoSize autoStart autoSubmit checked closable closeOnClick closeOnEscape closeOnSelect " +
+    "collapsible copied countdown current defaultChecked defaultOpen defaultPlaying defaultPressed defaultVisible " +
+    "deselectable directory dirty disableClick disableClickTrigger disableHoverTrigger disablePointerLeaveClose " +
+    "disabled disallowSelectAll dismissable draggable editable excavate expandOnClick fixOnBlur fixedCropArea " +
+    "fixedWeeks focusInputOnChange focusable gamut hiddenUntilFound hideTimeZone highlightOnHover " +
+    "ignorePasswordManagers immediate inline interactive invalid keyboardNavigation lazyMount linear loading " +
+    "lockAspectRatio loop loopFocus mask match modal multiple open openOnChange openOnClick openOnKeyPress otp overlap " +
+    "pauseOnInteraction pauseOnPageIdle persistFocus persistRect playing present pressed preventDragOnScroll " +
+    "preventInteraction previewOnHover readOnly required resizable respectAlpha reverse rovingFocus " +
+    "selectOnHighlight shouldForceLeadingZeros showWeekNumbers skipAnimationOnMount snapOnStep " +
+    "snapToSequentialPoints spinOnPress touched typeahead unmountOnExit virtualFocus visible"
+  ).split(" "),
+)
+
+const anyType = [Boolean, String, Number, Object, Array, Function]
+
+/**
+ * Declares props by name, so Vue matches `default-value` to `defaultValue` and reads `<Item disabled>` as `true`. One
+ * that is not passed stays `undefined`, booleans too, so the machine's own default applies.
+ */
+export function declareProps(keys: readonly string[], booleans: readonly string[] = []) {
+  const declared: Record<string, Prop<any>> = {}
+  for (const key of keys) {
+    const type = zagBooleans.has(key) || booleans.includes(key) ? anyType : null
+    declared[key] = { type, default: undefined }
+  }
+  return declared
+}
+
+const isListener = (key: string) => /^on[A-Z]/.test(key)
+
+/** Vue passes an array when a listener is added twice, such as by `@open-change` next to `v-bind`. */
+function callable(value: unknown) {
+  if (!Array.isArray(value)) return value
+  return (...args: unknown[]) => {
+    for (const listener of value) listener?.(...args)
+  }
+}
+
+/** The listed props that are set, or all of them without a list. */
+export function pick(props: AnyRecord, keys: readonly string[] = Object.keys(props)) {
+  const picked: AnyRecord = {}
+  for (const key of keys) {
+    const value = props[key]
+    if (value !== undefined) picked[key] = isListener(key) ? callable(value) : value
+  }
+  return picked
+}
+
+/** The listed props as getters, so each one is read where it is used. */
+export function view(source: () => AnyRecord, keys: readonly string[]) {
+  const viewed: AnyRecord = {}
+  for (const key of keys) Object.defineProperty(viewed, key, { enumerable: true, get: () => source()[key] })
+  return viewed
+}
+
+export const mergeInput = mergeProps as (...sources: AnyRecord[]) => AnyRecord
+
+/** Merges props for an element. The last source wins, its listeners run first, and classes and styles add up. */
+export function mergeElementProps(...sources: (AnyRecord | undefined)[]) {
+  const merged: AnyRecord = {}
+  for (const source of sources) {
+    for (const key in source) {
+      const value = source[key]
+      if (value === undefined) continue
+      if (key === "class") merged.class = normalizeClass([merged.class, value])
+      else if (key === "style") merged.style = normalizeStyle([merged.style, value])
+      else if (/^on[^a-z]/.test(key) && merged[key]) merged[key] = [value, merged[key]].flat()
+      else merged[key] = value
+    }
+  }
+  return merged
+}

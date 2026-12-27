@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src/core", "src/vue", "tests/vue"],
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": false,
+    "types": ["node", "vitest/globals"],
+    "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo.vue"
+  }
+}

@@ -1,13 +1,13 @@
 # @isbatak/ark-kit
 
-Build your own headless React, Solid or web components from a primitive, with Zag machines and no component library
+Build your own headless React, Solid, Vue or web components from a primitive, with Zag machines and no component library
 underneath. `definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts:
 `Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props,
 passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the
 primitive.
 
-The examples use React. [Solid](#solid) has the same api with accessors, and [web components](#web-components) take the
-same primitives.
+The examples use React. [Solid](#solid) and [Vue](#vue) have the same api with their own reactivity, and
+[web components](#web-components) take the same primitives.
 
 ## Installation
 
@@ -388,6 +388,70 @@ What differs from React:
 - **There is no `hideMode`**, which needs React's `Activity`.
 
 The package has no compiled JSX, so it needs no Solid plugin of its own, and it renders on the server.
+
+## Vue
+
+`@isbatak/ark-kit/vue` is the same kit for Vue 3.5: the same `createParts` call, tags, traits and `PartProps`.
+
+```sh
+pnpm add @isbatak/ark-kit @zag-js/vue@next
+```
+
+```ts
+import { createParts } from "@isbatak/ark-kit/vue"
+import * as checkbox from "@zag-js/checkbox"
+
+export const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" })
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue"
+import { Checkbox } from "./checkbox"
+
+const agreed = ref(false)
+</script>
+
+<template>
+  <Checkbox.Root v-model="agreed" @checked-change="(details) => console.log(details.checked)">
+    <Checkbox.Control />
+    <Checkbox.Label>I agree to the terms</Checkbox.Label>
+    <Checkbox.HiddenInput />
+  </Checkbox.Root>
+</template>
+```
+
+What differs from React:
+
+- **`v-model`** binds `checked`, `pressed` or `value`, whichever the machine has first. Every prop with a `default`
+  counterpart works by name, such as `v-model:open`. To bind another one with a plain `v-model`, name it:
+  `root: { tag: "div", model: "open" }`.
+- **`api` is a computed ref**: `useMachine()` returns `{ api, service }`, read as `api.value.checked`. `useMachine`
+  takes the props, a ref or a getter. `use<Part>Context` and a controller's `api` and `service` are refs too.
+- **`render` is a slot, and `as-child` takes the child from the default slot**:
+  `<template #render="{ props, state }"><a v-bind="props" :data-open="state.open" /></template>`.
+- **`Context` and `<Part>Context` pass their value to the slot**: `<Checkbox.Context v-slot="api">`.
+- **A bare attribute is `true`** for Zag's boolean props, such as `<Tabs.Trigger disabled>`. List those of your own
+  primitive or trait in `booleans`: `root: { tag: "span", booleans: ["compact"] }`.
+- **A trait has `useInput`, `useScope` and `part`**, which run once in `setup`. Call Vue's `provide` in `useScope` or
+  `part` where React's traits have `provide` and `wrap`. Return a getter from `part` to keep the patch reactive:
+
+  ```ts
+  const tone = defineTrait<{ tone?: "warm" | "cool" }, () => string>({
+    name: "tone",
+    props: ["tone"],
+    useScope: ({ props }) => {
+      const read = () => props.tone ?? "cool"
+      provide(ToneKey, read)
+      return read
+    },
+    part:
+      (part, { state }) =>
+      () => ({ props: { "data-tone": state?.() } }),
+  })
+  ```
+
+- **There is no `hideMode`**, which needs React's `Activity`.
 
 ## Web components
 

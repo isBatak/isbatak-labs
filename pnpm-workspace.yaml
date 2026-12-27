@@ -142,6 +142,7 @@ catalogs:
     "@zag-js/types": 2.0.0-next.7
     "@zag-js/utils": 2.0.0-next.7
     "@zag-js/vanilla": 2.0.0-next.7
+    "@zag-js/vue": 2.0.0-next.7
     "@zag-js/virtualizer": 2.0.0-next.7
 
 overrides:

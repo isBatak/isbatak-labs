@@ -58,6 +58,11 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - The web kit works in the light DOM and never adds or removes elements. `dir`, `lang` and the shadow root are read from
   the page, so it needs no locale or environment trait.
 - Zag's `spreadProps` cleanup only removes listeners, so the web kit puts back the attributes the author wrote itself.
+- The Vue kit declares every prop at runtime, so `default-value` and a bare `disabled` work. Vue needs to know which
+  props are booleans, so `src/vue/props.ts` lists Zag's. Add new ones there when Zag moves.
+- `v-model:<prop>` works for props with a `default` counterpart. One without an `on<Prop>Change`, such as
+  `highlightedValue`, is read from any callback whose details carry it.
+- Vue's `provide` is a call, so its traits have no `provide` or `wrap` stage.
 
 ## React
 
@@ -90,4 +95,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       code imports Ark.
 - [x] Kit for web components: `@isbatak/ark-kit/web`, on `@zag-js/vanilla`, with `presence`.
 - [ ] Web components: portals, and the field, submenu and collapsible traits. No UI package uses the kit yet.
-- [ ] Kit for Vue and Svelte, then their UI packages.
+- [x] Kit for Vue: `@isbatak/ark-kit/vue`.
+- [ ] `packages/ui/vue`, the Vue adapters in `packages/ark/*`, the Vue demos and `apps/storybook-vue`.
+- [ ] Kit for Svelte, then its UI package.

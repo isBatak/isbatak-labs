@@ -331,6 +331,9 @@ catalogs:
     '@zag-js/virtualizer':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/vue':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
 
 overrides:
   '@zag-js/dismissable': 2.0.0-next.4
@@ -1259,6 +1262,9 @@ importers:
       '@zag-js/vanilla':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/vue':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(vue@3.5.45(typescript@6.0.3))
       jsdom:
         specifier: 'catalog:'
         version: 30.1.3
@@ -1277,6 +1283,9 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@25.9.5)(jsdom@30.1.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      vue:
+        specifier: ^3.5.43
+        version: 3.5.45(typescript@6.0.3)
 
   packages/ark/masonry:
     dependencies:
@@ -6368,6 +6377,11 @@ packages:
 
   '@zag-js/vue@2.0.0-next.3':
     resolution: {integrity: sha512-i08k/D4CZrLO8HZWa9M1kamU6Q873XiwSdq2zH8YkGfswDIHU9c2ebEJ51DLjGmFdPRHpD7EXhbEP/tnUFirbw==}
+    peerDependencies:
+      vue: '>=3.0.0'
+
+  '@zag-js/vue@2.0.0-next.7':
+    resolution: {integrity: sha512-WCv9a6cU2XIgJAZ/HedWYUnuGTX4Gyc/hoP9xFJjdz6J08DgRETRXo0gv3KVtopjw3RrUm9fDndwTg5a0obWWg==}
     peerDependencies:
       vue: '>=3.0.0'
 
@@ -13853,6 +13867,15 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
       vue: 3.5.45(typescript@6.0.3)
+
+  '@zag-js/vue@2.0.0-next.7(@internationalized/date@3.12.4)(vue@3.5.45(typescript@6.0.3))':
+    dependencies:
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+      vue: 3.5.45(typescript@6.0.3)
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   accepts@2.0.0:
     dependencies:

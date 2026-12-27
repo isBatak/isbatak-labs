@@ -18,6 +18,9 @@ export default defineConfig({
         },
       },
       {
+        test: { name: "vue", environment: "jsdom", globals: true, include: ["tests/vue/*.test.ts"] },
+      },
+      {
         test: { name: "web", environment: "jsdom", globals: true, include: ["tests/web/*.test.ts"] },
       },
       {
