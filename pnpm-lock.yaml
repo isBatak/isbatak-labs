@@ -1256,6 +1256,9 @@ importers:
       '@zag-js/tabs':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/vanilla':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       jsdom:
         specifier: 'catalog:'
         version: 30.1.3

@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["src/core", "src/web", "tests/web"],
+  "compilerOptions": {
+    "exactOptionalPropertyTypes": false,
+    "types": ["node", "vitest/globals"],
+    "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo.web"
+  }
+}

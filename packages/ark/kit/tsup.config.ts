@@ -7,8 +7,9 @@ export default defineConfig({
     "react/index": "src/react/index.ts",
     "react/factory": "src/react/factory.ts",
     "solid/index": "src/solid/index.ts",
+    "web/index": "src/web/index.ts",
   },
   target: "es2020",
   format: ["esm", "cjs"],
-  external: ["react", "@zag-js/react", "solid-js", "@solidjs/web", "@zag-js/solid"],
+  external: ["react", "@zag-js/react", "solid-js", "@solidjs/web", "@zag-js/solid", "@zag-js/vanilla"],
 })

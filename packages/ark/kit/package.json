@@ -1,13 +1,14 @@
 {
   "name": "@isbatak/ark-kit",
   "version": "0.1.0",
-  "description": "Build your own headless React and Solid components from Zag machines, a connect or your own hook",
+  "description": "Build your own headless React, Solid and web components from Zag machines, a connect or your own hook",
   "keywords": [
     "ark",
     "ark-ui",
     "zag",
     "react",
     "solid",
+    "web-components",
     "primitive",
     "parts",
     "headless"
@@ -33,12 +34,13 @@
     "./react": "./src/react/index.ts",
     "./react/factory": "./src/react/factory.ts",
     "./solid": "./src/solid/index.ts",
+    "./web": "./src/web/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && tsc --noEmit -p tsconfig.web.json"
   },
   "publishConfig": {
     "access": "public",
@@ -73,6 +75,16 @@
           "default": "./dist/solid/index.cjs"
         }
       },
+      "./web": {
+        "import": {
+          "types": "./dist/web/index.d.ts",
+          "default": "./dist/web/index.js"
+        },
+        "require": {
+          "types": "./dist/web/index.d.cts",
+          "default": "./dist/web/index.cjs"
+        }
+      },
       "./package.json": "./package.json"
     }
   },
@@ -87,6 +99,7 @@
     "@solidjs/web": ">=2.0.0",
     "@zag-js/react": ">=2.0.0-next.7",
     "@zag-js/solid": ">=2.0.0-next.7",
+    "@zag-js/vanilla": ">=2.0.0-next.7",
     "react": ">=19.0.0",
     "solid-js": ">=2.0.0"
   },
@@ -98,6 +111,9 @@
       "optional": true
     },
     "@zag-js/solid": {
+      "optional": true
+    },
+    "@zag-js/vanilla": {
       "optional": true
     },
     "react": {
@@ -122,6 +138,7 @@
     "@zag-js/react": "catalog:zag-next",
     "@zag-js/solid": "catalog:zag-next",
     "@zag-js/tabs": "catalog:zag-next",
+    "@zag-js/vanilla": "catalog:zag-next",
     "jsdom": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

@@ -1,12 +1,13 @@
 # @isbatak/ark-kit
 
-Build your own headless React or Solid components from a primitive, with Zag machines and no component library
+Build your own headless React, Solid or web components from a primitive, with Zag machines and no component library
 underneath. `definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts:
 `Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props,
 passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the
 primitive.
 
-The examples use React. [Solid](#solid) has the same api with accessors.
+The examples use React. [Solid](#solid) has the same api with accessors, and [web components](#web-components) take the
+same primitives.
 
 ## Installation
 
@@ -387,6 +388,70 @@ What differs from React:
 - **There is no `hideMode`**, which needs React's `Activity`.
 
 The package has no compiled JSX, so it needs no Solid plugin of its own, and it renders on the server.
+
+## Web components
+
+`@isbatak/ark-kit/web` makes custom elements from the same primitives, for a page with no framework.
+
+```sh
+pnpm add @isbatak/ark-kit @zag-js/vanilla@next
+```
+
+```ts
+import { createParts, type ElementsOf } from "@isbatak/ark-kit/web"
+import * as tabs from "@zag-js/tabs"
+
+export const Tabs = createParts(tabs, {
+  root: { tag: "ui-tabs", attributes: { defaultValue: String, loopFocus: Boolean } },
+  list: "ui-tabs-list",
+  trigger: { tag: "ui-tabs-trigger", child: "button", attributes: { value: String, disabled: Boolean } },
+  content: { tag: "ui-tabs-content", attributes: { value: String } },
+})
+
+Tabs.define()
+
+declare global {
+  interface HTMLElementTagNameMap extends ElementsOf<typeof Tabs> {}
+}
+```
+
+```html
+<ui-tabs default-value="inbox">
+  <ui-tabs-list aria-label="Mail">
+    <ui-tabs-trigger value="inbox"><button>Inbox</button></ui-tabs-trigger>
+    <ui-tabs-trigger value="sent"><button>Sent</button></ui-tabs-trigger>
+  </ui-tabs-list>
+  <ui-tabs-content value="inbox">…</ui-tabs-content>
+  <ui-tabs-content value="sent">…</ui-tabs-content>
+</ui-tabs>
+```
+
+```ts
+const root = document.querySelector("ui-tabs")!
+root.addEventListener("valuechange", (event) => console.log(event.detail.value))
+root.api?.setValue("sent")
+```
+
+- **`tag` is the custom element's name**, with a dash. `child` names a native element inside that the part binds, so a
+  trigger stays a real `<button>` and a hidden input submits with its form. Everything is in the light DOM, so your CSS
+  reaches it.
+- **Every prop is a property. Those in `attributes` are attributes too**, with a type: `String`, `Boolean`, `Number` or
+  a function that parses the text. `defaultValue` is read from `default-value`. The one you set last wins.
+- **A callback is an event as well**: `onValueChange` also dispatches `valuechange`, with the details in `event.detail`.
+  It doesn't bubble.
+- **`value` is controlled**, as in the other frameworks: the state changes only when you set it again. Use
+  `default-value` to let the element keep its own.
+- **The root element is the controller**: it has `api`, `service` and `subscribe(listener)`. The parts render in a
+  microtask, so read the DOM after one. `api` is `undefined` while the root is outside the document.
+- **`dir`, `locale` and the shadow root come from the page**: the nearest `dir` and `lang`, read when the parts render.
+- **`define()` registers the elements.** It skips a tag that is taken, and does nothing on the server.
+- **`from` takes the props of the part around it**, with no `scope` needed.
+- **`presence({ parts, present })` sets `hidden`** once the exit animation ends. The element stays in the page. Hide
+  `[hidden]` yourself when your CSS sets `display`.
+- **A trait has `setup(root)`**, which runs once per root and returns `input`, `update`, `part`, `release` and `stop`,
+  all optional. `attributes` types its props the same way.
+
+There are no portals, and no `field`, submenu, or collapsible traits yet.
 
 ## Agent skill
 

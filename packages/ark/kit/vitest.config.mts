@@ -18,6 +18,9 @@ export default defineConfig({
         },
       },
       {
+        test: { name: "web", environment: "jsdom", globals: true, include: ["tests/web/*.test.ts"] },
+      },
+      {
         test: { name: "solid-server", environment: "node", globals: true, include: ["tests/solid/*.test.ts"] },
       },
     ],

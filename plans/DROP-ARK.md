@@ -55,6 +55,9 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   checkbox or switch is clicked in development. The state ends up right.
 - The Zag demos in `apps/compositions` run `next.3` machines with `@zag-js/solid@next`. Our `tsconfig.solid.json` maps
   the types; whoever copies one sees type errors until `packages/zag/*` moves.
+- The web kit works in the light DOM and never adds or removes elements. `dir`, `lang` and the shadow root are read from
+  the page, so it needs no locale or environment trait.
+- Zag's `spreadProps` cleanup only removes listeners, so the web kit puts back the attributes the author wrote itself.
 
 ## React
 
@@ -85,5 +88,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [ ] Report that bug to Panda, then drop the plugin.
 - [x] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`. No Solid
       code imports Ark.
-- [ ] Kit for web components, on `@zag-js/vanilla`.
+- [x] Kit for web components: `@isbatak/ark-kit/web`, on `@zag-js/vanilla`, with `presence`.
+- [ ] Web components: portals, and the field, submenu and collapsible traits. No UI package uses the kit yet.
 - [ ] Kit for Vue and Svelte, then their UI packages.
