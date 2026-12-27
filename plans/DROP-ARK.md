@@ -65,8 +65,12 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 ## Other frameworks
 
 - [x] Kit for Solid 2: `@isbatak/ark-kit/solid`. `src/core` holds what it shares with React.
-- [ ] Panda `2.6.0` to `2.8.0`: 2.6 generates Solid 1 imports (`solid-js/web`, `splitProps`). The 2.8 compiler contains
-      `@solidjs/web`; check its `styled-system/jsx` and `createSlotRecipeContext` before moving components.
+- [x] Panda `2.8.0`. The move to Solid 2 sets `jsxFramework: "solid-v2"` in `packages/ui/solid/panda.config.ts`;
+      `"solid"` stays Solid 1.
+- [ ] Fix `styled()` in the `solid-v2` output before using it, with a `codegen:prepare` hook, and report it to Panda. In
+      2.8.0 reading `children` also tracks every other prop, so a machine update re-creates everything inside a part and
+      loses focus. Adding `get children() { return mergedProps.children }` next to `get component()` in `jsx/factory.js`
+      fixes it. Test that an element inside a styled `Root` survives a machine update.
 - [ ] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`, together:
       `solid-js` 1 and 2 cannot share a page.
 - [ ] Kit for web components, on `@zag-js/vanilla`, once Solid has moved.
