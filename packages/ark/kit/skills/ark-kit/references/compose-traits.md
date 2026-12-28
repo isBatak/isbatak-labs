@@ -2,23 +2,9 @@
 
 Everything that composes into the parts is React. Reach for the pieces in this order:
 
-1. **`PartProps` or the `parts` prop** for a one-off change to some parts: props, a ref, another getter, an unmount or a
-   wrapper. It stops at the next `Root` of the same parts.
-2. **`useMachine`, `RootProvider` and `useContext`** to build a component of your own around the parts, such as a
-   submenu:
-
-   ```tsx
-   function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
-     const parent = Menu.useContext()
-     const menu = Menu.useMachine(props)
-     return (
-       <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
-         {children}
-       </Menu.RootProvider>
-     )
-   }
-   ```
-
+1. **`PartProps`** for a one-off change to some parts: props, a ref, another getter, an unmount or a wrapper. It stops
+   at the next `Root` of the same parts.
+2. **`useMachine`, `RootProvider` and `useContext`** when the component around the parts needs the api.
 3. **`createController`** to call the api from code that is not around or inside `Root`, such as a shortcut. Pass it as
    `Root`'s `controller` and call `controller.api?.setValue(…)`.
 4. **A trait** when every `Root` of a component needs the same composition: the third argument of `createParts`.
@@ -46,6 +32,8 @@ const Checkbox = createParts(checkbox, tags, [
 - `mount({ part, visible })`: for a machine that animates its own part, such as a collapsible.
 - `eachCollapsible({ item, content, controls, open })`: animates the height of a part that repeats, such as an
   accordion's items. `open` reads whether one is open from the api and the item's props.
+- `submenu({ part })`: a `Menu.Root` inside another one becomes its submenu. The trigger item goes inside the nested
+  `Root`; `part` names it when it isn't `triggerItem`.
 
 ## Write a trait
 

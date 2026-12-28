@@ -54,21 +54,16 @@ type WithController<M> = {
   controller?: PartsController<ApiOf<M>> | undefined
 }
 
-type WithParts<D> = {
-  /** Patches the parts inside by name: props, a ref or a wrapper. */
-  parts?: PartPatches<keyof D & string> | undefined
-}
-
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
-  /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
-  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D> & WithController<M>>
-  /** `Root` for a scope from `useMachine`, when the component above needs the api, such as to link a submenu. */
-  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
+  /** Starts the machine or controller and shares it with the parts inside. */
+  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithController<M>>
+  /** `Root` for a scope from `useMachine`, when the component above needs the api. */
+  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T>>
   /**
    * Patches the parts below it, up to the next `Root` of these parts: props, a ref, another getter, an unmount or a
    * wrapper. Patches from traits come first, then the outer `PartProps`, then the inner one, then the user's props.
    */
-  PartProps: Component<{ parts: PartPatches<keyof D & string>; children?: ReactNode }>
+  PartProps: Component<{ parts: PartPatches<Exclude<keyof D, "root"> & string>; children?: ReactNode }>
   /** Starts the machine or controller with the traits' input and returns its `api` and `service`. */
   useMachine: (props?: OwnOf<M>) => ScopeOf<M>
   /** A handle to pass as `Root`'s `controller`, to call the api from outside, such as from a shortcut or a store. */
@@ -162,11 +157,11 @@ export function createParts<
     return useScope(mergeProps(input, own))
   }
 
-  function useRooted(scope: Scope<AnyRecord, unknown>, props: AnyRecord, parts: PartPatches | undefined): Rooted {
+  function useRooted(scope: Scope<AnyRecord, unknown>, props: AnyRecord): Rooted {
     const parent = useContext(ScopeContext) ?? undefined
     const states = traits.map((trait) => trait.useScope?.({ ...scope, parent, props }))
     // Patches stop at a Root: a nested Root of the same parts, such as a submenu, starts with its own.
-    return { ...scope, parent, states, patches: withPatches({}, parts) }
+    return { ...scope, parent, states, patches: {} }
   }
 
   function patchesOf(part: string, rooted: Rooted, props: AnyRecord) {
@@ -198,18 +193,18 @@ export function createParts<
     return useInput(props, {})
   }
 
-  function Root({ parts: partPatches, controller, ...props }: AnyRecord) {
+  function Root({ controller, ...props }: AnyRecord) {
     const [own, rest] = split(props, source.props)
     const [traitProps, local] = split(rest, traitKeys)
-    const rooted = useRooted(useInput(own, traitProps), traitProps, partPatches)
+    const rooted = useRooted(useInput(own, traitProps), traitProps)
     useController(controller, useRef(null), rooted, () => warnSharedController(name))
     return useProvided(rooted, traitProps, own, local)
   }
   Root.displayName = `${name}Root`
 
-  function RootProvider({ value, parts: partPatches, ...props }: AnyRecord) {
+  function RootProvider({ value, ...props }: AnyRecord) {
     const [traitProps, local] = split(props, traitKeys)
-    const rooted = useRooted(value, traitProps, partPatches)
+    const rooted = useRooted(value, traitProps)
     return useProvided(rooted, traitProps, {}, local)
   }
   RootProvider.displayName = `${name}RootProvider`

@@ -19,8 +19,8 @@ import {
   presence,
   provideField,
   provideFieldset,
+  submenu,
   usePresenceContext,
-  useSubmenu,
 } from "../src/react"
 
 const Field = createParts(fieldMachine, { root: "div", label: "label", input: "input", errorText: "span" }, [
@@ -64,18 +64,8 @@ const Menu = createParts(
     item: "div",
     triggerItem: "div",
   },
-  [locale, presence({ parts: "content", gate: ["positioner"] })],
+  [locale, submenu(), presence({ parts: "content", gate: ["positioner"] })],
 )
-
-function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
-  const parent = Menu.useContext()
-  const menu = Menu.useMachine(props)
-  return (
-    <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
-      {children}
-    </Menu.RootProvider>
-  )
-}
 
 function mount(node: ReactNode) {
   const container = document.createElement("div")
@@ -267,17 +257,17 @@ describe("eachPresence", () => {
 })
 
 describe("submenu", () => {
-  it("links a Sub built from use, RootProvider and useSubmenu to its parent", async () => {
+  it("makes a nested Root the submenu of the Root around it", async () => {
     const { container, unmount } = mount(
       <Menu.Root id="file" open>
         <Menu.Content>
           <Menu.Item value="new">New</Menu.Item>
-          <MenuSub id="share">
+          <Menu.Root id="share">
             <Menu.TriggerItem>Share</Menu.TriggerItem>
             <Menu.Content>
               <Menu.Item value="email">Email</Menu.Item>
             </Menu.Content>
-          </MenuSub>
+          </Menu.Root>
         </Menu.Content>
       </Menu.Root>,
     )
@@ -295,9 +285,9 @@ describe("submenu", () => {
 describe("PartProps", () => {
   const Plain = createParts(checkbox, { root: "label", control: "div", label: "span" })
 
-  it("patches the root from Root's parts and deeper parts from PartProps, in order", () => {
+  it("patches the parts below it, the inner one last", () => {
     const html = renderToStaticMarkup(
-      <Plain.Root parts={{ root: { props: { "data-from": "root" } }, label: { props: { "data-layer": "root" } } }}>
+      <Plain.Root>
         <Plain.PartProps parts={{ label: { props: { "data-layer": "outer" } }, control: { unmount: true } }}>
           <Plain.PartProps
             parts={{ label: (own) => ({ props: { "data-layer": "inner", "data-own": own.x ?? "none" } }) }}
@@ -308,7 +298,6 @@ describe("PartProps", () => {
         </Plain.PartProps>
       </Plain.Root>,
     )
-    expect(html).toMatch(/<label[^>]*data-from="root"/)
     expect(html).not.toContain("data-checkbox-control")
     expect(html).toMatch(/<span[^>]*data-layer="inner"[^>]*data-own="none"[^>]*data-user="yes"/)
   })
@@ -329,9 +318,11 @@ describe("PartProps", () => {
   it("warns when two patches replace the same getter", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     renderToStaticMarkup(
-      <Plain.Root parts={{ label: { getProps: () => ({}) } }}>
-        <Plain.PartProps parts={{ label: { getProps: () => ({ "data-last": "" }) } }}>
-          <Plain.Label />
+      <Plain.Root>
+        <Plain.PartProps parts={{ label: { getProps: () => ({}) } }}>
+          <Plain.PartProps parts={{ label: { getProps: () => ({ "data-last": "" }) } }}>
+            <Plain.Label />
+          </Plain.PartProps>
         </Plain.PartProps>
       </Plain.Root>,
     )
@@ -420,6 +411,8 @@ describe("defineTrait", () => {
     expectTypeOf(Checkbox.useMachine).returns.toHaveProperty("service")
     expectTypeOf(Menu.TriggerItem).toBeFunction()
     expectTypeOf(Menu.PartProps).parameter(0).toHaveProperty("parts")
+    expectTypeOf(Menu.Root).parameter(0).not.toHaveProperty("parts")
+    expectTypeOf(Menu.RootProvider).parameter(0).not.toHaveProperty("parts")
     // @ts-expect-error menu has no `nope` part
     ;<Menu.PartProps parts={{ nope: {} }} />
   })

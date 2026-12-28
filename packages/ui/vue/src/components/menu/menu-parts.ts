@@ -7,8 +7,7 @@ import {
   type PartComponent,
   type PolymorphicSlots,
   presence,
-  type Scope,
-  useSubmenu,
+  submenu,
 } from "@isbatak/ark-kit/vue"
 import * as machine from "@zag-js/menu"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -63,15 +62,6 @@ const menubar = defineTrait({
   useScope: () => provide(InsideMenuKey, true),
 })
 
-/** A menu inside another one becomes its submenu. */
-const submenu = defineTrait({
-  name: "submenu",
-  useScope: ({ parent, api, service }) => useSubmenu(parent, { api, service } satisfies Scope).triggerItem,
-  part: (part, { state }) => {
-    if (part === "triggerItem" && typeof state === "object") return state
-  },
-})
-
 const itemSelect = defineTrait({
   name: "itemSelect",
   part: (part, { api, props }) => {
@@ -115,7 +105,7 @@ export const Menu = createParts(
     locale,
     environment,
     menubar,
-    submenu,
+    submenu(),
     itemSelect,
     presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] }),
   ],

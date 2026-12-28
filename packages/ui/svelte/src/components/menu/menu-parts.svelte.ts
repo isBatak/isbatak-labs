@@ -5,7 +5,7 @@ import {
   environment,
   locale,
   presence,
-  useSubmenu,
+  submenu,
 } from "@isbatak/ark-kit/svelte"
 import * as machine from "@zag-js/menu"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -48,13 +48,6 @@ const menubar = defineTrait({
   },
 })
 
-/** A menu inside another one becomes its submenu. */
-const submenu = defineTrait({
-  name: "submenu",
-  useScope: (ctx) => useSubmenu(ctx.parent, ctx).triggerItem,
-  part: (part, { state }) => (part === "triggerItem" && typeof state === "object" ? state : undefined),
-})
-
 const itemSelect = defineTrait({
   name: "itemSelect",
   part: (part, ctx) => {
@@ -93,7 +86,7 @@ export const Menu = createParts(
     locale,
     environment,
     menubar,
-    submenu,
+    submenu(),
     itemSelect,
     presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] }),
   ],

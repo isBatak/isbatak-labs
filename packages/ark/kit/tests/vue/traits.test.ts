@@ -20,8 +20,8 @@ import {
   presence,
   provideField,
   provideFieldset,
+  submenu,
   usePresenceContext,
-  useSubmenu,
 } from "../../src/vue"
 import { mount, named, settle, unmountAll } from "./mount"
 
@@ -54,7 +54,7 @@ const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "
 const Menu = createParts(
   menu,
   { trigger: "button", positioner: "div", content: "div", item: "div", triggerItem: "div" },
-  [locale, presence({ parts: "content", gate: ["positioner"] })],
+  [locale, submenu(), presence({ parts: "content", gate: ["positioner"] })],
 )
 
 const Accordion = createParts(
@@ -78,19 +78,9 @@ const Accordion = createParts(
 
 const Plain = createParts(checkbox, { root: "label", control: "div", label: "span" })
 
-const MenuSub = defineComponent({
-  props: { id: String },
-  setup(props, { slots }) {
-    const child = Menu.useMachine(props)
-    const parts = useSubmenu(Menu.useContext(), child)
-    return () => h(Menu.RootProvider, { value: child, parts }, () => slots.default?.())
-  },
-})
-
 const components = {
   LocaleProvider,
   EnvironmentProvider,
-  MenuSub,
   ...named("Field", Field),
   ...named("Fieldset", Fieldset),
   ...named("Dialog", Dialog),
@@ -305,15 +295,15 @@ describe("eachCollapsible", () => {
 })
 
 describe("submenu", () => {
-  it("links a Sub built from useMachine, RootProvider and useSubmenu to its parent", async () => {
+  it("makes a nested Root the submenu of the Root around it", async () => {
     const { container } = render(`
       <MenuRoot id="file" open>
         <MenuContent>
           <MenuItem value="new">New</MenuItem>
-          <MenuSub id="share">
+          <MenuRoot id="share">
             <MenuTriggerItem>Share</MenuTriggerItem>
             <MenuContent><MenuItem value="email">Email</MenuItem></MenuContent>
-          </MenuSub>
+          </MenuRoot>
         </MenuContent>
       </MenuRoot>`)
     await settle()
@@ -329,11 +319,11 @@ describe("submenu", () => {
 })
 
 describe("PartProps", () => {
-  it("patches the root and deeper parts in order, and follows a ref", async () => {
+  it("patches the parts below it in order, and follows a ref", async () => {
     const hidden = ref(true)
     const layer = ref("inner")
     const { container } = render(
-      `<PlainRoot :parts="{ root: { props: { 'data-from': 'root' } }, label: { props: { 'data-layer': 'root' } } }">
+      `<PlainRoot>
         <PlainPartProps :parts="{ label: { props: { 'data-layer': 'outer' } }, control: { unmount: hidden } }">
           <PlainPartProps :parts="{ label: () => ({ props: { 'data-layer': layer } }) }">
             <PlainControl /><PlainLabel data-user="yes">Terms</PlainLabel>
@@ -343,7 +333,6 @@ describe("PartProps", () => {
       { hidden, layer },
     )
     const label = container.querySelector("span")!
-    expect(container.querySelector("label")!.dataset.from).toBe("root")
     expect(container.querySelector("[data-checkbox-control]")).toBeNull()
     expect([label.dataset.layer, label.dataset.user]).toEqual(["inner", "yes"])
     hidden.value = false
@@ -359,7 +348,7 @@ describe("PartProps", () => {
     const refs: (string | null)[] = []
     const parts = { label: { ref: (element: HTMLElement | null) => refs.push(element && element.localName) } }
     render(
-      `<PlainRoot :parts="parts"><PlainLabel v-if="shown" as-child><!-- bold --><b>Terms</b></PlainLabel></PlainRoot>`,
+      `<PlainRoot><PlainPartProps :parts="parts"><PlainLabel v-if="shown" as-child><!-- bold --><b>Terms</b></PlainLabel></PlainPartProps></PlainRoot>`,
       { shown, parts },
     )
     expect(refs).toEqual(["b"])
@@ -380,9 +369,10 @@ describe("PartProps", () => {
   it("warns about two getters for one part and two traits with one prop", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const parts = { label: { getProps: () => ({}) } }
-    render(`<PlainRoot :parts="parts"><PlainPartProps :parts="parts"><PlainLabel /></PlainPartProps></PlainRoot>`, {
-      parts,
-    })
+    render(
+      `<PlainRoot><PlainPartProps :parts="parts"><PlainPartProps :parts="parts"><PlainLabel /></PlainPartProps></PlainPartProps></PlainRoot>`,
+      { parts },
+    )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("Checkbox.Label: more than one patch"))
     const a = defineTrait<{ open?: boolean }>({ name: "a", props: ["open"] })
     const b = defineTrait<{ open?: boolean }>({ name: "b", props: ["open"] })

@@ -15,17 +15,15 @@ import {
   MenuItemGroupBase,
   MenuRadioItemBase,
   MenuRadioItemGroupBase,
-  MenuRootBase,
-  MenuRootProviderBase,
   useMenuContext,
 } from "./menu-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(menu)
 
-export const MenuRoot = withRootProvider(MenuRootBase)
+export const MenuRoot = withRootProvider(Menu.Root)
 export type MenuRootProps = ComponentProps<typeof MenuRoot>
 
-export const MenuRootProvider = withRootProvider(MenuRootProviderBase)
+export const MenuRootProvider = withRootProvider(Menu.RootProvider)
 export type MenuRootProviderProps = ComponentProps<typeof MenuRootProvider>
 
 export const MenuTrigger = Menu.Trigger

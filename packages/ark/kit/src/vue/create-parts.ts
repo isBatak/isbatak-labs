@@ -79,21 +79,16 @@ type WithController<M> = {
   controller?: PartsController<ApiOf<M>> | undefined
 }
 
-type WithParts<D> = {
-  /** Patches the parts inside by name: props, a ref or another getter. */
-  parts?: PartPatches<keyof D & string> | undefined
-}
-
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
-  /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
-  Root: RootOf<M, D, OwnOf<M> & ModelProps<OwnOf<M>, RootDef<D>> & TraitProps<T> & WithParts<D> & WithController<M>>
-  /** `Root` for a scope from `useMachine`, when the component above needs the api, such as to link a submenu. */
-  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
+  /** Starts the machine or controller and shares it with the parts inside. */
+  Root: RootOf<M, D, OwnOf<M> & ModelProps<OwnOf<M>, RootDef<D>> & TraitProps<T> & WithController<M>>
+  /** `Root` for a scope from `useMachine`, when the component above needs the api. */
+  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T>>
   /**
    * Patches the parts below it, up to the next `Root` of these parts: props, a ref, another getter or an unmount.
    * Patches from traits come first, then the outer `PartProps`, then the inner one, then the user's props.
    */
-  PartProps: PartComponent<{ parts: PartPatches<keyof D & string> }, { default?: () => any }>
+  PartProps: PartComponent<{ parts: PartPatches<Exclude<keyof D, "root"> & string> }, { default?: () => any }>
   /** Starts the machine or controller with the traits' input and returns its `api`, a computed ref, and `service`. */
   useMachine: (props?: MaybeRefOrGetter<OwnOf<M> & ModelProps<OwnOf<M>, RootDef<D>>>) => ScopeOf<M>
   /** A handle to pass as `Root`'s `controller`, to call the api from outside, such as from a shortcut or a store. */
@@ -145,7 +140,7 @@ const isConfig = (def: PartElement | AnyConfig): def is AnyConfig =>
  * A part with `scope` shares its own props with the parts that name it in `from`, so an item's trigger needs no `value`
  * of its own, and gets a `<Part>Context` that renders from its state and a `use<Part>Context` that returns it.
  *
- * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field` or `locale`; see
+ * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field`, `locale` or `submenu`; see
  * `defineTrait`.
  *
  * @example
@@ -208,7 +203,7 @@ export function createParts<
     const parent = inject(ScopeKey, undefined)
     const own = view(() => props, traitKeys)
     const states = traits.map((trait) => trait.useScope?.({ ...scope, parent, props: own }))
-    const rooted: Rooted = { ...scope, parent, states, layers: [() => props.parts] }
+    const rooted: Rooted = { ...scope, parent, states, layers: [] }
     provide(ScopeKey, rooted)
     return rooted
   }
@@ -256,7 +251,7 @@ export function createParts<
     "Root",
     {
       ...declareProps(ownKeys, root?.booleans as string[]),
-      ...declareProps([...model.keys, "parts", "controller"]),
+      ...declareProps([...model.keys, "controller"]),
       ...traitProps,
     },
     (props, context) => {
@@ -277,7 +272,7 @@ export function createParts<
     },
   )
 
-  addComponent("RootProvider", { ...declareProps(["value", "parts"]), ...traitProps }, (props, context) => {
+  addComponent("RootProvider", { ...declareProps(["value"]), ...traitProps }, (props, context) => {
     const scope: Scope<AnyRecord> = {
       api: computed(() => props.value.api.value),
       get service() {

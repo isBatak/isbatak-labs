@@ -20,9 +20,9 @@ import {
   presence,
   provideField,
   provideFieldset,
+  submenu,
   usePresenceContext,
 } from "../../src/svelte"
-import MenuSub from "./menu-sub.svelte"
 import { mount, reactive, settle, unmountAll } from "./mount.svelte"
 import Probe from "./probe.svelte"
 import Scoped from "./scoped.svelte"
@@ -56,7 +56,7 @@ const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "
 const Menu = createParts(
   menu,
   { trigger: "button", positioner: "div", content: "div", item: "div", triggerItem: "div" },
-  [locale, presence({ parts: "content", gate: ["positioner"] })],
+  [locale, submenu(), presence({ parts: "content", gate: ["positioner"] })],
 )
 
 const Accordion = createParts(
@@ -89,7 +89,6 @@ const components = {
   Tabs,
   Checkbox,
   Menu,
-  MenuSub,
   Accordion,
   Plain,
   Probe,
@@ -299,15 +298,15 @@ describe("eachCollapsible", () => {
 })
 
 describe("submenu", () => {
-  it("links a Sub built from useMachine, RootProvider and useSubmenu to its parent", async () => {
+  it("makes a nested Root the submenu of the Root around it", async () => {
     const { container } = render(`
       <Menu.Root id="file" open>
         <Menu.Content>
           <Menu.Item value="new">New</Menu.Item>
-          <MenuSub {Menu} id="share">
+          <Menu.Root id="share">
             <Menu.TriggerItem>Share</Menu.TriggerItem>
             <Menu.Content><Menu.Item value="email">Email</Menu.Item></Menu.Content>
-          </MenuSub>
+          </Menu.Root>
         </Menu.Content>
       </Menu.Root>`)
     await settle()
@@ -323,10 +322,10 @@ describe("submenu", () => {
 })
 
 describe("PartProps", () => {
-  it("patches the root and deeper parts in order, and follows a ref", async () => {
+  it("patches the parts below it in order, and follows state", async () => {
     const s = reactive({ hidden: true, layer: "inner" })
     const { container } = render(
-      `<Plain.Root parts={{ root: { props: { "data-from": "root" } }, label: { props: { "data-layer": "root" } } }}>
+      `<Plain.Root>
         <Plain.PartProps parts={{ label: { props: { "data-layer": "outer" } }, control: { unmount: s.hidden } }}>
           <Plain.PartProps parts={{ label: () => ({ props: { "data-layer": s.layer } }) }}>
             <Plain.Control /><Plain.Label data-user="yes">Terms</Plain.Label>
@@ -336,7 +335,6 @@ describe("PartProps", () => {
       { s },
     )
     const label = container.querySelector("span")!
-    expect(container.querySelector("label")!.dataset.from).toBe("root")
     expect(container.querySelector("[data-checkbox-control]")).toBeNull()
     expect([label.dataset.layer, label.dataset.user]).toEqual(["inner", "yes"])
     s.hidden = false
@@ -352,7 +350,7 @@ describe("PartProps", () => {
     const refs: (string | null)[] = []
     const parts = { label: { ref: (element: HTMLElement | null) => refs.push(element && element.localName) } }
     render(
-      `<Plain.Root {parts}>{#if s.shown}<Plain.Label>{#snippet asChild(props)}<b {...props()}>Terms</b>{/snippet}</Plain.Label>{/if}</Plain.Root>`,
+      `<Plain.Root><Plain.PartProps {parts}>{#if s.shown}<Plain.Label>{#snippet asChild(props)}<b {...props()}>Terms</b>{/snippet}</Plain.Label>{/if}</Plain.PartProps></Plain.Root>`,
       { s, parts },
     )
     expect(refs).toEqual(["b"])
@@ -373,7 +371,10 @@ describe("PartProps", () => {
   it("warns about two getters for one part and two traits with one prop", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     const parts = { label: { getProps: () => ({}) } }
-    render(`<Plain.Root {parts}><Plain.PartProps {parts}><Plain.Label /></Plain.PartProps></Plain.Root>`, { parts })
+    render(
+      `<Plain.Root><Plain.PartProps {parts}><Plain.PartProps {parts}><Plain.Label /></Plain.PartProps></Plain.PartProps></Plain.Root>`,
+      { parts },
+    )
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("Checkbox.Label: more than one patch"))
     const a = defineTrait<{ open?: boolean }>({ name: "a", props: ["open"] })
     const b = defineTrait<{ open?: boolean }>({ name: "b", props: ["open"] })

@@ -98,20 +98,18 @@ Traits are shorthand for the same pieces.
 ### Patch parts in JSX
 
 `PartProps` patches the parts below it, up to the next `Root` of the same parts: it adds props and a ref, swaps a
-getter, unmounts a part or wraps it. `Root` and `RootProvider` take the same patches as `parts`, which reaches `root`
-too:
+getter, unmounts a part or wraps it. `Root` itself takes props of its own, or a trait:
 
 ```tsx
-<Menu.Root parts={{ root: { props: { "data-theme": "dark" } } }}>
+<Menu.Root>
   <Menu.PartProps parts={{ item: (own) => ({ props: { "data-danger": own.value === "delete" ? "" : undefined } }) }}>
     …
   </Menu.PartProps>
 </Menu.Root>
 ```
 
-A patch is an object, or a function of the part's own props. They apply in order: traits, then `parts` on the root, then
-each `PartProps` from the outside in, then the user's props on the part. In development, two patches that replace the
-same getter warn.
+A patch is an object, or a function of the part's own props. They apply in order: traits, then each `PartProps` from the
+outside in, then the user's props on the part. In development, two patches that replace the same getter warn.
 
 ### Start the machine above the parts
 
@@ -126,44 +124,6 @@ function Terms() {
       <Checkbox.Control />
       <Checkbox.Label>{checkbox.api.checked ? "Agreed" : "I agree"}</Checkbox.Label>
     </Checkbox.RootProvider>
-  )
-}
-```
-
-Together they build components of your own, such as a submenu. `useSubmenu(parent, child)` links two `@zag-js/menu`
-services and returns the patch that renders the trigger item from the parent menu:
-
-```tsx
-import { useSubmenu } from "@isbatak/ark-kit/react"
-
-function MenuSub({ children, ...props }: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
-  const parent = Menu.useContext()
-  const menu = Menu.useMachine(props)
-  return (
-    <Menu.RootProvider value={menu} parts={useSubmenu(parent, menu)}>
-      {children}
-    </Menu.RootProvider>
-  )
-}
-
-export function FileMenu() {
-  return (
-    <Menu.Root lazyMount unmountOnExit>
-      <Menu.Trigger>File</Menu.Trigger>
-      <Menu.Positioner>
-        <Menu.Content>
-          <Menu.Item value="new">New</Menu.Item>
-          <MenuSub>
-            <Menu.TriggerItem>Share</Menu.TriggerItem>
-            <Menu.Positioner>
-              <Menu.Content>
-                <Menu.Item value="email">Email</Menu.Item>
-              </Menu.Content>
-            </Menu.Positioner>
-          </MenuSub>
-        </Menu.Content>
-      </Menu.Positioner>
-    </Menu.Root>
   )
 }
 ```
@@ -229,6 +189,8 @@ doesn't repeat it. ark-kit ships these:
 - `mount(options)`: `lazyMount` and `unmountOnExit` for a machine that animates its own part, such as a collapsible.
 - `eachCollapsible(options)`: animates the height of a part that repeats, such as an accordion's items, with a
   `@zag-js/collapsible` for each one. `Root` takes `lazyMount`, `unmountOnExit` and `hideMode`.
+- `submenu(options)`: makes a `Root` inside another one its submenu, for `@zag-js/menu`. `part` names the trigger item
+  when it isn't `triggerItem`.
 
 ```tsx
 import { createParts, environment, field, locale, presence } from "@isbatak/ark-kit/react"
@@ -252,6 +214,27 @@ const Menu = createParts(
   },
   [locale, environment, presence({ parts: "content", gate: ["positioner"] })],
 )
+```
+
+With `submenu`, nest a `Menu.Root` and put its trigger item inside it:
+
+```tsx
+<Menu.Root>
+  <Menu.Trigger>File</Menu.Trigger>
+  <Menu.Positioner>
+    <Menu.Content>
+      <Menu.Item value="new">New</Menu.Item>
+      <Menu.Root>
+        <Menu.TriggerItem>Share</Menu.TriggerItem>
+        <Menu.Positioner>
+          <Menu.Content>
+            <Menu.Item value="email">Email</Menu.Item>
+          </Menu.Content>
+        </Menu.Positioner>
+      </Menu.Root>
+    </Menu.Content>
+  </Menu.Positioner>
+</Menu.Root>
 ```
 
 `defineTrait` writes one. Every stage is optional and the traits run in the order they're listed:
