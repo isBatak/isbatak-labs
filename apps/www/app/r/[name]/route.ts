@@ -1,5 +1,8 @@
 import manifest from "@isbatak/compositions/manifest.json"
 
+import { blocks } from "#site/content"
+
+import { blockRegistryItem, getBlock } from "../../../components/blocks/block-meta"
 import type { ExampleFiles } from "../../../components/docs/framework-code"
 import { registryName } from "../../../components/docs/registry"
 import type { ApiId, FrameworkId, StylingId } from "../../../components/docs/variant"
@@ -36,11 +39,14 @@ const items = manifest.examples.flatMap((example) =>
 )
 
 export function generateStaticParams() {
-  return items.map(({ name }) => ({ name: `${name}.json` }))
+  return [...items.map(({ name }) => name), ...blocks.map(({ slug }) => slug)].map((name) => ({ name: `${name}.json` }))
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params
+  const block = getBlock(name.replace(/\.json$/, ""))
+  if (block) return Response.json(await blockRegistryItem(block))
+
   const item = items.find((entry) => `${entry.name}.json` === name)
   if (!item) return new Response("Not found", { status: 404 })
 

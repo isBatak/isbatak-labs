@@ -184,6 +184,34 @@ const posts = defineCollection({
     }),
 })
 
+const blocks = defineCollection({
+  name: "Block",
+  pattern: "blocks/*/index.mdx",
+  schema: s
+    .object({
+      title: s.string().max(99),
+      description: s.string().max(999),
+      metaDescription: s.string().max(160).optional(),
+      order: s.number().default(0),
+      icon: s.string().default("components"),
+      component: s.string(),
+      files: s.array(s.string()).min(1),
+      example: s.string().optional(),
+      dependencies: s.array(s.string()),
+      devDependencies: s.array(s.string()).default([]),
+      presets: s.array(s.object({ package: s.string(), name: s.string() })).default([]),
+      check: s.string(),
+      path: s.path(),
+      toc: s.toc(),
+      metadata: s.metadata(),
+      code: s.mdx(),
+    })
+    .transform(({ path, ...data }) => {
+      const slug = path.replace(/^blocks\//, "")
+      return { ...data, slug, permalink: `/blocks/${slug}` }
+    }),
+})
+
 export default defineConfig({
   root: "content",
   output: {
@@ -193,7 +221,7 @@ export default defineConfig({
     name: "[name]-[hash:6].[ext]",
     clean: true,
   },
-  collections: { components, icons, posts, prototypes, styles, tools },
+  collections: { blocks, components, icons, posts, prototypes, styles, tools },
   mdx: {
     rehypePlugins: [rehypeSlug],
   },

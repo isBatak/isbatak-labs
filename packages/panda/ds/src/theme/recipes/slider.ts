@@ -1,11 +1,25 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 const active = ".slider__root:is(:hover, [data-focus], [data-dragging]):not([data-disabled]) &"
+const paletteSet = ".slider__root[class*='color-palette_'] &"
+const thumbHeld = ".slider__root:has(.slider__thumb:active) &"
+
+const glide = {
+  transitionDuration: "moderate",
+  transitionTimingFunction: "ease-out",
+  [thumbHeld]: {
+    transitionDuration: "0s",
+  },
+  _motionReduce: {
+    transitionDuration: "0s",
+  },
+} as const
 
 export const sliderSlotRecipe = defineSlotRecipe({
   className: "slider",
   description:
-    "Range input with one or more thumbs. Use capsule for a standalone control; use field for a compact labelled value inside a settings panel, like opacity or blur.",
+    "Range input with one or more thumbs. Use capsule for a standalone control; use field for a labelled value or range in a settings panel, where the range is a raised card with grips at its ends.",
   slots: [
     "root",
     "label",
@@ -33,9 +47,15 @@ export const sliderSlotRecipe = defineSlotRecipe({
         layerStyle: "disabled",
       },
     },
-    label: {
-      fontWeight: "medium",
-      textStyle: "sm",
+    label: fieldLabel,
+    valueText: {
+      fontVariantNumeric: "tabular-nums",
+      color: "fg.muted",
+      transitionProperty: "color",
+      transitionDuration: "fast",
+      [active]: {
+        color: "fg",
+      },
     },
     control: {
       display: "inline-flex",
@@ -50,9 +70,8 @@ export const sliderSlotRecipe = defineSlotRecipe({
     range: {
       width: "inherit",
       height: "inherit",
-      _disabled: {
-        bg: "border.emphasized!",
-      },
+      ...glide,
+      transitionProperty: "left, right, top, bottom",
     },
     markerGroup: {
       position: "absolute!",
@@ -86,6 +105,8 @@ export const sliderSlotRecipe = defineSlotRecipe({
       zIndex: "2",
       borderRadius: "full",
       visibility: "[visible !important]",
+      ...glide,
+      transitionProperty: "inset-inline-start, left, right, bottom, box-shadow",
     },
   },
   variants: {
@@ -128,13 +149,14 @@ export const sliderSlotRecipe = defineSlotRecipe({
         },
         range: {
           bg: "colorPalette.focusRing",
+          _disabled: {
+            bg: "border.emphasized",
+          },
         },
         thumb: {
           width: "calc(var(--slider-thumb-size) * 1.75)",
           bg: "white",
           shadow: "sm",
-          transitionProperty: "box-shadow",
-          transitionDuration: "fast",
           "&:focus[data-focus-visible]": {
             boxShadow: "0 0 0 {spacing.1} {colors.colorPalette.focusRing/40}",
           },
@@ -146,36 +168,35 @@ export const sliderSlotRecipe = defineSlotRecipe({
       },
       field: {
         root: {
-          gap: "0",
+          "--slider-grip-inset": "spacing.3",
+          "--slider-field-pad": "spacing.0.5",
+          "--slider-field-overhang": "calc(var(--slider-grip-inset) + var(--slider-field-pad))",
+          gap: "2",
+          "& > :not(.slider__label, .slider__valueText)": {
+            gridColumn: "[1 / -1]",
+          },
         },
         label: {
-          position: "absolute",
-          zIndex: "3",
-          pointerEvents: "none",
-          fontWeight: "normal",
-          color: "fg.muted",
+          gridColumn: "1",
         },
         valueText: {
-          position: "absolute",
-          zIndex: "3",
-          pointerEvents: "none",
-          fontFamily: "mono",
-          fontVariantNumeric: "tabular-nums",
-          color: "fg.muted",
-          transitionProperty: "color",
-          transitionDuration: "fast",
-          [active]: {
-            color: "fg",
-          },
+          gridColumn: "2",
+          justifySelf: "end",
         },
         control: {
           "--slider-track-size": "var(--slider-field-size)",
           "--slider-marker-size": "sizes.2.5",
           "--slider-marker-center": "calc((var(--slider-field-size) - var(--slider-marker-size)) / 2)",
           "--slider-marker-inset": "0",
-          borderRadius: "l3",
           cursor: "slider",
-          "&:has([data-focus-visible]:focus)": {
+          _before: {
+            content: '""',
+            position: "absolute",
+            zIndex: "-1",
+            borderRadius: "l3",
+            bg: "bg.emphasized",
+          },
+          "&:has([data-focus-visible]:focus)::before": {
             outlineWidth: "2px",
             outlineStyle: "solid",
             outlineOffset: "2px",
@@ -183,8 +204,7 @@ export const sliderSlotRecipe = defineSlotRecipe({
           },
         },
         track: {
-          borderRadius: "l3",
-          bg: "colorPalette.subtle",
+          overflow: "visible",
           _after: {
             content: '""',
             position: "absolute",
@@ -206,36 +226,34 @@ export const sliderSlotRecipe = defineSlotRecipe({
           },
         },
         range: {
-          bg: "colorPalette.muted",
-          transitionProperty: "background-color",
-          transitionDuration: "fast",
-          [active]: {
-            bg: "colorPalette.emphasized",
+          zIndex: "1",
+          bg: { base: "bg.panel", _dark: "gray.700" },
+          borderRadius: "l2",
+          shadow: "glaze",
+          [paletteSet]: {
+            bg: { base: "colorPalette.subtle", _dark: "colorPalette.emphasized" },
           },
         },
         thumb: {
-          "--slider-handle-gap": "spacing.1.5",
-          "--slider-handle-offset":
-            "max(var(--slider-handle-gap), calc(100% - var(--slider-range-end) - var(--slider-handle-gap) - {sizes.1}))",
-          transform: "[none !important]",
-          bg: "fg.muted",
-          opacity: "0",
-          transitionProperty: "opacity, background-color",
-          transitionDuration: "fast",
+          borderRadius: "0",
+          _before: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+          },
+          _after: {
+            content: '""',
+            position: "absolute",
+            inset: "0",
+            borderRadius: "full",
+            bg: { base: "fg.subtle", _dark: "fg.muted" },
+            transitionProperty: "background-color",
+            transitionDuration: "fast",
+          },
           [active]: {
-            opacity: "1",
-          },
-          "--slider-range-middle": "calc((var(--slider-range-start) + 100% - var(--slider-range-end)) / 2)",
-          "&:has(~ [data-slider-thumb])": {
-            "--slider-handle-offset":
-              "min(calc(var(--slider-range-start) + var(--slider-handle-gap)), calc(var(--slider-range-middle) - {sizes.1} - 1px))",
-          },
-          "[data-slider-thumb] ~ &": {
-            "--slider-handle-offset":
-              "max(calc(100% - var(--slider-range-end) - var(--slider-handle-gap) - {sizes.1}), calc(var(--slider-range-middle) + 1px))",
-          },
-          "&[data-under-text]": {
-            bg: "fg.muted/40",
+            _after: {
+              bg: { base: "fg.muted", _dark: "fg" },
+            },
           },
         },
         markerIndicator: {
@@ -252,12 +270,7 @@ export const sliderSlotRecipe = defineSlotRecipe({
           },
         },
         markerLabel: {
-          opacity: "0",
-          transitionProperty: "opacity",
-          transitionDuration: "moderate",
-          [active]: {
-            opacity: "1",
-          },
+          color: "fg.subtle",
         },
       },
     },
@@ -334,21 +347,20 @@ export const sliderSlotRecipe = defineSlotRecipe({
         root: {
           "--slider-field-size": "var(--slider-field-height)",
           "--slider-tick-scale": "1 0",
-        },
-        label: {
-          insetStart: "3",
-          top: "calc(var(--slider-field-size) / 2)",
-          translate: "0 -50%",
-        },
-        valueText: {
-          insetEnd: "3",
-          top: "calc(var(--slider-field-size) / 2)",
-          translate: "0 -50%",
+          display: "grid",
+          gridTemplateColumns: "[minmax(0, 1fr) auto]",
+          alignItems: "center",
         },
         control: {
+          width: "auto",
           height: "var(--slider-field-size)",
+          marginInline: "var(--slider-field-overhang)",
           "&:has(.slider__markerLabel)": {
             marginBottom: "6",
+          },
+          _before: {
+            insetBlock: "0",
+            insetInline: "calc(-1 * var(--slider-field-overhang))",
           },
         },
         track: {
@@ -363,10 +375,21 @@ export const sliderSlotRecipe = defineSlotRecipe({
             clipPath: "inset(0 2px 0 0)",
           },
         },
+        range: {
+          width: "auto",
+          height: "auto",
+          insetBlock: "var(--slider-field-pad)",
+          marginInline: "calc(-1 * var(--slider-grip-inset))",
+        },
         thumb: {
-          width: "1",
-          height: "[50%]",
-          insetInlineStart: "[var(--slider-handle-offset) !important]",
+          width: "0",
+          height: "[40%]",
+          _before: {
+            marginInline: "calc(-1 * var(--slider-grip-inset))",
+          },
+          _after: {
+            marginInline: "-1px",
+          },
         },
         marker: {
           gap: "calc(var(--slider-marker-center) + {spacing.1.5})",
@@ -383,23 +406,17 @@ export const sliderSlotRecipe = defineSlotRecipe({
         root: {
           "--slider-field-size": "var(--slider-field-height)",
           "--slider-tick-scale": "0 1",
-        },
-        label: {
-          top: "3",
-          insetStart: "calc(var(--slider-field-size) / 2)",
-          translate: "-50% 0",
-          maxWidth: "calc(var(--slider-field-size) - {spacing.3})",
-          truncate: true,
-        },
-        valueText: {
-          bottom: "3",
-          insetStart: "calc(var(--slider-field-size) / 2)",
-          translate: "-50% 0",
-          maxWidth: "calc(var(--slider-field-size) - {spacing.3})",
-          truncate: true,
+          alignItems: "center",
         },
         control: {
+          flex: "1",
           width: "var(--slider-field-size)",
+          height: "auto",
+          marginBlock: "var(--slider-field-overhang)",
+          _before: {
+            insetInline: "0",
+            insetBlock: "calc(-1 * var(--slider-field-overhang))",
+          },
         },
         track: {
           _after: {
@@ -413,10 +430,21 @@ export const sliderSlotRecipe = defineSlotRecipe({
             clipPath: "inset(0 0 2px 0)",
           },
         },
+        range: {
+          width: "auto",
+          height: "auto",
+          insetInline: "var(--slider-field-pad)",
+          marginBlock: "calc(-1 * var(--slider-grip-inset))",
+        },
         thumb: {
-          width: "[50%]",
-          height: "1",
-          bottom: "[var(--slider-handle-offset) !important]",
+          width: "[40%]",
+          height: "0",
+          _before: {
+            marginBlock: "calc(-1 * var(--slider-grip-inset))",
+          },
+          _after: {
+            marginBlock: "-1px",
+          },
         },
         marker: {
           gap: "calc(var(--slider-marker-center) + {spacing.1.5})",

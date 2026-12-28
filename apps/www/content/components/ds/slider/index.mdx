@@ -31,11 +31,26 @@ Set `variant` to `capsule` or `field`. The default is `capsule`. For `field`, pl
 
 <Example id="slider/variants" />
 
+### Field
+
+`field` lays the label and value out above a gray track. The range is a raised white card with a grip at each thumb, so
+a range reads as a window over the track. Pass two values for a range, and `marks` with labels at `min` and `max` to
+caption the ends. The thumbs have no width, so they sit exactly on their value and render in the same place on the
+server and in the browser.
+
+<Example id="slider/field" />
+
 ### Colors
 
-Set `colorPalette` to change the color of the range and thumb.
+Set `colorPalette` to change the color of the range. In `field` the card is white until `colorPalette` is set on
+`Slider.Root`; then it takes the palette and the track stays gray.
 
 <Example id="slider/colors" />
+
+### Clicking the track
+
+Clicking the track glides the thumb and range to the new value. Dragging a thumb follows the pointer directly, and the
+glide is off when the user prefers reduced motion.
 
 ### Range
 

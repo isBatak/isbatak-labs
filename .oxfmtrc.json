@@ -15,6 +15,7 @@
     ".claude/skills/**",
     "plugins/isbatak-icons/skills/boring-icons/**",
     "plugins/isbatak-icons/skills/find-icons/catalog.json",
+    "packages/ark/kit/tests/svelte/dialog.html",
     "skills-lock.json"
   ]
 }

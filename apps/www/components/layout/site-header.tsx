@@ -1,4 +1,4 @@
-import { prototypes, tools } from "#site/content"
+import { blocks, prototypes, tools } from "#site/content"
 import { Button } from "@isbatak/react-ui/button"
 import { Wordmark } from "@isbatak/react-ui/wordmark"
 import Link from "next/link"
@@ -40,6 +40,15 @@ const toolEntries: NavEntry[] = tools
     icon: icon as IconName,
   }))
 
+const blockEntries: NavEntry[] = blocks
+  .toSorted((a, b) => a.order - b.order)
+  .map(({ title, description, permalink, icon }) => ({
+    title,
+    description,
+    href: permalink,
+    icon: icon as IconName,
+  }))
+
 export interface SiteHeaderProps {
   size?: LayoutContainerVariant["size"]
 }
@@ -70,7 +79,7 @@ export function SiteHeader({ size }: SiteHeaderProps) {
           <Wordmark />
         </Link>
         <Separator aria-hidden mx="2" display={{ base: "none", md: "block" }} />
-        <HeaderNav prototypes={prototypeEntries} tools={toolEntries} size={size} />
+        <HeaderNav prototypes={prototypeEntries} tools={toolEntries} blocks={blockEntries} size={size} />
         <styled.div flex="1" />
         <styled.div display="flex" alignItems="center">
           <Button asChild variant="ghost" size="xs" px="0" icon>

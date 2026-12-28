@@ -1,5 +1,40 @@
 # @isbatak/panda-ds
 
+## 1.2.0
+
+### Minor Changes
+
+- aa88d90: Button has a `3xs` size: 20px tall, for small inline actions such as a close button inside a tab. Icons stay
+  at the `2xs` size, 14px.
+- b1d2b09: Neutral gray ramp: `gray.*` and `black` drop the blue cast, the light steps (100 to 300) are closer together,
+  and every `gray.*.alpha` now matches its solid step (black over white for 25 to 500, white over `gray.975` for 600 to
+  950), so hover, active and selected fills read lighter and stay neutral next to a colored accent.
+- a58e1b1: Every input label shares one style, exported from the theme as `fieldLabel`: the `label` text style in `fg`,
+  laid out as a flex row so an icon or badge sits beside it, and dimmed when disabled unless the whole control already
+  is. Angle slider, clipboard, color picker, combobox, date input, date picker, editable, field, file upload, listbox,
+  number input, number stepper input, password input, pin input, radio group, rating group, search input, segment group,
+  select, signature pad, slider and tags input use it, as do analog's select and radio group.
+- a58e1b1: The slider's `field` variant puts the label and value above a gray track, the same gray as `capsule`, and
+  draws the range as a raised white card with the `glaze` shadow and a grip at each thumb, tinted when `colorPalette` is
+  set on `Slider.Root`, for a single value or a range. Its thumbs have no width, so they render in the same place on the
+  server and in the browser instead of shifting after mount. `marks` labels stay visible under the track.
+  `Slider.ValueText` looks the same in every variant.
+
+  Clicking the track glides the thumb and range to the new value instead of jumping; dragging a thumb still follows the
+  pointer directly, and reduced motion turns the glide off.
+
+- aa88d90: Tabs have a `separator` slot: a thin line to put between triggers. It hides next to the selected tab, on both
+  sides.
+
+### Patch Changes
+
+- 8bf23fb: Folder tabs: the selected tab curves into the panel with inverted corners on both sides.
+- 9ed10c8: Folder tabs: the panel corner beside the first tab squares off when that tab is selected, and with `fitted`
+  or `justify="end"` the last tab does the same. The corner and the curve into the panel animate together.
+- aa88d90: Scroll area `shadowOverflow` fades now follow the scroll position instead of switching on at once. Each
+  edge's fade slides in over the first 64px scrolled away from it and out over the last 64px before reaching it, keeping
+  the same gentle slope the whole way.
+
 ## 1.1.0
 
 ### Minor Changes

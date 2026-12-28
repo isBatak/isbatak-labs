@@ -1,7 +1,8 @@
 import { defineSlotRecipe } from "@pandacss/dev"
 
-import { fieldLabel, fieldOrientation, fieldRoot } from "./field"
+import { fieldOrientation, fieldRoot } from "./field"
 import { inputVariants } from "./shared/input"
+import { fieldLabel } from "./shared/label"
 
 export const pinInputSlotRecipe = defineSlotRecipe({
   className: "pin-input",

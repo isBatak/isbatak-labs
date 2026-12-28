@@ -69,3 +69,16 @@
    1. [ ] Visual check of the components committed without a Storybook run: card `interactive`, data-list separators,
           stat, table sticky columns, grid-table, qr-code, marquee, progress striped/animated, progress-circle
           indeterminate and `round`.
+1. [ ] Opt-in squircle corners for a subtree from one `concentricSquircle` prop, now that the always-on squircle is gone
+       from www. Default output stays `round`.
+   1. [ ] In `packages/panda/concentric-preset/src/concentric.utilities.ts`, have every radius utility also write
+          `corner-shape: var(--corner-shape, round)`, and a fixed `corner-shape: round` for pill values (`full`, `%`,
+          `9999`, `radii-full`, `infinity`)
+   1. [ ] `concentricSquircle: true` sets `--corner-shape: squircle` and `--cc-k: 1.8409` under
+          `@supports (corner-shape: squircle)` instead of `corner-shape` itself, so it works from any ancestor
+   1. [ ] Preset tests: default `round`, pill values fixed to `round`, the prop sets the variables
+   1. [ ] Update the `concentricSquircle` row in the preset README and `apps/www/content/styles/concentric-radius` ("any
+          ancestor" instead of "element and parent"), and add a "Squircle corners" section with a plain vs squircle card
+          demo
+   1. [ ] Changeset for `@isbatak/panda-concentric-preset`: `concentricSquircle` now applies to everything inside the
+          element, not only the element itself

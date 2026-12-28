@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const tagsInputSlotRecipe = defineSlotRecipe({
   slots: [
@@ -22,13 +23,7 @@ export const tagsInputSlotRecipe = defineSlotRecipe({
       gap: "1.5",
       width: "full",
     },
-    label: {
-      fontWeight: "medium",
-      textStyle: "sm",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
     control: {
       "--focus-color": "colors.colorPalette.focusRing",
       "--error-color": "colors.border.error",

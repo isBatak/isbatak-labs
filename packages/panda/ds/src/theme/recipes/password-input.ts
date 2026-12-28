@@ -1,6 +1,7 @@
 import { defineSlotRecipe, defineStyles } from "@pandacss/dev"
 
 import { inputBase, inputControl, inputControlSizes, inputSizes, inputTrigger, inputVariants } from "./shared/input"
+import { fieldLabel } from "./shared/label"
 
 export const passwordInputSlotRecipe = defineSlotRecipe({
   className: "password-input",
@@ -13,12 +14,7 @@ export const passwordInputSlotRecipe = defineSlotRecipe({
       gap: "1.5",
       width: "full",
     },
-    label: {
-      textStyle: "label",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
     control: inputControl,
     input: inputBase,
     visibilityTrigger: inputTrigger,

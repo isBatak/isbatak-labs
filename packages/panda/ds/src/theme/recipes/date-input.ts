@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const dateInputSlotRecipe = defineSlotRecipe({
   className: "date-input",
@@ -14,9 +15,7 @@ export const dateInputSlotRecipe = defineSlotRecipe({
         layerStyle: "disabled",
       },
     },
-    label: {
-      textStyle: "label",
-    },
+    label: fieldLabel,
     control: {
       display: "flex",
       alignItems: "center",

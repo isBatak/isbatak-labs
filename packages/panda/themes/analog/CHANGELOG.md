@@ -1,5 +1,24 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.1
+
+### Patch Changes
+
+- a58e1b1: Every input label shares one style, exported from the theme as `fieldLabel`: the `label` text style in `fg`,
+  laid out as a flex row so an icon or badge sits beside it, and dimmed when disabled unless the whole control already
+  is. Angle slider, clipboard, color picker, combobox, date input, date picker, editable, field, file upload, listbox,
+  number input, number stepper input, password input, pin input, radio group, rating group, search input, segment group,
+  select, signature pad, slider and tags input use it, as do analog's select and radio group.
+- Updated dependencies [aa88d90]
+- Updated dependencies [8bf23fb]
+- Updated dependencies [9ed10c8]
+- Updated dependencies [b1d2b09]
+- Updated dependencies [aa88d90]
+- Updated dependencies [a58e1b1]
+- Updated dependencies [a58e1b1]
+- Updated dependencies [aa88d90]
+  - @isbatak/panda-ds@1.2.0
+
 ## 0.3.0
 
 ### Minor Changes

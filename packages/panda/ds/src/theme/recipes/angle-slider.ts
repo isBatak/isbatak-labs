@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const angleSliderSlotRecipe = defineSlotRecipe({
   className: "angle-slider",
@@ -17,11 +18,7 @@ export const angleSliderSlotRecipe = defineSlotRecipe({
         layerStyle: "disabled",
       },
     },
-    label: {
-      fontWeight: "medium",
-      textStyle: "sm",
-      userSelect: "none",
-    },
+    label: fieldLabel,
     control: {
       position: "relative",
       display: "flex",

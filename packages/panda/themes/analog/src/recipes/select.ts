@@ -1,4 +1,5 @@
 import { defineSlotRecipe, defineStyles } from "@pandacss/dev"
+import { fieldLabel } from "@isbatak/panda-ds/theme"
 
 const triggerInteraction = defineStyles({
   "--input-border-color": "colors.border",
@@ -68,18 +69,7 @@ export const selectSlotRecipe = defineSlotRecipe({
       gap: "1.5",
       width: "full",
     },
-    label: {
-      display: "flex",
-      alignItems: "center",
-      gap: "1",
-      textAlign: "start",
-      textStyle: "sm",
-      fontWeight: "medium",
-      userSelect: "none",
-      _disabled: {
-        layerStyle: "disabled",
-      },
-    },
+    label: fieldLabel,
     control: {
       pos: "relative",
       w: "full",

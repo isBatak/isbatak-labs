@@ -19,7 +19,7 @@ import { Tabs } from "@isbatak/vue-ui/tabs"
       <Tabs.Trigger value="members">Members</Tabs.Trigger>
       <Tabs.Trigger value="projects">Projects</Tabs.Trigger>
       <Tabs.Trigger value="settings">Settings</Tabs.Trigger>
-      <Tabs.Indicator cornerShape="round" />
+      <Tabs.Indicator />
     </Tabs.List>
     <Tabs.Content value="members">Manage your team members.</Tabs.Content>
     <Tabs.Content value="projects">Manage your projects.</Tabs.Content>

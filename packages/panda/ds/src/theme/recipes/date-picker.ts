@@ -1,6 +1,7 @@
 import { defineSlotRecipe } from "@pandacss/dev"
 
 import { inputVariants } from "./shared/input"
+import { fieldLabel } from "./shared/label"
 
 export const datePickerSlotRecipe = defineSlotRecipe({
   className: "date-picker",
@@ -44,10 +45,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
         layerStyle: "disabled",
       },
     },
-    label: {
-      textStyle: "sm",
-      fontWeight: "medium",
-    },
+    label: fieldLabel,
     indicatorGroup: {
       position: "absolute",
       insetEnd: "var(--datepicker-indicators-offset)",

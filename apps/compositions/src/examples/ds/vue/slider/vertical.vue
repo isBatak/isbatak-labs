@@ -12,7 +12,7 @@ const marks = [
 <template>
   <HStack gap="10" alignItems="flex-start">
     <Slider.Root :defaultValue="[40]" orientation="vertical" height="48">
-      <Slider.Label>Volume</Slider.Label>
+      <Slider.Label>Vol</Slider.Label>
       <Slider.Control>
         <Slider.Track>
           <Slider.Range />
@@ -23,7 +23,6 @@ const marks = [
     </Slider.Root>
     <Slider.Root :defaultValue="[40]" orientation="vertical" height="48" variant="field">
       <Slider.Label>Vol</Slider.Label>
-      <Slider.ValueText />
       <Slider.Control>
         <Slider.Track>
           <Slider.Range />

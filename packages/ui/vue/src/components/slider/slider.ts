@@ -10,7 +10,6 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
-  watch,
 } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
@@ -83,43 +82,16 @@ function useFocusVisible() {
   return visible
 }
 
-function isUnderText(thumb: HTMLElement | undefined) {
-  const root = thumb?.closest("[data-slider-root]")
-  if (!thumb || !root) return false
-  const thumbRect = thumb.getBoundingClientRect()
-  return Array.from(root.querySelectorAll("[data-slider-label], [data-slider-value-text]")).some((text) => {
-    const rect = text.getBoundingClientRect()
-    return (
-      thumbRect.left < rect.right &&
-      thumbRect.right > rect.left &&
-      thumbRect.top < rect.bottom &&
-      thumbRect.bottom > rect.top
-    )
-  })
-}
-
 export const SliderThumb = defineComponent({
   name: "SliderThumb",
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     const focusVisible = useFocusVisible()
-    const { api } = Slider.useContext()!
-    const thumb = ref<{ $el?: HTMLElement } | null>(null)
-    const underText = ref(false)
-    const update = () => {
-      underText.value = isUnderText(thumb.value?.$el)
-    }
-
-    onMounted(update)
-    watch(() => api.value.value, update, { flush: "post" })
-
     return () =>
       h(
         StyledSliderThumb as Component,
         {
-          ref: thumb,
           "data-focus-visible": focusVisible.value ? "" : undefined,
-          "data-under-text": underText.value ? "" : undefined,
           ...attrs,
         },
         slots,

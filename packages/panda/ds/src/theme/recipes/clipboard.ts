@@ -1,6 +1,7 @@
 import { defineSlotRecipe } from "@pandacss/dev"
 
-import { fieldLabel, fieldOrientation, fieldRoot } from "./field"
+import { fieldOrientation, fieldRoot } from "./field"
+import { fieldLabel } from "./shared/label"
 
 export const clipboardSlotRecipe = defineSlotRecipe({
   className: "clipboard",

@@ -9,12 +9,14 @@ import {
   segmentVariants,
   segmentVars,
 } from "./shared/segment"
+import { fieldLabel } from "./shared/label"
 
 export const segmentGroupSlotRecipe = defineSlotRecipe({
   className: "segment-group",
   description: "Segmented control for switching between a few options",
   slots: ["root", "label", "item", "itemText", "itemControl", "indicator"],
   base: {
+    label: fieldLabel,
     root: {
       ...segmentVars,
       ...segmentVariants.enclosed.root,

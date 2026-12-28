@@ -137,29 +137,27 @@ export const scrollAreaSlotRecipe = defineSlotRecipe({
       true: {
         viewport: {
           "--scroll-shadow-size": "{sizes.16}",
-          "--scroll-shadow-top": "var(--scroll-shadow-size)",
-          "--scroll-shadow-bottom": "var(--scroll-shadow-size)",
-          "--scroll-shadow-left": "var(--scroll-shadow-size)",
-          "--scroll-shadow-right": "var(--scroll-shadow-size)",
-          "&[data-at-top]": {
-            "--scroll-shadow-top": "0px",
-          },
-          "&[data-at-bottom]": {
-            "--scroll-shadow-bottom": "0px",
-          },
-          "&[data-at-left]": {
-            "--scroll-shadow-left": "0px",
-          },
-          "&[data-at-right]": {
-            "--scroll-shadow-right": "0px",
+          "--scroll-shadow-top":
+            "min(var(--scroll-area-overflow-y-start, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
+          "--scroll-shadow-bottom":
+            "min(var(--scroll-area-overflow-y-end, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
+          "--scroll-shadow-left":
+            "min(var(--scroll-area-overflow-x-start, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
+          "--scroll-shadow-right":
+            "min(var(--scroll-area-overflow-x-end, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
+          _rtl: {
+            "--scroll-shadow-left":
+              "min(var(--scroll-area-overflow-x-end, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
+            "--scroll-shadow-right":
+              "min(var(--scroll-area-overflow-x-start, var(--scroll-shadow-size)), var(--scroll-shadow-size))",
           },
           "&[data-overflow-y]:not([data-overflow-x])": {
             maskImage:
-              "linear-gradient(transparent, black var(--scroll-shadow-top), black calc(100% - var(--scroll-shadow-bottom)), transparent)",
+              "linear-gradient(transparent calc(var(--scroll-shadow-top) - var(--scroll-shadow-size)), black var(--scroll-shadow-top), black calc(100% - var(--scroll-shadow-bottom)), transparent calc(100% - var(--scroll-shadow-bottom) + var(--scroll-shadow-size)))",
           },
           "&[data-overflow-x]:not([data-overflow-y])": {
             maskImage:
-              "linear-gradient(90deg, transparent, black var(--scroll-shadow-left), black calc(100% - var(--scroll-shadow-right)), transparent)",
+              "linear-gradient(90deg, transparent calc(var(--scroll-shadow-left) - var(--scroll-shadow-size)), black var(--scroll-shadow-left), black calc(100% - var(--scroll-shadow-right)), transparent calc(100% - var(--scroll-shadow-right) + var(--scroll-shadow-size)))",
           },
         },
       },

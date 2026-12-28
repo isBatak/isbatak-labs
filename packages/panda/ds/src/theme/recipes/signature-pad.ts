@@ -1,4 +1,5 @@
 import { defineSlotRecipe } from "@pandacss/dev"
+import { fieldLabel } from "./shared/label"
 
 export const signaturePadSlotRecipe = defineSlotRecipe({
   className: "signature-pad",
@@ -15,17 +16,7 @@ export const signaturePadSlotRecipe = defineSlotRecipe({
         layerStyle: "disabled",
       },
     },
-    label: {
-      display: "flex",
-      alignItems: "center",
-      gap: "1",
-      textStyle: "sm",
-      fontWeight: "medium",
-      userSelect: "none",
-      _disabled: {
-        opacity: "0.5",
-      },
-    },
+    label: fieldLabel,
     control: {
       position: "relative",
       display: "flex",
