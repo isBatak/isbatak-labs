@@ -1,6 +1,6 @@
 {
   "name": "@isbatak/panda-theme-analog",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Analog hardware design system built on @isbatak/panda-ds foundations",
   "keywords": [
     "panda",

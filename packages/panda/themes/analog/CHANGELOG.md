@@ -1,5 +1,21 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.2
+
+### Patch Changes
+
+- 3116517: Generate `styled-system` with Panda 2.8.0. The CSS is the same. The SVG `d` style prop now has its own
+  `svg-d` class, so it no longer clashes with `display`.
+- 3116517: Overlapping toasts stack in CSS perspective: the further back a toast is, the less it shrinks and moves. In a
+  long stack they used to shrink to nothing and then flip upside down.
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+  - @isbatak/panda-ds@1.3.0
+
 ## 0.3.1
 
 ### Patch Changes

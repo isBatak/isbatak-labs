@@ -1,5 +1,13 @@
 # @isbatak/panda-caliper
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+  - @isbatak/zag-caliper@0.4.0
+
 ## 0.2.0
 
 ### Minor Changes
