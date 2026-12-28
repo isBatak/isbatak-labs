@@ -85,6 +85,10 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
         border: "0",
       },
     },
+    positioner: {
+      "--color-picker-z-index": "zIndex.popover",
+      zIndex: "calc(var(--color-picker-z-index) + var(--layer-index, 0))",
+    },
     content: {
       display: "flex",
       flexDirection: "column",

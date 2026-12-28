@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Dialog } from "@isbatak/solid-ui/dialog"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DialogAlertDemo() {
   return (

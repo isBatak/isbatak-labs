@@ -20,8 +20,4 @@ export type {
   ScrollAreaContextProps as ContextProps,
 } from "./scroll-area"
 
-export type {
-  ScrollAreaScrollToDetails as ScrollToDetails,
-  ScrollAreaScrollToEdge as ScrollToEdge,
-  ScrollAreaScrollToEdgeDetails as ScrollToEdgeDetails,
-} from "@ark-ui/vue/scroll-area"
+export type { ScrollToDetails, ScrollToEdge, ScrollToEdgeDetails } from "@zag-js/scroll-area"

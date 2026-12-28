@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Tour, useTour } from "@isbatak/react-ui/tour"
 import { HStack } from "styled-system/jsx"
@@ -20,7 +20,7 @@ export function TourStepTypesDemo() {
         title: "Publish",
         description: "A tooltip step points at its target and cuts it out of the backdrop.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -31,7 +31,7 @@ export function TourStepTypesDemo() {
         title: "Need help?",
         description: "A floating step sits in a corner of the screen and doesn't block the page.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -48,7 +48,7 @@ export function TourStepTypesDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour.start()}>Start tour</Button>
+        <Button onClick={() => tour.api.start()}>Start tour</Button>
         <Button id="tour-step-types-publish" variant="outline">
           Publish
         </Button>
@@ -71,7 +71,7 @@ export function TourStepTypesDemo() {
                   {(actions) =>
                     actions.map((action) => (
                       <Tour.ActionTrigger key={action.label} action={action} asChild>
-                        <Button size="xs" variant={action.action === "prev" ? "outline" : "solid"}>
+                        <Button size="xs" variant={action.action === "previous" ? "outline" : "solid"}>
                           {action.label}
                         </Button>
                       </Tour.ActionTrigger>

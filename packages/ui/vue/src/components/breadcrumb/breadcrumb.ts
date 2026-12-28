@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"

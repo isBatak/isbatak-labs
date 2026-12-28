@@ -1,5 +1,6 @@
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, type JSX, Show, mergeProps, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { merge, omit, Show } from "solid-js"
 import { inputAddon, inputElement } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/solid-ui/jsx"
 
@@ -25,8 +26,9 @@ export interface InputGroupProps extends GroupProps {
 }
 
 export function InputGroup(props: InputGroupProps) {
-  const merged = mergeProps({ startOffset: "0px", endOffset: "0px" }, props)
-  const [local, rest] = splitProps(merged, [
+  const merged = merge({ startOffset: "0px", endOffset: "0px" }, props)
+  const rest = omit(
+    merged,
     "startElement",
     "startElementProps",
     "endElement",
@@ -39,37 +41,37 @@ export function InputGroup(props: InputGroupProps) {
     "endOffset",
     "children",
     "style",
-  ])
+  )
   return (
     <Group
       width="full"
-      attached={Boolean(local.startAddon || local.endAddon)}
+      attached={Boolean(merged.startAddon || merged.endAddon)}
       skip={(child) => child.hasAttribute("data-input-element")}
-      data-start-element={local.startElement ? "" : undefined}
-      data-end-element={local.endElement ? "" : undefined}
+      data-start-element={merged.startElement ? "" : undefined}
+      data-end-element={merged.endElement ? "" : undefined}
       style={{
-        "--input-start-offset": local.startOffset,
-        "--input-end-offset": local.endOffset,
-        ...(typeof local.style === "object" ? local.style : {}),
+        "--input-start-offset": merged.startOffset,
+        "--input-end-offset": merged.endOffset,
+        ...(typeof merged.style === "object" ? merged.style : {}),
       }}
       {...rest}
     >
-      <Show when={local.startAddon}>
-        <InputAddon {...local.startAddonProps}>{local.startAddon}</InputAddon>
+      <Show when={merged.startAddon}>
+        <InputAddon {...merged.startAddonProps}>{merged.startAddon}</InputAddon>
       </Show>
-      <Show when={local.startElement}>
-        <InputElement pointerEvents="none" {...local.startElementProps}>
-          {local.startElement}
+      <Show when={merged.startElement}>
+        <InputElement pointerEvents="none" {...merged.startElementProps}>
+          {merged.startElement}
         </InputElement>
       </Show>
-      {local.children}
-      <Show when={local.endElement}>
-        <InputElement placement="end" {...local.endElementProps}>
-          {local.endElement}
+      {merged.children}
+      <Show when={merged.endElement}>
+        <InputElement placement="end" {...merged.endElementProps}>
+          {merged.endElement}
         </InputElement>
       </Show>
-      <Show when={local.endAddon}>
-        <InputAddon {...local.endAddonProps}>{local.endAddon}</InputAddon>
+      <Show when={merged.endAddon}>
+        <InputAddon {...merged.endAddonProps}>{merged.endAddon}</InputAddon>
       </Show>
     </Group>
   )

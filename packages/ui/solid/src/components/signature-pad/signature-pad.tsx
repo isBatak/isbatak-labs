@@ -1,8 +1,33 @@
-import { SignaturePad } from "@ark-ui/solid/signature-pad"
-import { Show, splitProps, type ComponentProps } from "solid-js"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/signature-pad"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, For } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { signaturePad } from "@isbatak/panda-ds/recipes"
 import { Icon } from "../icon/icon"
+
+const SignaturePad = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    segment: {
+      tag: "svg",
+      children: (api) => (
+        <>
+          <title>Signature</title>
+          <For each={api().paths}>{(path) => <path {...api().getSegmentPathProps({ path })} />}</For>
+          <Show when={api().currentPath}>{(path) => <path {...api().getSegmentPathProps({ path: path() })} />}</Show>
+        </>
+      ),
+    },
+    guide: "div",
+    clearTrigger: "button",
+    hiddenInput: { tag: "input", props: ["value"] },
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(signaturePad)
 
@@ -28,13 +53,9 @@ const StyledSignaturePadClearTrigger = withContext(SignaturePad.ClearTrigger, "c
 export type SignaturePadClearTriggerProps = ComponentProps<typeof StyledSignaturePadClearTrigger>
 
 export function SignaturePadClearTrigger(props: SignaturePadClearTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
-    <StyledSignaturePadClearTrigger {...rest}>
-      <Show when={local.children} fallback={<Icon name="undo" />}>
-        {local.children}
-      </Show>
-    </StyledSignaturePadClearTrigger>
+    <StyledSignaturePadClearTrigger {...rest}>{props.children ?? <Icon name="undo" />}</StyledSignaturePadClearTrigger>
   )
 }
 
@@ -42,4 +63,9 @@ export const SignaturePadHiddenInput = SignaturePad.HiddenInput
 export type SignaturePadHiddenInputProps = ComponentProps<typeof SignaturePadHiddenInput>
 
 export const SignaturePadContext = SignaturePad.Context
-export type SignaturePadContextProps = SignaturePad.ContextProps
+export type SignaturePadContextProps = ComponentProps<typeof SignaturePad.Context>
+
+export const useSignaturePad = SignaturePad.useMachine
+export const useSignaturePadContext = SignaturePad.useContext
+export type UseSignaturePadProps = NonNullable<Parameters<typeof useSignaturePad>[0]>
+export type UseSignaturePadReturn = ReturnType<typeof useSignaturePad>

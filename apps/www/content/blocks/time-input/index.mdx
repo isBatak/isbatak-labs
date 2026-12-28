@@ -13,7 +13,12 @@ files:
 dependencies:
   - "@isbatak/panda-ds"
   - "@isbatak/ark-wheel-picker"
-  - "@ark-ui/react"
+  - "@isbatak/ark-kit"
+  - "@zag-js/react@next"
+  - "@zag-js/date-input@next"
+  - "@zag-js/dom-query@next"
+  - "@zag-js/popover@next"
+  - "@zag-js/types@next"
   - "@internationalized/date"
 devDependencies:
   - "@isbatak/panda-wheel-picker"
@@ -41,6 +46,6 @@ export default function Page() {
 
 ## How it works
 
-- The input is Ark UI's date input with only the hour, minute and day period segments, so it types like a time field.
+- The input is Zag's date input with only the hour, minute and day period segments, so it types like a time field.
 - Typing and turning the wheels edit one value, so the two stay in sync.
 - `locale` sets the segment order and the clock format for both the input and the wheels.

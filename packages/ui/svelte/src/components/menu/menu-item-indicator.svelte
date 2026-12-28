@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuItemIndicatorProps = Menu.ItemIndicatorProps & { unstyled?: boolean | undefined }
+  export type MenuItemIndicatorProps = ComponentProps<typeof Menu.ItemIndicator> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -12,6 +13,11 @@
   const styles = useMenuStyles()
 </script>
 
-<Menu.ItemIndicator bind:ref {...props} data-slot="itemIndicator" class={[!unstyled && styles().itemIndicator, className]}>
+<Menu.ItemIndicator
+  bind:ref
+  {...props}
+  data-slot="itemIndicator"
+  class={[!unstyled && styles().itemIndicator, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="check" />{/if}
 </Menu.ItemIndicator>

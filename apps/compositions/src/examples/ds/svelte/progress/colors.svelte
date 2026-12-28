@@ -5,22 +5,22 @@
 </script>
 
 <VStack gap="6">
-  <Progress.Root defaultValue={40} class={css({ colorPalette: "gray", width: "full", maxW: "xs" })}>
+  <Progress.Root value={40} class={css({ colorPalette: "gray", width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root defaultValue={40} class={css({ colorPalette: "red", width: "full", maxW: "xs" })}>
+  <Progress.Root value={40} class={css({ colorPalette: "red", width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root defaultValue={40} class={css({ colorPalette: "green", width: "full", maxW: "xs" })}>
+  <Progress.Root value={40} class={css({ colorPalette: "green", width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root defaultValue={40} class={css({ colorPalette: "blue", width: "full", maxW: "xs" })}>
+  <Progress.Root value={40} class={css({ colorPalette: "blue", width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>

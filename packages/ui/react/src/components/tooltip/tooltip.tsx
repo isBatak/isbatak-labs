@@ -1,9 +1,22 @@
 "use client"
 
-import { Tooltip } from "@ark-ui/react/tooltip"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/tooltip"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { tooltip } from "@isbatak/panda-ds/recipes"
+
+const Tooltip = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    positioner: "div",
+    content: "div",
+    arrow: "div",
+    arrowTip: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(tooltip)
 
@@ -26,4 +39,4 @@ export const TooltipArrowTip = withContext(Tooltip.ArrowTip, "arrowTip")
 export type TooltipArrowTipProps = ComponentProps<typeof TooltipArrowTip>
 
 export const TooltipContext = Tooltip.Context
-export type TooltipContextProps = Tooltip.ContextProps
+export type TooltipContextProps = ComponentProps<typeof TooltipContext>

@@ -5,6 +5,10 @@ export const hoverCardSlotRecipe = defineSlotRecipe({
   description: "Preview popover shown on hover over a link",
   slots: ["arrow", "arrowTip", "trigger", "positioner", "content"],
   base: {
+    positioner: {
+      "--hover-card-z-index": "zIndex.popover",
+      zIndex: "calc(var(--hover-card-z-index) + var(--layer-index, 0))",
+    },
     content: {
       position: "relative",
       display: "flex",

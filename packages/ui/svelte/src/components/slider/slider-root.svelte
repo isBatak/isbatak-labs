@@ -1,12 +1,15 @@
 <script module lang="ts">
-  import { Slider } from "@ark-ui/svelte/slider"
+  import type { ComponentProps } from "svelte"
+  import { Slider } from "./slider-parts"
   import { slider, type SliderVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type SliderRootProps = Slider.RootProps & SliderVariantProps & { unstyled?: boolean | undefined }
+  export type SliderRootProps = ComponentProps<typeof Slider.Root> &
+    SliderVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { provideSliderStyles } from "./slider-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: SliderRootProps = $props()
   const [variantProps, localProps] = $derived(slider.splitVariantProps(props))
@@ -14,4 +17,12 @@
   provideSliderStyles(() => styles)
 </script>
 
-<Slider.Root bind:ref bind:value orientation={typeof variantProps.orientation === "string" ? variantProps.orientation : undefined} {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Slider.Root
+  bind:ref
+  bind:value
+  orientation={typeof variantProps.orientation === "string" ? variantProps.orientation : undefined}
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

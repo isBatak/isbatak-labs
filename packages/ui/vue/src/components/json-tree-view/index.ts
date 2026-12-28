@@ -2,7 +2,7 @@ export { JsonTreeViewRoot, JsonTreeViewRootProvider, JsonTreeViewTree } from "./
 
 export type { JsonTreeViewRootProps, JsonTreeViewRootProviderProps, JsonTreeViewTreeProps } from "./json-tree-view"
 
-export { useJsonTreeView } from "@ark-ui/vue/json-tree-view"
-export type { UseJsonTreeViewProps, UseJsonTreeViewReturn } from "@ark-ui/vue/json-tree-view"
+export { useJsonTreeView } from "./json-tree-view"
+export type { UseJsonTreeViewProps, UseJsonTreeViewReturn } from "./json-tree-view"
 
 export * as JsonTreeView from "./namespace"

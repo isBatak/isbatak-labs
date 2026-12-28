@@ -27,37 +27,82 @@ trustPolicyExclude:
   - tsrs@7.1.0-beta.tsrs5
 
 catalog:
-  "@ark-ui/react": 6.0.0-next.0
-  "@ark-ui/solid": 6.0.0-next.0
-  "@ark-ui/svelte": 6.0.0-next.0
-  "@ark-ui/vue": 6.0.0-next.0
-  "@pandacss/compiler": 2.6.0
-  "@pandacss/compiler-shared": 2.6.0
-  "@pandacss/dev": 2.6.0
-  "@pandacss/eslint-plugin": 2.6.0
-  "@pandacss/mcp": 2.6.0
-  "@pandacss/preset-base": 2.6.0
-  "@pandacss/preset-typography": 2.6.0
-  "@pandacss/transformer": 2.6.0
-  "@pandacss/types": 2.6.0
-  "@pandacss/vite": 2.6.0
-  "@zag-js/anatomy": 2.0.0-next.3
-  "@zag-js/checkbox": 2.0.0-next.3
-  "@zag-js/collection": 2.0.0-next.3
-  "@zag-js/core": 2.0.0-next.3
-  "@zag-js/date-input": 2.0.0-next.3
-  "@zag-js/dom-query": 2.0.0-next.3
-  "@zag-js/focus-visible": 2.0.0-next.3
-  "@zag-js/popover": 2.0.0-next.3
-  "@zag-js/preact": 2.0.0-next.3
-  "@zag-js/react": 2.0.0-next.3
-  "@zag-js/solid": 2.0.0-next.3
-  "@zag-js/store": 2.0.0-next.3
-  "@zag-js/svelte": 2.0.0-next.3
-  "@zag-js/types": 2.0.0-next.3
-  "@zag-js/utils": 2.0.0-next.3
-  "@zag-js/vanilla": 2.0.0-next.3
-  "@zag-js/vue": 2.0.0-next.3
+  "@pandacss/compiler": 2.8.0
+  "@pandacss/compiler-shared": 2.8.0
+  "@pandacss/dev": 2.8.0
+  "@pandacss/eslint-plugin": 2.8.0
+  "@pandacss/mcp": 2.8.0
+  "@pandacss/preset-base": 2.8.0
+  "@pandacss/preset-typography": 2.8.0
+  "@pandacss/transformer": 2.8.0
+  "@pandacss/types": 2.8.0
+  "@pandacss/vite": 2.8.0
+  "@zag-js/accordion": 2.0.0-next.9
+  "@zag-js/angle-slider": 2.0.0-next.9
+  "@zag-js/avatar": 2.0.0-next.9
+  "@zag-js/carousel": 2.0.0-next.9
+  "@zag-js/checkbox": 2.0.0-next.9
+  "@zag-js/clipboard": 2.0.0-next.9
+  "@zag-js/collapsible": 2.0.0-next.9
+  "@zag-js/collection": 2.0.0-next.9
+  "@zag-js/color-picker": 2.0.0-next.9
+  "@zag-js/combobox": 2.0.0-next.9
+  "@zag-js/core": 2.0.0-next.9
+  "@zag-js/date-input": 2.0.0-next.9
+  "@zag-js/date-picker": 2.0.0-next.9
+  "@zag-js/dialog": 2.0.0-next.9
+  "@zag-js/dom-query": 2.0.0-next.9
+  "@zag-js/drawer": 2.0.0-next.9
+  "@zag-js/editable": 2.0.0-next.9
+  "@zag-js/field": 2.0.0-next.9
+  "@zag-js/fieldset": 2.0.0-next.9
+  "@zag-js/file-upload": 2.0.0-next.9
+  "@zag-js/floating-panel": 2.0.0-next.9
+  "@zag-js/hotkeys": 2.0.0-next.9
+  "@zag-js/hover-card": 2.0.0-next.9
+  "@zag-js/image-cropper": 2.0.0-next.9
+  "@zag-js/listbox": 2.0.0-next.9
+  "@zag-js/marquee": 2.0.0-next.9
+  "@zag-js/menu": 2.0.0-next.9
+  "@zag-js/menubar": 2.0.0-next.9
+  "@zag-js/navigation-menu": 2.0.0-next.9
+  "@zag-js/number-input": 2.0.0-next.9
+  "@zag-js/pagination": 2.0.0-next.9
+  "@zag-js/password-input": 2.0.0-next.9
+  "@zag-js/pin-input": 2.0.0-next.9
+  "@zag-js/popover": 2.0.0-next.9
+  "@zag-js/popper": 2.0.0-next.9
+  "@zag-js/preact": 2.0.0-next.9
+  "@zag-js/presence": 2.0.0-next.9
+  "@zag-js/progress": 2.0.0-next.9
+  "@zag-js/qr-code": 2.0.0-next.9
+  "@zag-js/radio-group": 2.0.0-next.9
+  "@zag-js/rating-group": 2.0.0-next.9
+  "@zag-js/react": 2.0.0-next.9
+  "@zag-js/scroll-area": 2.0.0-next.9
+  "@zag-js/select": 2.0.0-next.9
+  "@zag-js/signature-pad": 2.0.0-next.9
+  "@zag-js/slider": 2.0.0-next.9
+  "@zag-js/solid": 2.0.0-next.9
+  "@zag-js/splitter": 2.0.0-next.9
+  "@zag-js/steps": 2.0.0-next.9
+  "@zag-js/svelte": 2.0.0-next.9
+  "@zag-js/switch": 2.0.0-next.9
+  "@zag-js/tabs": 2.0.0-next.9
+  "@zag-js/tags-input": 2.0.0-next.9
+  "@zag-js/timer": 2.0.0-next.9
+  "@zag-js/toast": 2.0.0-next.9
+  "@zag-js/toc": 2.0.0-next.9
+  "@zag-js/toggle": 2.0.0-next.9
+  "@zag-js/toggle-group": 2.0.0-next.9
+  "@zag-js/tooltip": 2.0.0-next.9
+  "@zag-js/tour": 2.0.0-next.9
+  "@zag-js/tree-view": 2.0.0-next.9
+  "@zag-js/types": 2.0.0-next.9
+  "@zag-js/utils": 2.0.0-next.9
+  "@zag-js/vanilla": 2.0.0-next.9
+  "@zag-js/virtualizer": 2.0.0-next.9
+  "@zag-js/vue": 2.0.0-next.9
   "@storybook/addon-docs": ^10.6.7
   "@storybook/html-vite": ^10.6.7
   "@storybook/preact-vite": ^10.6.7
@@ -78,8 +123,5 @@ catalog:
   lit: ^3.3.3
   vitest: 5.1.2
 
-overrides:
-  "@zag-js/dismissable": 2.0.0-next.4
-
 patchedDependencies:
-  "@pandacss/eslint-plugin@2.6.0": patches/@pandacss__eslint-plugin@2.6.0.patch
+  "@pandacss/eslint-plugin@2.8.0": patches/@pandacss__eslint-plugin@2.8.0.patch

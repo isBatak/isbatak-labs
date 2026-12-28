@@ -48,7 +48,7 @@ onUnmounted(() => document.removeEventListener("keydown", onKeyDown))
       </KbdGroup>
     </Button>
     <Text textStyle="sm" color="fg.muted">
-      Last search: <Text as="span" color="fg">{{ store.combobox.value.inputValue || "None" }}</Text>
+      Last search: <Text as="span" color="fg">{{ store.combobox.api.value.inputValue || "None" }}</Text>
     </Text>
     <Command.Provider :value="command">
       <Command.Dialog :open="open" @open-change="(details: { open: boolean }) => (open = details.open)">

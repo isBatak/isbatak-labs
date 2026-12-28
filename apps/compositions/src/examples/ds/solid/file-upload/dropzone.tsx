@@ -4,7 +4,7 @@ import { Span } from "@isbatak/solid-ui/span"
 
 export function FileUploadDropzoneDemo() {
   return (
-    <FileUpload.Root maxFiles={5} maxW="md">
+    <FileUpload.Root multiple maxFiles={5} maxW="md">
       <FileUpload.HiddenInput />
       <FileUpload.Dropzone width="full">
         <Icon name="upload" size="lg" color="fg.muted" />

@@ -2,8 +2,8 @@ import { Button } from "@isbatak/solid-ui/button"
 import { Drawer } from "@isbatak/solid-ui/drawer"
 import { Field } from "@isbatak/solid-ui/field"
 import { Textarea } from "@isbatak/solid-ui/textarea"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function DrawerControlledDemo() {
   const [open, setOpen] = createSignal(false)

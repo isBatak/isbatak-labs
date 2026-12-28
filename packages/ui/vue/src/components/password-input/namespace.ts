@@ -19,3 +19,5 @@ export type {
   PasswordInputIndicatorProps as IndicatorProps,
   PasswordInputContextProps as ContextProps,
 } from "./password-input"
+
+export type { VisibilityChangeDetails } from "@zag-js/password-input"

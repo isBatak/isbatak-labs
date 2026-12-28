@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Collapsible } from "@ark-ui/svelte/collapsible"
+  import type { ComponentProps } from "svelte"
+  import { Collapsible } from "./collapsible-parts"
 
-  export type CollapsibleIndicatorProps = Collapsible.IndicatorProps & { unstyled?: boolean | undefined }
+  export type CollapsibleIndicatorProps = ComponentProps<typeof Collapsible.Indicator> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -3,7 +3,7 @@ import { PinInput } from "@isbatak/vue-ui/pin-input"
 </script>
 
 <template>
-  <PinInput.Root :count="4" type="alphanumeric">
+  <PinInput.Root :count="4" validationType="alphanumeric">
     <PinInput.HiddenInput />
     <PinInput.Label>Invite code</PinInput.Label>
     <PinInput.Control>

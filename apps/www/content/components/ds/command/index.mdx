@@ -9,11 +9,11 @@ links:
   recipe: packages/panda/ds/src/theme/recipes/command.ts
 ---
 
-A port of Chakra UI's Command, built on Ark UI's Combobox and Dialog. Command runs actions and keeps no selected value.
-For a picker that keeps a value, use [Combobox](/ds/components/combobox) or [Listbox](/ds/components/listbox).
+A port of Chakra UI's Command, built on Zag's Combobox and Dialog. Command runs actions and keeps no selected value. For
+a picker that keeps a value, use [Combobox](/ds/components/combobox) or [Listbox](/ds/components/listbox).
 
 Items are data. `useCommandCollection` ranks them with a fuzzy match as people type, and `Command.Provider` shares the
-result with the dialog and the root.
+result with the dialog and the root. Put them in `Command.List`, which has the `listbox` role screen readers expect.
 
 - Selecting an item runs its `onSelect` and closes the dialog. Set `closeOnSelect: false` on the item, or on
   `Command.Root`, to keep it open.
@@ -125,8 +125,8 @@ Build a page's items from the query, such as "Rename to …" or "Invite by email
 
 ### Hotkeys
 
-Register the same items with Ark's `useHotkeys` so their shortcuts work while the menu is closed, and format them per
-platform with `useFormatHotkey`. Both come from `@ark-ui/react/hotkeys`.
+Register the same items with `useHotkeys` so their shortcuts work while the menu is closed, and format them per platform
+with `useFormatHotkey`. Both come from our own `hotkeys`.
 
 <Example id="command/hotkeys" />
 
@@ -169,8 +169,8 @@ Put any content in `Command.Empty` for when nothing matches.
 
 ### Virtualized
 
-Virtualize long lists with Ark's `ListVirtualizer`. In React, pass a deferred copy of the query as `filterQuery` so
-typing stays responsive; Enter still runs the top match for what was typed.
+Virtualize long lists with [`ListVirtualizer`](/ds/components/virtualizer). In React, pass a deferred copy of the query
+as `filterQuery` so typing stays responsive; Enter still runs the top match for what was typed.
 
 <Example id="command/virtualized" />
 

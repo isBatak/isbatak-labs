@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { skipNavLink } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/vue-ui/jsx"
 import { type Component, defineComponent, h } from "vue"
@@ -34,6 +34,6 @@ export const SkipNavLink = defineComponent({
 export const SkipNavContent = styled(
   ark.div,
   { base: { outline: "[0]" } },
-  { defaultProps: { id: skipNavContentId, tabIndex: -1 } },
+  { defaultProps: { id: skipNavContentId, tabindex: -1 } },
 )
 export type SkipNavContentProps = ComponentProps<typeof SkipNavContent>

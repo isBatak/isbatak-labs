@@ -1,7 +1,11 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import { Menu, type MenuItemPartProps } from "./menu-parts.svelte"
 
-  export type MenuItemProps = Menu.ItemProps & { unstyled?: boolean | undefined }
+  export type MenuItemProps = MenuItemPartProps & {
+    /** Called when the item is picked. */
+    onSelect?: (() => void) | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

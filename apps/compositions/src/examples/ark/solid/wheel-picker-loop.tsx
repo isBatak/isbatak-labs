@@ -1,6 +1,6 @@
 import { wheelPicker as wheelPickerRecipe } from "styled-system/recipes"
 import { WheelPicker } from "@isbatak/ark-wheel-picker/solid"
-import { Index } from "solid-js"
+import { For } from "solid-js"
 
 const items = Array.from({ length: 60 }, (_, minute) => {
   const label = String(minute).padStart(2, "0")
@@ -18,13 +18,13 @@ export function WheelPickerLoop() {
           <WheelPicker.ItemGroup class={styles.itemGroup}>
             <WheelPicker.Context>
               {(api) => (
-                <Index each={api().rows}>
+                <For keyed={false} each={api().rows}>
                   {(entry) => (
                     <WheelPicker.Item row={entry().row} class={styles.item}>
                       {entry().item.label}
                     </WheelPicker.Item>
                   )}
-                </Index>
+                </For>
               )}
             </WheelPicker.Context>
           </WheelPicker.ItemGroup>

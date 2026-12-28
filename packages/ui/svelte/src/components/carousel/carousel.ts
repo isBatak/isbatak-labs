@@ -1,4 +1,5 @@
-import { Carousel } from "@ark-ui/svelte/carousel"
+import type { ComponentProps } from "svelte"
+import { Carousel } from "./carousel-parts"
 
 export { default as CarouselRoot, type CarouselRootProps } from "./carousel-root.svelte"
 export { default as CarouselRootProvider, type CarouselRootProviderProps } from "./carousel-root-provider.svelte"
@@ -19,5 +20,11 @@ export {
   type CarouselAutoplayIndicatorProps,
 } from "./carousel-autoplay-indicator.svelte"
 export { default as CarouselProgressText, type CarouselProgressTextProps } from "./carousel-progress-text.svelte"
+
 export const CarouselContext = Carousel.Context
-export type CarouselContextProps = Carousel.ContextProps
+export type CarouselContextProps = ComponentProps<typeof Carousel.Context>
+
+export const useCarousel = Carousel.useMachine
+export const useCarouselContext = Carousel.useContext
+export type UseCarouselProps = Exclude<Parameters<typeof useCarousel>[0], () => unknown>
+export type UseCarouselReturn = ReturnType<typeof useCarousel>

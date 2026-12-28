@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerInputProps = DatePicker.InputProps & { unstyled?: boolean | undefined }
+  export type DatePickerInputProps = ComponentProps<typeof DatePicker.Input> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

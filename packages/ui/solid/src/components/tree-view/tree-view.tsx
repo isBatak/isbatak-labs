@@ -1,34 +1,30 @@
-import type { TreeNode } from "@ark-ui/solid/collection"
-import { TreeView, useTreeViewContext } from "@ark-ui/solid/tree-view"
-import { type Accessor, type ComponentProps, For, type JSX, Show, splitProps } from "solid-js"
+import type * as machine from "@zag-js/tree-view"
+import type { TreeNode } from "@zag-js/tree-view"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { type Accessor, For, omit, Show, children, createMemo } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { treeView } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+import { TreeView } from "./tree-view-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(treeView)
 
 const StyledTreeViewRoot = withProvider(TreeView.Root, "root")
 
+type TreeViewOwnProps<T extends TreeNode> = Omit<machine.Props<T>, "id"> & { id?: string | undefined }
+
 export type TreeViewRootProps<T extends TreeNode = TreeNode> = Omit<
   ComponentProps<typeof StyledTreeViewRoot>,
-  keyof TreeView.RootProps<T>
+  keyof machine.Props<T>
 > &
-  TreeView.RootProps<T>
+  TreeViewOwnProps<T>
 
 export const TreeViewRoot = StyledTreeViewRoot as <T extends TreeNode>(props: TreeViewRootProps<T>) => JSX.Element
 
-const StyledTreeViewRootProvider = withProvider(TreeView.RootProvider, "root")
+export const TreeViewRootProvider = withProvider(TreeView.RootProvider, "root")
 
-export type TreeViewRootProviderProps<T extends TreeNode = TreeNode> = Omit<
-  ComponentProps<typeof StyledTreeViewRootProvider>,
-  keyof TreeView.RootProviderProps<T>
-> &
-  TreeView.RootProviderProps<T>
-
-export const TreeViewRootProvider = StyledTreeViewRootProvider as <T extends TreeNode>(
-  props: TreeViewRootProviderProps<T>,
-) => JSX.Element
+export type TreeViewRootProviderProps = ComponentProps<typeof TreeViewRootProvider>
 
 export const TreeViewLabel = withContext(TreeView.Label, "label")
 export type TreeViewLabelProps = ComponentProps<typeof TreeViewLabel>
@@ -51,23 +47,28 @@ export type TreeViewNodeExpandTriggerProps = ComponentProps<typeof TreeViewNodeE
 const StyledTreeViewNodeIndicator = withContext(TreeView.NodeIndicator, "nodeIndicator")
 
 export type TreeViewNodeIndicatorProps = Omit<ComponentProps<typeof StyledTreeViewNodeIndicator>, "type"> & {
-  type?: TreeView.NodeIndicatorProps["type"]
+  /**
+   * What the indicator reflects. `expanded` shows a chevron that rotates when the branch is open.
+   * @default "expanded"
+   */
+  type?: machine.NodeIndicatorType
 }
 
 export function TreeViewNodeIndicator(props: TreeViewNodeIndicatorProps) {
-  const [local, rest] = splitProps(props, ["type", "children"])
-  const type = () => local.type ?? "expanded"
+  const rest = omit(props, "type", "children")
+  const type = () => props.type ?? "expanded"
+  const content = children(() => props.children)
   return (
     <StyledTreeViewNodeIndicator type={type()} {...rest}>
       <Show
-        when={local.children}
+        when={content()}
         fallback={
           <Show when={type() === "expanded"}>
             <Icon name="chevron-right" />
           </Show>
         }
       >
-        {local.children}
+        {content()}
       </Show>
     </StyledTreeViewNodeIndicator>
   )
@@ -89,18 +90,24 @@ export const TreeViewCell = withContext(TreeView.Cell, "cell")
 export type TreeViewCellProps = ComponentProps<typeof TreeViewCell>
 
 export const TreeViewNodeProvider = TreeView.NodeProvider
-export type TreeViewNodeProviderProps<T> = TreeView.NodeProviderProps<T>
+export type TreeViewNodeProviderProps = ComponentProps<typeof TreeViewNodeProvider>
 
-export const TreeViewNodeContext = TreeView.NodeContext
-export type TreeViewNodeContextProps = TreeView.NodeContextProps
+export const TreeViewNodeContext = TreeView.NodeProviderContext
+export type TreeViewNodeContextProps = ComponentProps<typeof TreeViewNodeContext>
 
 export const TreeViewContext = TreeView.Context
-export type TreeViewContextProps<T extends TreeNode = TreeNode> = TreeView.ContextProps<T>
+export type TreeViewContextProps = ComponentProps<typeof TreeViewContext>
+
+export const useTreeView = TreeView.useMachine as <T extends TreeNode>(props: TreeViewOwnProps<T>) => UseTreeViewReturn
+export const useTreeViewContext = TreeView.useContext
+export const useTreeViewNodeContext = TreeView.useNodeProviderContext
+export type UseTreeViewProps<T extends TreeNode = TreeNode> = TreeViewOwnProps<T>
+export type UseTreeViewReturn = ReturnType<typeof TreeView.useMachine>
 
 export interface TreeViewNodeRenderProps<T extends TreeNode = TreeNode> {
   node: T
   indexPath: number[]
-  nodeState: Accessor<TreeView.NodeState>
+  nodeState: Accessor<machine.NodeState>
 }
 
 export interface TreeViewNodesProps<T extends TreeNode = TreeNode> {
@@ -123,31 +130,45 @@ export interface TreeViewNodesProps<T extends TreeNode = TreeNode> {
 }
 
 export function TreeViewNodes<T extends TreeNode = TreeNode>(props: TreeViewNodesProps<T>) {
-  const tree = useTreeViewContext()
+  const { api } = useTreeViewContext()!
 
-  const renderNode = (node: T, indexPath: number[]): JSX.Element => (
-    <TreeView.NodeProvider node={node} indexPath={indexPath}>
-      <TreeView.NodeContext>
-        {(nodeState) => (
-          <Show when={nodeState().isBranch} fallback={props.render({ node, indexPath, nodeState })}>
-            <TreeViewNodeGroup {...props.nodeGroupProps}>
-              {props.render({ node, indexPath, nodeState })}
-              <TreeViewNodeGroupContent {...props.nodeGroupContentProps}>
-                {props.indentGuide?.()}
-                <For each={tree().collection.getNodeChildren(node)}>
-                  {(child, index) => renderNode(child as T, [...indexPath, index()])}
-                </For>
-              </TreeViewNodeGroupContent>
-            </TreeViewNodeGroup>
-          </Show>
-        )}
-      </TreeView.NodeContext>
-    </TreeView.NodeProvider>
+  const renderNodes = (parent: () => TreeNode, parentPath: () => number[]) => (
+    <For each={api().collection.getNodeChildren(parent())}>
+      {(node, index) => {
+        const indexPath = createMemo(() => [...parentPath(), index()])
+        return (
+          <TreeViewNodeProvider node={node} indexPath={indexPath()}>
+            <TreeViewNodeContext>
+              {(nodeState) => {
+                const row = () =>
+                  props.render({
+                    node: node as T,
+                    get indexPath() {
+                      return indexPath()
+                    },
+                    nodeState,
+                  })
+                return (
+                  <Show when={nodeState().isBranch} fallback={row()}>
+                    <TreeViewNodeGroup {...props.nodeGroupProps}>
+                      {row()}
+                      <TreeViewNodeGroupContent {...props.nodeGroupContentProps}>
+                        {props.indentGuide?.()}
+                        {renderNodes(() => node, indexPath)}
+                      </TreeViewNodeGroupContent>
+                    </TreeViewNodeGroup>
+                  </Show>
+                )
+              }}
+            </TreeViewNodeContext>
+          </TreeViewNodeProvider>
+        )
+      }}
+    </For>
   )
 
-  return (
-    <For each={tree().collection.getNodeChildren(tree().collection.rootNode)}>
-      {(node, index) => renderNode(node as T, [index()])}
-    </For>
+  return renderNodes(
+    () => api().collection.rootNode,
+    () => [],
   )
 }

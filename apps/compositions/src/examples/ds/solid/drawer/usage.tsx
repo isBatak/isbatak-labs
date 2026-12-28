@@ -3,7 +3,7 @@ import { Drawer } from "@isbatak/solid-ui/drawer"
 import { Field } from "@isbatak/solid-ui/field"
 import { Input } from "@isbatak/solid-ui/input"
 import { Switch } from "@isbatak/solid-ui/switch"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DrawerDemo() {
   return (

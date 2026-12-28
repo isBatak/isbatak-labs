@@ -42,10 +42,12 @@ const { collection: flushedCollection, filter: flushedFilter } = useListCollecti
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in outlineCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in outlineCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -67,10 +69,12 @@ const { collection: flushedCollection, filter: flushedFilter } = useListCollecti
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in subtleCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in subtleCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -92,10 +96,12 @@ const { collection: flushedCollection, filter: flushedFilter } = useListCollecti
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in plainCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in plainCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -117,10 +123,12 @@ const { collection: flushedCollection, filter: flushedFilter } = useListCollecti
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in flushedCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in flushedCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>

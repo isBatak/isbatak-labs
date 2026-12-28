@@ -14,7 +14,7 @@ import {
 import * as dateInput from "@zag-js/date-input"
 import * as popover from "@zag-js/popover"
 import { normalizeProps, useMachine } from "@zag-js/solid"
-import { Index, Show, createMemo, createSignal, createUniqueId } from "solid-js"
+import { For, Show, createMemo, createSignal, createUniqueId } from "solid-js"
 import { Picker } from "./picker"
 
 export function TimeInput(props: TimeInputControls) {
@@ -58,9 +58,9 @@ export function TimeInput(props: TimeInputControls) {
         <div class="wheel-picker-time-field" {...popoverApi().getAnchorProps()}>
           <div {...dateInputApi().getControlProps()}>
             <div {...dateInputApi().getSegmentGroupProps()}>
-              <Index each={dateInputApi().getSegments()}>
+              <For each={dateInputApi().getSegments()} keyed={false}>
                 {(segment) => <span {...dateInputApi().getSegmentProps({ segment: segment() })}>{segment().text}</span>}
-              </Index>
+              </For>
             </div>
           </div>
           <button aria-label="Open time picker" {...popoverApi().getTriggerProps()}>

@@ -14,6 +14,7 @@
 
   import { Box } from "../box"
   import { provideToneContext, provideToneStyles } from "./tone-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: ToneRootProps<T> = $props()
   const [variantProps, rest] = $derived(tone.splitVariantProps(props))
@@ -21,7 +22,7 @@
   const value = $derived(typeof variantProps.tone === "string" ? variantProps.tone : "neutral")
   provideToneStyles(() => styles)
   provideToneContext(() => value)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="span" bind:ref data-slot="root" data-tone={value} {...boxProps} />

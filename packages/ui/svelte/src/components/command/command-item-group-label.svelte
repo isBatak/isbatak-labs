@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "../combobox/combobox-parts"
 
-  export type CommandItemGroupLabelProps = Combobox.ItemGroupLabelProps & { unstyled?: boolean | undefined }
+  export type CommandItemGroupLabelProps = ComponentProps<typeof Combobox.ItemGroupLabel> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useCommandStyles()
 </script>
 
-<Combobox.ItemGroupLabel bind:ref {...props} data-slot="itemGroupLabel" class={[!unstyled && styles().itemGroupLabel, className]} />
+<Combobox.ItemGroupLabel
+  bind:ref
+  {...props}
+  data-slot="itemGroupLabel"
+  class={[!unstyled && styles().itemGroupLabel, className]}
+/>

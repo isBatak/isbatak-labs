@@ -12,9 +12,10 @@
   import { vstack } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: VStackProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, vstack.propKeys))
 </script>
 
-<Box bind:ref {...vstack.raw(patternProps)} {...rest} />
+<Box bind:ref {...vstack.raw(patternProps)} {...rest} {...attachments(props)} />

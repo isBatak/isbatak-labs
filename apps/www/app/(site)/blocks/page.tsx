@@ -50,8 +50,8 @@ export default function BlocksPage() {
         </styled.h1>
         <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
           Bigger pieces assembled from the design system components. Copy the prompt into your coding agent, or add one
-          with the shadcn CLI, and the source lands in your project where you can change anything. They are React and
-          Ark UI for now, styled with the design system recipes.
+          with the shadcn CLI, and the source lands in your project where you can change anything. They are React only
+          for now.
         </styled.p>
       </styled.div>
 

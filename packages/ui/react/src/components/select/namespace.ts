@@ -52,8 +52,4 @@ export type {
   SelectItemContextProps as ItemContextProps,
 } from "./select"
 
-export type {
-  SelectHighlightChangeDetails as HighlightChangeDetails,
-  SelectOpenChangeDetails as OpenChangeDetails,
-  SelectValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/react/select"
+export type { HighlightChangeDetails, OpenChangeDetails, ValueChangeDetails } from "@zag-js/select"

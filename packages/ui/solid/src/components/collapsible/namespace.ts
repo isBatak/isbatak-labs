@@ -16,4 +16,4 @@ export type {
   CollapsibleContextProps as ContextProps,
 } from "./collapsible"
 
-export type { CollapsibleOpenChangeDetails as OpenChangeDetails } from "@ark-ui/solid/collapsible"
+export type { OpenChangeDetails } from "@zag-js/collapsible"

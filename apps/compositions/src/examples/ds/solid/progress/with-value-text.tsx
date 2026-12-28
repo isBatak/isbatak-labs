@@ -3,7 +3,7 @@ import { HStack } from "@isbatak/solid-ui/stack"
 
 export function ProgressWithValueTextDemo() {
   return (
-    <Progress.Root defaultValue={40} w="full" maxW="xs">
+    <Progress.Root value={40} w="full" maxW="xs">
       <HStack justify="space-between">
         <Progress.Label>Upload</Progress.Label>
         <Progress.ValueText />

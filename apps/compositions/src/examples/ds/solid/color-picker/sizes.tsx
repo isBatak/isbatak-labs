@@ -1,6 +1,6 @@
 import { ColorPicker, parseColor } from "@isbatak/solid-ui/color-picker"
 import { HStack, Stack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function ColorPickerSizesDemo() {
   return (

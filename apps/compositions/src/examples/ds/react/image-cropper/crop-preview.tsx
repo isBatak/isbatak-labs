@@ -11,7 +11,7 @@ export function ImageCropperCropPreviewDemo() {
   const [preview, setPreview] = useState<string | null>(null)
 
   const handleCrop = async () => {
-    const result = await imageCropper.getCroppedImage({ output: "dataUrl" })
+    const result = await imageCropper.api.getCroppedImage({ output: "dataUrl" })
     if (typeof result === "string") {
       setPreview(result)
     }

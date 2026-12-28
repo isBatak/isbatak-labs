@@ -32,4 +32,4 @@ export type {
   DialogContextProps as ContextProps,
 } from "./dialog"
 
-export type { DialogOpenChangeDetails as OpenChangeDetails } from "@ark-ui/react/dialog"
+export type { OpenChangeDetails } from "@zag-js/dialog"

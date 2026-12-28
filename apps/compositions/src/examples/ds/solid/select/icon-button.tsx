@@ -1,7 +1,7 @@
 import { IconButton } from "@isbatak/solid-ui/button"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { createListCollection, Select } from "@isbatak/solid-ui/select"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 const sorts = createListCollection({ items: ["Newest", "Oldest", "Most popular"] })
 
@@ -21,18 +21,20 @@ export function SelectIconButtonDemo() {
       <Portal>
         <Select.Positioner>
           <Select.Content minW="40">
-            <Select.Item item="Newest">
-              <Select.ItemText>Newest</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Oldest">
-              <Select.ItemText>Oldest</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Most popular">
-              <Select.ItemText>Most popular</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
+            <Select.List>
+              <Select.Item item="Newest">
+                <Select.ItemText>Newest</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Oldest">
+                <Select.ItemText>Oldest</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Most popular">
+                <Select.ItemText>Most popular</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+            </Select.List>
           </Select.Content>
         </Select.Positioner>
       </Portal>

@@ -20,4 +20,4 @@ export type {
   TocContextProps as ContextProps,
 } from "./toc"
 
-export type { TocActiveChangeDetails as ActiveChangeDetails, TocItemData as ItemData } from "@ark-ui/vue/toc"
+export type { ActiveChangeDetails, TocItem as ItemData } from "@zag-js/toc"

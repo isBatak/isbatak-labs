@@ -1,10 +1,15 @@
-import { Avatar } from "@ark-ui/solid/avatar"
+import { createParts, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/avatar"
 import { type AvatarVariantProps, avatar } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type Component, type ComponentProps, Show, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { type Component, omit, Show, children } from "solid-js"
 
 import { Group, type GroupProps } from "../group"
 import { Icon, type IconProps } from "../icon/icon"
+import { pick } from "../../pick"
+
+const Avatar = createParts(machine, { root: "span", image: "img", fallback: "span" }, [locale, environment])
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(avatar)
 
@@ -21,7 +26,7 @@ export const AvatarRootProvider = StyledAvatarRootProvider as Component<AvatarRo
 export const AvatarPropsProvider = PropsProvider
 
 export const AvatarImage = withContext(Avatar.Image, "image", {
-  defaultProps: { draggable: false, referrerPolicy: "no-referrer" },
+  defaultProps: { draggable: "false", referrerpolicy: "no-referrer" },
 })
 export type AvatarImageProps = ComponentProps<typeof AvatarImage>
 
@@ -34,8 +39,8 @@ export type AvatarIconProps = Omit<IconProps, "name"> & {
 }
 
 export function AvatarIcon(props: AvatarIconProps) {
-  const [local, rest] = splitProps(props, ["name"])
-  return <Icon name={local.name ?? "account"} {...rest} />
+  const rest = omit(props, "name")
+  return <Icon name={props.name ?? "account"} {...rest} />
 }
 
 export function getInitials(name: string) {
@@ -55,33 +60,39 @@ export interface AvatarFallbackProps extends ComponentProps<typeof StyledAvatarF
 }
 
 export function AvatarFallback(props: AvatarFallbackProps) {
-  const [local, rest] = splitProps(props, ["name", "children"])
+  const rest = omit(props, "name", "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children || rest.asChild}
+      when={content() || rest.asChild}
       fallback={
         <StyledAvatarFallback {...rest}>
-          <Show when={local.name} fallback={<AvatarIcon />}>
-            {(name) => getInitials(name())}
+          <Show when={props.name} fallback={<AvatarIcon />}>
+            {getInitials(props.name ?? "")}
           </Show>
         </StyledAvatarFallback>
       }
     >
-      <StyledAvatarFallback {...rest}>{local.children}</StyledAvatarFallback>
+      <StyledAvatarFallback {...rest}>{content()}</StyledAvatarFallback>
     </Show>
   )
 }
 
 export const AvatarContext = Avatar.Context
-export type AvatarContextProps = Avatar.ContextProps
+export type AvatarContextProps = ComponentProps<typeof Avatar.Context>
 
 export interface AvatarGroupProps extends Omit<GroupProps, "ring">, AvatarVariantProps {}
 
 export function AvatarGroup(props: AvatarGroupProps) {
-  const [variantProps, groupProps] = splitProps(props, avatar.variantKeys)
+  const variantProps = pick(props, avatar.variantKeys)
+  const groupProps = omit(props, ...avatar.variantKeys)
   return (
     <PropsProvider value={variantProps}>
       <Group gap="0" spaceX="-3" {...groupProps} />
     </PropsProvider>
   )
 }
+
+export const useAvatar = Avatar.useMachine
+export const useAvatarContext = Avatar.useContext
+export type UseAvatarReturn = ReturnType<typeof useAvatar>

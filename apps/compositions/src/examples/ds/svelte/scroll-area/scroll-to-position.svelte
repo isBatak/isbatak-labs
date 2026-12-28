@@ -9,7 +9,7 @@
 </script>
 
 <Stack gap="8" align="flex-start" maxW="xl">
-  <Button variant="outline" size="sm" onclick={() => scrollArea().scrollTo({ top: 100, behavior: "smooth" })}>
+  <Button variant="outline" size="sm" onclick={() => scrollArea.api.scrollTo({ top: 100, behavior: "smooth" })}>
     Scroll to 100px
   </Button>
   <ScrollArea.RootProvider value={scrollArea} class={css({ h: "32", w: "sm", maxW: "full" })}>

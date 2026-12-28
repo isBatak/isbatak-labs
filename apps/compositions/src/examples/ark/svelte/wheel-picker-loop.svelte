@@ -16,8 +16,8 @@
     <WheelPicker.Viewport class={styles.viewport}>
       <WheelPicker.ItemGroup class={styles.itemGroup}>
         <WheelPicker.Context>
-          {#snippet render(api)}
-            {#each api().rows as { row, item } (row)}
+          {#snippet children(api)}
+            {#each api.rows as { row, item } (row)}
               <WheelPicker.Item {row} class={styles.item}>{item.label}</WheelPicker.Item>
             {/each}
           {/snippet}

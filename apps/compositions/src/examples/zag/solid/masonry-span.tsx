@@ -2,7 +2,7 @@ import { css } from "styled-system/css"
 import { masonry as masonryRecipe } from "styled-system/recipes"
 import * as masonry from "@isbatak/zag-masonry"
 import { normalizeProps } from "@zag-js/solid"
-import { createMemo, createSignal, createUniqueId, onCleanup, onMount } from "solid-js"
+import { createMemo, createSignal, createUniqueId, onSettled } from "solid-js"
 
 const styles = masonryRecipe()
 
@@ -21,7 +21,7 @@ export function MasonrySpan() {
   const [layout, setLayout] = createSignal<masonry.Layout | null>(null)
   const masonryProps: masonry.Props = { id: createUniqueId(), columns: 3 }
 
-  onMount(() => onCleanup(controller.mount(() => masonryProps, setLayout)))
+  onSettled(() => controller.mount(() => masonryProps, setLayout))
 
   const api = createMemo(() => controller.connect(masonryProps, layout(), normalizeProps))
 

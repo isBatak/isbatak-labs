@@ -10,7 +10,7 @@ const items = Array.from({ length: 10000 }, (_, index) => ({
 const virtualizer = useListVirtualizer({
   observeScrollElementSize: true,
   count: items.length,
-  estimatedSize: () => 64,
+  estimatedItemSize: () => 64,
 })
 </script>
 
@@ -21,7 +21,6 @@ const virtualizer = useListVirtualizer({
         v-for="item in virtualizer.getVirtualItems()"
         :key="item.key"
         :item="item"
-        measure
         flexDirection="column"
         alignItems="flex-start"
       >

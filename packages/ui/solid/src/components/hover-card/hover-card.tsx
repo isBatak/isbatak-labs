@@ -1,7 +1,20 @@
-import { HoverCard } from "@ark-ui/solid/hover-card"
-import type { ComponentProps } from "solid-js"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/hover-card"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { hoverCard } from "@isbatak/panda-ds/recipes"
+
+const HoverCard = createParts(
+  machine,
+  {
+    trigger: { tag: "a", props: ["value"] },
+    positioner: "div",
+    content: "div",
+    arrow: "div",
+    arrowTip: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(hoverCard)
 
@@ -24,4 +37,4 @@ export const HoverCardArrowTip = withContext(HoverCard.ArrowTip, "arrowTip")
 export type HoverCardArrowTipProps = ComponentProps<typeof HoverCardArrowTip>
 
 export const HoverCardContext = HoverCard.Context
-export type HoverCardContextProps = HoverCard.ContextProps
+export type HoverCardContextProps = ComponentProps<typeof HoverCard.Context>

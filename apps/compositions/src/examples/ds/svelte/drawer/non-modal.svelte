@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Drawer } from "@isbatak/svelte-ui/drawer"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 </script>
 
-<Drawer.Root modal={false} trapFocus={false} preventScroll={false} closeOnInteractOutside={false}>
+<Drawer.Root modal={false}>
   <Drawer.Trigger>
     {#snippet asChild(props)}
       <Button {...props()}>Open non-modal drawer</Button>

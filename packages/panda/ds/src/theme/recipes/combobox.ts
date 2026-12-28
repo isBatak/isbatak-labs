@@ -145,6 +145,9 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       overflowY: "auto",
       p: "var(--combobox-content-padding)",
       boxShadow: "md",
+      "&:has(> [data-combobox-list])": {
+        overflowY: "hidden",
+      },
       _open: {
         animationStyle: "slide-fade-in",
         animationDuration: "fast",
@@ -158,8 +161,10 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       },
     },
     list: {
-      display: "flex",
-      flexDirection: "column",
+      minH: "0",
+      overflowY: "auto",
+      m: "calc(var(--combobox-content-padding) * -1)",
+      p: "var(--combobox-content-padding)",
     },
     item: {
       position: "relative",

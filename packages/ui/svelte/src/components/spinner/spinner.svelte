@@ -10,10 +10,11 @@
 
 <script lang="ts">
   import { hasSpinnerProps, useSpinnerProps } from "./spinner-props"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: SpinnerProps = $props()
   const contextProps = hasSpinnerProps() ? useSpinnerProps() : undefined
   const [variantProps, localProps] = $derived(spinner.splitVariantProps({ ...contextProps?.(), ...props }))
 </script>
 
-<span bind:this={ref} {...localProps} class={[!unstyled && spinner(variantProps), className]}></span>
+<span bind:this={ref} {...localProps} {...attachments(props)} class={[!unstyled && spinner(variantProps), className]}></span>

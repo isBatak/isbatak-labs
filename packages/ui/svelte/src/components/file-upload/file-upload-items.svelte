@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { useFileUploadContext } from "@ark-ui/svelte/file-upload"
+  import { FileUpload } from "./file-upload-parts"
   import { css } from "@isbatak/panda-ds/css"
 
   import FileUploadItem from "./file-upload-item.svelte"
@@ -19,10 +19,10 @@
   import FileUploadItemSizeText from "./file-upload-item-size-text.svelte"
 
   let { showSize, clearable, ...props }: FileUploadItemsProps = $props()
-  const fileUpload = useFileUploadContext()
+  const fileUpload = FileUpload.useContext()!
 </script>
 
-{#each fileUpload().acceptedFiles as file (file.name)}
+{#each fileUpload.api.acceptedFiles as file (file.name)}
   <FileUploadItem {file} {...props}>
     <FileUploadItemPreview />
     {#if showSize}

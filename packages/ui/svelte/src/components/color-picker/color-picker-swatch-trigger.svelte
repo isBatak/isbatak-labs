@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerSwatchTriggerProps = ColorPicker.SwatchTriggerProps & { unstyled?: boolean | undefined }
+  export type ColorPickerSwatchTriggerProps = ComponentProps<typeof ColorPicker.SwatchTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.SwatchTrigger bind:ref {...props} data-slot="swatchTrigger" class={[!unstyled && styles().swatchTrigger, className]} />
+<ColorPicker.SwatchTrigger
+  bind:ref
+  {...props}
+  data-slot="swatchTrigger"
+  class={[!unstyled && styles().swatchTrigger, className]}
+/>

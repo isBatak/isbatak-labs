@@ -1,4 +1,5 @@
-import { FloatingPanel } from "@ark-ui/vue/floating-panel"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/floating-panel"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
@@ -6,9 +7,27 @@ import { floatingPanel } from "@isbatak/panda-ds/recipes"
 import { CloseButton, IconButton } from "../button"
 import { Icon, type IconProps } from "../icon"
 
+const FloatingPanel = createParts(
+  machine,
+  {
+    trigger: "button",
+    positioner: "div",
+    content: "div",
+    dragTrigger: "div",
+    header: "div",
+    title: "h2",
+    control: "div",
+    stageTrigger: { tag: "button", props: ["stage"] },
+    closeTrigger: "button",
+    body: "div",
+    resizeTrigger: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
+
 const { withRootProvider, withContext } = createSlotRecipeContext(floatingPanel)
 
-const stageIcons: Record<FloatingPanel.StageTriggerProps["stage"], IconProps["name"]> = {
+const stageIcons: Record<machine.Stage, IconProps["name"]> = {
   minimized: "minus",
   maximized: "fullscreen",
   default: "window-restore",
@@ -53,7 +72,7 @@ export const FloatingPanelStageTrigger = defineComponent({
         ? h(StyledFloatingPanelStageTrigger as Component, attrs, slots)
         : h(StyledFloatingPanelStageTrigger as Component, { asChild: true, ...attrs }, () =>
             h(IconButton, { variant: "ghost", size: "xs" }, () =>
-              h(Icon, { name: stageIcons[attrs.stage as FloatingPanel.StageTriggerProps["stage"]] }),
+              h(Icon, { name: stageIcons[attrs.stage as machine.Stage] }),
             ),
           )
   },
@@ -82,4 +101,9 @@ export const FloatingPanelResizeTrigger = withContext(FloatingPanel.ResizeTrigge
 export type FloatingPanelResizeTriggerProps = ComponentProps<typeof FloatingPanelResizeTrigger>
 
 export const FloatingPanelContext = FloatingPanel.Context
-export type FloatingPanelContextProps = FloatingPanel.ContextProps
+export type FloatingPanelContextProps = ComponentProps<typeof FloatingPanel.Context>
+
+export const useFloatingPanel = FloatingPanel.useMachine
+export const useFloatingPanelContext = FloatingPanel.useContext
+export type UseFloatingPanelProps = NonNullable<Parameters<typeof useFloatingPanel>[0]>
+export type UseFloatingPanelReturn = ReturnType<typeof useFloatingPanel>

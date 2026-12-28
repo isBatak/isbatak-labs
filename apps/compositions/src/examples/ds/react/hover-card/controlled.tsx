@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { HoverCard } from "@isbatak/react-ui/hover-card"
 import { HStack } from "styled-system/jsx"
 import { css } from "styled-system/css"

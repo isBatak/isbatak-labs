@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommand, useCommandCollection } from "@isbatak/svelte-ui/command"
   import { Icon, type IconName } from "@isbatak/svelte-ui/icon"
   import { Kbd, KbdGroup } from "@isbatak/svelte-ui/kbd"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { HStack } from "@isbatak/svelte-ui/stack"
   import { Text } from "@isbatak/svelte-ui/text"
   import { css } from "styled-system/css"
@@ -53,7 +53,7 @@
     </KbdGroup>
   </Button>
   <Text textStyle="sm" color="fg.muted">
-    Last search: <Text as="span" color="fg">{store.combobox().inputValue || "None"}</Text>
+    Last search: <Text as="span" color="fg">{store.combobox.api.inputValue || "None"}</Text>
   </Text>
   <Command.Provider value={command}>
     <Command.Dialog bind:open>

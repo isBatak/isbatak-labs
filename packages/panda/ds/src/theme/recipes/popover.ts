@@ -52,6 +52,10 @@ export const popoverSlotRecipe = defineSlotRecipe({
         boxSize: "4",
       },
     },
+    positioner: {
+      "--popover-z-index": "zIndex.popover",
+      zIndex: "calc(var(--popover-z-index) + var(--layer-index, 0))",
+    },
     content: {
       position: "relative",
       display: "flex",

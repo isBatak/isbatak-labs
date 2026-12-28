@@ -22,8 +22,13 @@ export {
   type TagsInputItemDeleteTriggerProps as ItemDeleteTriggerProps,
 } from "./tags-input-item-delete-trigger.svelte"
 
-import { TagsInput } from "@ark-ui/svelte/tags-input"
-
-export const HiddenInput = TagsInput.HiddenInput
-export const Context = TagsInput.Context
-export const ItemContext = TagsInput.ItemContext
+export {
+  TagsInputContext as Context,
+  TagsInputItemContext as ItemContext,
+  TagsInputHiddenInput as HiddenInput,
+} from "./tags-input"
+export type {
+  TagsInputContextProps as ContextProps,
+  TagsInputItemContextProps as ItemContextProps,
+  TagsInputHiddenInputProps as HiddenInputProps,
+} from "./tags-input"

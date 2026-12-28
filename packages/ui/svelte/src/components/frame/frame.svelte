@@ -27,10 +27,10 @@
 </script>
 
 <script lang="ts">
-  import { EnvironmentProvider } from "@ark-ui/svelte/environment"
-  import { Portal } from "@ark-ui/svelte/portal"
+  import { EnvironmentProvider } from "@isbatak/ark-kit/svelte"
   import { frame } from "@isbatak/panda-ds/recipes"
 
+  import { Portal } from "../portal"
   import FrameContent from "./frame-content.svelte"
 
   let {

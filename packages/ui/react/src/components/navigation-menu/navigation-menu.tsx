@@ -1,13 +1,14 @@
 "use client"
 
-import { NavigationMenu } from "@ark-ui/react/navigation-menu"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { navigationMenu } from "@isbatak/panda-ds/recipes"
 
+import { NavigationMenu, NavigationMenuContentBase, NavigationMenuRootBase } from "./navigation-menu-parts"
+
 const { withProvider, withContext } = createSlotRecipeContext(navigationMenu)
 
-export const NavigationMenuRoot = withProvider(NavigationMenu.Root, "root")
+export const NavigationMenuRoot = withProvider(NavigationMenuRootBase, "root")
 export type NavigationMenuRootProps = ComponentProps<typeof NavigationMenuRoot>
 
 export const NavigationMenuList = withContext(NavigationMenu.List, "list")
@@ -19,7 +20,7 @@ export type NavigationMenuItemProps = ComponentProps<typeof NavigationMenuItem>
 export const NavigationMenuTrigger = withContext(NavigationMenu.Trigger, "trigger")
 export type NavigationMenuTriggerProps = ComponentProps<typeof NavigationMenuTrigger>
 
-export const NavigationMenuContent = withContext(NavigationMenu.Content, "content")
+export const NavigationMenuContent = withContext(NavigationMenuContentBase, "content")
 export type NavigationMenuContentProps = ComponentProps<typeof NavigationMenuContent>
 
 export const NavigationMenuLink = withContext(NavigationMenu.Link, "link")
@@ -41,4 +42,4 @@ export const NavigationMenuArrow = withContext(NavigationMenu.Arrow, "arrow")
 export type NavigationMenuArrowProps = ComponentProps<typeof NavigationMenuArrow>
 
 export const NavigationMenuContext = NavigationMenu.Context
-export type NavigationMenuContextProps = NavigationMenu.ContextProps
+export type NavigationMenuContextProps = ComponentProps<typeof NavigationMenuContext>

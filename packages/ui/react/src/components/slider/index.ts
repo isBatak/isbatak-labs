@@ -38,7 +38,8 @@ export type {
   SliderContextProps,
 } from "./slider"
 
-export { useSlider, useSliderContext } from "@ark-ui/react/slider"
-export type { SliderValueChangeDetails, UseSliderProps, UseSliderReturn } from "@ark-ui/react/slider"
+export { useSlider, useSliderContext } from "./slider"
+export type { UseSliderProps, UseSliderReturn } from "./slider"
+export type { ValueChangeDetails as SliderValueChangeDetails } from "@zag-js/slider"
 
 export * as Slider from "./namespace"

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Editable } from "@ark-ui/svelte/editable"
+  import type { ComponentProps } from "svelte"
+  import { Editable } from "./editable-parts.svelte"
 
-  export type EditableCancelTriggerProps = Editable.CancelTriggerProps & { unstyled?: boolean | undefined }
+  export type EditableCancelTriggerProps = ComponentProps<typeof Editable.CancelTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useEditableStyles()
 </script>
 
-<Editable.CancelTrigger bind:ref {...props} data-slot="cancelTrigger" class={[!unstyled && styles().cancelTrigger, className]} />
+<Editable.CancelTrigger
+  bind:ref
+  {...props}
+  data-slot="cancelTrigger"
+  class={[!unstyled && styles().cancelTrigger, className]}
+/>

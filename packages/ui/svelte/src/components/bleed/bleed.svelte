@@ -12,9 +12,10 @@
   import { bleed } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: BleedProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, bleed.propKeys))
 </script>
 
-<Box bind:ref {...bleed.raw(patternProps)} {...rest} />
+<Box bind:ref {...bleed.raw(patternProps)} {...rest} {...attachments(props)} />

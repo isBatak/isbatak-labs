@@ -2,7 +2,6 @@ import { masonry as masonryRecipe } from "@isbatak/storybook-shared/recipes"
 import { formatLayout, masonryClasses as classes, type MasonryControls } from "@isbatak/storybook-shared"
 import * as masonry from "@isbatak/zag-masonry"
 import { useMasonry } from "./use-masonry"
-import {} from "solid-js"
 
 const styles = masonryRecipe()
 

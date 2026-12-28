@@ -1,9 +1,9 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Tooltip } from "@isbatak/solid-ui/tooltip"
-import { Portal } from "solid-js/web"
-import { css } from "styled-system/css"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
+import { css } from "styled-system/css"
 
 export function TooltipControlledDemo() {
   const [open, setOpen] = createSignal(false)

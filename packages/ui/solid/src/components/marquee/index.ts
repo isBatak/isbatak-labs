@@ -18,7 +18,8 @@ export type {
   MarqueeContextProps,
 } from "./marquee"
 
-export { useMarquee, useMarqueeContext } from "@ark-ui/solid/marquee"
-export type { MarqueePauseStatusDetails, MarqueeSide, UseMarqueeProps, UseMarqueeReturn } from "@ark-ui/solid/marquee"
+export { useMarquee, useMarqueeContext } from "./marquee"
+export type { UseMarqueeProps, UseMarqueeReturn } from "./marquee"
+export type { PlayingChangeDetails as MarqueePlayingChangeDetails, Side as MarqueeSide } from "@zag-js/marquee"
 
 export * as Marquee from "./namespace"

@@ -1,1 +1,1 @@
-export { DownloadTrigger, type DownloadTriggerProps } from "@ark-ui/svelte/download-trigger"
+export { default as DownloadTrigger, type DownloadTriggerProps } from "./download-trigger.svelte"

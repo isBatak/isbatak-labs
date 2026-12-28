@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button, type ButtonProps } from "@isbatak/react-ui/button"
 import { HoverCard } from "@isbatak/react-ui/hover-card"
 import { RadioCard } from "@isbatak/react-ui/radio-card"
@@ -12,6 +12,7 @@ import { type FrameworkId, useFramework } from "../docs/framework"
 import { type InstallMethodId, useInstallMethod } from "../docs/install-method"
 import { type LayerId, useLayer } from "../docs/layer"
 import { type StylingId, useStyling } from "../docs/styling"
+import { REPO_URL } from "../layout/site-links"
 import { Icon, type IconName } from "../ui/icon"
 import { Eyebrow, Section } from "./section"
 
@@ -279,17 +280,17 @@ export function StackPreferences() {
                   <DescribedOption
                     value="ark"
                     label="Bones and brains"
-                    description="Ark UI component parts. You bring the skin."
+                    description="ark-kit component parts. You bring the skin."
                   />
-                  <LayerInfo title="Bones and brains: Ark UI">
+                  <LayerInfo title="Bones and brains: ark-kit">
                     <p>
-                      Ark UI wraps the same Zag machines in accessible, unstyled component parts for React, Solid, Vue
+                      ark-kit wraps the same Zag machines in accessible, unstyled component parts for React, Solid, Vue
                       and Svelte. The markup and the behavior come included.
                     </p>
                     <p>The article calls this headless UI: working components, bring your own style.</p>
                     <styled.p display="flex" gap="4">
-                      <InlineLink href="https://ark-ui.com" target="_blank" rel="noopener">
-                        ark-ui.com
+                      <InlineLink href={`${REPO_URL}/tree/main/packages/ark/kit`} target="_blank" rel="noopener">
+                        ark-kit on GitHub
                       </InlineLink>
                       <InlineLink href={ARTICLE_URL} target="_blank" rel="noopener">
                         Read the article

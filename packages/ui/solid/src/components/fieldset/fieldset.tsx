@@ -1,8 +1,16 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Fieldset } from "@ark-ui/solid/fieldset"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, environment, fieldset as fieldsetTrait, locale, provideFieldset } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/fieldset"
 import { fieldset } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+
+const Fieldset = createParts(machine, { root: "fieldset", legend: "legend", helperText: "span", errorText: "span" }, [
+  locale,
+  environment,
+  fieldsetTrait,
+  provideFieldset,
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(fieldset)
 
@@ -22,4 +30,9 @@ export const FieldsetErrorText = withContext(Fieldset.ErrorText, "errorText")
 export type FieldsetErrorTextProps = ComponentProps<typeof FieldsetErrorText>
 
 export const FieldsetContext = Fieldset.Context
-export type FieldsetContextProps = Fieldset.ContextProps
+export type FieldsetContextProps = ComponentProps<typeof Fieldset.Context>
+
+export const useFieldset = Fieldset.useMachine
+export const useFieldsetContext = Fieldset.useContext
+export type UseFieldsetProps = NonNullable<Parameters<typeof useFieldset>[0]>
+export type UseFieldsetReturn = ReturnType<typeof useFieldset>

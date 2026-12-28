@@ -1,7 +1,7 @@
 import { Menu } from "@isbatak/solid-ui/menu"
 import { Menubar } from "@isbatak/solid-ui/menubar"
 import { Stack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function MenubarSizesDemo() {
   return (

@@ -1,4 +1,5 @@
-import { NavigationMenu } from "@ark-ui/svelte/navigation-menu"
+import type { ComponentProps } from "svelte"
+import { NavigationMenu } from "./navigation-menu-parts"
 
 export { default as NavigationMenuRoot, type NavigationMenuRootProps } from "./navigation-menu-root.svelte"
 export { default as NavigationMenuList, type NavigationMenuListProps } from "./navigation-menu-list.svelte"
@@ -20,5 +21,6 @@ export {
 } from "./navigation-menu-viewport-positioner.svelte"
 export { default as NavigationMenuViewport, type NavigationMenuViewportProps } from "./navigation-menu-viewport.svelte"
 export { default as NavigationMenuArrow, type NavigationMenuArrowProps } from "./navigation-menu-arrow.svelte"
+
 export const NavigationMenuContext = NavigationMenu.Context
-export type NavigationMenuContextProps = NavigationMenu.ContextProps
+export type NavigationMenuContextProps = ComponentProps<typeof NavigationMenu.Context>

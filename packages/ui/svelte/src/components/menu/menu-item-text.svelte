@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuItemTextProps = Menu.ItemTextProps & { unstyled?: boolean | undefined }
+  export type MenuItemTextProps = ComponentProps<typeof Menu.ItemText> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -10,8 +10,8 @@
 
 <Stack gap="8" align="flex-start" maxW="xl">
   <ButtonGroup variant="outline" size="sm">
-    <Button onclick={() => scrollArea().scrollToEdge({ edge: "bottom", behavior: "smooth" })}>Scroll to bottom</Button>
-    <Button onclick={() => scrollArea().scrollToEdge({ edge: "top", behavior: "smooth" })}>Scroll to top</Button>
+    <Button onclick={() => scrollArea.api.scrollToEdge({ edge: "bottom", behavior: "smooth" })}>Scroll to bottom</Button>
+    <Button onclick={() => scrollArea.api.scrollToEdge({ edge: "top", behavior: "smooth" })}>Scroll to top</Button>
   </ButtonGroup>
   <ScrollArea.RootProvider value={scrollArea} class={css({ h: "32", w: "sm", maxW: "full" })}>
     <ScrollArea.Viewport>

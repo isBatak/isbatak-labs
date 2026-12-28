@@ -1,17 +1,15 @@
 <script module lang="ts">
-  import type { HTMLAttributes } from "svelte/elements"
+  import type { ComponentProps } from "svelte"
+  import { Toast } from "./toast-parts"
 
-  export interface ToastBodyProps extends HTMLAttributes<HTMLDivElement> {
-    unstyled?: boolean | undefined
-    ref?: HTMLDivElement | null
-  }
+  export type ToastBodyProps = ComponentProps<typeof Toast.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { useToastStyles } from "./toast-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, children, ...props }: ToastBodyProps = $props()
+  let { ref = $bindable(null), unstyled, class: className, ...props }: ToastBodyProps = $props()
   const styles = useToastStyles()
 </script>
 
-<div bind:this={ref} {...props} data-slot="body" class={[!unstyled && styles().body, className]}>{@render children?.()}</div>
+<Toast.Content bind:ref {...props} data-slot="body" class={[!unstyled && styles().body, className]} />

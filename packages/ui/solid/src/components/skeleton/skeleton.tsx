@@ -1,5 +1,6 @@
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { skeleton } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/solid-ui/jsx"
 
@@ -18,8 +19,8 @@ export interface SkeletonCircleProps extends SkeletonProps {
 }
 
 export function SkeletonCircle(props: SkeletonCircleProps) {
-  const [local, rest] = splitProps(props, ["size"])
-  return <Circle size={local.size} asChild={(circleProps) => <Skeleton {...circleProps} {...rest} />} />
+  const rest = omit(props, "size")
+  return <Circle size={props.size} asChild={(circleProps) => <Skeleton {...circleProps} {...rest} />} />
 }
 
 export interface SkeletonTextProps extends SkeletonProps {
@@ -35,10 +36,10 @@ export interface SkeletonTextProps extends SkeletonProps {
 }
 
 export function SkeletonText(props: SkeletonTextProps) {
-  const [local, rest] = splitProps(props, ["noOfLines", "rootProps"])
-  const lines = () => local.noOfLines ?? 3
+  const rest = omit(props, "noOfLines", "rootProps")
+  const lines = () => props.noOfLines ?? 3
   return (
-    <Stack gap="0" width="full" {...local.rootProps}>
+    <Stack gap="0" width="full" {...props.rootProps}>
       {Array.from({ length: lines() }, () => (
         <Skeleton _last={{ maxW: lines() === 1 ? "full" : "[80%]" }} {...rest} />
       ))}

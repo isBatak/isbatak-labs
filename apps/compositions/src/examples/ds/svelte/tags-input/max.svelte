@@ -9,8 +9,8 @@
     <TagsInput.Label>Up to 3 frameworks</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>

@@ -2,7 +2,7 @@
   import { ProgressCircle } from "@isbatak/svelte-ui/progress-circle"
 </script>
 
-<ProgressCircle.Root defaultValue={65}>
+<ProgressCircle.Root value={65}>
   <ProgressCircle.Circle>
     <ProgressCircle.Track />
     <ProgressCircle.Range />

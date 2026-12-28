@@ -21,7 +21,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@ark-ui/react": "catalog:",
     "@isbatak/panda-ds": "workspace:*",
     "@isbatak/react-ui": "workspace:*",
     "@isbatak/sourcery": "workspace:*",

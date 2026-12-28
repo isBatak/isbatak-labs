@@ -52,13 +52,8 @@ export type {
   MenuItemContextProps,
 } from "./menu"
 
-export { useMenu, useMenuContext } from "@ark-ui/vue/menu"
-export type {
-  MenuSelectionDetails,
-  MenuOpenChangeDetails,
-  MenuValueChangeDetails,
-  UseMenuProps,
-  UseMenuReturn,
-} from "@ark-ui/vue/menu"
+export { useMenu, useMenuContext } from "./menu-parts"
+export type { MenuValueChangeDetails, UseMenuProps, UseMenuReturn } from "./menu-parts"
+export type { OpenChangeDetails as MenuOpenChangeDetails, SelectionDetails as MenuSelectionDetails } from "@zag-js/menu"
 
 export * as Menu from "./namespace"

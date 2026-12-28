@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import {
   type StackProperties,
   type HstackProperties,

@@ -45,9 +45,9 @@ export function ApiPicker() {
       <SegmentGroup.Item
         value="ark"
         disabled={!arkSupported}
-        title={arkSupported ? undefined : "Ark UI has no adapter for this framework"}
+        title={arkSupported ? undefined : "ark-kit has no adapter for this framework"}
       >
-        <SegmentGroup.ItemText>Ark UI</SegmentGroup.ItemText>
+        <SegmentGroup.ItemText>ark-kit</SegmentGroup.ItemText>
         <SegmentGroup.ItemHiddenInput />
       </SegmentGroup.Item>
     </SegmentGroup.Root>

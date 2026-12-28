@@ -9,7 +9,7 @@ export function SwapScaleDemo() {
     <IconButton
       variant="outline"
       aria-label="Like"
-      aria-pressed={swapped()}
+      aria-pressed={swapped() ? "true" : "false"}
       onClick={() => setSwapped((value) => !value)}
     >
       <Swap.Root variant="scale" swap={swapped()}>

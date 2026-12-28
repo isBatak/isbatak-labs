@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@ark-ui/svelte/hotkeys"
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommandCollection } from "@isbatak/svelte-ui/command"
+  import { useFormatHotkey, useHotkeyStore, useHotkeys } from "@isbatak/svelte-ui/hotkeys"
   import { Icon, type IconName } from "@isbatak/svelte-ui/icon"
   import { Kbd, KbdGroup } from "@isbatak/svelte-ui/kbd"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { SegmentGroup } from "@isbatak/svelte-ui/segment-group"
   import { HStack, Stack } from "@isbatak/svelte-ui/stack"
   import { Text } from "@isbatak/svelte-ui/text"

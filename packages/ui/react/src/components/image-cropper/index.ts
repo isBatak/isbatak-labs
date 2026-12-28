@@ -20,18 +20,15 @@ export type {
   ImageCropperContextProps,
 } from "./image-cropper"
 
-export { useImageCropper, useImageCropperContext } from "@ark-ui/react/image-cropper"
+export { useImageCropper, useImageCropperContext } from "./image-cropper"
+export type { UseImageCropperProps, UseImageCropperReturn } from "./image-cropper"
 export type {
-  UseImageCropperProps,
-  UseImageCropperReturn,
-  UseImageCropperContext,
-  ImageCropperCropChangeDetails,
-  ImageCropperFlipChangeDetails,
-  ImageCropperFlipState,
-  ImageCropperHandlePosition,
-  ImageCropperRotationChangeDetails,
-  ImageCropperZoomChangeDetails,
-  ImageCropperRect,
-} from "@ark-ui/react/image-cropper"
+  CropChangeDetails as ImageCropperCropChangeDetails,
+  FlipChangeDetails as ImageCropperFlipChangeDetails,
+  FlipState as ImageCropperFlipState,
+  HandlePlacement as ImageCropperHandlePlacement,
+  RotationChangeDetails as ImageCropperRotationChangeDetails,
+  ZoomChangeDetails as ImageCropperZoomChangeDetails,
+} from "@zag-js/image-cropper"
 
 export * as ImageCropper from "./namespace"

@@ -5,7 +5,7 @@
 </script>
 
 <Stack gap="5" w="full" maxW="40">
-  <NumberStepperInput.Root defaultValue="1" min={0} size="sm">
+  <NumberStepperInput.Root defaultValue={1} min={0} size="sm">
     <NumberStepperInput.Label>size sm</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />
@@ -19,7 +19,7 @@
       </NumberStepperInput.TriggerGroup>
     </NumberStepperInput.Control>
   </NumberStepperInput.Root>
-  <NumberStepperInput.Root defaultValue="1" min={0} size="md">
+  <NumberStepperInput.Root defaultValue={1} min={0} size="md">
     <NumberStepperInput.Label>size md</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />
@@ -33,7 +33,7 @@
       </NumberStepperInput.TriggerGroup>
     </NumberStepperInput.Control>
   </NumberStepperInput.Root>
-  <NumberStepperInput.Root defaultValue="1" min={0} size="lg">
+  <NumberStepperInput.Root defaultValue={1} min={0} size="lg">
     <NumberStepperInput.Label>size lg</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />

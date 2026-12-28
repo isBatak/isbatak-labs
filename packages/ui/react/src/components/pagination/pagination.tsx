@@ -1,12 +1,27 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { Pagination, usePaginationContext } from "@ark-ui/react/pagination"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/pagination"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { pagination } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Pagination = createParts(
+  machine,
+  {
+    root: "nav",
+    item: "button",
+    ellipsis: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    firstTrigger: "button",
+    lastTrigger: "button",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(pagination)
 
@@ -26,7 +41,7 @@ export function PaginationEllipsis({ children, ...props }: PaginationEllipsisPro
   return <StyledPaginationEllipsis {...props}>{children ?? <Icon name="dots" />}</StyledPaginationEllipsis>
 }
 
-const StyledPaginationPrevTrigger = withContext(Pagination.PrevTrigger, "prevTrigger")
+const StyledPaginationPrevTrigger = withContext(Pagination.PreviousTrigger, "prevTrigger")
 export type PaginationPrevTriggerProps = ComponentProps<typeof StyledPaginationPrevTrigger>
 
 export function PaginationPrevTrigger({ children, ...props }: PaginationPrevTriggerProps) {
@@ -65,8 +80,8 @@ export function PaginationLastTrigger({ children, ...props }: PaginationLastTrig
 export type PaginationItemsProps = Omit<PaginationItemProps, "type" | "value" | "children">
 
 export function PaginationItems(props: PaginationItemsProps) {
-  const { pages } = usePaginationContext()
-  return pages.map((page, index) =>
+  const pagination = usePaginationContext()
+  return pagination?.api.pages.map((page, index) =>
     page.type === "page" ? (
       <PaginationItem key={index} {...props} type="page" value={page.value}>
         {page.value}
@@ -90,7 +105,9 @@ export type PaginationPageTextProps = ComponentProps<typeof StyledPaginationPage
 }
 
 export function PaginationPageText({ format = "compact", children, ...props }: PaginationPageTextProps) {
-  const { page, totalPages, pageRange, count } = usePaginationContext()
+  const pagination = usePaginationContext()
+  if (!pagination) return null
+  const { page, totalPages, pageRange, count } = pagination.api
   const text =
     format === "short"
       ? `${page} / ${totalPages}`
@@ -101,4 +118,9 @@ export function PaginationPageText({ format = "compact", children, ...props }: P
 }
 
 export const PaginationContext = Pagination.Context
-export type PaginationContextProps = Pagination.ContextProps
+export type PaginationContextProps = ComponentProps<typeof PaginationContext>
+
+export const usePagination = Pagination.useMachine
+export const usePaginationContext = Pagination.useContext
+export type UsePaginationProps = NonNullable<Parameters<typeof usePagination>[0]>
+export type UsePaginationReturn = ReturnType<typeof usePagination>

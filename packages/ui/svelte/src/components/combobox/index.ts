@@ -1,10 +1,11 @@
+export { createListCollection, useFilter, useListCollection } from "../collection"
+export { useCombobox, useComboboxContext, useComboboxItemContext } from "./combobox"
+export type { UseComboboxProps, UseComboboxReturn } from "./combobox"
 export type {
-  ComboboxHighlightChangeDetails,
-  ComboboxInputValueChangeDetails,
-  ComboboxOpenChangeDetails,
-  ComboboxValueChangeDetails,
-} from "@ark-ui/svelte/combobox"
-export { createListCollection, useListCollection } from "@ark-ui/svelte/collection"
-export { useFilter } from "@ark-ui/svelte/locale"
-export { useCombobox, useComboboxContext, useComboboxItemContext } from "@ark-ui/svelte/combobox"
+  HighlightChangeDetails as ComboboxHighlightChangeDetails,
+  InputValueChangeDetails as ComboboxInputValueChangeDetails,
+  OpenChangeDetails as ComboboxOpenChangeDetails,
+  ValueChangeDetails as ComboboxValueChangeDetails,
+} from "@zag-js/combobox"
+
 export * as Combobox from "./namespace"

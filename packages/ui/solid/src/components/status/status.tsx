@@ -1,5 +1,5 @@
-import { ark } from "@ark-ui/solid/factory"
-import type { ComponentProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { status } from "@isbatak/panda-ds/recipes"
 

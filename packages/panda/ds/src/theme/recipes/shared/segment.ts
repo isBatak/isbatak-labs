@@ -35,6 +35,12 @@ export const segmentIndicator = defineStyles({
   bg: "var(--segment-indicator-bg)",
   shadow: "var(--segment-indicator-shadow)",
   borderRadius: "var(--segment-radius)",
+  transitionProperty: "left, right, top, bottom, width, height",
+  transitionDuration: "var(--transition-duration, 150ms)",
+  transitionTimingFunction: "var(--transition-timing-function, ease)",
+  "&[data-instant]": {
+    transitionProperty: "none",
+  },
 })
 
 export const segmentSizes = {
@@ -142,7 +148,7 @@ export const segmentVariants = {
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
         color: "var(--segment-indicator-fg)",
       },
-      "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
+      "&:is([aria-selected=true], [data-selected], [data-state=checked]):is([data-ssr], [data-indicator-pending])": {
         bg: "var(--segment-indicator-bg)",
         shadow: "var(--segment-indicator-shadow)",
       },
@@ -325,7 +331,7 @@ export const segmentVariants = {
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
         color: "var(--segment-indicator-fg)",
       },
-      "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
+      "&:is([aria-selected=true], [data-selected], [data-state=checked]):is([data-ssr], [data-indicator-pending])": {
         bg: "var(--segment-indicator-bg)",
         shadow: "var(--segment-indicator-shadow)",
       },

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Accordion } from "@ark-ui/svelte/accordion"
+  import type { ComponentProps } from "svelte"
+  import { Accordion } from "./accordion-parts"
 
-  export type AccordionItemIndicatorProps = Accordion.ItemIndicatorProps & { unstyled?: boolean | undefined }
+  export type AccordionItemIndicatorProps = ComponentProps<typeof Accordion.ItemIndicator> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

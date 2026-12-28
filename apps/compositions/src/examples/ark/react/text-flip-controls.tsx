@@ -23,6 +23,7 @@ const classes = {
 
 export function TextFlipControls() {
   const textFlip = useTextFlip()
+  const { api } = textFlip
 
   return (
     <div className={classes.stack}>
@@ -46,17 +47,13 @@ export function TextFlipControls() {
         </TextFlip.RootProvider>
       </p>
       <div className={classes.actions}>
-        <button type="button" className={classes.button} onClick={() => textFlip.prev()}>
+        <button type="button" className={classes.button} onClick={() => api.prev()}>
           Previous
         </button>
-        <button
-          type="button"
-          className={classes.button}
-          onClick={() => (textFlip.playing ? textFlip.pause() : textFlip.play())}
-        >
-          {textFlip.playing ? "Pause" : "Play"}
+        <button type="button" className={classes.button} onClick={() => (api.playing ? api.pause() : api.play())}>
+          {api.playing ? "Pause" : "Play"}
         </button>
-        <button type="button" className={classes.button} onClick={() => textFlip.next()}>
+        <button type="button" className={classes.button} onClick={() => api.next()}>
           Next
         </button>
       </div>

@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { styled } from "@isbatak/vue-ui/jsx"
 import { image } from "@isbatak/panda-ds/recipes"
 import { type Component, defineComponent, h } from "vue"

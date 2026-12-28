@@ -1,5 +1,7 @@
-import { Checkbox, useCheckboxContext } from "@ark-ui/solid/checkbox"
-import { type ComponentProps, Match, Switch, splitProps } from "solid-js"
+import { CheckboxGroupBase } from "./checkbox-group"
+import { Checkbox } from "./checkbox-parts"
+import type { ComponentProps } from "@solidjs/web"
+import { Match, omit, Switch } from "solid-js"
 import { checkbox } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext, styled } from "@isbatak/solid-ui/jsx"
 
@@ -15,7 +17,7 @@ export const CheckboxLabel = withContext(Checkbox.Label, "label")
 export type CheckboxLabelProps = ComponentProps<typeof CheckboxLabel>
 
 function CheckboxMark(props: ComponentProps<"svg">) {
-  const api = useCheckboxContext()
+  const { api } = Checkbox.useContext()!
   return (
     <svg
       viewBox="0 0 24 24"
@@ -46,11 +48,11 @@ const StyledCheckboxControl = withContext(Checkbox.Control, "control")
 
 export type CheckboxControlProps = ComponentProps<typeof StyledCheckboxControl>
 export function CheckboxControl(props: CheckboxControlProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledCheckboxControl {...rest}>{local.children ?? <CheckboxIndicator />}</StyledCheckboxControl>
+  const rest = omit(props, "children")
+  return <StyledCheckboxControl {...rest}>{props.children ?? <CheckboxIndicator />}</StyledCheckboxControl>
 }
 
-export const CheckboxGroup = styled(Checkbox.Group, {
+export const CheckboxGroup = styled(CheckboxGroupBase, {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -60,7 +62,12 @@ export const CheckboxGroup = styled(Checkbox.Group, {
 export type CheckboxGroupProps = ComponentProps<typeof CheckboxGroup>
 
 export const CheckboxHiddenInput = Checkbox.HiddenInput
-export type CheckboxHiddenInputProps = Checkbox.HiddenInputProps
+export type CheckboxHiddenInputProps = ComponentProps<typeof Checkbox.HiddenInput>
 
 export const CheckboxContext = Checkbox.Context
-export type CheckboxContextProps = Checkbox.ContextProps
+export type CheckboxContextProps = ComponentProps<typeof Checkbox.Context>
+
+export const useCheckbox = Checkbox.useMachine
+export const useCheckboxContext = Checkbox.useContext
+export type UseCheckboxProps = NonNullable<Parameters<typeof useCheckbox>[0]>
+export type UseCheckboxReturn = ReturnType<typeof useCheckbox>

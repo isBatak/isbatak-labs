@@ -27,7 +27,4 @@ export type {
   PaginationPageTextFormat as PageTextFormat,
 } from "./pagination"
 
-export type {
-  PaginationPageChangeDetails as PageChangeDetails,
-  PaginationPageSizeChangeDetails as PageSizeChangeDetails,
-} from "@ark-ui/react/pagination"
+export type { PageChangeDetails, PageSizeChangeDetails } from "@zag-js/pagination"

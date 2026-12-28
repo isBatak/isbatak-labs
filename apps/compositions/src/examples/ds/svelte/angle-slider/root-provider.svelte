@@ -26,5 +26,5 @@
     <AngleSlider.ValueText />
     <AngleSlider.HiddenInput />
   </AngleSlider.RootProvider>
-  <Button variant="outline" size="sm" onclick={() => angleSlider().setValue(90)}>Set to 90</Button>
+  <Button variant="outline" size="sm" onclick={() => angleSlider.api.setValue(90)}>Set to 90</Button>
 </Stack>

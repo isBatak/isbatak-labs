@@ -20,6 +20,8 @@ export {
 } from "./number-input-decrement-trigger.svelte"
 export { default as Scrubber, type NumberInputScrubberProps as ScrubberProps } from "./number-input-scrubber.svelte"
 
-import { NumberInput } from "@ark-ui/svelte/number-input"
-
-export const Context = NumberInput.Context
+export { NumberInputHiddenInput as HiddenInput, NumberInputContext as Context } from "./number-input"
+export type {
+  NumberInputHiddenInputProps as HiddenInputProps,
+  NumberInputContextProps as ContextProps,
+} from "./number-input"

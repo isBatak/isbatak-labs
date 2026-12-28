@@ -19,7 +19,8 @@ export type {
   AvatarContextProps,
 } from "./avatar"
 
-export { useAvatar, useAvatarContext } from "@ark-ui/svelte/avatar"
-export type { AvatarStatusChangeDetails, UseAvatarProps, UseAvatarReturn } from "@ark-ui/svelte/avatar"
+export { useAvatar, useAvatarContext } from "./avatar"
+export type { UseAvatarReturn } from "./avatar"
+export type { StatusChangeDetails as AvatarStatusChangeDetails } from "@zag-js/avatar"
 
 export * as Avatar from "./namespace"

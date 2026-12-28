@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
-import { For, createMemo, createSignal, onMount } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createMemo, createSignal, For, onSettled } from "solid-js"
 
 const STORAGE_KEY = "isbatak-command-recent"
 const MAX_RECENT = 3
@@ -28,7 +28,7 @@ export function CommandRecentItemsDemo() {
   const [recent, setRecent] = createSignal<string[]>([])
   const [searching, setSearching] = createSignal(false)
 
-  onMount(() => setRecent(readRecent()))
+  onSettled(() => void setRecent(readRecent()))
 
   const items = createMemo(() => {
     if (searching()) return commands

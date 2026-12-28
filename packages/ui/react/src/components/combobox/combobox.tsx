@@ -1,37 +1,30 @@
 "use client"
 
-import type { CollectionItem } from "@ark-ui/react/collection"
-import { Combobox } from "@ark-ui/react/combobox"
-import { ark } from "@ark-ui/react/factory"
+import type { CollectionItem } from "@zag-js/collection"
+import type * as machine from "@zag-js/combobox"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import type { ComponentProps, JSX } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { combobox } from "@isbatak/panda-ds/recipes"
 
+import type { WithCollectionProps } from "../collection/collection-types"
 import { Icon } from "../icon/icon"
+import { Combobox, ComboboxEmptyBase, ComboboxHiddenInputBase, ComboboxItemGroupBase } from "./combobox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(combobox)
 
 const StyledComboboxRoot = withProvider(Combobox.Root, "root")
 
-export type ComboboxRootProps<T extends CollectionItem = CollectionItem> = Omit<
+export type ComboboxRootProps<T extends CollectionItem = CollectionItem> = WithCollectionProps<
   ComponentProps<typeof StyledComboboxRoot>,
-  keyof Combobox.RootProps<T>
-> &
-  Combobox.RootProps<T>
+  machine.Props<T>
+>
 
 export const ComboboxRoot = StyledComboboxRoot as <T extends CollectionItem>(props: ComboboxRootProps<T>) => JSX.Element
 
-const StyledComboboxRootProvider = withProvider(Combobox.RootProvider, "root")
+export const ComboboxRootProvider = withProvider(Combobox.RootProvider, "root")
 
-export type ComboboxRootProviderProps<T extends CollectionItem = CollectionItem> = Omit<
-  ComponentProps<typeof StyledComboboxRootProvider>,
-  keyof Combobox.RootProviderProps<T>
-> &
-  Combobox.RootProviderProps<T>
-
-export const ComboboxRootProvider = StyledComboboxRootProvider as <T extends CollectionItem>(
-  props: ComboboxRootProviderProps<T>,
-) => JSX.Element
+export type ComboboxRootProviderProps = ComponentProps<typeof ComboboxRootProvider>
 
 export const ComboboxLabel = withContext(Combobox.Label, "label")
 export type ComboboxLabelProps = ComponentProps<typeof ComboboxLabel>
@@ -72,7 +65,7 @@ export type ComboboxContentProps = ComponentProps<typeof ComboboxContent>
 export const ComboboxList = withContext(Combobox.List, "list")
 export type ComboboxListProps = ComponentProps<typeof ComboboxList>
 
-export const ComboboxItemGroup = withContext(Combobox.ItemGroup, "itemGroup")
+export const ComboboxItemGroup = withContext(ComboboxItemGroupBase, "itemGroup")
 export type ComboboxItemGroupProps = ComponentProps<typeof ComboboxItemGroup>
 
 export const ComboboxItemGroupLabel = withContext(Combobox.ItemGroupLabel, "itemGroupLabel")
@@ -97,11 +90,16 @@ export function ComboboxItemIndicator({ children, ...props }: ComboboxItemIndica
   return <StyledComboboxItemIndicator {...props}>{children ?? <Icon name="check" />}</StyledComboboxItemIndicator>
 }
 
-export const ComboboxEmpty = withContext(Combobox.Empty, "empty")
+export const ComboboxEmpty = withContext(ComboboxEmptyBase, "empty")
 export type ComboboxEmptyProps = ComponentProps<typeof ComboboxEmpty>
 
+export const ComboboxHiddenInput = ComboboxHiddenInputBase
+export type ComboboxHiddenInputProps = ComponentProps<typeof ComboboxHiddenInput>
+
 export const ComboboxContext = Combobox.Context
-export type ComboboxContextProps<T extends CollectionItem = CollectionItem> = Combobox.ContextProps<T>
+export type ComboboxContextProps = ComponentProps<typeof ComboboxContext>
 
 export const ComboboxItemContext = Combobox.ItemContext
-export type ComboboxItemContextProps = Combobox.ItemContextProps
+export type ComboboxItemContextProps = ComponentProps<typeof ComboboxItemContext>
+
+export const useComboboxItemContext = Combobox.useItemContext

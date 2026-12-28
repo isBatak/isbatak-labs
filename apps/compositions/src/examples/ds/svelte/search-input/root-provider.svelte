@@ -10,8 +10,8 @@
 
 <Stack gap="3" w="full" maxW="xs" alignItems="flex-start">
   <HStack gap="2">
-    <Button variant="outline" size="sm" onclick={() => searchInput().setValue("tooltip")}>Search tooltip</Button>
-    <Button variant="outline" size="sm" onclick={() => searchInput().clearValue()}>Clear</Button>
+    <Button variant="outline" size="sm" onclick={() => searchInput.api.setValue("tooltip")}>Search tooltip</Button>
+    <Button variant="outline" size="sm" onclick={() => searchInput.api.clearValue()}>Clear</Button>
   </HStack>
   <SearchInput.RootProvider value={searchInput}>
     <SearchInput.Label>Search</SearchInput.Label>

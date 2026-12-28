@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Marquee } from "@ark-ui/svelte/marquee"
+  import type { ComponentProps } from "svelte"
+  import { Marquee } from "./marquee-parts"
 
-  export type MarqueeContentProps = Marquee.ContentProps & { unstyled?: boolean | undefined }
+  export type MarqueeContentProps = Omit<ComponentProps<typeof Marquee.Content>, "index"> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -9,6 +12,19 @@
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: MarqueeContentProps = $props()
   const styles = useMarqueeStyles()
+  const marquee = Marquee.useContext()!
 </script>
 
-<Marquee.Content bind:ref {...props} data-slot="content" class={[!unstyled && styles().content, className]} />
+{#each { length: marquee.api.contentCount } as _, index (index)}
+  {#if index === 0}
+    <Marquee.Content
+      bind:ref
+      {...props}
+      {index}
+      data-slot="content"
+      class={[!unstyled && styles().content, className]}
+    />
+  {:else}
+    <Marquee.Content {...props} {index} data-slot="content" class={[!unstyled && styles().content, className]} />
+  {/if}
+{/each}

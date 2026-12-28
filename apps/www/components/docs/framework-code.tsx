@@ -78,7 +78,7 @@ function PandaSetup({ id }: ExampleProps) {
 function PreactCompatSetup() {
   return (
     <p>
-      Ark UI has no Preact adapter, so this uses the React components through <code>preact/compat</code>.{" "}
+      There is no Preact adapter, so this uses the React components through <code>preact/compat</code>.{" "}
       <code>@preact/preset-vite</code> sets that up for you. With another bundler, alias <code>react</code> and{" "}
       <code>react-dom</code> to <code>preact/compat</code>.
     </p>

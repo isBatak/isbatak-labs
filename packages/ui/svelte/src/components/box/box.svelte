@@ -17,6 +17,7 @@
 <script lang="ts" generics="T extends keyof SvelteHTMLElements = 'div'">
   import { css as toClass } from "@isbatak/panda-ds/css"
   import { splitCssProps } from "@isbatak/panda-ds/jsx/is-valid-prop"
+  import { attachments } from "../../utils/attachments"
 
   let { as, ref = $bindable(), class: className, children, ...props }: BoxProps<T> = $props()
   const [styleProps, htmlProps] = $derived(splitCssProps(props))
@@ -27,6 +28,6 @@
   })
 </script>
 
-<svelte:element this={as ?? "div"} bind:this={ref} {...htmlProps} class={[classes, className]}>
+<svelte:element this={as ?? "div"} bind:this={ref} {...htmlProps} {...attachments(props)} class={[classes, className]}>
   {@render children?.()}
 </svelte:element>

@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Popover } from "@isbatak/solid-ui/popover"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function PopoverCloseButtonDemo() {
   return (

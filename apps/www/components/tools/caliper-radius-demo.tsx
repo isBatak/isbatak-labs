@@ -54,7 +54,7 @@ const firstTabStart = inset + 48
 const tabWidth = 112
 
 export function CaliperFolderTabsDemo() {
-  const [value, setValue] = useState("trip")
+  const [value, setValue] = useState<string | null>("trip")
   const tabStart = firstTabStart + (value === "notes" ? 0 : tabWidth)
 
   return (

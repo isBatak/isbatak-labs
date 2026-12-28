@@ -3,7 +3,7 @@ import { ProgressCircle } from "@isbatak/vue-ui/progress-circle"
 </script>
 
 <template>
-  <ProgressCircle.Root :defaultValue="65">
+  <ProgressCircle.Root :value="65">
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />

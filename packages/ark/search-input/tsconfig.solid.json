@@ -1,10 +1,10 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src/types.ts", "src/core", "src/solid"],
+  "include": ["src/machine.ts", "src/core", "src/solid"],
   "compilerOptions": {
     "jsx": "preserve",
     "exactOptionalPropertyTypes": false,
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo.solid"
   }

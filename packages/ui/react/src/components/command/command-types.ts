@@ -1,4 +1,4 @@
-import type { Combobox } from "@ark-ui/react/combobox"
+import type { SelectionDetails } from "@zag-js/combobox"
 
 export interface CommandModifierKeys {
   metaKey: boolean
@@ -7,7 +7,7 @@ export interface CommandModifierKeys {
   altKey: boolean
 }
 
-export interface CommandSelectionDetails extends Combobox.SelectionDetails {
+export interface CommandSelectionDetails extends SelectionDetails {
   /**
    * The modifier keys held when the item was picked.
    */

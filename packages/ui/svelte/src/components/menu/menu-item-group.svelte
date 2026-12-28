@@ -1,14 +1,19 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuItemGroupProps = Menu.ItemGroupProps & { unstyled?: boolean | undefined }
+  export type MenuItemGroupProps = Omit<ComponentProps<typeof Menu.ItemGroup>, "id"> & {
+    id?: string | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useMenuStyles } from "./menu-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: MenuItemGroupProps = $props()
+  const uid = $props.id()
+  let { ref = $bindable(null), id = uid, unstyled, class: className, ...props }: MenuItemGroupProps = $props()
   const styles = useMenuStyles()
 </script>
 
-<Menu.ItemGroup bind:ref {...props} data-slot="itemGroup" class={[!unstyled && styles().itemGroup, className]} />
+<Menu.ItemGroup bind:ref {id} {...props} data-slot="itemGroup" class={[!unstyled && styles().itemGroup, className]} />

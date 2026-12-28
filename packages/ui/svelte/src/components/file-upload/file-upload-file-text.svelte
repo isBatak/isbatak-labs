@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import { useFileUploadContext } from "@ark-ui/svelte/file-upload"
+  import { FileUpload } from "./file-upload-parts"
 
   import { useFileUploadStyles } from "./file-upload-styles"
 
@@ -22,9 +22,9 @@
     ...props
   }: FileUploadFileTextProps = $props()
   const styles = useFileUploadStyles()
-  const fileUpload = useFileUploadContext()
+  const fileUpload = FileUpload.useContext()!
   const text = $derived.by(() => {
-    const files = fileUpload().acceptedFiles
+    const files = fileUpload.api.acceptedFiles
     if (files.length === 0) return fallback
     return files.length === 1 ? files[0]?.name : `${files.length} files`
   })

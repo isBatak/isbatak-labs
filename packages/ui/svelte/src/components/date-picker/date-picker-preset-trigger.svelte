@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerPresetTriggerProps = DatePicker.PresetTriggerProps & { unstyled?: boolean | undefined }
+  export type DatePickerPresetTriggerProps = ComponentProps<typeof DatePicker.PresetTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.PresetTrigger bind:ref {...props} data-slot="presetTrigger" class={[!unstyled && styles().presetTrigger, className]} />
+<DatePicker.PresetTrigger
+  bind:ref
+  {...props}
+  data-slot="presetTrigger"
+  class={[!unstyled && styles().presetTrigger, className]}
+/>

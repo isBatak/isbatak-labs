@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Drawer } from "@isbatak/solid-ui/drawer"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DrawerFloatDemo() {
   return (

@@ -1,8 +1,8 @@
 import { DatePicker, parseDate } from "@isbatak/solid-ui/date-picker"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function DatePickerControlledDemo() {
   const [value, setValue] = createSignal([parseDate("2026-11-08")])

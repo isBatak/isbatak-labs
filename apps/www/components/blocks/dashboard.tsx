@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Badge } from "@isbatak/react-ui/badge"
 import { Beacon } from "@isbatak/react-ui/beacon"
 import { Box } from "@isbatak/react-ui/box"

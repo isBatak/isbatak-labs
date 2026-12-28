@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { HoverCard } from "@ark-ui/svelte/hover-card"
+  import type { ComponentProps } from "svelte"
+  import { HoverCard } from "./hover-card-parts"
 
-  export type HoverCardPositionerProps = HoverCard.PositionerProps & { unstyled?: boolean | undefined }
+  export type HoverCardPositionerProps = ComponentProps<typeof HoverCard.Positioner> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useHoverCardStyles()
 </script>
 
-<HoverCard.Positioner bind:ref {...props} data-slot="positioner" class={[!unstyled && styles().positioner, className]} />
+<HoverCard.Positioner
+  bind:ref
+  {...props}
+  data-slot="positioner"
+  class={[!unstyled && styles().positioner, className]}
+/>

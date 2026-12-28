@@ -1,21 +1,31 @@
 <script module lang="ts">
-  import { Slider } from "@ark-ui/svelte/slider"
+  import type { ComponentProps } from "svelte"
+  import { Slider } from "./slider-parts"
 
-  export type SliderThumbProps = Slider.ThumbProps & { unstyled?: boolean | undefined }
+  export type SliderThumbProps = ComponentProps<typeof Slider.Thumb> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
-  import { useFocusVisible } from "@ark-ui/svelte/interaction"
+  import { isFocusVisible, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+  import { onMount } from "svelte"
   import { useSliderStyles } from "./slider-styles"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: SliderThumbProps = $props()
   const styles = useSliderStyles()
-  const focusVisible = useFocusVisible()
+  let focusVisible = $state(false)
+
+  onMount(() => {
+    const update = () => {
+      focusVisible = isFocusVisible()
+    }
+    update()
+    return trackFocusVisible({ onChange: update })
+  })
 </script>
 
 <Slider.Thumb
   bind:ref
-  data-focus-visible={focusVisible() ? "" : undefined}
+  data-focus-visible={focusVisible ? "" : undefined}
   {...props}
   data-slot="thumb"
   class={[!unstyled && styles().thumb, className]}

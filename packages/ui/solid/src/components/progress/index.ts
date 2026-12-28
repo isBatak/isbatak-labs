@@ -19,12 +19,8 @@ export type {
   ProgressContextProps,
 } from "./progress"
 
-export { useProgress, useProgressContext } from "@ark-ui/solid/progress"
-export type {
-  ProgressValueChangeDetails,
-  ProgressValueTranslationDetails,
-  UseProgressProps,
-  UseProgressReturn,
-} from "@ark-ui/solid/progress"
+export { useProgress, useProgressContext } from "./progress"
+export type { UseProgressReturn } from "./progress"
+export type { ValueTranslationDetails as ProgressValueTranslationDetails } from "@zag-js/progress"
 
 export * as Progress from "./namespace"

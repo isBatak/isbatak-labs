@@ -1,12 +1,14 @@
 <script module lang="ts">
-  import { Progress } from "@ark-ui/svelte/progress"
+  import type { ComponentProps } from "svelte"
+  import { ProgressCircle } from "./progress-circle-parts"
   import { progressCircle, type ProgressCircleVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type ProgressCircleRootProviderProps = Progress.RootProviderProps & ProgressCircleVariantProps & { unstyled?: boolean | undefined }
+  export type ProgressCircleRootProviderProps = ComponentProps<typeof ProgressCircle.RootProvider> & ProgressCircleVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { hasProgressCircleProps, provideProgressCircleStyles, useProgressCircleProps } from "./progress-circle-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ProgressCircleRootProviderProps = $props()
   const contextProps = hasProgressCircleProps() ? useProgressCircleProps() : undefined
@@ -15,4 +17,4 @@
   provideProgressCircleStyles(() => styles)
 </script>
 
-<Progress.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ProgressCircle.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

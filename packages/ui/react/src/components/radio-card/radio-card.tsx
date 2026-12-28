@@ -1,9 +1,10 @@
 "use client"
 
-import { RadioGroup, type RadioGroupContextProps, type RadioGroupItemContextProps } from "@ark-ui/react/radio-group"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { radioCard } from "@isbatak/panda-ds/recipes"
+
+import { RadioGroup, RadioIndicator } from "../radio-group/radio-group-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(radioCard)
 
@@ -13,7 +14,7 @@ export type RadioCardRootProps = ComponentProps<typeof RadioCardRoot>
 export const RadioCardLabel = withContext(RadioGroup.Label, "label")
 export type RadioCardLabelProps = ComponentProps<typeof RadioCardLabel>
 
-export const RadioCardIndicator = withContext(RadioGroup.Indicator, "indicator")
+export const RadioCardIndicator = withContext(RadioIndicator, "indicator")
 export type RadioCardIndicatorProps = ComponentProps<typeof RadioCardIndicator>
 
 export const RadioCardItem = withContext(RadioGroup.Item, "item")
@@ -42,7 +43,13 @@ export type RadioCardItemAddonProps = ComponentProps<typeof RadioCardItemAddon>
 export const RadioCardItemHiddenInput = RadioGroup.ItemHiddenInput
 
 export const RadioCardContext = RadioGroup.Context
-export type RadioCardContextProps = RadioGroupContextProps
+export type RadioCardContextProps = ComponentProps<typeof RadioCardContext>
 
 export const RadioCardItemContext = RadioGroup.ItemContext
-export type RadioCardItemContextProps = RadioGroupItemContextProps
+export type RadioCardItemContextProps = ComponentProps<typeof RadioCardItemContext>
+
+export const useRadioCard = RadioGroup.useMachine
+export const useRadioCardContext = RadioGroup.useContext
+export const useRadioCardItemContext = RadioGroup.useItemContext
+export type UseRadioCardProps = NonNullable<Parameters<typeof useRadioCard>[0]>
+export type UseRadioCardReturn = ReturnType<typeof useRadioCard>

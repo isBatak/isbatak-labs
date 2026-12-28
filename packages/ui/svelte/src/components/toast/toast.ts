@@ -6,4 +6,5 @@ export { default as ToastIndicator, type ToastIndicatorProps } from "./toast-ind
 export { default as ToastActionTrigger, type ToastActionTriggerProps } from "./toast-action-trigger.svelte"
 export { default as ToastCloseTrigger, type ToastCloseTriggerProps } from "./toast-close-trigger.svelte"
 export { default as Toaster, type ToasterProps } from "./toaster.svelte"
-export { createToaster } from "@ark-ui/svelte/toast"
+
+export { createToaster } from "./toast-parts"

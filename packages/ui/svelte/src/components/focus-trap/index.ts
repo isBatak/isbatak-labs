@@ -1,2 +1,1 @@
-export { FocusTrap } from "@ark-ui/svelte/focus-trap"
-export type { FocusTrapBaseProps, FocusTrapProps } from "@ark-ui/svelte/focus-trap"
+export { default as FocusTrap, type FocusTrapProps } from "./focus-trap.svelte"

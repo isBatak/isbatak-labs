@@ -1,10 +1,28 @@
-import { Carousel, useCarouselContext } from "@ark-ui/vue/carousel"
+import { ark, createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/carousel"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { carousel } from "@isbatak/panda-ds/recipes"
 import { IconButton } from "../button"
 import { Icon, type IconProps } from "../icon"
+
+const Carousel = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    item: "div",
+    control: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    indicatorGroup: "div",
+    indicator: "button",
+    autoplayTrigger: "button",
+    progressText: "span",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(carousel)
 
@@ -14,7 +32,7 @@ export type CarouselRootProps = ComponentProps<typeof CarouselRoot>
 export const CarouselRootProvider = withProvider(Carousel.RootProvider, "root")
 export type CarouselRootProviderProps = ComponentProps<typeof CarouselRootProvider>
 
-export const CarouselItemGroup = withContext(Carousel.ItemGroup, "itemGroup")
+export const CarouselItemGroup = withContext(Carousel.Viewport, "itemGroup")
 export type CarouselItemGroupProps = ComponentProps<typeof CarouselItemGroup>
 
 export const CarouselItem = withContext(Carousel.Item, "item")
@@ -37,7 +55,7 @@ const withDefaultIconButton = <T>(name: string, styled: T, icon: IconProps["name
     },
   }) as unknown as T
 
-const StyledCarouselPrevTrigger = withContext(Carousel.PrevTrigger, "prevTrigger")
+const StyledCarouselPrevTrigger = withContext(Carousel.PreviousTrigger, "prevTrigger")
 export type CarouselPrevTriggerProps = ComponentProps<typeof StyledCarouselPrevTrigger>
 export const CarouselPrevTrigger = withDefaultIconButton(
   "CarouselPrevTrigger",
@@ -63,12 +81,10 @@ export const CarouselIndicators = defineComponent({
   name: "CarouselIndicators",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const context = useCarouselContext()
+    const { api } = Carousel.useContext()!
     return () =>
       h(CarouselIndicatorGroup as Component, null, () =>
-        context.value.pageSnapPoints.map((_, index) =>
-          h(CarouselIndicator as Component, { key: index, ...attrs, index }),
-        ),
+        api.value.pageSnapPoints.map((_, index) => h(CarouselIndicator as Component, { key: index, ...attrs, index })),
       )
   },
 })
@@ -77,11 +93,42 @@ export type CarouselIndicatorsProps = Omit<CarouselIndicatorProps, "index">
 export const CarouselAutoplayTrigger = withContext(Carousel.AutoplayTrigger, "autoplayTrigger")
 export type CarouselAutoplayTriggerProps = ComponentProps<typeof CarouselAutoplayTrigger>
 
-export const CarouselAutoplayIndicator = withContext(Carousel.AutoplayIndicator, "autoplayIndicator")
-export type CarouselAutoplayIndicatorProps = ComponentProps<typeof CarouselAutoplayIndicator>
+const StyledCarouselAutoplayIndicator = withContext(ark.span, "autoplayIndicator")
+export type CarouselAutoplayIndicatorProps = ComponentProps<typeof StyledCarouselAutoplayIndicator>
 
-export const CarouselProgressText = withContext(Carousel.ProgressText, "progressText")
-export type CarouselProgressTextProps = ComponentProps<typeof CarouselProgressText>
+export const CarouselAutoplayIndicator = defineComponent({
+  name: "CarouselAutoplayIndicator",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const { api } = Carousel.useContext()!
+    return () =>
+      h(StyledCarouselAutoplayIndicator as Component, attrs, () =>
+        api.value.isPlaying ? slots.default?.() : slots.fallback?.(),
+      )
+  },
+}) as unknown as typeof StyledCarouselAutoplayIndicator
+
+const StyledCarouselProgressText = withContext(Carousel.ProgressText, "progressText")
+export type CarouselProgressTextProps = ComponentProps<typeof StyledCarouselProgressText>
+
+export const CarouselProgressText = defineComponent({
+  name: "CarouselProgressText",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const { api } = Carousel.useContext()!
+    return () =>
+      h(
+        StyledCarouselProgressText as Component,
+        attrs,
+        () => slots.default?.() ?? `${api.value.page + 1} / ${api.value.pageSnapPoints.length}`,
+      )
+  },
+}) as unknown as typeof StyledCarouselProgressText
 
 export const CarouselContext = Carousel.Context
-export type CarouselContextProps = Carousel.ContextProps
+export type CarouselContextProps = ComponentProps<typeof Carousel.Context>
+
+export const useCarousel = Carousel.useMachine
+export const useCarouselContext = Carousel.useContext
+export type UseCarouselProps = NonNullable<Parameters<typeof useCarousel>[0]>
+export type UseCarouselReturn = ReturnType<typeof useCarousel>

@@ -1,11 +1,18 @@
 "use client"
 
-import { Collapsible } from "@ark-ui/react/collapsible"
+import { createParts, environment, locale, mount } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/collapsible"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { collapsible } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const Collapsible = createParts(machine, { root: "div", trigger: "button", content: "div", indicator: "span" }, [
+  locale,
+  environment,
+  mount({ part: "content", visible: (api) => api.visible }),
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(collapsible)
 
@@ -29,4 +36,8 @@ export function CollapsibleIndicator({ children, ...props }: CollapsibleIndicato
 }
 
 export const CollapsibleContext = Collapsible.Context
-export type CollapsibleContextProps = Collapsible.ContextProps
+
+export const useCollapsible = Collapsible.useMachine
+export const useCollapsibleContext = Collapsible.useContext
+export type UseCollapsibleReturn = ReturnType<typeof useCollapsible>
+export type CollapsibleContextProps = ComponentProps<typeof CollapsibleContext>

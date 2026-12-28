@@ -1,4 +1,4 @@
-import { render } from "solid-js/web"
+import { render } from "@solidjs/web"
 import { type ApiId, examples } from "virtual:examples"
 import { setCurrentExample } from "./example-state"
 

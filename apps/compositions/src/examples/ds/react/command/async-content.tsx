@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Avatar } from "@isbatak/react-ui/avatar"
 import { Button } from "@isbatak/react-ui/button"
 import { Command, useCommandCollection } from "@isbatak/react-ui/command"

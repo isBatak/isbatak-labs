@@ -15,7 +15,7 @@ import { Prose } from "../../../../components/ui/prose"
 
 export const metadata: Metadata = {
   title: "Design system installation",
-  description: "Install @isbatak/panda-ds, point Panda CSS at it and add the Ark UI components you need.",
+  description: "Install @isbatak/panda-ds, point Panda CSS at it and add the components you need.",
 }
 
 const pandaConfig = `import { defineConfig } from "@pandacss/dev"
@@ -59,14 +59,17 @@ export default function InstallationPage() {
                 Installation
               </styled.h1>
               <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-                The design system is a Panda CSS preset with tokens, recipes and slot recipes. The components are Ark UI
-                parts wired to those recipes, copied into your project so you own the code.
+                The design system is a Panda CSS preset with tokens, recipes and slot recipes. The components are Zag
+                state machines wired to those recipes, copied into your project so you own the code.
               </styled.p>
 
               <Prose>
                 <h2>Install the packages</h2>
-                <p>Add the design system and Ark UI, and Panda CSS as a dev dependency.</p>
-                <PackageInstall name="@isbatak/panda-ds @ark-ui/react" />
+                <p>
+                  Add the design system and ark-kit, which turns a Zag machine into React parts. Panda CSS is a dev
+                  dependency.
+                </p>
+                <PackageInstall name="@isbatak/panda-ds @isbatak/ark-kit @zag-js/react@next" />
                 <PackageInstall name="@pandacss/dev" dev />
 
                 <h2>Configure Panda</h2>
@@ -83,8 +86,13 @@ export default function InstallationPage() {
                     packages/ui/react
                   </a>{" "}
                   into your project. Each one imports its recipe from <code>@isbatak/panda-ds/recipes</code>, so it
-                  picks up your theme with no extra setup. Vue, Solid and Svelte versions live next to it under{" "}
-                  <code>packages/ui</code>.
+                  picks up your theme with no extra setup. Install the <code>@zag-js</code> packages it imports with the{" "}
+                  <code>@next</code> tag, so they match <code>@zag-js/react</code>.
+                </p>
+                <p>
+                  Vue, Solid 2 and Svelte versions live next to it under <code>packages/ui</code>. They use ark-kit too,
+                  with <code>@zag-js/vue@next</code>, <code>@zag-js/solid@next</code> or{" "}
+                  <code>@zag-js/svelte@next</code> in place of <code>@zag-js/react@next</code>.
                 </p>
                 <CodeBlock code={usage} lang="tsx" title="save.tsx" />
 

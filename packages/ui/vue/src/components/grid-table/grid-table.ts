@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { gridTable } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { type Component, type PropType, defineComponent, h } from "vue"

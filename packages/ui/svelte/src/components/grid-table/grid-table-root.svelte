@@ -14,6 +14,7 @@
 
   import { Box } from "../box"
   import { provideGridTableStyles } from "./grid-table-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(),
@@ -28,6 +29,7 @@
   provideGridTableStyles(() => styles)
   const boxProps = $derived({
     ...rest,
+    ...attachments(props),
     style: `--grid-template-columns: ${columns};${style ?? ""}`,
     class: [!unstyled && styles.root, className],
   } as Record<string, unknown>)

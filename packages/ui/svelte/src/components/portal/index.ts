@@ -1,2 +1,1 @@
-export { Portal } from "@ark-ui/svelte/portal"
-export type { PortalProps } from "@ark-ui/svelte/portal"
+export { default as Portal, type PortalProps } from "./portal.svelte"

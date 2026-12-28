@@ -2,8 +2,8 @@ import { Badge } from "@isbatak/solid-ui/badge"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Wrap } from "@isbatak/solid-ui/wrap"
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
-import { For, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For } from "solid-js"
 
 const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 
@@ -37,14 +37,16 @@ export function ComboboxMultipleDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={list.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={list.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>

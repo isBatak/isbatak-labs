@@ -1,10 +1,29 @@
 "use client"
 
-import { useFocusVisible } from "@ark-ui/react/interaction"
-import { Slider, useSliderContext } from "@ark-ui/react/slider"
-import type { ComponentProps, ReactNode } from "react"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/react"
+import { isFocusVisible, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+import * as machine from "@zag-js/slider"
+import { type ComponentProps, type ReactNode, useSyncExternalStore } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { slider } from "@isbatak/panda-ds/recipes"
+
+const Slider = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    valueText: "span",
+    control: "div",
+    track: "div",
+    range: "div",
+    thumb: { tag: "div", scope: true },
+    hiddenInput: { tag: "input", from: "thumb" },
+    draggingIndicator: { tag: "span", from: "thumb" },
+    markerGroup: "div",
+    marker: "span",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(slider)
 
@@ -17,7 +36,12 @@ export type SliderRootProviderProps = ComponentProps<typeof SliderRootProvider>
 export const SliderLabel = withContext(Slider.Label, "label")
 export type SliderLabelProps = ComponentProps<typeof SliderLabel>
 
-export const SliderValueText = withContext(Slider.ValueText, "valueText")
+function SliderValue({ children, ...props }: ComponentProps<typeof Slider.ValueText>) {
+  const slider = Slider.useContext()!.api
+  return <Slider.ValueText {...props}>{children ?? slider.value.join(", ")}</Slider.ValueText>
+}
+
+export const SliderValueText = withContext(SliderValue, "valueText")
 export type SliderValueTextProps = ComponentProps<typeof SliderValueText>
 
 export const SliderControl = withContext(Slider.Control, "control")
@@ -31,6 +55,10 @@ export type SliderRangeProps = ComponentProps<typeof SliderRange>
 
 const StyledSliderThumb = withContext(Slider.Thumb, "thumb")
 export type SliderThumbProps = ComponentProps<typeof StyledSliderThumb>
+
+const subscribeFocusVisible = (onChange: () => void) => trackFocusVisible({ onChange })
+
+const useFocusVisible = () => useSyncExternalStore(subscribeFocusVisible, isFocusVisible, () => false)
 
 export function SliderThumb(props: SliderThumbProps) {
   const focusVisible = useFocusVisible()
@@ -52,16 +80,21 @@ export type SliderMarkerIndicatorProps = ComponentProps<typeof SliderMarkerIndic
 export const SliderMarkerLabel = withContext("span", "markerLabel")
 export type SliderMarkerLabelProps = ComponentProps<typeof SliderMarkerLabel>
 
-export const SliderDraggingIndicator = withContext(Slider.DraggingIndicator, "draggingIndicator")
+function DraggingValue({ children, ...props }: ComponentProps<typeof Slider.DraggingIndicator>) {
+  const { value } = Slider.useThumbContext()
+  return <Slider.DraggingIndicator {...props}>{children ?? value}</Slider.DraggingIndicator>
+}
+
+export const SliderDraggingIndicator = withContext(DraggingValue, "draggingIndicator")
 export type SliderDraggingIndicatorProps = ComponentProps<typeof SliderDraggingIndicator>
 
 export const SliderContext = Slider.Context
-export type SliderContextProps = Slider.ContextProps
+export type SliderContextProps = ComponentProps<typeof SliderContext>
 
 export type SliderThumbsProps = Omit<SliderThumbProps, "index">
 
 export function SliderThumbs(props: SliderThumbsProps) {
-  const slider = useSliderContext()
+  const slider = useSliderContext()!.api
   return slider.value.map((_, index) => (
     <SliderThumb key={index} index={index} {...props}>
       <SliderHiddenInput />
@@ -93,3 +126,8 @@ export function SliderMarks({ marks, ...props }: SliderMarksProps) {
     </SliderMarkerGroup>
   )
 }
+
+export const useSlider = Slider.useMachine
+export const useSliderContext = Slider.useContext
+export type UseSliderProps = NonNullable<Parameters<typeof useSlider>[0]>
+export type UseSliderReturn = ReturnType<typeof useSlider>

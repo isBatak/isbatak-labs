@@ -9,8 +9,8 @@
     <TagsInput.Label>size xs</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>
@@ -31,8 +31,8 @@
     <TagsInput.Label>size sm</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>
@@ -53,8 +53,8 @@
     <TagsInput.Label>size md</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>
@@ -75,8 +75,8 @@
     <TagsInput.Label>size lg</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>

@@ -1,3 +1,6 @@
+import type { ComponentProps } from "svelte"
+import { SignaturePad } from "./signature-pad-parts"
+
 export { default as SignaturePadRoot, type SignaturePadRootProps } from "./signature-pad-root.svelte"
 export {
   default as SignaturePadRootProvider,
@@ -11,9 +14,14 @@ export {
   default as SignaturePadClearTrigger,
   type SignaturePadClearTriggerProps,
 } from "./signature-pad-clear-trigger.svelte"
-export {
-  SignaturePadHiddenInput,
-  type SignaturePadHiddenInputProps,
-  SignaturePadContext,
-  type SignaturePadContextProps,
-} from "@ark-ui/svelte/signature-pad"
+
+export const SignaturePadHiddenInput = SignaturePad.HiddenInput
+export type SignaturePadHiddenInputProps = ComponentProps<typeof SignaturePad.HiddenInput>
+
+export const SignaturePadContext = SignaturePad.Context
+export type SignaturePadContextProps = ComponentProps<typeof SignaturePad.Context>
+
+export const useSignaturePad = SignaturePad.useMachine
+export const useSignaturePadContext = SignaturePad.useContext
+export type UseSignaturePadProps = Exclude<Parameters<typeof useSignaturePad>[0], () => unknown>
+export type UseSignaturePadReturn = ReturnType<typeof useSignaturePad>

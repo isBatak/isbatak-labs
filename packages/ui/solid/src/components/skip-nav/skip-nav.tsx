@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { skipNavLink } from "@isbatak/panda-ds/recipes"
 import { styled } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 const skipNavContentId = "skip-nav"
 
@@ -16,13 +17,13 @@ export interface SkipNavLinkProps extends Omit<ComponentProps<typeof StyledSkipN
 }
 
 export function SkipNavLink(props: SkipNavLinkProps) {
-  const [local, rest] = splitProps(props, ["id"])
-  return <StyledSkipNavLink {...rest} href={`#${local.id ?? skipNavContentId}`} />
+  const rest = omit(props, "id")
+  return <StyledSkipNavLink {...rest} href={`#${props.id ?? skipNavContentId}`} />
 }
 
 export const SkipNavContent = styled(
   ark.div,
   { base: { outline: "[0]" } },
-  { defaultProps: { id: skipNavContentId, tabIndex: -1 } },
+  { defaultProps: { id: skipNavContentId, tabindex: -1 } },
 )
 export type SkipNavContentProps = ComponentProps<typeof SkipNavContent>

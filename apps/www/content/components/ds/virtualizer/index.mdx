@@ -6,18 +6,17 @@ icon: zoom-in
 links:
   source: packages/ui/react/src/components/virtualizer
   recipe: packages/panda/ds/src/theme/recipes/virtualizer.ts
-  ark: https://ark-ui.com/docs/components/virtualizer
 ---
 
-Built on Ark UI's Virtualizer. A hook measures the scroll position and returns the items in view, and you render only
+Built on Zag's Virtualizer. A hook measures the scroll position and returns the items in view, and you render only
 those. There are three kinds, each with its own hook and parts: `ListVirtualizer` (`useListVirtualizer`) for a list in
 its own scroll container, vertical or horizontal; `GridVirtualizer` (`useGridVirtualizer`) for rows and columns; and
 `WindowVirtualizer` (`useWindowVirtualizer`) for a list that scrolls with the page. All three share one `virtualizer`
 recipe.
 
-Ark positions every item absolutely, so two things are up to you. Give the list and grid roots a height, since they
-scroll inside it. And keep each item as tall as the hook's `estimatedSize`: the recipe gives items a minimum height of
-40, 48 and 56px for `sm`, `md` and `lg`, so pass the matching estimate, or set `measure` on items whose height varies.
+Every item is positioned absolutely, so two things are up to you. Give the list and grid roots a height, since they
+scroll inside it. And tell the hook how tall an item is: the recipe gives items a minimum height of 40, 48 and 56px for
+`sm`, `md` and `lg`. Pass that as `estimatedItemSize`; each item is measured once it renders.
 
 ## Examples
 
@@ -42,7 +41,7 @@ the side and gives items a minimum width instead.
 
 ### Dynamic size
 
-`measure` reads each item's rendered height and uses it in place of the estimate.
+Each item's rendered height replaces the estimate.
 
 <Example id="virtualizer/dynamic-size" />
 

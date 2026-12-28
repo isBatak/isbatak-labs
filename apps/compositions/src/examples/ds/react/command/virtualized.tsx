@@ -1,8 +1,8 @@
-import { Portal } from "@ark-ui/react/portal"
-import { ListVirtualizer, useListVirtualizer } from "@ark-ui/react/virtualizer"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Command, useCommandCollection } from "@isbatak/react-ui/command"
 import { Icon, type IconName } from "@isbatak/react-ui/icon"
+import { ListVirtualizer, useListVirtualizer } from "@isbatak/react-ui/virtualizer"
 import { useDeferredValue, useEffect, useState } from "react"
 import { styled } from "styled-system/jsx"
 
@@ -16,7 +16,7 @@ export function CommandVirtualizedDemo() {
   })
   const { collection } = command
 
-  const virtualizer = useListVirtualizer({ count: collection.size, estimatedSize: () => 36, overscan: 10 })
+  const virtualizer = useListVirtualizer({ count: collection.size, estimatedItemSize: () => 36, overscan: 10 })
   const { updateOptions } = virtualizer
 
   useEffect(() => {
@@ -40,14 +40,14 @@ export function CommandVirtualizedDemo() {
                 <Command.Input placeholder={`Search ${commands.length.toLocaleString()} commands...`} />
               </Command.Control>
               <Command.List asChild>
-                <ListVirtualizer.Root value={virtualizer}>
-                  <ListVirtualizer.Content>
+                <ListVirtualizer.Root unstyled value={virtualizer}>
+                  <ListVirtualizer.Content unstyled>
                     {virtualizer.getVirtualItems().map((virtualItem) => {
                       const item = collection.items[virtualItem.index]
                       if (!item) return null
                       return (
                         <Command.Item key={item.value} item={item} asChild>
-                          <ListVirtualizer.Item item={virtualItem}>
+                          <ListVirtualizer.Item unstyled item={virtualItem}>
                             <Icon name={item.icon} />
                             <Command.ItemText highlight>{item.label}</Command.ItemText>
                             <styled.span textStyle="xs" color="fg.subtle">

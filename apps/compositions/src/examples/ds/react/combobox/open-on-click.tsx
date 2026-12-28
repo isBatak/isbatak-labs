@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 
 const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
@@ -26,12 +26,14 @@ export function ComboboxOpenOnClickDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            {collection.items.map((framework) => (
-              <Combobox.Item key={framework} item={framework}>
-                <Combobox.ItemText>{framework}</Combobox.ItemText>
-                <Combobox.ItemIndicator />
-              </Combobox.Item>
-            ))}
+            <Combobox.List>
+              {collection.items.map((framework) => (
+                <Combobox.Item key={framework} item={framework}>
+                  <Combobox.ItemText>{framework}</Combobox.ItemText>
+                  <Combobox.ItemIndicator />
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

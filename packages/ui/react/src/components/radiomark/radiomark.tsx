@@ -1,4 +1,4 @@
-import { dataAttr } from "@ark-ui/react/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import type { ComponentProps } from "react"
 import { styled } from "@isbatak/panda-ds/jsx"
 import { radiomark } from "@isbatak/panda-ds/recipes"

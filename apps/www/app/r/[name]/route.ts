@@ -55,7 +55,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
     name: item.name,
     type: "registry:item",
     title: `${item.example} (${item.framework.label}, ${item.styling.label}, ${item.api.label})`,
-    description: `The ${item.example} example for ${item.framework.label}, built on ${item.api.id === "ark" ? "Ark UI" : "Zag"} and styled with ${item.styling.label}.`,
+    description: `The ${item.example} example for ${item.framework.label}, built on ${item.api.id === "ark" ? "ark-kit" : "Zag"} and styled with ${item.styling.label}.`,
     dependencies: item.dependencies,
     devDependencies: item.devDependencies,
     files: item.files.map((file) => ({

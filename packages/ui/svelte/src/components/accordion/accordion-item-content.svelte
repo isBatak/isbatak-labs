@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Accordion } from "@ark-ui/svelte/accordion"
+  import type { ComponentProps } from "svelte"
+  import { Accordion } from "./accordion-parts"
 
-  export type AccordionItemContentProps = Accordion.ItemContentProps & { unstyled?: boolean | undefined }
+  export type AccordionItemContentProps = ComponentProps<typeof Accordion.ItemContent> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useAccordionStyles()
 </script>
 
-<Accordion.ItemContent bind:ref {...props} data-slot="itemContent" class={[!unstyled && styles().itemContent, className]} />
+<Accordion.ItemContent
+  bind:ref
+  {...props}
+  data-slot="itemContent"
+  class={[!unstyled && styles().itemContent, className]}
+/>

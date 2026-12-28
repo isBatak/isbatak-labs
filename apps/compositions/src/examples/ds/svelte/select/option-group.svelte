@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { createListCollection, Select } from "@isbatak/svelte-ui/select"
   import { css } from "styled-system/css"
 
@@ -30,36 +30,38 @@
   <Portal>
     <Select.Positioner>
       <Select.Content>
-        <Select.ItemGroup>
-          <Select.ItemGroupLabel>Frontend</Select.ItemGroupLabel>
-          <Select.Item item={{ label: "React", value: "react", group: "Frontend" }}>
-            <Select.ItemText>React</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item={{ label: "Vue", value: "vue", group: "Frontend" }}>
-            <Select.ItemText>Vue</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item={{ label: "Solid", value: "solid", group: "Frontend" }}>
-            <Select.ItemText>Solid</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-        </Select.ItemGroup>
-        <Select.ItemGroup>
-          <Select.ItemGroupLabel>Backend</Select.ItemGroupLabel>
-          <Select.Item item={{ label: "Django", value: "django", group: "Backend" }}>
-            <Select.ItemText>Django</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item={{ label: "Rails", value: "rails", group: "Backend" }}>
-            <Select.ItemText>Rails</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item={{ label: "Laravel", value: "laravel", group: "Backend" }}>
-            <Select.ItemText>Laravel</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-        </Select.ItemGroup>
+        <Select.List>
+          <Select.ItemGroup>
+            <Select.ItemGroupLabel>Frontend</Select.ItemGroupLabel>
+            <Select.Item item={{ label: "React", value: "react", group: "Frontend" }}>
+              <Select.ItemText>React</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item={{ label: "Vue", value: "vue", group: "Frontend" }}>
+              <Select.ItemText>Vue</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item={{ label: "Solid", value: "solid", group: "Frontend" }}>
+              <Select.ItemText>Solid</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+          </Select.ItemGroup>
+          <Select.ItemGroup>
+            <Select.ItemGroupLabel>Backend</Select.ItemGroupLabel>
+            <Select.Item item={{ label: "Django", value: "django", group: "Backend" }}>
+              <Select.ItemText>Django</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item={{ label: "Rails", value: "rails", group: "Backend" }}>
+              <Select.ItemText>Rails</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item={{ label: "Laravel", value: "laravel", group: "Backend" }}>
+              <Select.ItemText>Laravel</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+          </Select.ItemGroup>
+        </Select.List>
       </Select.Content>
     </Select.Positioner>
   </Portal>

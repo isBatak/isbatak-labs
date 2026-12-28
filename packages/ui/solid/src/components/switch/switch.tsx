@@ -1,9 +1,17 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Switch, useSwitchContext } from "@ark-ui/solid/switch"
-import { dataAttr } from "@ark-ui/solid/utils"
-import { type ComponentProps, type JSX, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/switch"
+import { dataAttr } from "@zag-js/dom-query"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { omit } from "solid-js"
 import { swittch } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
+
+const Switch = createParts(
+  machine,
+  { root: "label", label: "span", control: "span", thumb: "span", hiddenInput: "input" },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(swittch)
 
@@ -27,11 +35,11 @@ interface SwitchStateContentProps extends ComponentProps<typeof ark.span> {
 }
 
 function SwitchStateContent(props: SwitchStateContentProps) {
-  const api = useSwitchContext()
-  const [local, rest] = splitProps(props, ["fallback", "children"])
+  const { api } = useSwitchContext()!
+  const rest = omit(props, "fallback", "children")
   return (
     <ark.span data-checked={dataAttr(api().checked)} {...rest}>
-      {api().checked ? local.children : local.fallback}
+      {api().checked ? props.children : props.fallback}
     </ark.span>
   )
 }
@@ -43,7 +51,12 @@ export const SwitchThumbIndicator = SwitchStateContent
 export type SwitchThumbIndicatorProps = SwitchStateContentProps
 
 export const SwitchHiddenInput = Switch.HiddenInput
-export type SwitchHiddenInputProps = Switch.HiddenInputProps
+export type SwitchHiddenInputProps = ComponentProps<typeof Switch.HiddenInput>
 
 export const SwitchContext = Switch.Context
-export type SwitchContextProps = Switch.ContextProps
+export type SwitchContextProps = ComponentProps<typeof Switch.Context>
+
+export const useSwitch = Switch.useMachine
+export const useSwitchContext = Switch.useContext
+export type UseSwitchProps = NonNullable<Parameters<typeof useSwitch>[0]>
+export type UseSwitchReturn = ReturnType<typeof useSwitch>

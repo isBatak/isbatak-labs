@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src/types.ts", "src/core", "src/react", "src/vue"],
+  "include": ["src/core", "src/react", "src/vue"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "exactOptionalPropertyTypes": false,

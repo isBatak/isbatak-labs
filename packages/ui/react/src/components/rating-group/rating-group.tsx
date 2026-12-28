@@ -1,12 +1,25 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { RatingGroup, useRatingGroupContext, useRatingGroupItemContext } from "@ark-ui/react/rating-group"
+import { ark } from "@isbatak/ark-kit/react/factory"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/rating-group"
 import type { ComponentProps, ReactElement } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { ratingGroup } from "@isbatak/panda-ds/recipes"
 
 import { Icon } from "../icon/icon"
+
+const RatingGroup = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    item: { tag: "span", scope: true },
+    hiddenInput: "input",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(ratingGroup)
 
@@ -35,12 +48,12 @@ export type RatingGroupItemIndicatorProps = ComponentProps<typeof StyledRatingGr
 }
 
 export function RatingGroupItemIndicator({ icon, ...props }: RatingGroupItemIndicatorProps) {
-  const item = useRatingGroupItemContext()
+  const item = RatingGroup.useItemContext()
   return (
     <StyledRatingGroupItemIndicator
       data-highlighted={item.highlighted ? "" : undefined}
       data-checked={item.checked ? "" : undefined}
-      data-half={item.half ? "" : undefined}
+      data-half={item.fill > 0 && item.fill < 1 ? "" : undefined}
       {...props}
     >
       <ark.span asChild data-bg="">
@@ -61,7 +74,7 @@ export type RatingGroupItemsProps = Omit<RatingGroupItemProps, "index"> & {
 }
 
 export function RatingGroupItems({ icon, ...props }: RatingGroupItemsProps) {
-  const ratingGroup = useRatingGroupContext()
+  const ratingGroup = useRatingGroupContext()!.api
   return ratingGroup.items.map((index) => (
     <RatingGroupItem key={index} index={index} {...props}>
       <RatingGroupItemIndicator icon={icon} />
@@ -73,7 +86,13 @@ export const RatingGroupHiddenInput = RatingGroup.HiddenInput
 export type RatingGroupHiddenInputProps = ComponentProps<typeof RatingGroupHiddenInput>
 
 export const RatingGroupContext = RatingGroup.Context
-export type RatingGroupContextProps = RatingGroup.ContextProps
+export type RatingGroupContextProps = ComponentProps<typeof RatingGroupContext>
 
 export const RatingGroupItemContext = RatingGroup.ItemContext
-export type RatingGroupItemContextProps = RatingGroup.ItemContextProps
+export type RatingGroupItemContextProps = ComponentProps<typeof RatingGroupItemContext>
+
+export const useRatingGroup = RatingGroup.useMachine
+export const useRatingGroupContext = RatingGroup.useContext
+export type UseRatingGroupProps = NonNullable<Parameters<typeof useRatingGroup>[0]>
+export type UseRatingGroupReturn = ReturnType<typeof useRatingGroup>
+export const useRatingGroupItemContext = RatingGroup.useItemContext

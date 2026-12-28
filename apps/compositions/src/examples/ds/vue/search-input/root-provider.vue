@@ -5,13 +5,14 @@ import { Icon } from "@isbatak/vue-ui/icon"
 import { SearchInput, useSearchInput } from "@isbatak/vue-ui/search-input"
 
 const searchInput = useSearchInput()
+const { api } = searchInput
 </script>
 
 <template>
   <Stack gap="3" w="full" maxW="xs" alignItems="flex-start">
     <HStack gap="2">
-      <Button variant="outline" size="sm" @click="searchInput.setValue('tooltip')">Search tooltip</Button>
-      <Button variant="outline" size="sm" @click="searchInput.clearValue()">Clear</Button>
+      <Button variant="outline" size="sm" @click="api.setValue('tooltip')">Search tooltip</Button>
+      <Button variant="outline" size="sm" @click="api.clearValue()">Clear</Button>
     </HStack>
     <SearchInput.RootProvider :value="searchInput">
       <SearchInput.Label>Search</SearchInput.Label>

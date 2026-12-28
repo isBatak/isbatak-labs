@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { AngleSlider } from "@ark-ui/svelte/angle-slider"
+  import type { ComponentProps } from "svelte"
+  import { AngleSlider } from "./angle-slider-parts"
 
-  export type AngleSliderMarkerGroupProps = AngleSlider.MarkerGroupProps & { unstyled?: boolean | undefined }
+  export type AngleSliderMarkerGroupProps = ComponentProps<typeof AngleSlider.MarkerGroup> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useAngleSliderStyles()
 </script>
 
-<AngleSlider.MarkerGroup bind:ref {...props} data-slot="markerGroup" class={[!unstyled && styles().markerGroup, className]} />
+<AngleSlider.MarkerGroup
+  bind:ref
+  {...props}
+  data-slot="markerGroup"
+  class={[!unstyled && styles().markerGroup, className]}
+/>

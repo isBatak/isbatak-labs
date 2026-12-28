@@ -1,4 +1,5 @@
-import { Popover } from "@ark-ui/svelte/popover"
+import type { ComponentProps } from "svelte"
+import { Popover } from "../popover/popover-parts"
 
 export { default as ActionBarRoot, type ActionBarRootProps } from "./action-bar-root.svelte"
 export { default as ActionBarPositioner, type ActionBarPositionerProps } from "./action-bar-positioner.svelte"
@@ -9,5 +10,6 @@ export {
   type ActionBarSelectionTriggerProps,
 } from "./action-bar-selection-trigger.svelte"
 export { default as ActionBarCloseTrigger, type ActionBarCloseTriggerProps } from "./action-bar-close-trigger.svelte"
+
 export const ActionBarContext = Popover.Context
-export type ActionBarContextProps = Popover.ContextProps
+export type ActionBarContextProps = ComponentProps<typeof Popover.Context>

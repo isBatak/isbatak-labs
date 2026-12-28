@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Field } from "@isbatak/svelte-ui/field"
   import { Input } from "@isbatak/svelte-ui/input"
   import { Popover } from "@isbatak/svelte-ui/popover"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Stack } from "@isbatak/svelte-ui/stack"
   import { Textarea } from "@isbatak/svelte-ui/textarea"
 </script>

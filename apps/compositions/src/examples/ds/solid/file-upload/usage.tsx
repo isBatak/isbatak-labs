@@ -4,7 +4,7 @@ import { Icon } from "@isbatak/solid-ui/icon"
 
 export function FileUploadDemo() {
   return (
-    <FileUpload.Root maxFiles={5} maxW="sm">
+    <FileUpload.Root multiple maxFiles={5} maxW="sm">
       <FileUpload.HiddenInput />
       <FileUpload.Trigger
         asChild={(props) => (

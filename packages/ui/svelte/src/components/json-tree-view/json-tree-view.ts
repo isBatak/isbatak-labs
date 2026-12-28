@@ -4,3 +4,5 @@ export {
   type JsonTreeViewRootProviderProps,
 } from "./json-tree-view-root-provider.svelte"
 export { default as JsonTreeViewTree, type JsonTreeViewTreeProps } from "./json-tree-view-tree.svelte"
+
+export { useJsonTreeView, type UseJsonTreeViewProps, type UseJsonTreeViewReturn } from "./use-json-tree-view.svelte"

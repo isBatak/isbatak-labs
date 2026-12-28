@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { DatePicker } from "@isbatak/svelte-ui/date-picker"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Stack } from "@isbatak/svelte-ui/stack"
 </script>
 

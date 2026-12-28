@@ -38,7 +38,7 @@ export function SidebarCompactDemo() {
       </Sidebar.Root>
       <IconButton
         aria-label={compact() ? "Expand sidebar" : "Collapse sidebar"}
-        aria-expanded={!compact()}
+        aria-expanded={compact() ? "false" : "true"}
         onClick={() => setCompact((value) => !value)}
         variant="surface"
         colorPalette="gray"

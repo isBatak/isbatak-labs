@@ -1,8 +1,9 @@
-import { Checkbox, useCheckboxContext } from "@ark-ui/vue/checkbox"
 import { checkbox } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext, styled } from "@isbatak/vue-ui/jsx"
 import { type FunctionalComponent, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
+import { CheckboxGroupBase } from "./checkbox-group"
+import { Checkbox } from "./checkbox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(checkbox)
 
@@ -18,7 +19,7 @@ export type CheckboxLabelProps = ComponentProps<typeof CheckboxLabel>
 const CheckboxMark = defineComponent({
   name: "CheckboxMark",
   setup() {
-    const api = useCheckboxContext()
+    const { api } = Checkbox.useContext()!
     return () => {
       const { checked, indeterminate } = api.value
       return h(
@@ -51,7 +52,7 @@ export type CheckboxControlProps = ComponentProps<typeof StyledCheckboxControl>
 export const CheckboxControl: FunctionalComponent<CheckboxControlProps> = (props, { slots }) =>
   h(StyledCheckboxControl, props, () => slots.default?.() ?? h(CheckboxIndicator))
 
-export const CheckboxGroup = styled(Checkbox.Group, {
+export const CheckboxGroup = styled(CheckboxGroupBase, {
   base: {
     display: "flex",
     flexDirection: "column",
@@ -61,7 +62,12 @@ export const CheckboxGroup = styled(Checkbox.Group, {
 export type CheckboxGroupProps = ComponentProps<typeof CheckboxGroup>
 
 export const CheckboxHiddenInput = Checkbox.HiddenInput
-export type CheckboxHiddenInputProps = Checkbox.HiddenInputProps
+export type CheckboxHiddenInputProps = ComponentProps<typeof CheckboxHiddenInput>
 
 export const CheckboxContext = Checkbox.Context
-export type CheckboxContextProps = Checkbox.ContextProps
+export type CheckboxContextProps = ComponentProps<typeof CheckboxContext>
+
+export const useCheckbox = Checkbox.useMachine
+export const useCheckboxContext = Checkbox.useContext
+export type UseCheckboxProps = NonNullable<Parameters<typeof useCheckbox>[0]>
+export type UseCheckboxReturn = ReturnType<typeof useCheckbox>

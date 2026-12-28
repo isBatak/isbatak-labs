@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Toast } from "@ark-ui/svelte/toast"
+  import type { ComponentProps } from "svelte"
+  import { Toast } from "./toast-parts"
 
-  export type ToastCloseTriggerProps = Toast.CloseTriggerProps & { unstyled?: boolean | undefined }
+  export type ToastCloseTriggerProps = ComponentProps<typeof Toast.CloseTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

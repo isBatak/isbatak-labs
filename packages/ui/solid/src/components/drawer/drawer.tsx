@@ -1,9 +1,68 @@
-import { Drawer } from "@ark-ui/solid/drawer"
-import { type ComponentProps, type JSX, mergeProps, Show, splitProps } from "solid-js"
+import { mergeProps, normalizeProps, useSyncExternalStore } from "@zag-js/solid"
+import { createParts, defineTrait, environment, locale, presence, ark, type HTMLArkProps } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/drawer"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { merge, omit, Show, children, createContext, useContext } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { drawer } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
+
+type Stack = ReturnType<typeof machine.createStack>
+
+const StackContext = createContext<Stack | null>(null)
+
+const stack = defineTrait({
+  name: "stack",
+  useInput: () => {
+    const stack = useContext(StackContext) ?? undefined
+    return () => ({ stack })
+  },
+})
+
+const Drawer = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: { tag: "div", props: ["draggable"] },
+    title: "h2",
+    description: "div",
+    grabber: "div",
+    grabberIndicator: "div",
+    closeTrigger: "button",
+    swipeArea: { tag: "div", props: ["disabled", "swipeDirection"] },
+  },
+  [
+    locale,
+    environment,
+    stack,
+    presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] }),
+  ],
+)
+
+function DrawerStackBase(props: { children?: JSX.Element }) {
+  const stack = machine.createStack()
+  return <StackContext value={stack}>{props.children}</StackContext>
+}
+
+function useStackApi(part: string) {
+  const stack = useContext(StackContext)
+  if (!stack) throw new Error(`Drawer.${part} must be inside Drawer.Stack`)
+  const snapshot = useSyncExternalStore(stack.subscribe, stack.getSnapshot, stack.getSnapshot)
+  return () => machine.connectStack(snapshot(), normalizeProps)
+}
+
+function DrawerIndentBase(props: HTMLArkProps<"div">) {
+  const api = useStackApi("Indent")
+  return <ark.div {...mergeProps(() => api().getIndentProps(), props)} />
+}
+
+function DrawerIndentBackgroundBase(props: HTMLArkProps<"div">) {
+  const api = useStackApi("IndentBackground")
+  return <ark.div {...mergeProps(() => api().getIndentBackgroundProps(), props)} />
+}
 
 const { withProvider, withRootProvider, withContext } = createSlotRecipeContext(drawer)
 
@@ -28,7 +87,7 @@ export function DrawerRoot(props: DrawerRootProps) {
   }
   return (
     <StyledDrawerRoot
-      {...mergeProps(
+      {...merge(
         {
           get swipeDirection() {
             return swipeDirection()
@@ -60,12 +119,12 @@ const StyledDrawerContent = withContext(Drawer.Content, "content")
 export type DrawerContentProps = ComponentProps<typeof StyledDrawerContent>
 
 export function DrawerContent(props: DrawerContentProps) {
-  const [local, rest] = splitProps(props, ["onPointerDown"])
+  const rest = omit(props, "onPointerDown")
   return (
     <StyledDrawerContent
       {...rest}
       onPointerDown={(event) => {
-        const handler = local.onPointerDown as JSX.EventHandler<HTMLDivElement, PointerEvent> | undefined
+        const handler = props.onPointerDown as JSX.EventHandler<HTMLDivElement, PointerEvent> | undefined
         handler?.(event)
         event.stopPropagation()
       }}
@@ -83,15 +142,16 @@ const StyledDrawerCloseTrigger = withContext(Drawer.CloseTrigger, "closeTrigger"
 export type DrawerCloseTriggerProps = ComponentProps<typeof StyledDrawerCloseTrigger>
 
 export function DrawerCloseTrigger(props: DrawerCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledDrawerCloseTrigger asChild={(triggerProps) => <CloseButton {...triggerProps()} size="sm" />} {...rest} />
       }
     >
-      <StyledDrawerCloseTrigger {...rest}>{local.children}</StyledDrawerCloseTrigger>
+      <StyledDrawerCloseTrigger {...rest}>{content()}</StyledDrawerCloseTrigger>
     </Show>
   )
 }
@@ -108,13 +168,13 @@ export type DrawerGrabberIndicatorProps = ComponentProps<typeof DrawerGrabberInd
 export const DrawerSwipeArea = withContext(Drawer.SwipeArea, "swipeArea")
 export type DrawerSwipeAreaProps = ComponentProps<typeof DrawerSwipeArea>
 
-export const DrawerStack = Drawer.Stack
+export const DrawerStack = DrawerStackBase
 export type DrawerStackProps = ComponentProps<typeof DrawerStack>
 
-export const DrawerIndent = withProvider(Drawer.Indent, "indent")
+export const DrawerIndent = withProvider(DrawerIndentBase, "indent")
 export type DrawerIndentProps = ComponentProps<typeof DrawerIndent>
 
-export const DrawerIndentBackground = withProvider(Drawer.IndentBackground, "indentBackground")
+export const DrawerIndentBackground = withProvider(DrawerIndentBackgroundBase, "indentBackground")
 export type DrawerIndentBackgroundProps = ComponentProps<typeof DrawerIndentBackground>
 
 export const DrawerHeader = withContext("div", "header")
@@ -128,3 +188,8 @@ export type DrawerFooterProps = ComponentProps<typeof DrawerFooter>
 
 export const DrawerContext = Drawer.Context
 export type DrawerContextProps = ComponentProps<typeof DrawerContext>
+
+export const useDrawer = Drawer.useMachine
+export const useDrawerContext = Drawer.useContext
+export type UseDrawerProps = NonNullable<Parameters<typeof useDrawer>[0]>
+export type UseDrawerReturn = ReturnType<typeof useDrawer>

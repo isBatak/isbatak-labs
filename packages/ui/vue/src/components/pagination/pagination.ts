@@ -1,10 +1,24 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Pagination, usePaginationContext } from "@ark-ui/vue/pagination"
+import { ark, createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/pagination"
 import { type Component, type PropType, computed, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { pagination } from "@isbatak/panda-ds/recipes"
 import { Icon, type IconProps } from "../icon"
+
+const Pagination = createParts(
+  machine,
+  {
+    root: "nav",
+    item: "button",
+    ellipsis: "div",
+    previousTrigger: "button",
+    nextTrigger: "button",
+    firstTrigger: "button",
+    lastTrigger: "button",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(pagination)
 
@@ -30,7 +44,7 @@ const StyledPaginationEllipsis = withContext(Pagination.Ellipsis, "ellipsis")
 export type PaginationEllipsisProps = ComponentProps<typeof StyledPaginationEllipsis>
 export const PaginationEllipsis = withDefaultIcon("PaginationEllipsis", StyledPaginationEllipsis, "dots")
 
-const StyledPaginationPrevTrigger = withContext(Pagination.PrevTrigger, "prevTrigger")
+const StyledPaginationPrevTrigger = withContext(Pagination.PreviousTrigger, "prevTrigger")
 export type PaginationPrevTriggerProps = ComponentProps<typeof StyledPaginationPrevTrigger>
 export const PaginationPrevTrigger = withDefaultIcon(
   "PaginationPrevTrigger",
@@ -66,9 +80,9 @@ export const PaginationItems = defineComponent({
   name: "PaginationItems",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const context = usePaginationContext()
+    const { api } = Pagination.useContext()!
     return () =>
-      context.value.pages.map((page, index) =>
+      api.value.pages.map((page, index) =>
         page.type === "page"
           ? h(PaginationItem as Component, { key: index, ...attrs, type: "page", value: page.value }, () => page.value)
           : h(PaginationEllipsis as Component, { key: index, index }),
@@ -88,9 +102,9 @@ export const PaginationPageText = defineComponent({
     format: { type: String as PropType<PaginationPageTextFormat>, default: "compact" },
   },
   setup(props, { attrs, slots }) {
-    const context = usePaginationContext()
+    const { api } = Pagination.useContext()!
     const text = computed(() => {
-      const { page, totalPages, pageRange, count } = context.value
+      const { page, totalPages, pageRange, count } = api.value
       if (props.format === "short") return `${page} / ${totalPages}`
       if (props.format === "compact") return `${page} of ${totalPages}`
       return `${pageRange.start + 1} - ${Math.min(pageRange.end, count)} of ${count}`
@@ -103,4 +117,9 @@ export type PaginationPageTextProps = ComponentProps<typeof StyledPaginationPage
 }
 
 export const PaginationContext = Pagination.Context
-export type PaginationContextProps = Pagination.ContextProps
+export type PaginationContextProps = ComponentProps<typeof Pagination.Context>
+
+export const usePagination = Pagination.useMachine
+export const usePaginationContext = Pagination.useContext
+export type UsePaginationProps = NonNullable<Parameters<typeof usePagination>[0]>
+export type UsePaginationReturn = ReturnType<typeof usePagination>

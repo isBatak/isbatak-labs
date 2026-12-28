@@ -5,27 +5,28 @@ import { ImageCropper, useImageCropper } from "@isbatak/vue-ui/image-cropper"
 import { Stack } from "@isbatak/vue-ui/stack"
 
 const imageCropper = useImageCropper()
+const { api } = imageCropper
 </script>
 
 <template>
   <Stack gap="4" maxW="md" w="full">
     <ButtonGroup size="sm" variant="outline">
-      <IconButton aria-label="Zoom out" @click="imageCropper.zoomBy(-0.1)">
+      <IconButton aria-label="Zoom out" @click="api.zoomBy(-0.1)">
         <Icon name="zoom-out" />
       </IconButton>
-      <IconButton aria-label="Zoom in" @click="imageCropper.zoomBy(0.1)">
+      <IconButton aria-label="Zoom in" @click="api.zoomBy(0.1)">
         <Icon name="zoom-in" />
       </IconButton>
-      <IconButton aria-label="Rotate left" @click="imageCropper.rotateBy(-90)">
+      <IconButton aria-label="Rotate left" @click="api.rotateBy(-90)">
         <Icon name="undo" />
       </IconButton>
-      <IconButton aria-label="Rotate right" @click="imageCropper.rotateBy(90)">
+      <IconButton aria-label="Rotate right" @click="api.rotateBy(90)">
         <Icon name="redo" />
       </IconButton>
-      <IconButton aria-label="Flip horizontally" @click="imageCropper.flipHorizontally()">
+      <IconButton aria-label="Flip horizontally" @click="api.flipHorizontally()">
         <Icon name="flip-horizontal" />
       </IconButton>
-      <Button variant="surface" @click="imageCropper.reset()">
+      <Button variant="surface" @click="api.reset()">
         <Icon name="refresh" />
         Reset
       </Button>

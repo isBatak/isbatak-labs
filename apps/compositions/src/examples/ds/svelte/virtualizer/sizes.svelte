@@ -5,9 +5,9 @@
 
   const items = Array.from({ length: 1000 }, (_, index) => `Item ${index + 1}`)
 
-  const sm = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 40 }))
-  const md = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 48 }))
-  const lg = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 56 }))
+  const sm = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedItemSize: () => 40 }))
+  const md = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedItemSize: () => 48 }))
+  const lg = useListVirtualizer(() => ({ observeScrollElementSize: true, count: items.length, estimatedItemSize: () => 56 }))
 </script>
 
 <Stack gap="6" maxW="xl">

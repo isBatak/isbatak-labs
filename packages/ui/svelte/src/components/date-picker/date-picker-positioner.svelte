@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerPositionerProps = DatePicker.PositionerProps & { unstyled?: boolean | undefined }
+  export type DatePickerPositionerProps = ComponentProps<typeof DatePicker.Positioner> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.Positioner bind:ref {...props} data-slot="positioner" class={[!unstyled && styles().positioner, className]} />
+<DatePicker.Positioner
+  bind:ref
+  {...props}
+  data-slot="positioner"
+  class={[!unstyled && styles().positioner, className]}
+/>

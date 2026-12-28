@@ -1,12 +1,19 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Menu, useMenuContext } from "@ark-ui/vue/menu"
-import { usePresenceContext } from "@ark-ui/vue/presence"
+import { ark, usePresenceContext } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { menu } from "@isbatak/panda-ds/recipes"
 import { CloseButton } from "../button"
 import { Icon } from "../icon"
+import {
+  Menu,
+  MenuCheckboxItemBase,
+  MenuItemBase,
+  MenuItemGroupBase,
+  MenuRadioItemBase,
+  MenuRadioItemGroupBase,
+  useMenuContext,
+} from "./menu-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(menu)
 
@@ -42,18 +49,33 @@ export const MenuBackdrop = defineComponent({
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     const presence = usePresenceContext()
-    return () => {
-      if (presence.value.unmounted) return null
-      const { hidden, "data-state": state } = presence.value.presenceProps
-      return h(StyledMenuBackdrop as Component, { hidden, "data-state": state, ...attrs }, slots)
-    }
+    return () =>
+      presence && !presence.unmounted.value
+        ? h(StyledMenuBackdrop as Component, { ...presence.presenceProps.value, ...attrs }, slots)
+        : null
   },
 }) as unknown as typeof StyledMenuBackdrop
 
 export const MenuPositioner = withContext(Menu.Positioner, "positioner")
 export type MenuPositionerProps = ComponentProps<typeof MenuPositioner>
 
-export const MenuContent = withContext(Menu.Content, "content")
+export const MenuList = withContext(Menu.List, "list")
+export type MenuListProps = ComponentProps<typeof MenuList>
+
+const StyledMenuContent = withContext(Menu.Content, "content")
+
+/** Holds its children in a `Menu.List`, which scrolls them. With `asChild` or `#render`, add the list yourself. */
+export const MenuContent = defineComponent({
+  name: "MenuContent",
+  inheritAttrs: false,
+  props: { asChild: Boolean },
+  setup(props, { attrs, slots }) {
+    return () =>
+      props.asChild || slots.render
+        ? h(StyledMenuContent as Component, { ...attrs, asChild: props.asChild }, slots)
+        : h(StyledMenuContent as Component, attrs, () => h(MenuList as Component, null, slots))
+  },
+}) as unknown as typeof StyledMenuContent
 export type MenuContentProps = ComponentProps<typeof MenuContent>
 
 const StyledMenuCloseTrigger = withContext(ark.button, "closeTrigger")
@@ -68,7 +90,7 @@ export const MenuCloseTrigger = defineComponent({
       const handler = attrs.onClick as ((event: MouseEvent) => void) | undefined
       handler?.(event)
       if (event.defaultPrevented) return
-      menu.value.setOpen(false)
+      menu?.api.value.setOpen(false)
     }
     return () =>
       slots.default
@@ -85,7 +107,7 @@ export type MenuArrowProps = ComponentProps<typeof MenuArrow>
 export const MenuArrowTip = withContext(Menu.ArrowTip, "arrowTip")
 export type MenuArrowTipProps = ComponentProps<typeof MenuArrowTip>
 
-export const MenuItem = withContext(Menu.Item, "item")
+export const MenuItem = withContext(MenuItemBase, "item")
 export type MenuItemProps = ComponentProps<typeof MenuItem>
 
 export const MenuItemText = withContext(Menu.ItemText, "itemText")
@@ -94,7 +116,7 @@ export type MenuItemTextProps = ComponentProps<typeof MenuItemText>
 export const MenuItemCommand = withContext(ark.kbd, "itemCommand")
 export type MenuItemCommandProps = ComponentProps<typeof MenuItemCommand>
 
-export const MenuItemGroup = withContext(Menu.ItemGroup, "itemGroup")
+export const MenuItemGroup = withContext(MenuItemGroupBase, "itemGroup")
 export type MenuItemGroupProps = ComponentProps<typeof MenuItemGroup>
 
 export const MenuItemGroupLabel = withContext(Menu.ItemGroupLabel, "itemGroupLabel")
@@ -111,13 +133,13 @@ export const MenuItemIndicator = defineComponent({
   },
 }) as unknown as typeof StyledMenuItemIndicator
 
-export const MenuCheckboxItem = withContext(Menu.CheckboxItem, "item")
+export const MenuCheckboxItem = withContext(MenuCheckboxItemBase, "item")
 export type MenuCheckboxItemProps = ComponentProps<typeof MenuCheckboxItem>
 
-export const MenuRadioItemGroup = withContext(Menu.RadioItemGroup, "itemGroup")
+export const MenuRadioItemGroup = withContext(MenuRadioItemGroupBase, "itemGroup")
 export type MenuRadioItemGroupProps = ComponentProps<typeof MenuRadioItemGroup>
 
-export const MenuRadioItem = withContext(Menu.RadioItem, "item")
+export const MenuRadioItem = withContext(MenuRadioItemBase, "item")
 export type MenuRadioItemProps = ComponentProps<typeof MenuRadioItem>
 
 export const MenuTriggerItem = withContext(Menu.TriggerItem, "triggerItem")
@@ -127,7 +149,7 @@ export const MenuSeparator = withContext(Menu.Separator, "separator")
 export type MenuSeparatorProps = ComponentProps<typeof MenuSeparator>
 
 export const MenuContext = Menu.Context
-export type MenuContextProps = Menu.ContextProps
+export type MenuContextProps = ComponentProps<typeof MenuContext>
 
 export const MenuItemContext = Menu.ItemContext
-export type MenuItemContextProps = Menu.ItemContextProps
+export type MenuItemContextProps = ComponentProps<typeof MenuItemContext>

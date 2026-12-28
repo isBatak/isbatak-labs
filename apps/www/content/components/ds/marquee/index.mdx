@@ -6,10 +6,10 @@ icon: repeat
 links:
   source: packages/ui/react/src/components/marquee
   recipe: packages/panda/ds/src/theme/recipes/marquee.ts
-  ark: https://ark-ui.com/docs/components/marquee
+  zag: https://zagjs.com/components/marquee
 ---
 
-Built on Ark UI's Marquee. Put the items in `Marquee.Content` inside a `Marquee.Viewport`. The content scrolls forever
+Built on Zag's Marquee. Put the items in `Marquee.Content` inside a `Marquee.Viewport`. The content scrolls forever
 unless you set `loopCount`, and stops when the user prefers reduced motion.
 
 ## Examples
@@ -47,7 +47,7 @@ background.
 
 ### Programmatic control
 
-Create the machine with `useMarquee`, pass it to `Marquee.RootProvider`, and call `pause()` and `resume()`.
+Create the machine with `useMarquee`, pass it to `Marquee.RootProvider`, and call `api.pause()` and `api.play()`.
 
 <Example id="marquee/programmatic-control" />
 

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { PinInput } from "@ark-ui/svelte/pin-input"
+  import type { ComponentProps } from "svelte"
+  import { PinInput } from "./pin-input-parts"
 
-  export type PinInputControlProps = PinInput.ControlProps & { unstyled?: boolean | undefined }
+  export type PinInputControlProps = ComponentProps<typeof PinInput.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

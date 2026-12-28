@@ -1,2 +1,3 @@
-export { Presence, PresenceProvider, usePresence, usePresenceContext } from "@ark-ui/vue/presence"
-export type { PresenceProps, UsePresenceContext, UsePresenceProps, UsePresenceReturn } from "@ark-ui/vue/presence"
+export { providePresence, usePresence, usePresenceContext } from "@isbatak/ark-kit/vue"
+export type { UsePresenceProps, UsePresenceReturn } from "@isbatak/ark-kit/vue"
+export { Presence, type PresenceProps } from "./presence"

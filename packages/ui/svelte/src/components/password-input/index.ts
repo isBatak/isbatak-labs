@@ -1,3 +1,4 @@
-export { usePasswordInput, usePasswordInputContext } from "@ark-ui/svelte/password-input"
+export { usePasswordInput, usePasswordInputContext } from "./password-input"
+export type { UsePasswordInputProps, UsePasswordInputReturn } from "./password-input"
 
 export * as PasswordInput from "./namespace"

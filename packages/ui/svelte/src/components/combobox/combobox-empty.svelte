@@ -1,14 +1,18 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "./combobox-parts"
 
-  export type ComboboxEmptyProps = Combobox.EmptyProps & { unstyled?: boolean | undefined }
+  export type ComboboxEmptyProps = ComponentProps<typeof Combobox.Empty> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { useComboboxStyles } from "./combobox-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: ComboboxEmptyProps = $props()
+  let { ref = $bindable(null), unstyled, class: className, children, ...props }: ComboboxEmptyProps = $props()
   const styles = useComboboxStyles()
+  const scope = Combobox.useContext()!
 </script>
 
-<Combobox.Empty bind:ref {...props} data-slot="empty" class={[!unstyled && styles().empty, className]} />
+<Combobox.Empty bind:ref {...props} data-slot="empty" class={[!unstyled && styles().empty, className]}>
+  {#if scope.api.collection.size === 0}{@render children?.()}{/if}
+</Combobox.Empty>

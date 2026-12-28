@@ -1,11 +1,18 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { Switch, useSwitchContext } from "@ark-ui/react/switch"
-import { dataAttr } from "@ark-ui/react/utils"
+import { ark } from "@isbatak/ark-kit/react/factory"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/switch"
+import { dataAttr } from "@zag-js/dom-query"
 import type { ComponentProps, ReactNode } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { swittch } from "@isbatak/panda-ds/recipes"
+
+const Switch = createParts(
+  machine,
+  { root: "label", label: "span", control: "span", thumb: "span", hiddenInput: "input" },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(swittch)
 
@@ -29,7 +36,7 @@ interface SwitchStateContentProps extends ComponentProps<typeof ark.span> {
 }
 
 function SwitchStateContent({ fallback, children, ...props }: SwitchStateContentProps) {
-  const api = useSwitchContext()
+  const api = useSwitchContext()!.api
   return (
     <ark.span data-checked={dataAttr(api.checked)} {...props}>
       {api.checked ? children : fallback}
@@ -47,4 +54,9 @@ export const SwitchHiddenInput = Switch.HiddenInput
 export type SwitchHiddenInputProps = ComponentProps<typeof SwitchHiddenInput>
 
 export const SwitchContext = Switch.Context
-export type SwitchContextProps = Switch.ContextProps
+export type SwitchContextProps = ComponentProps<typeof SwitchContext>
+
+export const useSwitch = Switch.useMachine
+export const useSwitchContext = Switch.useContext
+export type UseSwitchProps = NonNullable<Parameters<typeof useSwitch>[0]>
+export type UseSwitchReturn = ReturnType<typeof useSwitch>

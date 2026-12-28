@@ -1,6 +1,6 @@
 import { HoverCard } from "@isbatak/solid-ui/hover-card"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 import { css } from "styled-system/css"
 
 export function HoverCardDelayDemo() {

@@ -5,15 +5,15 @@
 </script>
 
 <script lang="ts">
-  import { usePaginationContext } from "@ark-ui/svelte/pagination"
+  import { Pagination } from "./pagination-parts"
   import PaginationEllipsis from "./pagination-ellipsis.svelte"
   import PaginationItem from "./pagination-item.svelte"
 
   let props: PaginationItemsProps = $props()
-  const context = usePaginationContext()
+  const context = Pagination.useContext()!
 </script>
 
-{#each context().pages as page, index (index)}
+{#each context.api.pages as page, index (index)}
   {#if page.type === "page"}
     <PaginationItem {...props} type="page" value={page.value}>{page.value}</PaginationItem>
   {:else}

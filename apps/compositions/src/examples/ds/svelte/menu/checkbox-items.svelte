@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Menu } from "@isbatak/svelte-ui/menu"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 
   let toolbar = $state(true)
   let statusBar = $state(true)

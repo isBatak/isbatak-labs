@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { tone } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, createContext, Show, splitProps, useContext } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { createContext, omit, Show, useContext, children } from "solid-js"
 
 import { Icon } from "../icon/icon"
 import type { ToneType } from "./detect-tone"
@@ -16,9 +17,9 @@ export type ToneRootProps = ComponentProps<typeof StyledToneRoot>
 export function ToneRoot(props: ToneRootProps) {
   const value = () => (typeof props.tone === "string" ? props.tone : "neutral") as ToneType
   return (
-    <ToneContext.Provider value={value}>
+    <ToneContext value={value}>
       <StyledToneRoot data-tone={value()} {...props} />
-    </ToneContext.Provider>
+    </ToneContext>
   )
 }
 
@@ -33,18 +34,19 @@ export type ToneIndicatorProps = ComponentProps<typeof StyledToneIndicator>
 
 export function ToneIndicator(props: ToneIndicatorProps) {
   const value = useContext(ToneContext)
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <StyledToneIndicator data-tone={value()} {...rest}>
       <Show
-        when={local.children}
+        when={content()}
         fallback={
           <Show when={value() !== "neutral"} fallback={<svg aria-hidden="true" />}>
             <Icon name={value() === "positive" ? "caret-up-filled" : "caret-down-filled"} />
           </Show>
         }
       >
-        {local.children}
+        {content()}
       </Show>
     </StyledToneIndicator>
   )

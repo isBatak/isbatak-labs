@@ -33,6 +33,8 @@
 </script>
 
 <script lang="ts">
+  import { attachments } from "../../utils/attachments"
+
   let { ref = $bindable(null), skip, unstyled, class: className, children, ...props }: GroupProps = $props()
   const [variantProps, localProps] = $derived(group.splitVariantProps(props))
 
@@ -46,4 +48,4 @@
   })
 </script>
 
-<div bind:this={ref} {...localProps} class={[!unstyled && group(variantProps), className]}>{@render children?.()}</div>
+<div bind:this={ref} {...localProps} {...attachments(props)} class={[!unstyled && group(variantProps), className]}>{@render children?.()}</div>

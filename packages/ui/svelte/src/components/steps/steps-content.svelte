@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Steps } from "@ark-ui/svelte/steps"
+  import type { ComponentProps } from "svelte"
+  import { Steps } from "./steps-parts"
 
-  export type StepsContentProps = Steps.ContentProps & { unstyled?: boolean | undefined }
+  export type StepsContentProps = ComponentProps<typeof Steps.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

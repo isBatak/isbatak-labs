@@ -19,14 +19,16 @@ const jsonTreeView = useJsonTreeView({
     },
   },
 })
+
+const { api } = jsonTreeView
 </script>
 
 <template>
   <Stack gap="3" align="flex-start">
     <Stack direction="row" gap="2" align="center">
-      <Button size="xs" variant="outline" @click="jsonTreeView.expand()">Expand all</Button>
-      <Button size="xs" variant="outline" @click="jsonTreeView.collapse()">Collapse all</Button>
-      <Text textStyle="sm" color="fg.muted">Expanded: {{ jsonTreeView.expandedValue.length }}</Text>
+      <Button size="xs" variant="outline" @click="api.expand()">Expand all</Button>
+      <Button size="xs" variant="outline" @click="api.collapse()">Collapse all</Button>
+      <Text textStyle="sm" color="fg.muted">Expanded: {{ api.expandedValue.length }}</Text>
     </Stack>
     <JsonTreeView.RootProvider :value="jsonTreeView">
       <JsonTreeView.Tree />

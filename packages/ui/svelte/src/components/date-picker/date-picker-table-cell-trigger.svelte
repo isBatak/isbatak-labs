@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerTableCellTriggerProps = DatePicker.TableCellTriggerProps & { unstyled?: boolean | undefined }
+  export type DatePickerTableCellTriggerProps = ComponentProps<typeof DatePicker.TableCellTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.TableCellTrigger bind:ref {...props} data-slot="tableCellTrigger" class={[!unstyled && styles().tableCellTrigger, className]} />
+<DatePicker.TableCellTrigger
+  bind:ref
+  {...props}
+  data-slot="tableCellTrigger"
+  class={[!unstyled && styles().tableCellTrigger, className]}
+/>

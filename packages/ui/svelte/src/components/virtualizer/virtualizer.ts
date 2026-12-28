@@ -11,11 +11,9 @@ export {
 } from "./window-virtualizer-content.svelte"
 export { default as WindowVirtualizerItem, type WindowVirtualizerItemProps } from "./window-virtualizer-item.svelte"
 export { default as WindowVirtualizerRoot, type WindowVirtualizerRootProps } from "./window-virtualizer-root.svelte"
+export { default as GridVirtualizerContext, type GridVirtualizerContextProps } from "./grid-virtualizer-context.svelte"
+export { default as ListVirtualizerContext, type ListVirtualizerContextProps } from "./list-virtualizer-context.svelte"
 export {
-  GridVirtualizerContext,
-  type GridVirtualizerContextProps,
-  ListVirtualizerContext,
-  type ListVirtualizerContextProps,
-  WindowVirtualizerContext,
+  default as WindowVirtualizerContext,
   type WindowVirtualizerContextProps,
-} from "@ark-ui/svelte/virtualizer"
+} from "./window-virtualizer-context.svelte"

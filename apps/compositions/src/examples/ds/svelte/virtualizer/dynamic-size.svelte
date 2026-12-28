@@ -11,14 +11,14 @@
   const virtualizer = useListVirtualizer(() => ({
     observeScrollElementSize: true,
     count: items.length,
-    estimatedSize: () => 64,
+    estimatedItemSize: () => 64,
   }))
 </script>
 
 <ListVirtualizer.Root value={virtualizer} striped class={css({ h: "96", maxW: "xl" })}>
   <ListVirtualizer.Content>
     {#each virtualizer.getVirtualItems() as item (item.key)}
-      <ListVirtualizer.Item {item} measure class={css({ flexDirection: "column", alignItems: "flex-start" })}>
+      <ListVirtualizer.Item {item} class={css({ flexDirection: "column", alignItems: "flex-start" })}>
         <Text fontWeight="semibold">{items[item.index]?.title}</Text>
         {#each items[item.index]?.lines ?? [] as line (line)}
           <Text color="fg.muted">{line}</Text>

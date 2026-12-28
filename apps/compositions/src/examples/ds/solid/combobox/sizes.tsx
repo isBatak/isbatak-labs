@@ -1,7 +1,7 @@
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 
@@ -31,14 +31,16 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={xs.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={xs.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -60,14 +62,16 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={sm.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={sm.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -89,14 +93,16 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={md.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={md.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -118,14 +124,16 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={lg.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={lg.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>

@@ -1,6 +1,5 @@
-import { Combobox, useComboboxContext } from "@ark-ui/vue/combobox"
-import { Dialog, useDialogContext } from "@ark-ui/vue/dialog"
-import { dataAttr } from "@ark-ui/vue/utils"
+import { ark } from "@isbatak/ark-kit/vue"
+import { dataAttr } from "@zag-js/dom-query"
 import {
   type Component,
   type InjectionKey,
@@ -18,14 +17,18 @@ import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { command } from "@isbatak/panda-ds/recipes"
 
+import { Combobox, ComboboxEmptyBase, ComboboxItemGroupBase, useComboboxContext } from "../combobox/combobox-parts"
 import {
   DialogBackdrop,
   DialogContent,
+  DialogContext,
   DialogDescription,
   DialogPositioner,
   DialogRoot,
+  type DialogRootProps,
   DialogTitle,
   DialogTrigger,
+  useDialogContext,
 } from "../dialog/dialog"
 import { Icon } from "../icon"
 import {
@@ -91,11 +94,11 @@ const CommandRootProviderBase = defineComponent({
       return h(
         Combobox.RootProvider as Component,
         mergeProps(attrs, {
-          value: value.combobox.value,
+          value: value.combobox,
           onKeydownCapture: (event: KeyboardEvent) => value.trackModifiers(event),
           onPointerdownCapture: (event: PointerEvent) => value.trackModifiers(event),
           "data-loading": dataAttr(value.loading),
-          "data-empty": dataAttr(value.combobox.value.collection.size === 0),
+          "data-empty": dataAttr(value.combobox.api.value.collection.size === 0),
         }),
         slots,
       )
@@ -151,7 +154,7 @@ export type CommandDialogTriggerProps = ComponentProps<typeof CommandDialogTrigg
 const CommandDialogCloseProvider = defineComponent({
   name: "CommandDialogCloseProvider",
   setup(_, { slots }) {
-    const dialog = useDialogContext()
+    const { api: dialog } = useDialogContext()!
     provide(CommandCloseKey, () => dialog.value.setOpen(false))
     return () => slots.default?.()
   },
@@ -160,22 +163,31 @@ const CommandDialogCloseProvider = defineComponent({
 export const CommandDialog = defineComponent({
   name: "CommandDialog",
   inheritAttrs: false,
-  setup(_, { attrs, slots }) {
+  props: {
+    dismissable: optional([Boolean, Function] as PropType<DialogRootProps["dismissable"]>),
+    ids: optional(Object as PropType<DialogRootProps["ids"]>),
+    modal: optional([Boolean, String] as PropType<DialogRootProps["modal"]>),
+  },
+  setup(props, { attrs, slots }) {
     const provider = inject(CommandProviderKey, undefined)
-    return () => {
-      const ids = attrs.ids as Record<string, string> | undefined
-      return h(
+    const dismissable: Exclude<DialogRootProps["dismissable"], boolean | undefined> = (details) => {
+      const escape = details.reason === "escape-key"
+      const { dismissable, modal } = props
+      const allowed =
+        typeof dismissable === "function" ? dismissable(details) : (dismissable ?? (modal !== false || escape))
+      return allowed && !(escape && provider?.value.popPage())
+    }
+    return () =>
+      h(
         DialogRoot as Component,
         mergeProps({ placement: "top" }, attrs, {
-          ids: provider ? { title: provider.labelId, ...ids } : ids,
-          onEscapeKeyDown: (event: KeyboardEvent) => {
-            if (!event.defaultPrevented && provider?.value.popPage()) event.preventDefault()
-          },
+          modal: props.modal,
+          ids: provider ? { title: provider.labelId, ...props.ids } : props.ids,
+          dismissable,
           onExitComplete: () => provider?.value.reset(),
         }),
         () => h(CommandDialogCloseProvider, null, slots),
       )
-    }
   },
 }) as unknown as typeof DialogRoot
 export type CommandDialogProps = ComponentProps<typeof CommandDialog>
@@ -233,20 +245,20 @@ const CommandInputBase = defineComponent({
     return () =>
       h(
         Combobox.Input as Component,
-        mergeProps({ "aria-labelledby": provider?.labelId }, attrs, {
+        mergeProps({ "data-autofocus": "", "aria-labelledby": provider?.labelId }, attrs, {
           onKeydown: (event: KeyboardEvent) => {
-            const { combobox } = context
+            const combobox = context.combobox.api.value
             handleCommandInputKeyDown(event, {
               command: context.command,
-              highlightedValue: combobox.value.highlightedValue,
-              firstValue: combobox.value.collection.firstValue,
+              highlightedValue: combobox.highlightedValue,
+              firstValue: combobox.collection.firstValue,
               selectItem: (item, modifiers) => context.selectItem(item, { modifiers }),
             })
           },
         }),
       )
   },
-})
+}) as unknown as typeof Combobox.Input
 
 export const CommandInput = withContext(CommandInputBase, "input")
 export type CommandInputProps = ComponentProps<typeof Combobox.Input> & ComponentProps<typeof CommandInput>
@@ -267,10 +279,19 @@ export const CommandClearTrigger = defineComponent({
   },
 }) as unknown as typeof StyledCommandClearTrigger
 
-export const CommandList = withContext(Combobox.Content, "list")
+const CommandListBase = defineComponent({
+  name: "CommandListBase",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const { api } = useComboboxContext()!
+    return () => h(ark.div as Component, mergeProps(api.value.getContentProps(), attrs), slots)
+  },
+}) as unknown as typeof Combobox.Content
+
+export const CommandList = withContext(CommandListBase, "list")
 export type CommandListProps = ComponentProps<typeof CommandList>
 
-export const CommandItemGroup = withContext(Combobox.ItemGroup, "itemGroup")
+export const CommandItemGroup = withContext(ComboboxItemGroupBase, "itemGroup")
 export type CommandItemGroupProps = ComponentProps<typeof CommandItemGroup>
 
 export const CommandItemGroupLabel = withContext(Combobox.ItemGroupLabel, "itemGroupLabel")
@@ -289,7 +310,7 @@ const CommandItemTextBase = defineComponent({
     highlight: { type: Boolean, default: false },
   },
   setup(props, { attrs, slots }) {
-    const combobox = useComboboxContext()
+    const { api: combobox } = useComboboxContext()!
     const context = useCommandContext()
     return () => {
       const nodes = slots.default?.()
@@ -326,7 +347,7 @@ const CommandEmptyBase = defineComponent({
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
     const context = useCommandContext()
-    return () => (context.loading ? null : h(Combobox.Empty as Component, attrs, slots))
+    return () => (context.loading ? null : h(ComboboxEmptyBase as Component, attrs, slots))
   },
 })
 
@@ -342,7 +363,7 @@ export type CommandFooterProps = ComponentProps<typeof CommandFooter>
 export const CommandContext = Combobox.Context
 export type CommandContextProps = ComponentProps<typeof CommandContext>
 
-export const CommandDialogContext = Dialog.Context
+export const CommandDialogContext = DialogContext
 export type CommandDialogContextProps = ComponentProps<typeof CommandDialogContext>
 
 export const CommandItemContext = Combobox.ItemContext

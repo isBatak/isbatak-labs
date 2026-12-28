@@ -3,7 +3,7 @@ import { NumberInput } from "@isbatak/react-ui/number-input"
 
 export function NumberInputInvalidDemo() {
   return (
-    <NumberInput.Root defaultValue="10" invalid maxW="xs">
+    <NumberInput.Root defaultValue={10} invalid maxW="xs">
       <NumberInput.Control>
         <NumberInput.IncrementTrigger>
           <Icon name="chevron-up" />

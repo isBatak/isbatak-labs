@@ -1,47 +1,51 @@
-export type { ItemData, ValueChangeDetails } from "@isbatak/zag-wheel-picker"
-export { WheelPickerContext as Context, type WheelPickerContextProps as ContextProps } from "./wheel-picker-context"
-export {
-  WheelPickerControl as Control,
-  type WheelPickerControlBaseProps as ControlBaseProps,
-  type WheelPickerControlProps as ControlProps,
-} from "./wheel-picker-control"
-export {
-  WheelPickerHiddenInput as HiddenInput,
-  type WheelPickerHiddenInputBaseProps as HiddenInputBaseProps,
-  type WheelPickerHiddenInputProps as HiddenInputProps,
-} from "./wheel-picker-hidden-input"
-export {
-  WheelPickerHighlight as Highlight,
-  type WheelPickerHighlightBaseProps as HighlightBaseProps,
-  type WheelPickerHighlightProps as HighlightProps,
-} from "./wheel-picker-highlight"
-export {
-  WheelPickerItem as Item,
-  type WheelPickerItemBaseProps as ItemBaseProps,
-  type WheelPickerItemProps as ItemProps,
-} from "./wheel-picker-item"
-export {
-  WheelPickerItemGroup as ItemGroup,
-  type WheelPickerItemGroupBaseProps as ItemGroupBaseProps,
-  type WheelPickerItemGroupProps as ItemGroupProps,
-} from "./wheel-picker-item-group"
-export {
-  WheelPickerLabel as Label,
-  type WheelPickerLabelBaseProps as LabelBaseProps,
-  type WheelPickerLabelProps as LabelProps,
-} from "./wheel-picker-label"
-export {
-  WheelPickerRoot as Root,
-  type WheelPickerRootBaseProps as RootBaseProps,
-  type WheelPickerRootProps as RootProps,
-} from "./wheel-picker-root"
-export {
-  WheelPickerRootProvider as RootProvider,
-  type WheelPickerRootProviderBaseProps as RootProviderBaseProps,
-  type WheelPickerRootProviderProps as RootProviderProps,
-} from "./wheel-picker-root-provider"
-export {
-  WheelPickerViewport as Viewport,
-  type WheelPickerViewportBaseProps as ViewportBaseProps,
-  type WheelPickerViewportProps as ViewportProps,
-} from "./wheel-picker-viewport"
+import { createParts, definePrimitive } from "@isbatak/ark-kit/solid"
+import { anatomy, itemProps } from "@isbatak/zag-wheel-picker"
+import type { ComponentProps } from "@solidjs/web"
+import { connect, machine, props } from "../machine"
+
+const parts = createParts(definePrimitive({ anatomy, machine, connect, props, itemProps }), {
+  root: "div",
+  label: "span",
+  control: "div",
+  viewport: "div",
+  itemGroup: "div",
+  item: "div",
+  highlight: "div",
+  hiddenInput: "input",
+})
+
+export const WheelPickerRoot = parts.Root
+export type WheelPickerRootProps = ComponentProps<typeof WheelPickerRoot>
+
+export const WheelPickerRootProvider = parts.RootProvider
+export type WheelPickerRootProviderProps = ComponentProps<typeof WheelPickerRootProvider>
+
+export const WheelPickerLabel = parts.Label
+export type WheelPickerLabelProps = ComponentProps<typeof WheelPickerLabel>
+
+export const WheelPickerControl = parts.Control
+export type WheelPickerControlProps = ComponentProps<typeof WheelPickerControl>
+
+export const WheelPickerViewport = parts.Viewport
+export type WheelPickerViewportProps = ComponentProps<typeof WheelPickerViewport>
+
+export const WheelPickerItemGroup = parts.ItemGroup
+export type WheelPickerItemGroupProps = ComponentProps<typeof WheelPickerItemGroup>
+
+export const WheelPickerItem = parts.Item
+export type WheelPickerItemProps = ComponentProps<typeof WheelPickerItem>
+
+export const WheelPickerHighlight = parts.Highlight
+export type WheelPickerHighlightProps = ComponentProps<typeof WheelPickerHighlight>
+
+export const WheelPickerHiddenInput = parts.HiddenInput
+export type WheelPickerHiddenInputProps = ComponentProps<typeof WheelPickerHiddenInput>
+
+export const WheelPickerContext = parts.Context
+export type WheelPickerContextProps = ComponentProps<typeof WheelPickerContext>
+
+export const useWheelPicker = parts.useMachine
+export type UseWheelPickerProps = NonNullable<Parameters<typeof useWheelPicker>[0]>
+export type UseWheelPickerReturn = ReturnType<typeof useWheelPicker>
+
+export const useWheelPickerContext = parts.useContext

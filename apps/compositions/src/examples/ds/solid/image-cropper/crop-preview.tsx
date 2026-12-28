@@ -11,7 +11,7 @@ export function ImageCropperCropPreviewDemo() {
   const [preview, setPreview] = createSignal<string | null>(null)
 
   const handleCrop = async () => {
-    const result = await imageCropper().getCroppedImage({ output: "dataUrl" })
+    const result = await imageCropper.api().getCroppedImage({ output: "dataUrl" })
     if (typeof result === "string") {
       setPreview(result)
     }
@@ -30,7 +30,7 @@ export function ImageCropperCropPreviewDemo() {
           <ImageCropper.Image
             src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/John_Constable_-_The_Hay_Wain_%281821%29.jpg/960px-John_Constable_-_The_Hay_Wain_%281821%29.jpg"
             alt="The Hay Wain by John Constable"
-            crossOrigin="anonymous"
+            crossorigin="anonymous"
           />
           <ImageCropper.Selection />
         </ImageCropper.Viewport>

@@ -12,9 +12,10 @@
   import { float } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: FloatProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, float.propKeys))
 </script>
 
-<Box bind:ref {...float.raw(patternProps)} {...rest} />
+<Box bind:ref {...float.raw(patternProps)} {...rest} {...attachments(props)} />

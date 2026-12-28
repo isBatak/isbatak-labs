@@ -7,11 +7,11 @@ hero: false
 links:
   source: packages/ui/react/src/components/drawer
   recipe: packages/panda/ds/src/theme/recipes/drawer.ts
-  ark: https://ark-ui.com/docs/components/drawer
+  zag: https://zagjs.com/components/drawer
 ---
 
-Built on Ark UI's Drawer. `Drawer.CloseTrigger` renders a close button in the top corner unless you give it children,
-and `Drawer.ActionTrigger` closes the drawer from buttons in the footer.
+Built on Zag's Drawer. `Drawer.CloseTrigger` renders a close button in the top corner unless you give it children, and
+`Drawer.ActionTrigger` closes the drawer from buttons in the footer.
 
 ## Examples
 
@@ -60,8 +60,8 @@ scroll only then.
 
 ### Modal
 
-Set `modal`, `trapFocus`, `preventScroll` and `closeOnInteractOutside` to `false` to keep the page usable while the
-drawer is open. Leave out `Drawer.Backdrop` so it doesn't cover the page.
+Set `modal` to `false` to keep the page usable while the drawer is open. Leave out `Drawer.Backdrop` so it doesn't cover
+the page.
 
 <Example id="drawer/non-modal" />
 
@@ -117,8 +117,8 @@ Give each `Drawer.Trigger` a `value` to share one drawer. `triggerValue` on the 
 ### Using the API
 
 Create the drawer with `useDrawer` and pass it to `Drawer.RootProvider` to drive it from anywhere: `setOpen()` and
-`setSnapPoint()` change it, and `open`, `snapPoint` and `triggerValue` read it. `useDrawer` takes Zag's `swipeDirection`
-directly, and the recipe styles the drawer from it.
+`setSnapPoint()` change it, and `open`, `snapPoint` and `triggerValue` read it. They are on `drawer.api`. `useDrawer`
+takes Zag's `swipeDirection` directly, and the recipe styles the drawer from it.
 
 <Example id="drawer/root-provider" />
 

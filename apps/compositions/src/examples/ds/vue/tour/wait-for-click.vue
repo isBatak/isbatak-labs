@@ -27,11 +27,12 @@ const tour = useTour({
     },
   ],
 })
+const { api } = tour
 </script>
 
 <template>
   <HStack gap="2">
-    <Button @click="tour.start()">Start tour</Button>
+    <Button @click="api.start()">Start tour</Button>
     <Button id="tour-wait-save" variant="outline">Save</Button>
   </HStack>
   <Tour.Root :tour="tour">

@@ -1,11 +1,11 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { FloatingPanel } from "@isbatak/solid-ui/floating-panel"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function FloatingPanelAnchorPositionDemo() {
   return (
     <FloatingPanel.Root
-      getAnchorPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}
+      defaultPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}
     >
       <FloatingPanel.Trigger
         asChild={(props) => (

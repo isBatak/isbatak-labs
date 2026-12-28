@@ -1,11 +1,11 @@
-import { Editable } from "@ark-ui/solid/editable"
-import type { ComponentProps } from "solid-js"
+import { Editable, EditableRootBase } from "./editable-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { editable } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 
 const { withProvider, withContext } = createSlotRecipeContext(editable)
 
-export const EditableRoot = withProvider(Editable.Root, "root")
+export const EditableRoot = withProvider(EditableRootBase, "root")
 export type EditableRootProps = ComponentProps<typeof EditableRoot>
 
 export const EditableRootProvider = withProvider(Editable.RootProvider, "root")
@@ -23,6 +23,9 @@ export type EditablePreviewProps = ComponentProps<typeof EditablePreview>
 export const EditableInput = withContext(Editable.Input, "input")
 export type EditableInputProps = ComponentProps<typeof EditableInput>
 
+export const EditableHiddenInput = Editable.HiddenInput
+export type EditableHiddenInputProps = ComponentProps<typeof EditableHiddenInput>
+
 export const EditableControl = withContext(Editable.Control, "control")
 export type EditableControlProps = ComponentProps<typeof EditableControl>
 
@@ -37,3 +40,5 @@ export type EditableCancelTriggerProps = ComponentProps<typeof EditableCancelTri
 
 export const EditableContext = Editable.Context
 export type EditableContextProps = ComponentProps<typeof EditableContext>
+
+export const useEditableContext = Editable.useContext

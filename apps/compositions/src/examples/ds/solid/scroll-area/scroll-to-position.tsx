@@ -7,7 +7,7 @@ export function ScrollAreaScrollToPositionDemo() {
 
   return (
     <Stack gap="8" align="flex-start" maxW="xl">
-      <Button variant="outline" size="sm" onClick={() => scrollArea().scrollTo({ top: 100, behavior: "smooth" })}>
+      <Button variant="outline" size="sm" onClick={() => scrollArea.api().scrollTo({ top: 100, behavior: "smooth" })}>
         Scroll to 100px
       </Button>
       <ScrollArea.RootProvider value={scrollArea} h="32" w="sm" maxW="full">

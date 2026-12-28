@@ -9,6 +9,7 @@ export {
   NumberStepperInputIncrementTrigger,
   NumberStepperInputTriggerGroup,
   NumberStepperInputInlineLabel,
+  NumberStepperInputHiddenInput,
   NumberStepperInputContext,
 } from "./number-stepper-input"
 
@@ -23,19 +24,16 @@ export type {
   NumberStepperInputIncrementTriggerProps,
   NumberStepperInputTriggerGroupProps,
   NumberStepperInputInlineLabelProps,
+  NumberStepperInputHiddenInputProps,
   NumberStepperInputContextProps,
 } from "./number-stepper-input"
 
-export {
-  useNumberInput as useNumberStepperInput,
-  useNumberInputContext as useNumberStepperInputContext,
-} from "@ark-ui/react/number-input"
+export { useNumberStepperInput, useNumberStepperInputContext } from "./number-stepper-input"
+export type { UseNumberStepperInputProps, UseNumberStepperInputReturn } from "./number-stepper-input"
 export type {
-  NumberInputFocusChangeDetails as NumberStepperInputFocusChangeDetails,
-  NumberInputValueChangeDetails as NumberStepperInputValueChangeDetails,
-  NumberInputValueInvalidDetails as NumberStepperInputValueInvalidDetails,
-  UseNumberInputProps as UseNumberStepperInputProps,
-  UseNumberInputReturn as UseNumberStepperInputReturn,
-} from "@ark-ui/react/number-input"
+  FocusChangeDetails as NumberStepperInputFocusChangeDetails,
+  ValueChangeDetails as NumberStepperInputValueChangeDetails,
+  ValueInvalidDetails as NumberStepperInputValueInvalidDetails,
+} from "@zag-js/number-input"
 
 export * as NumberStepperInput from "./namespace"

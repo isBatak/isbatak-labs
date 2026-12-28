@@ -38,4 +38,4 @@ export type {
   PopoverContextProps as ContextProps,
 } from "./popover"
 
-export type { PopoverOpenChangeDetails as OpenChangeDetails } from "@ark-ui/svelte/popover"
+export type { OpenChangeDetails } from "@zag-js/popover"

@@ -18,4 +18,4 @@ export type {
   HoverCardContextProps as ContextProps,
 } from "./hover-card"
 
-export type { HoverCardOpenChangeDetails as OpenChangeDetails } from "@ark-ui/svelte/hover-card"
+export type { OpenChangeDetails } from "@zag-js/hover-card"

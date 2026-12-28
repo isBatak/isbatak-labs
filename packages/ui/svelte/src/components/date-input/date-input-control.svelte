@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { DateInput } from "@ark-ui/svelte/date-input"
+  import type { ComponentProps } from "svelte"
+  import { DateInput } from "./date-input-parts"
 
-  export type DateInputControlProps = DateInput.ControlProps & { unstyled?: boolean | undefined }
+  export type DateInputControlProps = ComponentProps<typeof DateInput.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

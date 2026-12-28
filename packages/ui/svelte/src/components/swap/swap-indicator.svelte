@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Swap } from "@ark-ui/svelte/swap"
+  import type { ComponentProps } from "svelte"
+  import { Swap } from "./swap-parts"
 
-  export type SwapIndicatorProps = Swap.IndicatorProps & { unstyled?: boolean | undefined }
+  export type SwapIndicatorProps = ComponentProps<typeof Swap.Indicator> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

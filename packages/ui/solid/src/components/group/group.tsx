@@ -1,7 +1,8 @@
-import { dataAttr } from "@ark-ui/solid/utils"
+import { dataAttr } from "@zag-js/dom-query"
 import { styled } from "@isbatak/solid-ui/jsx"
 import { group } from "@isbatak/panda-ds/recipes"
-import { children, type ComponentProps, createRenderEffect, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { children, createRenderEffect, omit } from "solid-js"
 
 const StyledGroup = styled("div", group)
 
@@ -15,26 +16,26 @@ function setDataAttr(element: HTMLElement, name: string, value: boolean) {
 }
 
 export function Group(props: GroupProps) {
-  const [local, rest] = splitProps(props, ["children", "skip"])
-  const resolved = children(() => local.children)
+  const rest = omit(props, "children", "skip")
+  const resolved = children(() => props.children)
 
-  createRenderEffect(() => {
-    const childArray = resolved.toArray().filter((child): child is HTMLElement => child instanceof HTMLElement)
-    if (childArray.length === 1) return
-
-    const validChildArray = childArray.filter((child) => !local.skip?.(child))
-    const validChildCount = validChildArray.length
-    if (validChildCount === 1) return
-
-    validChildArray.forEach((child, index) => {
-      child.setAttribute("data-group-item", "")
-      setDataAttr(child, "data-first", index === 0)
-      setDataAttr(child, "data-last", index === validChildCount - 1)
-      setDataAttr(child, "data-between", index > 0 && index < validChildCount - 1)
-      child.style.setProperty("--group-count", String(validChildCount))
-      child.style.setProperty("--group-index", String(index))
-    })
-  })
+  createRenderEffect(
+    () => {
+      const childArray = resolved.toArray().filter((child): child is HTMLElement => child instanceof HTMLElement)
+      const validChildArray = childArray.filter((child) => !props.skip?.(child))
+      return childArray.length === 1 || validChildArray.length === 1 ? [] : validChildArray
+    },
+    (items) => {
+      items.forEach((child, index) => {
+        child.setAttribute("data-group-item", "")
+        setDataAttr(child, "data-first", index === 0)
+        setDataAttr(child, "data-last", index === items.length - 1)
+        setDataAttr(child, "data-between", index > 0 && index < items.length - 1)
+        child.style.setProperty("--group-count", String(items.length))
+        child.style.setProperty("--group-index", String(index))
+      })
+    },
+  )
 
   return <StyledGroup {...rest}>{resolved()}</StyledGroup>
 }

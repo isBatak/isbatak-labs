@@ -4,8 +4,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Stack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, Show, createMemo, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createMemo, createSignal, For, Show } from "solid-js"
 
 export function CommandInputPageDemo() {
   const [title, setTitle] = createSignal("Fix login redirect loop on Safari")

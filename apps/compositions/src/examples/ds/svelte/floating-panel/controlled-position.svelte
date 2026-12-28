@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { FloatingPanel } from "@isbatak/svelte-ui/floating-panel"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 
   let position = $state({ x: 200, y: 200 })
 </script>

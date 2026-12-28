@@ -6,12 +6,12 @@ icon: check-circle
 links:
   source: packages/ui/react/src/components/steps
   recipe: packages/panda/ds/src/theme/recipes/steps.ts
-  ark: https://ark-ui.com/docs/components/steps
+  zag: https://zagjs.com/components/steps
 ---
 
-Built on Ark UI's Steps. Set `count` on the root, give each `Steps.Item` and `Steps.Content` its `index`, and move
-between steps with `Steps.PrevTrigger` and `Steps.NextTrigger`. With no children, `Steps.Indicator` shows the step's
-number, then a check once the step is complete.
+Built on Zag's Steps. Pass the steps as `items` on the root and give each `Steps.Item` and `Steps.Content` its `value`;
+an item with `completed: true` starts out complete. Move between steps with `Steps.PrevTrigger` and `Steps.NextTrigger`.
+With no children, `Steps.Indicator` shows the step's number, then a check once the step is complete.
 
 ## Examples
 
@@ -41,7 +41,8 @@ Set `orientation` to `vertical` to stack the steps.
 
 ### Controlled
 
-Pass `step` and `onStepChange` to drive the current step from your own state.
+Pass `value` and `onValueChange`, `v-model` in Vue, or `bind:value` in Svelte, to drive the current step from your own
+state.
 
 <Example id="steps/controlled" />
 

@@ -38,7 +38,8 @@ export type {
   PopoverContextProps,
 } from "./popover"
 
-export { usePopover, usePopoverContext } from "@ark-ui/svelte/popover"
-export type { PopoverOpenChangeDetails, UsePopoverProps, UsePopoverReturn } from "@ark-ui/svelte/popover"
+export { usePopover, usePopoverContext } from "./popover"
+export type { UsePopoverProps, UsePopoverReturn } from "./popover"
+export type { OpenChangeDetails as PopoverOpenChangeDetails } from "@zag-js/popover"
 
 export * as Popover from "./namespace"

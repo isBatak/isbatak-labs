@@ -32,52 +32,52 @@ export function MasonryColumns() {
   return (
     <div {...api.getRootProps()} className={cx(styles.root, classes.root)}>
       <div {...api.getItemProps({ value: "1" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 150 }}>
+        <div className={classes.tile} style={{ height: "150px" }}>
           1
         </div>
       </div>
       <div {...api.getItemProps({ value: "2" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 30 }}>
+        <div className={classes.tile} style={{ height: "30px" }}>
           2
         </div>
       </div>
       <div {...api.getItemProps({ value: "3" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 90 }}>
+        <div className={classes.tile} style={{ height: "90px" }}>
           3
         </div>
       </div>
       <div {...api.getItemProps({ value: "4" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 70 }}>
+        <div className={classes.tile} style={{ height: "70px" }}>
           4
         </div>
       </div>
       <div {...api.getItemProps({ value: "5" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 90 }}>
+        <div className={classes.tile} style={{ height: "90px" }}>
           5
         </div>
       </div>
       <div {...api.getItemProps({ value: "6" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 100 }}>
+        <div className={classes.tile} style={{ height: "100px" }}>
           6
         </div>
       </div>
       <div {...api.getItemProps({ value: "7" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 150 }}>
+        <div className={classes.tile} style={{ height: "150px" }}>
           7
         </div>
       </div>
       <div {...api.getItemProps({ value: "8" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 30 }}>
+        <div className={classes.tile} style={{ height: "30px" }}>
           8
         </div>
       </div>
       <div {...api.getItemProps({ value: "9" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 50 }}>
+        <div className={classes.tile} style={{ height: "50px" }}>
           9
         </div>
       </div>
       <div {...api.getItemProps({ value: "10" })} className={styles.item}>
-        <div className={classes.tile} style={{ height: 80 }}>
+        <div className={classes.tile} style={{ height: "80px" }}>
           10
         </div>
       </div>

@@ -6,6 +6,7 @@ import { ToggleGroup, useToggleGroup } from "@isbatak/vue-ui/toggle-group"
 import { css } from "styled-system/css"
 
 const toggleGroup = useToggleGroup({ defaultValue: ["left"] })
+const { api } = toggleGroup
 </script>
 
 <template>
@@ -25,8 +26,8 @@ const toggleGroup = useToggleGroup({ defaultValue: ["left"] })
           <Icon name="align-justify" />
         </ToggleGroup.Item>
       </ToggleGroup.RootProvider>
-      <Button variant="outline" size="sm" @click="toggleGroup.setValue(['center'])">Set to center</Button>
+      <Button variant="outline" size="sm" @click="api.setValue(['center'])">Set to center</Button>
     </HStack>
-    <p :class="css({ color: 'fg.muted', textStyle: 'sm' })">Aligned: {{ toggleGroup.value.join(", ") }}</p>
+    <p :class="css({ color: 'fg.muted', textStyle: 'sm' })">Aligned: {{ api.value.join(", ") }}</p>
   </Stack>
 </template>

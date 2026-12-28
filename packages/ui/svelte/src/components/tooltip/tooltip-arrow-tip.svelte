@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Tooltip } from "@ark-ui/svelte/tooltip"
+  import type { ComponentProps } from "svelte"
+  import { Tooltip } from "./tooltip-parts"
 
-  export type TooltipArrowTipProps = Tooltip.ArrowTipProps & { unstyled?: boolean | undefined }
+  export type TooltipArrowTipProps = ComponentProps<typeof Tooltip.ArrowTip> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

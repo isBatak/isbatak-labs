@@ -7,7 +7,10 @@ export const toastSlotRecipe = defineSlotRecipe({
   base: {
     root: {
       colorPalette: "gray",
-      width: { base: "full", md: "sm" },
+      width: {
+        base: "calc(100vw - var(--viewport-offset-left) - var(--viewport-offset-right))",
+        md: "sm",
+      },
       display: "flex",
       alignItems: "flex-start",
       position: "relative",
@@ -20,15 +23,21 @@ export const toastSlotRecipe = defineSlotRecipe({
       borderRadius: "l2",
       boxShadow: "xl",
       translate: "var(--x) var(--y)",
-      scale: "var(--scale)",
       zIndex: "var(--z-index)",
       height: "var(--height)",
       opacity: "var(--opacity)",
-      willChange: "translate, opacity, scale",
-      transition: "translate 400ms, scale 400ms, opacity 400ms, height 400ms, box-shadow 200ms",
+      willChange: "translate, transform, opacity",
+      transition: "translate 400ms, transform 400ms, opacity 400ms, height 400ms, box-shadow 200ms",
       transitionTimingFunction: "cubic-bezier(0.21, 1.02, 0.73, 1)",
+      "&[data-overlap][data-sibling]": {
+        transform: "perspective(1000px) translate3d(0, var(--stack-y, 0px), calc(var(--index) * -30px))",
+      },
+      "&[data-overlap][data-sibling][data-state=open]": {
+        "--stack-y": "calc(var(--lift-amount) * var(--index))",
+        translate: "var(--x) calc(var(--y) - var(--stack-y))",
+      },
       _closed: {
-        transition: "translate 400ms, scale 400ms, opacity 200ms",
+        transition: "translate 400ms, transform 400ms, opacity 200ms",
         transitionTimingFunction: "cubic-bezier(0.06, 0.71, 0.55, 1)",
       },
       "&[data-type=success]": {

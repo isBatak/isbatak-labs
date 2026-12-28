@@ -1,6 +1,6 @@
 import { createRecipeContext } from "@isbatak/solid-ui/jsx"
 import { spinner } from "@isbatak/panda-ds/recipes"
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 
 const { withContext, PropsProvider } = createRecipeContext(spinner)
 

@@ -1,5 +1,5 @@
-import { ark } from "@ark-ui/vue/factory"
-import { type CollectionItem, Select } from "@ark-ui/vue/select"
+import { ark, type HTMLArkProps, type PartComponent, type PolymorphicSlots } from "@isbatak/ark-kit/vue"
+import type * as machine from "@zag-js/select"
 import {
   type Component,
   type FunctionalComponent,
@@ -8,13 +8,16 @@ import {
   defineComponent,
   h,
   inject,
+  mergeProps,
   provide,
 } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { select } from "@isbatak/panda-ds/recipes"
 
+import { type ModelValueProps, useModelValue } from "../../utils/use-model-value"
 import { Icon } from "../icon"
+import { Select, SelectItemGroupBase, SelectValueTextBase } from "./select-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(select)
 
@@ -39,7 +42,7 @@ export const SelectRoot = defineComponent({
   props: {
     alignItemWithTrigger: { type: Boolean, default: false },
     disableAnchorTracking: { type: Boolean, default: false },
-    positioning: { type: Object as PropType<Select.RootProps<CollectionItem>["positioning"]>, default: undefined },
+    positioning: { type: Object as PropType<machine.Props["positioning"]>, default: undefined },
   },
   setup(props, { attrs, slots }) {
     provide(alignItemWithTriggerKey, () => props.alignItemWithTrigger)
@@ -58,7 +61,7 @@ export const SelectRoot = defineComponent({
         slots,
       )
   },
-}) as unknown as typeof StyledSelectRoot & FunctionalComponent<{ disableAnchorTracking?: boolean | undefined }>
+}) as unknown as FunctionalComponent<SelectRootProps>
 
 export const SelectRootProvider = withProvider(Select.RootProvider, "root")
 export type SelectRootProviderProps = ComponentProps<typeof SelectRootProvider>
@@ -72,7 +75,7 @@ export type SelectControlProps = ComponentProps<typeof SelectControl>
 export const SelectTrigger = withContext(Select.Trigger, "trigger")
 export type SelectTriggerProps = ComponentProps<typeof SelectTrigger>
 
-export const SelectValueText = withContext(Select.ValueText, "valueText")
+export const SelectValueText = withContext(SelectValueTextBase, "valueText")
 export type SelectValueTextProps = ComponentProps<typeof SelectValueText>
 
 export const SelectIndicatorGroup = withContext(ark.div, "indicatorGroup")
@@ -129,7 +132,7 @@ export const SelectContent = defineComponent({
 export const SelectList = withContext(Select.List, "list")
 export type SelectListProps = ComponentProps<typeof SelectList>
 
-export const SelectItemGroup = withContext(Select.ItemGroup, "itemGroup")
+export const SelectItemGroup = withContext(SelectItemGroupBase, "itemGroup")
 export type SelectItemGroupProps = ComponentProps<typeof SelectItemGroup>
 
 export const SelectItemGroupLabel = withContext(Select.ItemGroupLabel, "itemGroupLabel")
@@ -158,7 +161,18 @@ export const SelectItemIndicator = defineComponent({
   },
 }) as unknown as typeof StyledSelectItemIndicator
 
-export const SelectSearch = withContext(ark.input, "search", {
+const SelectSearchBase = defineComponent({
+  name: "SelectSearch",
+  inheritAttrs: false,
+  props: { modelValue: null },
+  emits: ["update:modelValue"],
+  setup(props, { attrs, emit, slots }) {
+    const model = useModelValue(props, emit)
+    return () => h(ark.input as Component, mergeProps(model(), attrs), slots)
+  },
+}) as unknown as PartComponent<HTMLArkProps<"input"> & ModelValueProps, PolymorphicSlots>
+
+export const SelectSearch = withContext(SelectSearchBase, "search", {
   defaultProps: { type: "search", autocomplete: "off" },
 })
 export type SelectSearchProps = ComponentProps<typeof SelectSearch>
@@ -172,7 +186,7 @@ export const SelectHiddenSelect = Select.HiddenSelect
 export type SelectHiddenSelectProps = ComponentProps<typeof SelectHiddenSelect>
 
 export const SelectContext = Select.Context
-export type SelectContextProps<T extends CollectionItem = CollectionItem> = Select.ContextProps<T>
+export type SelectContextProps = ComponentProps<typeof SelectContext>
 
 export const SelectItemContext = Select.ItemContext
-export type SelectItemContextProps = Select.ItemContextProps
+export type SelectItemContextProps = ComponentProps<typeof SelectItemContext>

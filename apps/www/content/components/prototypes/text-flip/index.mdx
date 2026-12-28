@@ -42,8 +42,9 @@ Every item needs its zero-based `index`, in the order the items flip.
 <Example id="text-flip-controls">
 
 The machine exposes `next`, `prev`, `goTo`, `play` and `pause`, and `playing` tells you whether the timer is running.
-Wire them to buttons to let people step through the items or stop the animation. With Ark UI, create the machine with
-`useTextFlip` and pass it to `TextFlip.RootProvider` so the buttons outside the root can use it.
+Wire them to buttons to let people step through the items or stop the animation. With ark-kit, create the machine with
+`useTextFlip` and pass it to `TextFlip.RootProvider` so the buttons outside the root can use it. `useTextFlip` returns
+the methods under `api`.
 
 </Example>
 

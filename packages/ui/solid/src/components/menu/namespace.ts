@@ -7,6 +7,7 @@ export {
   MenuBackdrop as Backdrop,
   MenuPositioner as Positioner,
   MenuContent as Content,
+  MenuList as List,
   MenuCloseTrigger as CloseTrigger,
   MenuArrow as Arrow,
   MenuArrowTip as ArrowTip,
@@ -34,6 +35,7 @@ export type {
   MenuBackdropProps as BackdropProps,
   MenuPositionerProps as PositionerProps,
   MenuContentProps as ContentProps,
+  MenuListProps as ListProps,
   MenuCloseTriggerProps as CloseTriggerProps,
   MenuArrowProps as ArrowProps,
   MenuArrowTipProps as ArrowTipProps,
@@ -52,8 +54,5 @@ export type {
   MenuItemContextProps as ItemContextProps,
 } from "./menu"
 
-export type {
-  MenuSelectionDetails as SelectionDetails,
-  MenuOpenChangeDetails as OpenChangeDetails,
-  MenuValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/solid/menu"
+export type { OpenChangeDetails, SelectionDetails } from "@zag-js/menu"
+export type { MenuValueChangeDetails as ValueChangeDetails } from "./menu-parts"

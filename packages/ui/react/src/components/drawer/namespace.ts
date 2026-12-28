@@ -44,4 +44,4 @@ export type {
   DrawerContextProps as ContextProps,
 } from "./drawer"
 
-export type { DrawerOpenChangeDetails as OpenChangeDetails } from "@ark-ui/react/drawer"
+export type { OpenChangeDetails } from "@zag-js/drawer"

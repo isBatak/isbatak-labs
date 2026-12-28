@@ -10,7 +10,7 @@
 
 <Stack gap="3" align="flex-start">
   <Text textStyle="sm" color="fg.muted">
-    Running: {timer().running ? "yes" : "no"}
+    Running: {timer.api.running ? "yes" : "no"}
   </Text>
   <Timer.RootProvider value={timer}>
     <Timer.Area>

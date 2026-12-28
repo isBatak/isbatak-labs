@@ -1,8 +1,8 @@
 import { HoverCard } from "@isbatak/solid-ui/hover-card"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
-import { css } from "styled-system/css"
+import { Portal } from "@solidjs/web"
 import { createSignal } from "solid-js"
+import { css } from "styled-system/css"
 
 export function HoverCardControlledDemo() {
   const [open, setOpen] = createSignal(false)

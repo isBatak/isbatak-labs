@@ -13,12 +13,13 @@
 
   import { Box } from "../box"
   import { provideNativeSelectStyles } from "./native-select-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: NativeSelectRootProps<T> = $props()
   const [variantProps, rest] = $derived(nativeSelect.splitVariantProps(props))
   const styles = $derived(nativeSelect(variantProps))
   provideNativeSelectStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box bind:ref {...boxProps} data-slot="root" />

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { SignaturePad } from "@ark-ui/svelte/signature-pad"
+  import type { ComponentProps } from "svelte"
+  import { SignaturePad } from "./signature-pad-parts"
 
-  export type SignaturePadGuideProps = SignaturePad.GuideProps & { unstyled?: boolean | undefined }
+  export type SignaturePadGuideProps = ComponentProps<typeof SignaturePad.Guide> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

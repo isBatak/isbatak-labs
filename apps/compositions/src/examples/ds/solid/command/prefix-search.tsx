@@ -2,8 +2,8 @@ import { Badge } from "@isbatak/solid-ui/badge"
 import { Button } from "@isbatak/solid-ui/button"
 import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
-import { For, Show, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For, Show } from "solid-js"
 
 export function CommandPrefixSearchDemo() {
   const [prefix, setPrefix] = createSignal<Prefix | null>(null)

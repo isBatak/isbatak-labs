@@ -23,7 +23,7 @@
 </script>
 
 <script lang="ts">
-  import { Ark } from "@ark-ui/svelte"
+  import { Ark } from "@isbatak/ark-kit/svelte"
   import { ripple } from "@isbatak/panda-ds/recipes"
   import { spawnRipple } from "./spawn-ripple"
 

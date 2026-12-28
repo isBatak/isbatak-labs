@@ -1,5 +1,7 @@
 # Solid 2 migration
 
+> Done (2026-12-27): everything Solid runs on Solid 2 without Ark. See [DROP-ARK.md](DROP-ARK.md) for the rules.
+
 Decision (2026-11-14): go Solid 2-only and drop Solid 1, but start only when `@ark-ui/solid` ships a Solid 2 release. No
 dual Solid 1/2 support.
 
@@ -42,10 +44,3 @@ About 420 files import Solid, zag's Solid adapter or Ark Solid:
 4. Fix Suspense, store and signal API changes the Solid 2 migration guide lists.
 5. Update `peerDependencies` in `packages/ui/solid` and `packages/ark/*` to `solid-js >=2`, with a major changeset.
 6. Run `pnpm typecheck`, `pnpm test`, `pnpm exec oxlint`, the Solid storybook and the www Solid previews.
-
-## Related
-
-- `@zag-js/dismissable` is forced to `2.0.0-next.4` through `overrides` in `pnpm-workspace.yaml`, replacing the old
-  patch. Remove the override once Ark depends on zag `next.4` or later itself.
-- Remove the `@zag-js/*@2.0.0-next.4` entries in `minimumReleaseAgeExclude` once they are past the 24h window (after
-  2026-11-14 21:05 UTC).

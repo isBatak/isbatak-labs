@@ -11,7 +11,8 @@ export type {
   TocContextProps,
 } from "./toc"
 
-export { useToc, useTocContext } from "@ark-ui/solid/toc"
-export type { TocActiveChangeDetails, TocItemData, UseTocProps, UseTocReturn } from "@ark-ui/solid/toc"
+export { useToc, useTocContext } from "./toc"
+export type { UseTocProps, UseTocReturn } from "./toc"
+export type { ActiveChangeDetails as TocActiveChangeDetails, TocItem as TocItemData } from "@zag-js/toc"
 
 export * as Toc from "./namespace"

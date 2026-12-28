@@ -1,6 +1,9 @@
-import { type ListCollection, createListCollection } from "@ark-ui/svelte/collection"
-import { type UseComboboxProps, type UseComboboxReturn, useCombobox } from "@ark-ui/svelte/combobox"
+import type { MaybeGetter } from "@isbatak/ark-kit/svelte"
+import { type ListCollection, createListCollection } from "@zag-js/collection"
+import type * as machine from "@zag-js/combobox"
 import { untrack } from "svelte"
+
+import { type UseComboboxReturn, useCombobox } from "../combobox/combobox"
 
 import {
   type CommandItem,
@@ -26,7 +29,9 @@ export const comboboxPropKeys = [
   "scrollToIndexFn",
 ] as const
 
-type ComboboxOnlyProps<T extends CommandItem> = Pick<UseComboboxProps<T>, (typeof comboboxPropKeys)[number]>
+type ComboboxOnlyProps<T extends CommandItem> = Partial<Pick<machine.Props<T>, (typeof comboboxPropKeys)[number]>> & {
+  id: string
+}
 
 export interface UseCommandProps<T extends CommandItem = CommandItem> extends ComboboxOnlyProps<T> {
   /**
@@ -73,9 +78,9 @@ export interface UseCommandReturn<T extends CommandItem = CommandItem> {
    */
   readonly command: UseCommandCollectionReturn<T> | undefined
   /**
-   * The underlying combobox API, such as `highlightedValue` and `focus`.
+   * The combobox behind it. Its `api` has `highlightedValue` and `focus`, among others.
    */
-  combobox: UseComboboxReturn<T>
+  combobox: UseComboboxReturn
   /**
    * Selects an item as if the user picked it.
    */
@@ -86,13 +91,11 @@ export interface UseCommandReturn<T extends CommandItem = CommandItem> {
   trackModifiers: (event: CommandModifierKeys) => void
 }
 
-type MaybeFunction<T> = T | (() => T)
-
 const defined = <P extends object>(props: P) =>
   Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined)) as P
 
 export function useCommand<T extends CommandItem = CommandItem>(
-  props: MaybeFunction<UseCommandProps<T>>,
+  props: MaybeGetter<UseCommandProps<T>>,
 ): UseCommandReturn<T> {
   const resolved = $derived(defined(typeof props === "function" ? props() : props))
   const emptyCollection = createListCollection<T>({ items: [] })
@@ -105,7 +108,7 @@ export function useCommand<T extends CommandItem = CommandItem>(
     runCommandSelect({ details, item, command, closeOnSelect, onSelect, onClose })
   }
 
-  const combobox = useCombobox<T>(() => {
+  const combobox = useCombobox(() => {
     const {
       loading: _loading,
       closeOnSelect: _closeOnSelect,
@@ -120,7 +123,7 @@ export function useCommand<T extends CommandItem = CommandItem>(
     } = resolved
 
     return {
-      inputBehavior: "autohighlight",
+      autoHighlight: true,
       selectionBehavior: "preserve",
       loopFocus: false,
       defaultHighlightedValue: collection.firstValue,
@@ -133,14 +136,14 @@ export function useCommand<T extends CommandItem = CommandItem>(
         onInputValueChange?.(details)
       },
       open: true,
-      disableLayer: true,
+      inline: true,
       onSelect(details) {
         const held = modifiers
         modifiers = NO_MODIFIERS
         runSelect({ ...details, modifiers: held }, collection.find(details.itemValue))
       },
       value: [],
-    } satisfies UseComboboxProps<T>
+    }
   })
 
   const restoreHighlight = createHighlightRestorer(untrack(() => resolved.command?.highlightedValue ?? null))
@@ -149,8 +152,8 @@ export function useCommand<T extends CommandItem = CommandItem>(
     restoreHighlight({
       collection,
       preferred: resolved.command?.highlightedValue ?? null,
-      highlighted: combobox().highlightedValue,
-      setHighlight: (value) => combobox().setHighlightValue(value),
+      highlighted: combobox.api.highlightedValue,
+      setHighlight: (value) => combobox.api.setHighlightedValue(value),
     }),
   )
 

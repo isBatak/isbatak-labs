@@ -1,22 +1,24 @@
 <script module lang="ts">
-  import { AngleSlider } from "@ark-ui/svelte/angle-slider"
+  import type { ComponentProps } from "svelte"
+  import { AngleSlider } from "./angle-slider-parts"
 
-  export type AngleSliderValueTextProps = AngleSlider.ValueTextProps & { unstyled?: boolean | undefined }
+  export type AngleSliderValueTextProps = ComponentProps<typeof AngleSlider.ValueText> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
-  import { useAngleSliderContext } from "@ark-ui/svelte/angle-slider"
   import { useAngleSliderStyles } from "./angle-slider-styles"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: AngleSliderValueTextProps = $props()
   const styles = useAngleSliderStyles()
-  const angleSlider = useAngleSliderContext()
+  const angleSlider = AngleSlider.useContext()!
 </script>
 
 <AngleSlider.ValueText bind:ref {...props} data-slot="valueText" class={[!unstyled && styles().valueText, className]}>
   {#if children}
     {@render children()}
   {:else}
-    {angleSlider().value}°
+    {angleSlider.api.value}°
   {/if}
 </AngleSlider.ValueText>

@@ -6,17 +6,21 @@ icon: search
 links:
   source: packages/ui/react/src/components/combobox
   recipe: packages/panda/ds/src/theme/recipes/combobox.ts
-  ark: https://ark-ui.com/docs/components/combobox
+  zag: https://zagjs.com/components/combobox
 ---
 
-Built on Ark UI's Combobox. Use it when the list is long enough that people would rather type than scroll; for a short
+Built on Zag's Combobox. Use it when the list is long enough that people would rather type than scroll; for a short
 list, use Select. The items come from `useListCollection`, which filters them as people type: pass a filter from
-`useFilter` and call `filter` with the input value in `onInputValueChange`. The demos render the list in a portal: Ark's
-`Portal` in React and Svelte, `Portal` from `solid-js/web` in Solid, and `<Teleport to="body">` in Vue.
+`useFilter` and call `filter` with the input value in `onInputValueChange`. The demos render the list in a portal: our
+[Portal](/ds/components/portal) in React and Svelte, `Portal` from `@solidjs/web` in Solid, and `<Teleport to="body">`
+in Vue. `Combobox.HiddenInput` sends the value with a form.
 
 `Combobox.Trigger`, `Combobox.ItemIndicator` and `Combobox.ClearTrigger` render a chevron, a check and a cross when they
 have no children. The input leaves room for whichever of the two triggers are there. `Combobox.Empty` shows its text
 only when no item matches, and the list hides itself when it's empty and has no `Combobox.Empty`.
+
+Put the items in `Combobox.List`, inside `Combobox.Content`, and `Combobox.Empty` next to it. The list has the `listbox`
+role, so without it screen readers don't announce the options as a list and the arrow keys don't scroll to them.
 
 ## Examples
 

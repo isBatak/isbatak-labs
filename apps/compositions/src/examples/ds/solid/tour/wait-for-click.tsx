@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Tour, useTour, waitForEvent } from "@isbatak/solid-ui/tour"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function TourWaitForClickDemo() {
   const tour = useTour({
@@ -33,7 +33,7 @@ export function TourWaitForClickDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour().start()}>Start tour</Button>
+        <Button onClick={() => tour.api().start()}>Start tour</Button>
         <Button id="tour-wait-save" variant="outline">
           Save
         </Button>

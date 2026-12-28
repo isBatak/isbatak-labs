@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Popover } from "@ark-ui/svelte/popover"
+  import type { ComponentProps } from "svelte"
+  import { Popover } from "../popover/popover-parts"
 
-  export type ActionBarCloseTriggerProps = Popover.CloseTriggerProps & { unstyled?: boolean | undefined }
+  export type ActionBarCloseTriggerProps = ComponentProps<typeof Popover.CloseTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

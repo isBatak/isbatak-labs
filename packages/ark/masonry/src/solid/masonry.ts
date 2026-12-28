@@ -1,17 +1,28 @@
-export type { LayoutChangeDetails } from "@isbatak/zag-masonry"
-export { MasonryContext as Context, type MasonryContextProps as ContextProps } from "./masonry-context"
-export {
-  MasonryItem as Item,
-  type MasonryItemBaseProps as ItemBaseProps,
-  type MasonryItemProps as ItemProps,
-} from "./masonry-item"
-export {
-  MasonryRoot as Root,
-  type MasonryRootBaseProps as RootBaseProps,
-  type MasonryRootProps as RootProps,
-} from "./masonry-root"
-export {
-  MasonryRootProvider as RootProvider,
-  type MasonryRootProviderBaseProps as RootProviderBaseProps,
-  type MasonryRootProviderProps as RootProviderProps,
-} from "./masonry-root-provider"
+import { createParts, definePrimitive, locale } from "@isbatak/ark-kit/solid"
+import { anatomy, itemProps, props } from "@isbatak/zag-masonry"
+import type { ComponentProps } from "@solidjs/web"
+import { connect, machine } from "../machine"
+
+const parts = createParts(
+  definePrimitive({ anatomy, machine, connect, props, itemProps }),
+  { root: "div", item: "div" },
+  [locale],
+)
+
+export const MasonryRoot = parts.Root
+export type MasonryRootProps = ComponentProps<typeof MasonryRoot>
+
+export const MasonryRootProvider = parts.RootProvider
+export type MasonryRootProviderProps = ComponentProps<typeof MasonryRootProvider>
+
+export const MasonryItem = parts.Item
+export type MasonryItemProps = ComponentProps<typeof MasonryItem>
+
+export const MasonryContext = parts.Context
+export type MasonryContextProps = ComponentProps<typeof MasonryContext>
+
+export const useMasonry = parts.useMachine
+export type UseMasonryProps = NonNullable<Parameters<typeof useMasonry>[0]>
+export type UseMasonryReturn = ReturnType<typeof useMasonry>
+
+export const useMasonryContext = parts.useContext

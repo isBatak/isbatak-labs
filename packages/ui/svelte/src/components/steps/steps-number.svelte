@@ -7,10 +7,10 @@
 </script>
 
 <script lang="ts">
-  import { useStepsItemContext } from "@ark-ui/svelte/steps"
+  import { Steps } from "./steps-parts"
 
   let { ref = $bindable(null), children, ...props }: StepsNumberProps = $props()
-  const item = useStepsItemContext()
+  const item = Steps.useItemContext()
 </script>
 
-<span bind:this={ref} {...props}>{#if children}{@render children()}{:else}{item().index + 1}{/if}</span>
+<span bind:this={ref} {...props}>{#if children}{@render children()}{:else}{item.current.index + 1}{/if}</span>

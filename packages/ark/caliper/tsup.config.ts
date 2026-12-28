@@ -6,5 +6,5 @@ export default defineConfig({
   entry: { "react/index": "src/react/index.ts" },
   target: "es2020",
   format: ["esm", "cjs"],
-  external: ["react", "@ark-ui/react", "@zag-js/react"],
+  external: ["react", "@zag-js/react"],
 })

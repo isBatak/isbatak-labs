@@ -9,7 +9,8 @@ export type {
   SwitchContextProps,
 } from "./switch"
 
-export { useSwitch, useSwitchContext } from "@ark-ui/react/switch"
-export type { SwitchCheckedChangeDetails, UseSwitchProps, UseSwitchReturn } from "@ark-ui/react/switch"
+export { useSwitch, useSwitchContext } from "./switch"
+export type { UseSwitchProps, UseSwitchReturn } from "./switch"
+export type { CheckedChangeDetails as SwitchCheckedChangeDetails } from "@zag-js/switch"
 
 export * as Switch from "./namespace"

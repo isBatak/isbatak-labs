@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Drawer } from "@isbatak/svelte-ui/drawer"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { css } from "styled-system/css"
 </script>
 

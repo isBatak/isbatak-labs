@@ -4,6 +4,7 @@ import { Code } from "@isbatak/vue-ui/code"
 import { Stack } from "@isbatak/vue-ui/stack"
 
 const avatar = useAvatar()
+const { api } = avatar
 </script>
 
 <template>
@@ -14,6 +15,6 @@ const avatar = useAvatar()
       />
       <Avatar.Fallback name="Vincent van Gogh" />
     </Avatar.RootProvider>
-    <Code>{{ avatar.loaded ? "loaded" : "not loaded" }}</Code>
+    <Code>{{ api.loaded ? "loaded" : "not loaded" }}</Code>
   </Stack>
 </template>

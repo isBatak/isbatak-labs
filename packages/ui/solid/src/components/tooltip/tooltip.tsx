@@ -1,7 +1,20 @@
-import { Tooltip } from "@ark-ui/solid/tooltip"
-import type { ComponentProps } from "solid-js"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/tooltip"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { tooltip } from "@isbatak/panda-ds/recipes"
+
+const Tooltip = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    positioner: "div",
+    content: "div",
+    arrow: "div",
+    arrowTip: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(tooltip)
 
@@ -24,4 +37,4 @@ export const TooltipArrowTip = withContext(Tooltip.ArrowTip, "arrowTip")
 export type TooltipArrowTipProps = ComponentProps<typeof TooltipArrowTip>
 
 export const TooltipContext = Tooltip.Context
-export type TooltipContextProps = Tooltip.ContextProps
+export type TooltipContextProps = ComponentProps<typeof Tooltip.Context>

@@ -1,6 +1,7 @@
-import { DatePicker, useDatePickerContext } from "@ark-ui/solid/date-picker"
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, For, splitProps } from "solid-js"
+import { DatePicker, DatePickerTableBase, DatePickerValueTextBase, useDatePickerContext } from "./date-picker-parts"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps } from "@solidjs/web"
+import { For, omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"
 
@@ -44,10 +45,10 @@ export type DatePickerViewTriggerProps = ComponentProps<typeof DatePickerViewTri
 export const DatePickerRangeText = withContext(DatePicker.RangeText, "rangeText")
 export type DatePickerRangeTextProps = ComponentProps<typeof DatePickerRangeText>
 
-export const DatePickerValueText = withContext(DatePicker.ValueText, "valueText")
+export const DatePickerValueText = withContext(DatePickerValueTextBase, "valueText")
 export type DatePickerValueTextProps = ComponentProps<typeof DatePickerValueText>
 
-export const DatePickerTable = withContext(DatePicker.Table, "table")
+export const DatePickerTable = withContext(DatePickerTableBase, "table")
 export type DatePickerTableProps = ComponentProps<typeof DatePickerTable>
 
 export const DatePickerTableHead = withContext(DatePicker.TableHead, "tableHead")
@@ -81,18 +82,18 @@ const StyledDatePickerTrigger = withContext(DatePicker.Trigger, "trigger")
 export type DatePickerTriggerProps = ComponentProps<typeof StyledDatePickerTrigger>
 
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledDatePickerTrigger {...rest}>{local.children ?? <Icon name="calendar" />}</StyledDatePickerTrigger>
+  const rest = omit(props, "children")
+  return <StyledDatePickerTrigger {...rest}>{props.children ?? <Icon name="calendar" />}</StyledDatePickerTrigger>
 }
 
 const StyledDatePickerClearTrigger = withContext(DatePicker.ClearTrigger, "clearTrigger")
 export type DatePickerClearTriggerProps = ComponentProps<typeof StyledDatePickerClearTrigger>
 
 export function DatePickerClearTrigger(props: DatePickerClearTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledDatePickerClearTrigger aria-label="Clear date" {...rest}>
-      {local.children ?? <Icon name="close" />}
+      {props.children ?? <Icon name="close" />}
     </StyledDatePickerClearTrigger>
   )
 }
@@ -101,10 +102,10 @@ const StyledDatePickerPrevTrigger = withContext(DatePicker.PrevTrigger, "prevTri
 export type DatePickerPrevTriggerProps = ComponentProps<typeof StyledDatePickerPrevTrigger>
 
 export function DatePickerPrevTrigger(props: DatePickerPrevTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledDatePickerPrevTrigger {...rest}>
-      {local.children ?? <Icon name="chevron-left" />}
+      {props.children ?? <Icon name="chevron-left" />}
     </StyledDatePickerPrevTrigger>
   )
 }
@@ -113,10 +114,10 @@ const StyledDatePickerNextTrigger = withContext(DatePicker.NextTrigger, "nextTri
 export type DatePickerNextTriggerProps = ComponentProps<typeof StyledDatePickerNextTrigger>
 
 export function DatePickerNextTrigger(props: DatePickerNextTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledDatePickerNextTrigger {...rest}>
-      {local.children ?? <Icon name="chevron-right" />}
+      {props.children ?? <Icon name="chevron-right" />}
     </StyledDatePickerNextTrigger>
   )
 }
@@ -138,7 +139,7 @@ export function DatePickerHeader(props: DatePickerHeaderProps) {
 export type DatePickerDayTableProps = DatePickerTableProps
 
 export function DatePickerDayTable(props: DatePickerDayTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable {...props}>
       <DatePickerTableHead>
@@ -170,7 +171,7 @@ export function DatePickerDayTable(props: DatePickerDayTableProps) {
 export type DatePickerMonthTableProps = DatePickerTableProps
 
 export function DatePickerMonthTable(props: DatePickerMonthTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable columns={4} {...props}>
       <DatePickerTableBody>
@@ -195,7 +196,7 @@ export function DatePickerMonthTable(props: DatePickerMonthTableProps) {
 export type DatePickerYearTableProps = DatePickerTableProps
 
 export function DatePickerYearTable(props: DatePickerYearTableProps) {
-  const datePicker = useDatePickerContext()
+  const { api: datePicker } = useDatePickerContext()!
   return (
     <DatePickerTable columns={4} {...props}>
       <DatePickerTableBody>

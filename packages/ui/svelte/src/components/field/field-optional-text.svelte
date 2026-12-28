@@ -5,15 +5,15 @@
 </script>
 
 <script lang="ts">
-  import { useFieldContext } from "@ark-ui/svelte/field"
+  import { Field } from "./field-parts"
   import { useFieldStyles } from "./field-styles"
 
   let { unstyled, class: className, children, ...props }: FieldOptionalTextProps = $props()
-  const field = useFieldContext()
+  const field = Field.useContext()
   const styles = useFieldStyles()
 </script>
 
-{#if !field?.()?.required}
+{#if !field?.api.required}
   <span {...props} data-slot="optionalText" class={[!unstyled && styles().optionalText, className]}>
     {#if children}{@render children()}{:else}(optional){/if}
   </span>

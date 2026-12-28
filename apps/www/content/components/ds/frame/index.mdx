@@ -6,12 +6,11 @@ icon: image
 links:
   source: packages/ui/react/src/components/frame
   recipe: packages/panda/ds/src/theme/recipes/frame.ts
-  ark: https://ark-ui.com/docs/components/frame
 ---
 
-Ark UI's Frame renders its children into an iframe through a portal, so the page's styles and scripts don't reach them.
-Use it for previews, embeds and widgets that need their own document. The `frame` recipe gives the iframe a border and a
-radius and sets its height to `--height`, which Frame keeps in sync with the content, so it grows to fit.
+`Frame` renders its children into an iframe through a portal, so the page's styles and scripts don't reach them. Use it
+for previews, embeds and widgets that need their own document. The `frame` recipe gives the iframe a border and a radius
+and sets its height to `--height`, which Frame keeps in sync with the content, so it grows to fit.
 
 Pass `head` to add elements to the frame's `<head>`, such as a `<style>` tag. `onMount` runs once the children are in
 the frame, with the iframe's document ready to change. `srcDoc` (`srcdoc` in Svelte and Solid) replaces the document

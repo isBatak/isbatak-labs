@@ -1,11 +1,26 @@
 "use client"
 
-import { Dialog } from "@ark-ui/react/dialog"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/dialog"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { dialog } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
+
+const Dialog = createParts(
+  machine,
+  {
+    trigger: { tag: "button", props: ["value"] },
+    backdrop: "div",
+    positioner: "div",
+    content: "div",
+    title: "h2",
+    description: "div",
+    closeTrigger: "button",
+  },
+  [locale, environment, presence({ parts: ["content", "backdrop"], gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(dialog)
 
@@ -62,4 +77,9 @@ export const DialogFooter = withContext("div", "footer")
 export type DialogFooterProps = ComponentProps<typeof DialogFooter>
 
 export const DialogContext = Dialog.Context
-export type DialogContextProps = Dialog.ContextProps
+export type DialogContextProps = ComponentProps<typeof DialogContext>
+
+export const useDialog = Dialog.useMachine
+export const useDialogContext = Dialog.useContext
+export type UseDialogProps = NonNullable<Parameters<typeof useDialog>[0]>
+export type UseDialogReturn = ReturnType<typeof useDialog>

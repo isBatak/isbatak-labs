@@ -1,7 +1,8 @@
 import { type IconName, getIconSprite } from "@isbatak/icons"
 import { styled } from "@isbatak/solid-ui/jsx"
 import { icon } from "@isbatak/panda-ds/recipes"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 const StyledIcon = styled("svg", icon)
 
@@ -10,10 +11,10 @@ export interface IconProps extends ComponentProps<typeof StyledIcon> {
 }
 
 export function Icon(props: IconProps) {
-  const [local, rest] = splitProps(props, ["name"])
+  const rest = omit(props, "name")
   return (
-    <StyledIcon aria-hidden="true" data-name={local.name} {...rest}>
-      <use href={`${getIconSprite()}#${local.name}`} />
+    <StyledIcon aria-hidden="true" data-name={props.name} {...rest}>
+      <use href={`${getIconSprite()}#${props.name}`} />
     </StyledIcon>
   )
 }

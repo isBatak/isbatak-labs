@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Drawer } from "@isbatak/svelte-ui/drawer"
   import { Field } from "@isbatak/svelte-ui/field"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Textarea } from "@isbatak/svelte-ui/textarea"
   import { css } from "styled-system/css"
 

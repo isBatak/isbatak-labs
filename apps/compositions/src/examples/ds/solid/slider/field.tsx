@@ -7,7 +7,13 @@ export function SliderFieldDemo() {
       <Slider.Root variant="field" defaultValue={[10, 430]} min={0} max={500} step={10}>
         <Slider.Label>Auto-approve expenses</Slider.Label>
         <Slider.ValueText>
-          <Slider.Context>{(slider) => `$${slider().value[0]} – $${slider().value[1]}`}</Slider.Context>
+          <Slider.Context>
+            {(slider) => (
+              <>
+                ${slider().value[0]} – ${slider().value[1]}
+              </>
+            )}
+          </Slider.Context>
         </Slider.ValueText>
         <Slider.Control>
           <Slider.Track>

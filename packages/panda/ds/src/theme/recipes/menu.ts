@@ -27,6 +27,7 @@ export const menuSlotRecipe = defineSlotRecipe({
     "arrow",
     "arrowTip",
     "content",
+    "list",
     "contextTrigger",
     "indicator",
     "item",
@@ -66,6 +67,10 @@ export const menuSlotRecipe = defineSlotRecipe({
       top: "2",
       insetEnd: "2",
     },
+    positioner: {
+      "--menu-z-index": "zIndex.popover",
+      zIndex: "calc(var(--menu-z-index) + var(--layer-index, 0))",
+    },
     content: {
       outline: 0,
       "--menu-bg": "colors.bg.panel",
@@ -81,6 +86,14 @@ export const menuSlotRecipe = defineSlotRecipe({
       borderColor: "border.muted",
       overflow: "hidden",
       overflowY: "auto",
+      padding: "var(--menu-content-padding)",
+      scrollPadding: "var(--menu-content-padding)",
+      "&:has(> [data-menu-list])": {
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        padding: "0",
+      },
       _open: {
         animationStyle: "slide-fade-in",
         animationDuration: "fast",
@@ -88,6 +101,16 @@ export const menuSlotRecipe = defineSlotRecipe({
       _closed: {
         animationStyle: "slide-fade-out",
         animationDuration: "faster",
+      },
+    },
+    list: {
+      flex: "0 1 auto",
+      minH: "0",
+      overflowY: "auto",
+      padding: "var(--menu-content-padding)",
+      scrollPadding: "var(--menu-content-padding)",
+      _focusVisible: {
+        outline: "0",
       },
     },
     item: itemStyles,
@@ -185,8 +208,7 @@ export const menuSlotRecipe = defineSlotRecipe({
       sm: {
         content: {
           minW: "8rem",
-          padding: "1",
-          scrollPadding: "1",
+          "--menu-content-padding": "spacing.1",
         },
         item: {
           gap: "1",
@@ -209,8 +231,7 @@ export const menuSlotRecipe = defineSlotRecipe({
       md: {
         content: {
           minW: "8rem",
-          padding: "1.5",
-          scrollPadding: "1.5",
+          "--menu-content-padding": "spacing.1.5",
         },
         item: {
           gap: "2",
@@ -265,7 +286,7 @@ export const menuSlotRecipe = defineSlotRecipe({
           "--menu-z-index": "zIndex.modal",
           w: "full",
           maxW: "sm",
-          pt: "12",
+          pt: "12!",
           maxH: "calc(100dvh - token(spacing.16))",
           _open: {
             animationName: "slide-from-bottom, fade-in",
@@ -275,6 +296,9 @@ export const menuSlotRecipe = defineSlotRecipe({
             animationName: "slide-to-bottom, fade-out",
             animationDuration: "faster",
           },
+        },
+        list: {
+          pt: "0",
         },
         arrow: {
           display: "none",

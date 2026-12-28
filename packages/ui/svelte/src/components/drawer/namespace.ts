@@ -28,8 +28,11 @@ export { default as Header, type DrawerHeaderProps as HeaderProps } from "./draw
 export { default as Body, type DrawerBodyProps as BodyProps } from "./drawer-body.svelte"
 export { default as Footer, type DrawerFooterProps as FooterProps } from "./drawer-footer.svelte"
 
-import { Drawer } from "@ark-ui/svelte/drawer"
-
-export const ActionTrigger = Drawer.CloseTrigger
-export const Context = Drawer.Context
-export const Stack = Drawer.Stack
+export {
+  DrawerActionTrigger as ActionTrigger,
+  type DrawerActionTriggerProps as ActionTriggerProps,
+  DrawerContext as Context,
+  type DrawerContextProps as ContextProps,
+} from "./drawer"
+export { default as Stack, type DrawerStackProps as StackProps } from "./drawer-stack.svelte"
+export type { OpenChangeDetails } from "@zag-js/drawer"

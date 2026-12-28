@@ -32,14 +32,13 @@ export type {
   FloatingPanelContextProps,
 } from "./floating-panel"
 
-export { useFloatingPanel, useFloatingPanelContext } from "@ark-ui/svelte/floating-panel"
+export { useFloatingPanel, useFloatingPanelContext } from "./floating-panel"
+export type { UseFloatingPanelProps, UseFloatingPanelReturn } from "./floating-panel"
 export type {
-  FloatingPanelOpenChangeDetails,
-  FloatingPanelPositionChangeDetails,
-  FloatingPanelSizeChangeDetails,
-  FloatingPanelStageChangeDetails,
-  UseFloatingPanelProps,
-  UseFloatingPanelReturn,
-} from "@ark-ui/svelte/floating-panel"
+  OpenChangeDetails as FloatingPanelOpenChangeDetails,
+  PositionChangeDetails as FloatingPanelPositionChangeDetails,
+  SizeChangeDetails as FloatingPanelSizeChangeDetails,
+  StageChangeDetails as FloatingPanelStageChangeDetails,
+} from "@zag-js/floating-panel"
 
 export * as FloatingPanel from "./namespace"

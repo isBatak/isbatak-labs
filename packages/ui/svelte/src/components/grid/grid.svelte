@@ -12,9 +12,10 @@
   import { grid } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: GridProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, grid.propKeys))
 </script>
 
-<Box bind:ref {...grid.raw(patternProps)} {...rest} />
+<Box bind:ref {...grid.raw(patternProps)} {...rest} {...attachments(props)} />

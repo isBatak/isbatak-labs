@@ -1,5 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Toast, Toaster as ArkToaster, type ToastOptions, createToaster, useToastContext } from "@ark-ui/vue/toast"
+import { ark } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
@@ -7,15 +6,16 @@ import { toast } from "@isbatak/panda-ds/recipes"
 import { Button, CloseButton } from "../button"
 import { Icon } from "../icon"
 import { Spinner } from "../spinner"
+import { createToaster, Toast, ToasterBase, type ToastOptions, ToastRootBase, useToastContext } from "./toast-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(toast)
 
 export { createToaster }
 
-export const ToastRoot = withProvider(Toast.Root, "root")
+export const ToastRoot = withProvider(ToastRootBase, "root")
 export type ToastRootProps = ComponentProps<typeof ToastRoot>
 
-export const ToastBody = withContext(ark.div, "body")
+export const ToastBody = withContext(Toast.Content, "body")
 export type ToastBodyProps = ComponentProps<typeof ToastBody>
 
 export const ToastTitle = withContext(Toast.Title, "title")
@@ -55,9 +55,9 @@ export const ToastIndicator = defineComponent({
   name: "ToastIndicator",
   inheritAttrs: false,
   setup(_, { attrs, slots }) {
-    const toast = useToastContext()
+    const scope = useToastContext()
     return () => {
-      const type = toast.value.type
+      const type = scope?.api.value.type
       const content = slots.default
         ? slots.default()
         : type === "loading"
@@ -71,7 +71,7 @@ export const ToastIndicator = defineComponent({
   },
 }) as unknown as typeof StyledToastIndicator
 
-export type ToasterProps = ComponentProps<typeof ArkToaster>
+export type ToasterProps = ComponentProps<typeof ToasterBase>
 
 export const Toaster = defineComponent({
   name: "Toaster",
@@ -91,6 +91,6 @@ export const Toaster = defineComponent({
           : null,
         toast.closable !== false ? h(ToastCloseTrigger as Component) : null,
       ])
-    return () => h(ArkToaster as Component, attrs, { default: slots.default ?? render })
+    return () => h(ToasterBase as Component, attrs, { default: slots.default ?? render })
   },
-}) as unknown as typeof ArkToaster
+}) as unknown as typeof ToasterBase

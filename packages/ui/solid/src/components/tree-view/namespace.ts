@@ -42,14 +42,14 @@ export type {
 } from "./tree-view"
 
 export type {
-  TreeViewCheckedChangeDetails as CheckedChangeDetails,
-  TreeViewExpandedChangeDetails as ExpandedChangeDetails,
-  TreeViewFocusChangeDetails as FocusChangeDetails,
-  TreeViewLoadChildrenCompleteDetails as LoadChildrenCompleteDetails,
-  TreeViewLoadChildrenDetails as LoadChildrenDetails,
-  TreeViewLoadChildrenErrorDetails as LoadChildrenErrorDetails,
-  TreeViewNodeState as NodeState,
-  TreeViewRenameCompleteDetails as RenameCompleteDetails,
-  TreeViewRenameStartDetails as RenameStartDetails,
-  TreeViewSelectionChangeDetails as SelectionChangeDetails,
-} from "@ark-ui/solid/tree-view"
+  CheckedChangeDetails,
+  ExpandedChangeDetails,
+  FocusChangeDetails,
+  LoadChildrenCompleteDetails,
+  LoadChildrenDetails,
+  LoadChildrenErrorDetails,
+  NodeState,
+  RenameCompleteDetails,
+  RenameStartDetails,
+  SelectionChangeDetails,
+} from "@zag-js/tree-view"

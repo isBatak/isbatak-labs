@@ -13,12 +13,13 @@
 
   import { Box } from "../box"
   import { provideTimelineStyles } from "./timeline-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: TimelineRootProps<T> = $props()
   const [variantProps, rest] = $derived(timeline.splitVariantProps(props))
   const styles = $derived(timeline(variantProps))
   provideTimelineStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="div" bind:ref data-slot="root" {...boxProps} />

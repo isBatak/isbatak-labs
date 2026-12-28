@@ -38,13 +38,15 @@ const { collection, filter } = useListCollection({
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          <Combobox.ItemGroup v-for="[group, groupItems] in collection.group()" :key="group">
-            <Combobox.ItemGroupLabel>{{ group }}</Combobox.ItemGroupLabel>
-            <Combobox.Item v-for="item in groupItems" :key="item.value" :item="item">
-              <Combobox.ItemText>{{ item.label }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
-          </Combobox.ItemGroup>
+          <Combobox.List>
+            <Combobox.ItemGroup v-for="[group, groupItems] in collection.group()" :key="group">
+              <Combobox.ItemGroupLabel>{{ group }}</Combobox.ItemGroupLabel>
+              <Combobox.Item v-for="item in groupItems" :key="item.value" :item="item">
+                <Combobox.ItemText>{{ item.label }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.ItemGroup>
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Teleport>

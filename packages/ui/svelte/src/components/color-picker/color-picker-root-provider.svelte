@@ -1,11 +1,14 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
   import { colorPicker, type ColorPickerVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerRootProviderProps = ColorPicker.RootProviderProps & ColorPickerVariantProps & { unstyled?: boolean | undefined }
+  export type ColorPickerRootProviderProps = ComponentProps<typeof ColorPicker.RootProvider> &
+    ColorPickerVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
+  import { attachments } from "../../utils/attachments"
   import { provideColorPickerStyles } from "./color-picker-styles"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ColorPickerRootProviderProps = $props()
@@ -14,4 +17,10 @@
   provideColorPickerStyles(() => styles)
 </script>
 
-<ColorPicker.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ColorPicker.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

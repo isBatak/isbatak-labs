@@ -6,10 +6,9 @@ icon: menu
 links:
   source: packages/ui/react/src/components/menubar
   recipe: packages/panda/ds/src/theme/recipes/menubar.ts
-  ark: https://ark-ui.com/docs/components/menubar
 ---
 
-Built on Ark UI's Menubar. The bar only holds the triggers: each menu is a regular [Menu](/ds/components/menu), so its
+Built on Zag's Menubar. The bar only holds the triggers: each menu is a regular [Menu](/ds/components/menu), so its
 content, items, groups and submenus come from the `menu` recipe. Arrow keys move between triggers, and once a menu is
 open, moving to the next trigger opens its menu instead.
 
@@ -32,7 +31,8 @@ A `Menu.Root` with a `Menu.TriggerItem` inside a menu's content opens a submenu.
 
 ### Root provider
 
-`useMenubar` creates the machine outside the bar, so other parts of the page can read whether a menu is open.
+`useMenubar` creates the machine outside the bar, so other parts of the page can read whether a menu is open:
+`menubar.api.hasOpenMenu`.
 
 <Example id="menubar/root-provider" />
 

@@ -1,8 +1,10 @@
+export { useDateInput, useDateInputContext } from "./date-input"
+export type { UseDateInputProps, UseDateInputReturn } from "./date-input"
+export { parse as parseDate } from "@zag-js/date-input"
 export type {
-  DateInputFocusChangeDetails,
-  DateInputPlaceholderChangeDetails,
-  DateInputValueChangeDetails,
-} from "@ark-ui/svelte/date-input"
-export { parseDate } from "@ark-ui/svelte/date-picker"
-export { useDateInput, useDateInputContext } from "@ark-ui/svelte/date-input"
+  FocusChangeDetails as DateInputFocusChangeDetails,
+  PlaceholderChangeDetails as DateInputPlaceholderChangeDetails,
+  ValueChangeDetails as DateInputValueChangeDetails,
+} from "@zag-js/date-input"
+
 export * as DateInput from "./namespace"

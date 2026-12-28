@@ -1,6 +1,5 @@
 export {
   TableRoot,
-  TablePropsProvider,
   TableHeader,
   TableBody,
   TableFooter,

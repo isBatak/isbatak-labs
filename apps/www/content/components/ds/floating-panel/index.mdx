@@ -6,10 +6,10 @@ icon: picture-in-picture
 links:
   source: packages/ui/react/src/components/floating-panel
   recipe: packages/panda/ds/src/theme/recipes/floating-panel.ts
-  ark: https://ark-ui.com/docs/components/floating-panel
+  zag: https://zagjs.com/components/floating-panel
 ---
 
-Built on Ark UI's Floating Panel. It isn't modal: people can keep using the page while it's open. Drag
+Built on Zag's Floating Panel. It isn't modal: people can keep using the page while it's open. Drag
 `FloatingPanel.DragTrigger` to move the panel, and a `FloatingPanel.ResizeTrigger` to resize it from that edge or
 corner. With no children, `FloatingPanel.StageTrigger` shows an icon for its `stage` and `FloatingPanel.CloseTrigger`
 shows a close button.
@@ -36,7 +36,7 @@ Pass `position` and `onPositionChange` to read or set where the panel sits.
 
 ### Anchor position
 
-The panel opens in the middle of the screen. Pass `getAnchorPosition` to open it somewhere else, such as below its
+The panel opens in the middle of the screen. Pass `defaultPosition` to open it somewhere else, such as below its
 trigger.
 
 <Example id="floating-panel/anchor-position" />

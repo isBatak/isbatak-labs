@@ -1,6 +1,7 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Popover } from "@ark-ui/solid/popover"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { Popover } from "../popover/popover-parts"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { actionBar } from "@isbatak/panda-ds/recipes"
 
@@ -13,8 +14,8 @@ export const ActionBarRoot = withRootProvider(Popover.Root, {
     lazyMount: true,
     unmountOnExit: true,
     modal: false,
-    autoFocus: false,
-    closeOnInteractOutside: false,
+    initialFocusEl: false,
+    dismissable: ({ reason }) => reason === "escape-key",
   },
 })
 export type ActionBarRootProps = ComponentProps<typeof ActionBarRoot>
@@ -35,10 +36,11 @@ const StyledActionBarCloseTrigger = withContext(Popover.CloseTrigger, "closeTrig
 export type ActionBarCloseTriggerProps = ComponentProps<typeof StyledActionBarCloseTrigger>
 
 export function ActionBarCloseTrigger(props: ActionBarCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledActionBarCloseTrigger
           asChild={(triggerProps) => <CloseButton {...triggerProps()} size="sm" />}
@@ -46,10 +48,10 @@ export function ActionBarCloseTrigger(props: ActionBarCloseTriggerProps) {
         />
       }
     >
-      <StyledActionBarCloseTrigger {...rest}>{local.children}</StyledActionBarCloseTrigger>
+      <StyledActionBarCloseTrigger {...rest}>{content()}</StyledActionBarCloseTrigger>
     </Show>
   )
 }
 
 export const ActionBarContext = Popover.Context
-export type ActionBarContextProps = Popover.ContextProps
+export type ActionBarContextProps = ComponentProps<typeof Popover.Context>

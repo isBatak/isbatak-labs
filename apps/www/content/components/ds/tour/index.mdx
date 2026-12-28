@@ -6,12 +6,13 @@ icon: map-pin
 links:
   source: packages/ui/react/src/components/tour
   recipe: packages/panda/ds/src/theme/recipes/tour.ts
-  ark: https://ark-ui.com/docs/components/tour
+  zag: https://zagjs.com/components/tour
 ---
 
-Built on Ark UI's Tour. Steps are defined in `useTour`, and a `tooltip` step points at the element its `target` returns.
+Built on Zag's Tour. Steps are defined in `useTour`, and a `tooltip` step points at the element its `target` returns.
 `Tour.Actions` passes the current step's `actions` to you, and `Tour.ActionTrigger` turns each one into a button. With
-no children, `Tour.CloseTrigger` shows a close button.
+no children, `Tour.CloseTrigger` shows a close button. An action goes back with `previous`. `useTour` has its methods on
+`tour.api`, such as `tour.api.start()`.
 
 ## Examples
 

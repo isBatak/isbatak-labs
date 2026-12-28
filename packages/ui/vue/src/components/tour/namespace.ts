@@ -34,8 +34,4 @@ export type {
   TourContextProps as ContextProps,
 } from "./tour"
 
-import type { Tour } from "@ark-ui/vue/tour"
-
-export type StepAction = Tour.StepAction
-export type StepDetails = Tour.StepDetails
-export type StatusChangeDetails = Tour.StatusChangeDetails
+export type { StatusChangeDetails, StepAction, StepDetails } from "@zag-js/tour"

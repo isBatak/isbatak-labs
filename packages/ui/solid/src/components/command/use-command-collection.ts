@@ -1,4 +1,4 @@
-import { type Accessor, createComputed, createSignal, onCleanup, untrack } from "solid-js"
+import { type Accessor, createEffect, createSignal, onCleanup, untrack } from "solid-js"
 
 import {
   type CommandItem,
@@ -17,7 +17,10 @@ export function useCommandCollection<T extends CommandItem>(
   const store = createCommandStore(untrack(read))
   const [state, setState] = createSignal(store.getState(), { equals: false })
   store.subscribe(() => setState(() => store.getState()))
-  createComputed(() => store.setProps(read()))
+  createEffect(
+    () => ({ ...read() }),
+    (next) => store.setProps(next),
+  )
   onCleanup(store.destroy)
   return createCommandView(store, state)
 }

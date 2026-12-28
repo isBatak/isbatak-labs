@@ -1,7 +1,24 @@
-import { AngleSlider, useAngleSliderContext } from "@ark-ui/solid/angle-slider"
-import { Show, splitProps, type ComponentProps } from "solid-js"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/angle-slider"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { angleSlider } from "@isbatak/panda-ds/recipes"
+
+const AngleSlider = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    thumb: "div",
+    markerGroup: "div",
+    marker: { tag: "div", props: ["value"] },
+    valueText: "div",
+    hiddenInput: "input",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, hiddenInput: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(angleSlider)
 
@@ -30,12 +47,13 @@ const StyledAngleSliderValueText = withContext(AngleSlider.ValueText, "valueText
 export type AngleSliderValueTextProps = ComponentProps<typeof StyledAngleSliderValueText>
 
 export function AngleSliderValueText(props: AngleSliderValueTextProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  const angleSlider = useAngleSliderContext()
+  const rest = omit(props, "children")
+  const { api: angleSlider } = useAngleSliderContext()!
+  const content = children(() => props.children)
   return (
     <StyledAngleSliderValueText {...rest}>
-      <Show when={local.children} fallback={`${angleSlider().value}°`}>
-        {local.children}
+      <Show when={content()} fallback={`${angleSlider().value}°`}>
+        {content()}
       </Show>
     </StyledAngleSliderValueText>
   )
@@ -45,4 +63,9 @@ export const AngleSliderHiddenInput = AngleSlider.HiddenInput
 export type AngleSliderHiddenInputProps = ComponentProps<typeof AngleSliderHiddenInput>
 
 export const AngleSliderContext = AngleSlider.Context
-export type AngleSliderContextProps = AngleSlider.ContextProps
+export type AngleSliderContextProps = ComponentProps<typeof AngleSlider.Context>
+
+export const useAngleSlider = AngleSlider.useMachine
+export const useAngleSliderContext = AngleSlider.useContext
+export type UseAngleSliderProps = NonNullable<Parameters<typeof useAngleSlider>[0]>
+export type UseAngleSliderReturn = ReturnType<typeof useAngleSlider>

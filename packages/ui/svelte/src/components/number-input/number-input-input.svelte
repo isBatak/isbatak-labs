@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { NumberInput } from "@ark-ui/svelte/number-input"
+  import type { ComponentProps } from "svelte"
+  import { NumberInput } from "./number-input-parts"
 
-  export type NumberInputInputProps = NumberInput.InputProps & { unstyled?: boolean | undefined }
+  export type NumberInputInputProps = ComponentProps<typeof NumberInput.Input> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

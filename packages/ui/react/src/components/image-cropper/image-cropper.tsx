@@ -1,9 +1,23 @@
 "use client"
 
-import { ImageCropper } from "@ark-ui/react/image-cropper"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/image-cropper"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { imageCropper } from "@isbatak/panda-ds/recipes"
+
+const ImageCropper = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    image: "img",
+    selection: "div",
+    handle: { tag: "div", props: ["placement"] },
+    grid: { tag: "div", props: ["axis"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(imageCropper)
 
@@ -56,4 +70,9 @@ export function ImageCropperSelection({ children, ...props }: ImageCropperSelect
 }
 
 export const ImageCropperContext = ImageCropper.Context
-export type ImageCropperContextProps = ImageCropper.ContextProps
+export type ImageCropperContextProps = ComponentProps<typeof ImageCropperContext>
+
+export const useImageCropper = ImageCropper.useMachine
+export const useImageCropperContext = ImageCropper.useContext
+export type UseImageCropperProps = NonNullable<Parameters<typeof useImageCropper>[0]>
+export type UseImageCropperReturn = ReturnType<typeof useImageCropper>

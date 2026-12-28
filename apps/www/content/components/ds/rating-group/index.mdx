@@ -6,11 +6,11 @@ icon: star-half
 links:
   source: packages/ui/react/src/components/rating-group
   recipe: packages/panda/ds/src/theme/recipes/rating-group.ts
-  ark: https://ark-ui.com/docs/components/rating-group
+  zag: https://zagjs.com/components/rating-group
 ---
 
-Built on Ark UI's Rating Group. Set `count` to the number of stars and `defaultValue` or `value` to the rating. Arrow
-keys move the rating, and `RatingGroup.HiddenInput` sends it with a form.
+Built on Zag's Rating Group. Set `count` to the number of stars and `defaultValue` or `value` to the rating. Arrow keys
+move the rating, and `RatingGroup.HiddenInput` sends it with a form.
 
 `RatingGroup.Items` renders a `RatingGroup.Item` with a `RatingGroup.ItemIndicator` for each star. The indicator draws
 the icon twice, a muted one behind and a colored one in front, and clips the front one for a half rating. Use the parts
@@ -32,7 +32,7 @@ Set `colorPalette` to change the color of the filled stars.
 
 ### Half stars
 
-Set `allowHalf` to let people pick half a star. The rating then moves in steps of 0.5.
+Set `step` to `0.5` to let people pick half a star.
 
 <Example id="rating-group/half" />
 

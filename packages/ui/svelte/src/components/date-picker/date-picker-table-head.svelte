@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerTableHeadProps = DatePicker.TableHeadProps & { unstyled?: boolean | undefined }
+  export type DatePickerTableHeadProps = ComponentProps<typeof DatePicker.TableHead> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

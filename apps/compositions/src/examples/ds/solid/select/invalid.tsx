@@ -1,6 +1,6 @@
 import { field } from "@isbatak/panda-ds/recipes"
 import { createListCollection, Select } from "@isbatak/solid-ui/select"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 const frameworks = createListCollection({ items: ["React", "Vue", "Solid", "Svelte", "Angular"] })
 
@@ -22,26 +22,28 @@ export function SelectInvalidDemo() {
       <Portal>
         <Select.Positioner>
           <Select.Content>
-            <Select.Item item="React">
-              <Select.ItemText>React</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Vue">
-              <Select.ItemText>Vue</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Solid">
-              <Select.ItemText>Solid</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Svelte">
-              <Select.ItemText>Svelte</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
-            <Select.Item item="Angular">
-              <Select.ItemText>Angular</Select.ItemText>
-              <Select.ItemIndicator />
-            </Select.Item>
+            <Select.List>
+              <Select.Item item="React">
+                <Select.ItemText>React</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Vue">
+                <Select.ItemText>Vue</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Solid">
+                <Select.ItemText>Solid</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Svelte">
+                <Select.ItemText>Svelte</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+              <Select.Item item="Angular">
+                <Select.ItemText>Angular</Select.ItemText>
+                <Select.ItemIndicator />
+              </Select.Item>
+            </Select.List>
           </Select.Content>
         </Select.Positioner>
       </Portal>

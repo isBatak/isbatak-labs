@@ -1,4 +1,4 @@
-import { type CollectionOptions, type ListCollection, createListCollection } from "@ark-ui/svelte/collection"
+import { type CollectionOptions, type ListCollection, createListCollection } from "@zag-js/collection"
 
 import { type PreparedCommand, createCommandMatcher, getCommandMatchRanges, prepareCommand } from "./command-score"
 

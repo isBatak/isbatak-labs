@@ -1,14 +1,17 @@
 <script module lang="ts">
-  import { DateInput } from "@ark-ui/svelte/date-input"
+  import type { ComponentProps } from "svelte"
+  import { DateInput } from "./date-input-parts"
 
-  export type DateInputSegmentProps = DateInput.SegmentProps & { unstyled?: boolean | undefined }
+  export type DateInputSegmentProps = ComponentProps<typeof DateInput.Segment> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { useDateInputStyles } from "./date-input-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: DateInputSegmentProps = $props()
+  let { ref = $bindable(null), unstyled, class: className, children, ...props }: DateInputSegmentProps = $props()
   const styles = useDateInputStyles()
 </script>
 
-<DateInput.Segment bind:ref {...props} data-slot="segment" class={[!unstyled && styles().segment, className]} />
+<DateInput.Segment bind:ref {...props} data-slot="segment" class={[!unstyled && styles().segment, className]}>
+  {#if children}{@render children()}{:else}{props.segment.text}{/if}
+</DateInput.Segment>

@@ -4,7 +4,7 @@ import { Stack } from "styled-system/jsx"
 import { useState } from "react"
 
 export function TabsControlledDemo() {
-  const [value, setValue] = useState("projects")
+  const [value, setValue] = useState<string | null>("projects")
 
   return (
     <Stack gap="4">

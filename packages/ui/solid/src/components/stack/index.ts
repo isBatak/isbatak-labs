@@ -1,2 +1,2 @@
-export { HStack, Stack, VStack } from "./stack"
-export type { HStackProps, StackProps, VStackProps } from "./stack"
+export { HStack, Stack, StackSeparator, VStack } from "./stack"
+export type { HStackProps, StackProps, StackSeparatorProps, VStackProps } from "./stack"

@@ -1,4 +1,4 @@
-import { ark } from "@ark-ui/vue/factory"
+import { ark } from "@isbatak/ark-kit/vue"
 import { type FlexProperties, flex } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/vue-ui/jsx"
 import { type Component, type FunctionalComponent, computed, defineComponent, h } from "vue"

@@ -1,0 +1,14 @@
+diff --git a/dist/chunk-I4QK5V4D.js b/dist/chunk-I4QK5V4D.js
+index 935259a77b9de427edc0d58112feb531927452ba..b0425f1886c0e0d65ec3786f5ad0711b9b880435 100644
+--- a/dist/chunk-I4QK5V4D.js
++++ b/dist/chunk-I4QK5V4D.js
+@@ -1650,7 +1650,8 @@ function hardcodedValueClassifier(compiler) {
+     const cached = cache.get(key);
+     if (cached !== void 0) return cached;
+     let result = false;
+-    if (!RAW_VALUE_KEYWORDS.has(value.trim().toLowerCase())) {
++    const trimmed = value.trim();
++    if (!RAW_VALUE_KEYWORDS.has(trimmed.toLowerCase()) && !(trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+       const resolved = compiler.resolveUtilityValue({ prop, value });
+       result = resolved !== null && resolved.tokens.length === 0 && !String(resolved.cssValue).trimStart().startsWith("var(");
+     }

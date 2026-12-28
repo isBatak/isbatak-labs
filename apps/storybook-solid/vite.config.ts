@@ -1,10 +1,12 @@
+import solid from "@solidjs/vite-plugin"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vite"
-import solid from "vite-plugin-solid"
+
+const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 export default defineConfig({
   resolve: {
-    alias: { "styled-system": fileURLToPath(new URL("../compositions/styled-system", import.meta.url)) },
+    alias: { "styled-system": fromRoot("../compositions/styled-system") },
   },
   plugins: [solid()],
 })

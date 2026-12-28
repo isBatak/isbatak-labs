@@ -4,7 +4,7 @@ import { Text } from "@isbatak/solid-ui/text"
 import { createSignal } from "solid-js"
 
 export function TabsControlledDemo() {
-  const [value, setValue] = createSignal("projects")
+  const [value, setValue] = createSignal<string | null>("projects")
 
   return (
     <Stack gap="4">

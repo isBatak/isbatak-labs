@@ -10,7 +10,7 @@
 </script>
 
 <Stack alignItems="flex-start">
-  <Code>selected: {tabs().value}</Code>
+  <Code>selected: {tabs.api.value}</Code>
   <Tabs.RootProvider value={tabs} class={css({ minW: "sm" })}>
     <Tabs.List>
       <Tabs.Trigger value="members">

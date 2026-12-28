@@ -5,7 +5,7 @@
 </script>
 
 <Box w="20">
-  <NumberStepperInput.Root defaultValue="1" min={0}>
+  <NumberStepperInput.Root defaultValue={1} min={0}>
     <NumberStepperInput.Label>Qty</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />

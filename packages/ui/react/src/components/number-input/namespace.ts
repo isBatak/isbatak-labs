@@ -8,6 +8,7 @@ export {
   NumberInputIncrementTrigger as IncrementTrigger,
   NumberInputDecrementTrigger as DecrementTrigger,
   NumberInputScrubber as Scrubber,
+  NumberInputHiddenInput as HiddenInput,
   NumberInputContext as Context,
 } from "./number-input"
 
@@ -21,5 +22,6 @@ export type {
   NumberInputIncrementTriggerProps as IncrementTriggerProps,
   NumberInputDecrementTriggerProps as DecrementTriggerProps,
   NumberInputScrubberProps as ScrubberProps,
+  NumberInputHiddenInputProps as HiddenInputProps,
   NumberInputContextProps as ContextProps,
 } from "./number-input"

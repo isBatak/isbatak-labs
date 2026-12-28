@@ -1,13 +1,15 @@
 <script module lang="ts">
-  import { ToggleGroup } from "@ark-ui/svelte/toggle-group"
+  import type { ComponentProps } from "svelte"
+  import { ToggleGroup } from "./toggle-group-parts"
   import { toggleGroup, type ToggleGroupVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type ToggleGroupRootProviderProps = ToggleGroup.RootProviderProps &
+  export type ToggleGroupRootProviderProps = ComponentProps<typeof ToggleGroup.RootProvider> &
     ToggleGroupVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { provideToggleGroupStyles } from "./toggle-group-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ToggleGroupRootProviderProps = $props()
   const [variantProps, localProps] = $derived(toggleGroup.splitVariantProps(props))
@@ -15,4 +17,4 @@
   provideToggleGroupStyles(() => styles)
 </script>
 
-<ToggleGroup.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ToggleGroup.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

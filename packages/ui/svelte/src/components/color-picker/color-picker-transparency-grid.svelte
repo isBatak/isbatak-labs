@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerTransparencyGridProps = ColorPicker.TransparencyGridProps & { unstyled?: boolean | undefined }
+  export type ColorPickerTransparencyGridProps = ComponentProps<typeof ColorPicker.TransparencyGrid> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.TransparencyGrid bind:ref {...props} data-slot="transparencyGrid" class={[!unstyled && styles().transparencyGrid, className]} />
+<ColorPicker.TransparencyGrid
+  bind:ref
+  {...props}
+  data-slot="transparencyGrid"
+  class={[!unstyled && styles().transparencyGrid, className]}
+/>

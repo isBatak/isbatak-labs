@@ -5,7 +5,7 @@
 </script>
 
 <Box maxW="40" w="full">
-  <NumberStepperInput.Root defaultValue="3" min={1} max={5}>
+  <NumberStepperInput.Root defaultValue={3} min={1} max={5}>
     <NumberStepperInput.Label>Guests</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />

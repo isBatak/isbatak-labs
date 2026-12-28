@@ -1,17 +1,23 @@
-export type { IndexChangeDetails } from "@isbatak/zag-text-flip"
-export { TextFlipContext as Context, type TextFlipContextProps as ContextProps } from "./text-flip-context"
-export {
-  TextFlipItem as Item,
-  type TextFlipItemBaseProps as ItemBaseProps,
-  type TextFlipItemProps as ItemProps,
-} from "./text-flip-item"
-export {
-  TextFlipRoot as Root,
-  type TextFlipRootBaseProps as RootBaseProps,
-  type TextFlipRootProps as RootProps,
-} from "./text-flip-root"
-export {
-  TextFlipRootProvider as RootProvider,
-  type TextFlipRootProviderBaseProps as RootProviderBaseProps,
-  type TextFlipRootProviderProps as RootProviderProps,
-} from "./text-flip-root-provider"
+import { createParts, environment } from "@isbatak/ark-kit/solid"
+import * as textFlip from "@isbatak/zag-text-flip"
+import type { ComponentProps } from "@solidjs/web"
+
+const parts = createParts(textFlip, { root: "span", item: "span" }, [environment])
+
+export const TextFlipRoot = parts.Root
+export type TextFlipRootProps = ComponentProps<typeof TextFlipRoot>
+
+export const TextFlipRootProvider = parts.RootProvider
+export type TextFlipRootProviderProps = ComponentProps<typeof TextFlipRootProvider>
+
+export const TextFlipItem = parts.Item
+export type TextFlipItemProps = ComponentProps<typeof TextFlipItem>
+
+export const TextFlipContext = parts.Context
+export type TextFlipContextProps = ComponentProps<typeof TextFlipContext>
+
+export const useTextFlip = parts.useMachine
+export type UseTextFlipProps = NonNullable<Parameters<typeof useTextFlip>[0]>
+export type UseTextFlipReturn = ReturnType<typeof useTextFlip>
+
+export const useTextFlipContext = parts.useContext

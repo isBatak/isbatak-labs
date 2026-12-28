@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuItemGroupLabelProps = Menu.ItemGroupLabelProps & { unstyled?: boolean | undefined }
+  export type MenuItemGroupLabelProps = ComponentProps<typeof Menu.ItemGroupLabel> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useMenuStyles()
 </script>
 
-<Menu.ItemGroupLabel bind:ref {...props} data-slot="itemGroupLabel" class={[!unstyled && styles().itemGroupLabel, className]} />
+<Menu.ItemGroupLabel
+  bind:ref
+  {...props}
+  data-slot="itemGroupLabel"
+  class={[!unstyled && styles().itemGroupLabel, className]}
+/>

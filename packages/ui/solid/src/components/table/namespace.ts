@@ -1,6 +1,5 @@
 export {
   TableRoot as Root,
-  TablePropsProvider as PropsProvider,
   TableHeader as Header,
   TableBody as Body,
   TableFooter as Footer,

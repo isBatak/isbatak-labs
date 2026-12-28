@@ -20,4 +20,4 @@ export type {
   PasswordInputContextProps as ContextProps,
 } from "./password-input"
 
-export type { PasswordInputVisibilityChangeDetails as VisibilityChangeDetails } from "@ark-ui/react/password-input"
+export type { VisibilityChangeDetails } from "@zag-js/password-input"

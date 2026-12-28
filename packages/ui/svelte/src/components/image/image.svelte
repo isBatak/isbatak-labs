@@ -28,6 +28,7 @@
   import { css as toClass } from "@isbatak/panda-ds/css"
   import { image } from "@isbatak/panda-ds/recipes"
   import { splitCssProps } from "@isbatak/panda-ds/jsx/is-valid-prop"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), fit = "cover", align, htmlWidth, htmlHeight, class: className, children: _children, as: _as, ...props }: ImageProps = $props()
   const [styleProps, htmlProps] = $derived(splitCssProps(props))
@@ -38,4 +39,4 @@
   })
 </script>
 
-<img bind:this={ref} {...htmlProps} width={htmlWidth} height={htmlHeight} class={[image(), classes, className]} />
+<img bind:this={ref} {...htmlProps} {...attachments(props)} width={htmlWidth} height={htmlHeight} class={[image(), classes, className]} />

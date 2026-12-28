@@ -8,12 +8,12 @@
 </script>
 
 <script lang="ts">
-  import { useSwitchContext } from "@ark-ui/svelte/switch"
+  import { Switch } from "./switch-parts"
 
   let { fallback, children, class: className, ...props }: SwitchThumbIndicatorProps = $props()
-  const api = useSwitchContext()
+  const switchScope = Switch.useContext()!
 </script>
 
-<span data-checked={api().checked ? "" : undefined} {...props} class={className}>
-  {#if api().checked}{@render children?.()}{:else}{@render fallback?.()}{/if}
+<span data-checked={switchScope.api.checked ? "" : undefined} {...props} class={className}>
+  {#if switchScope.api.checked}{@render children?.()}{:else}{@render fallback?.()}{/if}
 </span>

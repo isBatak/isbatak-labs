@@ -1,6 +1,6 @@
-import { ark } from "@ark-ui/solid/factory"
-import { NumberInput } from "@ark-ui/solid/number-input"
-import type { ComponentProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { NumberInput, NumberInputValue } from "../number-input/number-input-parts"
+import type { ComponentProps } from "@solidjs/web"
 import { numberStepperInput } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 
@@ -21,7 +21,7 @@ export type NumberStepperInputControlProps = ComponentProps<typeof NumberStepper
 export const NumberStepperInputInput = withContext(NumberInput.Input, "input")
 export type NumberStepperInputInputProps = ComponentProps<typeof NumberStepperInputInput>
 
-export const NumberStepperInputValueText = withContext(NumberInput.ValueText, "valueText")
+export const NumberStepperInputValueText = withContext(NumberInputValue, "valueText")
 export type NumberStepperInputValueTextProps = ComponentProps<typeof NumberStepperInputValueText>
 
 export const NumberStepperInputDecrementTrigger = withContext(NumberInput.DecrementTrigger, "decrementTrigger")
@@ -38,5 +38,13 @@ export const NumberStepperInputInlineLabel = withContext(ark.span, "inlineLabel"
 })
 export type NumberStepperInputInlineLabelProps = ComponentProps<typeof NumberStepperInputInlineLabel>
 
+export const NumberStepperInputHiddenInput = NumberInput.HiddenInput
+export type NumberStepperInputHiddenInputProps = ComponentProps<typeof NumberStepperInputHiddenInput>
+
 export const NumberStepperInputContext = NumberInput.Context
 export type NumberStepperInputContextProps = ComponentProps<typeof NumberStepperInputContext>
+
+export const useNumberStepperInput = NumberInput.useMachine
+export const useNumberStepperInputContext = NumberInput.useContext
+export type UseNumberStepperInputProps = NonNullable<Parameters<typeof useNumberStepperInput>[0]>
+export type UseNumberStepperInputReturn = ReturnType<typeof useNumberStepperInput>

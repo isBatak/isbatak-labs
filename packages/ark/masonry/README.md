@@ -1,6 +1,17 @@
 # @isbatak/ark-masonry
 
-[Ark UI](https://ark-ui.com) style masonry components for React, Solid, Vue and Svelte, built on `@isbatak/zag-masonry`.
+Unstyled masonry components for React, Solid, Vue and Svelte, built on `@isbatak/zag-masonry`.
+
+## Installation
+
+```sh
+pnpm add @isbatak/ark-masonry @isbatak/ark-kit @zag-js/react@next
+```
+
+That is for React. In Vue, add `@zag-js/vue@next` in place of `@zag-js/react@next`; in Svelte, `@zag-js/svelte@next`; in
+Solid 2, `@zag-js/solid@next` and `@solidjs/web`.
+
+## Usage
 
 ```tsx
 import { Masonry } from "@isbatak/ark-masonry/react"
@@ -15,6 +26,9 @@ import { Masonry } from "@isbatak/ark-masonry/react"
 
 Also available from `/solid`, `/vue` and `/svelte`. Parts: `Root`, `RootProvider`, `Item` and `Context`, plus
 `useMasonry` and `useMasonryContext`.
+
+`useMasonry` returns `{ api, service }`. In Vue, `api` is a computed ref: `api.value.…`. In Solid, it is an accessor:
+`api().…`.
 
 ## License
 

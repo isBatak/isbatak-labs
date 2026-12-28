@@ -1,12 +1,14 @@
 <script module lang="ts">
-  import { Avatar } from "@ark-ui/svelte/avatar"
+  import type { ComponentProps } from "svelte"
+  import { Avatar } from "./avatar-parts"
   import { avatar, type AvatarVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type AvatarRootProviderProps = Avatar.RootProviderProps & AvatarVariantProps & { unstyled?: boolean | undefined }
+  export type AvatarRootProviderProps = ComponentProps<typeof Avatar.RootProvider> & AvatarVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { hasAvatarProps, provideAvatarStyles, useAvatarProps } from "./avatar-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: AvatarRootProviderProps = $props()
   const contextProps = hasAvatarProps() ? useAvatarProps() : undefined
@@ -15,4 +17,4 @@
   provideAvatarStyles(() => styles)
 </script>
 
-<Avatar.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Avatar.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

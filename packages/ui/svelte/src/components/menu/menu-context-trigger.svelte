@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuContextTriggerProps = Menu.ContextTriggerProps & { unstyled?: boolean | undefined }
+  export type MenuContextTriggerProps = ComponentProps<typeof Menu.ContextTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useMenuStyles()
 </script>
 
-<Menu.ContextTrigger bind:ref {...props} data-slot="contextTrigger" class={[!unstyled && styles().contextTrigger, className]} />
+<Menu.ContextTrigger
+  bind:ref
+  {...props}
+  data-slot="contextTrigger"
+  class={[!unstyled && styles().contextTrigger, className]}
+/>

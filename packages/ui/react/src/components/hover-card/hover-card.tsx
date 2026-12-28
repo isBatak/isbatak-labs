@@ -1,9 +1,22 @@
 "use client"
 
-import { HoverCard } from "@ark-ui/react/hover-card"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/hover-card"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { hoverCard } from "@isbatak/panda-ds/recipes"
+
+const HoverCard = createParts(
+  machine,
+  {
+    trigger: { tag: "a", props: ["value"] },
+    positioner: "div",
+    content: "div",
+    arrow: "div",
+    arrowTip: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
 
 const { withRootProvider, withContext } = createSlotRecipeContext(hoverCard)
 
@@ -26,4 +39,4 @@ export const HoverCardArrowTip = withContext(HoverCard.ArrowTip, "arrowTip")
 export type HoverCardArrowTipProps = ComponentProps<typeof HoverCardArrowTip>
 
 export const HoverCardContext = HoverCard.Context
-export type HoverCardContextProps = HoverCard.ContextProps
+export type HoverCardContextProps = ComponentProps<typeof HoverCardContext>

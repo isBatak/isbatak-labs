@@ -1,8 +1,15 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Fieldset } from "@ark-ui/vue/fieldset"
+import { ark, createParts, environment, fieldset as fieldsetTrait, locale, provideFieldset } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/fieldset"
 import { fieldset } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import type { ComponentProps } from "vue-component-type-helpers"
+
+const Fieldset = createParts(machine, { root: "fieldset", legend: "legend", helperText: "span", errorText: "span" }, [
+  locale,
+  environment,
+  fieldsetTrait,
+  provideFieldset,
+])
 
 const { withProvider, withContext } = createSlotRecipeContext(fieldset)
 
@@ -22,4 +29,9 @@ export const FieldsetErrorText = withContext(Fieldset.ErrorText, "errorText")
 export type FieldsetErrorTextProps = ComponentProps<typeof FieldsetErrorText>
 
 export const FieldsetContext = Fieldset.Context
-export type FieldsetContextProps = Fieldset.ContextProps
+export type FieldsetContextProps = ComponentProps<typeof FieldsetContext>
+
+export const useFieldset = Fieldset.useMachine
+export const useFieldsetContext = Fieldset.useContext
+export type UseFieldsetProps = NonNullable<Parameters<typeof useFieldset>[0]>
+export type UseFieldsetReturn = ReturnType<typeof useFieldset>

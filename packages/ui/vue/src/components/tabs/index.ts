@@ -1,4 +1,4 @@
-export { useTabs, useTabsContext } from "@ark-ui/vue/tabs"
-export type { UseTabsProps, UseTabsReturn } from "@ark-ui/vue/tabs"
+export { useTabs, useTabsContext } from "./tabs"
+export type { UseTabsReturn } from "./tabs"
 
 export * as Tabs from "./namespace"

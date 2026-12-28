@@ -1,6 +1,6 @@
 "use client"
 
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Tooltip } from "@isbatak/react-ui/tooltip"
 import { Tour, useTour } from "@isbatak/react-ui/tour"
@@ -28,7 +28,7 @@ export function FrameworkHint({ children }: { children: ReactNode }) {
   })
 
   useEffect(() => {
-    if (!tour.open) return
+    if (!tour.api.open) return
     const { style } = document.documentElement
     const { overflow, scrollbarGutter } = style
     style.overflow = "hidden"
@@ -37,14 +37,14 @@ export function FrameworkHint({ children }: { children: ReactNode }) {
       style.overflow = overflow
       style.scrollbarGutter = scrollbarGutter
     }
-  }, [tour.open])
+  }, [tour.api.open])
 
   return (
     <>
       <Hint.Root>
         <Tooltip.Root openDelay={200} positioning={{ placement: "top" }} lazyMount unmountOnExit>
           <Tooltip.Trigger asChild>
-            <Hint.Trigger onClick={() => tour.start()}>
+            <Hint.Trigger onClick={() => tour.api.start()}>
               {children}
               <Hint.Icon name="focus" />
             </Hint.Trigger>

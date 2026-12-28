@@ -10,14 +10,14 @@
 </script>
 
 <script lang="ts">
-  import { usePaginationContext } from "@ark-ui/svelte/pagination"
+  import { Pagination } from "./pagination-parts"
   import { usePaginationStyles } from "./pagination-styles"
 
   let { format = "compact", unstyled, class: className, children, ...props }: PaginationPageTextProps = $props()
   const styles = usePaginationStyles()
-  const context = usePaginationContext()
+  const context = Pagination.useContext()!
   const text = $derived.by(() => {
-    const { page, totalPages, pageRange, count } = context()
+    const { page, totalPages, pageRange, count } = context.api
     if (format === "short") return `${page} / ${totalPages}`
     if (format === "compact") return `${page} of ${totalPages}`
     return `${pageRange.start + 1} - ${Math.min(pageRange.end, count)} of ${count}`

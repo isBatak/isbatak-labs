@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Field } from "@ark-ui/svelte/field"
+  import type { ComponentProps } from "svelte"
+  import { Field } from "./field-parts"
 
-  export type FieldLabelProps = Field.LabelProps & { unstyled?: boolean | undefined }
+  export type FieldLabelProps = ComponentProps<typeof Field.Label> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

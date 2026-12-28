@@ -13,7 +13,7 @@ import { Icon } from "../../../../components/ui/icon"
 
 export const metadata: Metadata = {
   title: "Design system components",
-  description: "Ark UI components styled with the Panda design system, for React, Vue, Solid and Svelte.",
+  description: "Components built on Zag and styled with the Panda design system, for React, Vue, Solid and Svelte.",
 }
 
 export default function DesignSystemComponentsPage() {
@@ -32,11 +32,11 @@ export default function DesignSystemComponentsPage() {
                 letterSpacing="tighter"
                 textWrap="balance"
               >
-                Ark UI, styled with Panda.
+                Zag, styled with Panda.
               </styled.h1>
               <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-                Accessible Ark UI components wired to the recipes in @isbatak/panda-ds, for React, Vue, Solid and
-                Svelte.
+                Accessible components built on Zag and wired to the recipes in @isbatak/panda-ds, for React, Vue, Solid
+                and Svelte.
               </styled.p>
               <Button asChild variant="outline" size="sm" mt="6">
                 <Link href="/ds/installation">

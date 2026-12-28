@@ -7,7 +7,7 @@ description: Styles interfaces with the @isbatak/panda-ds Panda CSS design syste
 
 panda-ds is a Panda CSS design system: tokens, semantic tokens, text styles, layer styles, conditions, patterns and over
 a hundred recipes, published as a Panda `designSystem`. It ships styles only. Behavior comes from the project's headless
-components; slot recipes for Ark UI components use Ark's part names as slots.
+components; a slot recipe names its slots after the component's parts, such as `root` and `trigger`.
 
 ## Read first
 

@@ -15,7 +15,7 @@
 </script>
 
 <Frame bind:ref title="Frame with the page's styles" {onMount}>
-  <Heading size="lg" p="6" pb="1">Ark UI / Frame</Heading>
+  <Heading size="lg" p="6" pb="1">Frame</Heading>
   <Text color="fg.muted" px="6" pb="6">
     This component renders in an iframe that copied the page's stylesheets when it mounted.
   </Text>

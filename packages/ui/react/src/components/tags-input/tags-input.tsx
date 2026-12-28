@@ -1,9 +1,28 @@
 "use client"
 
-import { TagsInput } from "@ark-ui/react/tags-input"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/tags-input"
 import type { ComponentProps } from "react"
 import { tagsInput } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
+
+const TagsInput = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    input: "input",
+    clearTrigger: "button",
+    item: { tag: "div", scope: true },
+    itemPreview: { tag: "div", from: "item" },
+    itemText: { tag: "span", from: "item" },
+    itemInput: { tag: "input", from: "item" },
+    itemRemoveTrigger: { tag: "button", from: "item" },
+    hiddenInput: { tag: "input", props: ["value"] },
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label, input: ids.control }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(tagsInput)
 
@@ -37,14 +56,31 @@ export type TagsInputItemTextProps = ComponentProps<typeof TagsInputItemText>
 export const TagsInputItemInput = withContext(TagsInput.ItemInput, "itemInput")
 export type TagsInputItemInputProps = ComponentProps<typeof TagsInputItemInput>
 
-export const TagsInputItemDeleteTrigger = withContext(TagsInput.ItemDeleteTrigger, "itemDeleteTrigger")
+export const TagsInputItemDeleteTrigger = withContext(TagsInput.ItemRemoveTrigger, "itemDeleteTrigger")
 export type TagsInputItemDeleteTriggerProps = ComponentProps<typeof TagsInputItemDeleteTrigger>
 
-export const TagsInputHiddenInput = TagsInput.HiddenInput
-export type TagsInputHiddenInputProps = ComponentProps<typeof TagsInputHiddenInput>
+export type TagsInputHiddenInputProps = Omit<ComponentProps<typeof TagsInput.HiddenInput>, "value">
+
+/** Submits every tag under the root's `name`, and validates `required`. */
+export function TagsInputHiddenInput(props: TagsInputHiddenInputProps) {
+  const { value } = TagsInput.useContext()!.api
+  return (
+    <>
+      <TagsInput.HiddenInput {...props} />
+      {value.map((tag, index) => (
+        <TagsInput.HiddenInput key={index} value={tag} />
+      ))}
+    </>
+  )
+}
 
 export const TagsInputContext = TagsInput.Context
 export type TagsInputContextProps = ComponentProps<typeof TagsInputContext>
 
 export const TagsInputItemContext = TagsInput.ItemContext
 export type TagsInputItemContextProps = ComponentProps<typeof TagsInputItemContext>
+
+export const useTagsInput = TagsInput.useMachine
+export const useTagsInputContext = TagsInput.useContext
+export type UseTagsInputProps = NonNullable<Parameters<typeof useTagsInput>[0]>
+export type UseTagsInputReturn = ReturnType<typeof useTagsInput>

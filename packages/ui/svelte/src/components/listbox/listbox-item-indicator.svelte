@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Listbox } from "@ark-ui/svelte/listbox"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxItemIndicatorProps = Listbox.ItemIndicatorProps & { unstyled?: boolean | undefined }
+  export type ListboxItemIndicatorProps = ComponentProps<typeof Listbox.ItemIndicator> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useListboxStyles()
 </script>
 
-<Listbox.ItemIndicator bind:ref {...props} data-slot="itemIndicator" class={[!unstyled && styles().itemIndicator, className]} />
+<Listbox.ItemIndicator
+  bind:ref
+  {...props}
+  data-slot="itemIndicator"
+  class={[!unstyled && styles().itemIndicator, className]}
+/>

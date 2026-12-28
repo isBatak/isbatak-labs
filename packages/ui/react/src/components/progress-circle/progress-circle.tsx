@@ -1,9 +1,31 @@
 "use client"
 
-import { Progress } from "@ark-ui/react/progress"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/progress"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { progressCircle } from "@isbatak/panda-ds/recipes"
 import type { ComponentProps } from "react"
+
+const Progress = createParts(
+  machine,
+  {
+    root: "div",
+    label: "span",
+    circle: "svg",
+    circleTrack: "circle",
+    circleRange: "circle",
+    valueText: "span",
+  },
+  [locale, environment],
+)
+
+function PercentText({ children, ...props }: ComponentProps<typeof Progress.ValueText>) {
+  return (
+    <Progress.ValueText {...props}>
+      {children || <Progress.Context>{(api) => api.percentAsString}</Progress.Context>}
+    </Progress.ValueText>
+  )
+}
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(progressCircle)
 
@@ -27,8 +49,12 @@ export type ProgressCircleTrackProps = ComponentProps<typeof ProgressCircleTrack
 export const ProgressCircleRange = withContext(Progress.CircleRange, "circleRange")
 export type ProgressCircleRangeProps = ComponentProps<typeof ProgressCircleRange>
 
-export const ProgressCircleValueText = withContext(Progress.ValueText, "valueText")
+export const ProgressCircleValueText = withContext(PercentText, "valueText")
 export type ProgressCircleValueTextProps = ComponentProps<typeof ProgressCircleValueText>
 
 export const ProgressCircleContext = Progress.Context
-export type ProgressCircleContextProps = Progress.ContextProps
+
+export const useProgressCircle = Progress.useMachine
+export const useProgressCircleContext = Progress.useContext
+export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>
+export type ProgressCircleContextProps = ComponentProps<typeof ProgressCircleContext>

@@ -1,4 +1,5 @@
-import { SegmentGroup } from "@ark-ui/svelte/segment-group"
+import type { ComponentProps } from "svelte"
+import { RadioGroup } from "../radio-group/radio-group-parts.svelte"
 
 export { default as SegmentGroupRoot, type SegmentGroupRootProps } from "./segment-group-root.svelte"
 export { default as SegmentGroupIndicator, type SegmentGroupIndicatorProps } from "./segment-group-indicator.svelte"
@@ -8,9 +9,18 @@ export {
   default as SegmentGroupItemControl,
   type SegmentGroupItemControlProps,
 } from "./segment-group-item-control.svelte"
-export const SegmentGroupItemHiddenInput = SegmentGroup.ItemHiddenInput
-export type SegmentGroupItemHiddenInputProps = SegmentGroup.ItemHiddenInputProps
-export const SegmentGroupContext = SegmentGroup.Context
-export const SegmentGroupItemContext = SegmentGroup.ItemContext
-export type SegmentGroupContextProps = SegmentGroup.ContextProps
-export type SegmentGroupItemContextProps = SegmentGroup.ItemContextProps
+
+export const SegmentGroupItemHiddenInput = RadioGroup.ItemHiddenInput
+export type SegmentGroupItemHiddenInputProps = ComponentProps<typeof RadioGroup.ItemHiddenInput>
+
+export const SegmentGroupContext = RadioGroup.Context
+export type SegmentGroupContextProps = ComponentProps<typeof RadioGroup.Context>
+
+export const SegmentGroupItemContext = RadioGroup.ItemContext
+export type SegmentGroupItemContextProps = ComponentProps<typeof RadioGroup.ItemContext>
+
+export const useSegmentGroup = RadioGroup.useMachine
+export const useSegmentGroupContext = RadioGroup.useContext
+export const useSegmentGroupItemContext = RadioGroup.useItemContext
+export type UseSegmentGroupProps = Exclude<Parameters<typeof useSegmentGroup>[0], () => unknown>
+export type UseSegmentGroupReturn = ReturnType<typeof useSegmentGroup>

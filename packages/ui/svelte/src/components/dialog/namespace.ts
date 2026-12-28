@@ -17,7 +17,10 @@ export { default as Header, type DialogHeaderProps as HeaderProps } from "./dial
 export { default as Body, type DialogBodyProps as BodyProps } from "./dialog-body.svelte"
 export { default as Footer, type DialogFooterProps as FooterProps } from "./dialog-footer.svelte"
 
-import { Dialog } from "@ark-ui/svelte/dialog"
-
-export const ActionTrigger = Dialog.CloseTrigger
-export const Context = Dialog.Context
+export {
+  DialogActionTrigger as ActionTrigger,
+  type DialogActionTriggerProps as ActionTriggerProps,
+  DialogContext as Context,
+  type DialogContextProps as ContextProps,
+} from "./dialog"
+export type { OpenChangeDetails } from "@zag-js/dialog"

@@ -1,6 +1,6 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { FloatingPanel } from "@isbatak/solid-ui/floating-panel"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function FloatingPanelMinMaxSizeDemo() {
   return (

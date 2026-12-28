@@ -18,13 +18,12 @@ export type {
   QrCodeContextProps,
 } from "./qr-code"
 
-export { useQrCode, useQrCodeContext } from "@ark-ui/svelte/qr-code"
+export { useQrCode, useQrCodeContext } from "./qr-code"
+export type { UseQrCodeProps, UseQrCodeReturn } from "./qr-code"
 export type {
   QrCodeGenerateOptions,
   QrCodeGenerateResult,
-  QrCodeValueChangeDetails,
-  UseQrCodeProps,
-  UseQrCodeReturn,
-} from "@ark-ui/svelte/qr-code"
+  ValueChangeDetails as QrCodeValueChangeDetails,
+} from "@zag-js/qr-code"
 
 export * as QrCode from "./namespace"

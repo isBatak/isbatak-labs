@@ -10,22 +10,22 @@
 
 <Stack gap="4" maxW="md" w="full">
   <ButtonGroup size="sm" variant="outline">
-    <IconButton aria-label="Zoom out" onclick={() => imageCropper().zoomBy(-0.1)}>
+    <IconButton aria-label="Zoom out" onclick={() => imageCropper.api.zoomBy(-0.1)}>
       <Icon name="zoom-out" />
     </IconButton>
-    <IconButton aria-label="Zoom in" onclick={() => imageCropper().zoomBy(0.1)}>
+    <IconButton aria-label="Zoom in" onclick={() => imageCropper.api.zoomBy(0.1)}>
       <Icon name="zoom-in" />
     </IconButton>
-    <IconButton aria-label="Rotate left" onclick={() => imageCropper().rotateBy(-90)}>
+    <IconButton aria-label="Rotate left" onclick={() => imageCropper.api.rotateBy(-90)}>
       <Icon name="undo" />
     </IconButton>
-    <IconButton aria-label="Rotate right" onclick={() => imageCropper().rotateBy(90)}>
+    <IconButton aria-label="Rotate right" onclick={() => imageCropper.api.rotateBy(90)}>
       <Icon name="redo" />
     </IconButton>
-    <IconButton aria-label="Flip horizontally" onclick={() => imageCropper().flipHorizontally()}>
+    <IconButton aria-label="Flip horizontally" onclick={() => imageCropper.api.flipHorizontally()}>
       <Icon name="flip-horizontal" />
     </IconButton>
-    <Button variant="surface" onclick={() => imageCropper().reset()}>
+    <Button variant="surface" onclick={() => imageCropper.api.reset()}>
       <Icon name="refresh" />
       Reset
     </Button>

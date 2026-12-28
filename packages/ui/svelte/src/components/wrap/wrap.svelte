@@ -12,9 +12,10 @@
   import { wrap } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: WrapProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, wrap.propKeys))
 </script>
 
-<Box bind:ref {...wrap.raw(patternProps)} {...rest} />
+<Box bind:ref {...wrap.raw(patternProps)} {...rest} {...attachments(props)} />

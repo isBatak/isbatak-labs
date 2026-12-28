@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Menu } from "@isbatak/svelte-ui/menu"
   import { Menubar } from "@isbatak/svelte-ui/menubar"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 </script>
 
 <Menubar.Root disabled>

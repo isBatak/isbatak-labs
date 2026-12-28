@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { ScrollArea } from "@ark-ui/svelte/scroll-area"
+  import type { ComponentProps } from "svelte"
+  import { ScrollArea } from "./scroll-area-parts"
 
-  export type ScrollAreaContentProps = ScrollArea.ContentProps & { unstyled?: boolean | undefined }
+  export type ScrollAreaContentProps = ComponentProps<typeof ScrollArea.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Combobox, useFilter, useListCollection } from "@isbatak/svelte-ui/combobox"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { css } from "styled-system/css"
 
   const plans = [
@@ -15,7 +15,7 @@
 </script>
 
 <Combobox.Root
-  collection={list.collection()}
+  collection={list.collection}
   class={css({ maxW: "xs" })}
   onInputValueChange={(details) => list.filter(details.inputValue)}
 >
@@ -31,15 +31,17 @@
     <Combobox.Positioner>
       <Combobox.Content>
         <Combobox.Empty>No plans found</Combobox.Empty>
-        {#each list.collection().items as plan (plan.value)}
-          <Combobox.Item item={plan}>
-            <Combobox.ItemContent>
-              <Combobox.ItemText>{plan.label}</Combobox.ItemText>
-              <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
-            </Combobox.ItemContent>
-            <Combobox.ItemIndicator />
-          </Combobox.Item>
-        {/each}
+        <Combobox.List>
+          {#each list.collection.items as plan (plan.value)}
+            <Combobox.Item item={plan}>
+              <Combobox.ItemContent>
+                <Combobox.ItemText>{plan.label}</Combobox.ItemText>
+                <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
+              </Combobox.ItemContent>
+              <Combobox.ItemIndicator />
+            </Combobox.Item>
+          {/each}
+        </Combobox.List>
       </Combobox.Content>
     </Combobox.Positioner>
   </Portal>

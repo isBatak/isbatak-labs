@@ -1,4 +1,4 @@
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { ToggleGroup } from "@isbatak/solid-ui/toggle-group"
 import { Tooltip } from "@isbatak/solid-ui/tooltip"

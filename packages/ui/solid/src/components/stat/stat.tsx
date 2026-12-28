@@ -1,11 +1,12 @@
-import { ark } from "@ark-ui/solid/factory"
-import { splitProps } from "@isbatak/panda-ds/helpers"
+import { ark } from "@isbatak/ark-kit/solid"
 import { stat, type StatVariantProps } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, Show, splitProps as splitSolidProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 import { Group, type GroupProps } from "../group"
 import { Icon } from "../icon/icon"
+import { pick } from "../../pick"
 
 const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(stat)
 
@@ -30,34 +31,23 @@ const StyledStatUpIndicator = withContext(ark.span, "indicator", { defaultProps:
 export type StatUpIndicatorProps = ComponentProps<typeof StyledStatUpIndicator>
 
 export function StatUpIndicator(props: StatUpIndicatorProps) {
-  const [local, rest] = splitSolidProps(props, ["children"])
-  return (
-    <StyledStatUpIndicator {...rest}>
-      <Show when={local.children} fallback={<Icon name="arrow-up" />}>
-        {local.children}
-      </Show>
-    </StyledStatUpIndicator>
-  )
+  const rest = omit(props, "children")
+  return <StyledStatUpIndicator {...rest}>{props.children ?? <Icon name="arrow-up" />}</StyledStatUpIndicator>
 }
 
 const StyledStatDownIndicator = withContext(ark.span, "indicator", { defaultProps: { "data-type": "down" } })
 export type StatDownIndicatorProps = ComponentProps<typeof StyledStatDownIndicator>
 
 export function StatDownIndicator(props: StatDownIndicatorProps) {
-  const [local, rest] = splitSolidProps(props, ["children"])
-  return (
-    <StyledStatDownIndicator {...rest}>
-      <Show when={local.children} fallback={<Icon name="arrow-down" />}>
-        {local.children}
-      </Show>
-    </StyledStatDownIndicator>
-  )
+  const rest = omit(props, "children")
+  return <StyledStatDownIndicator {...rest}>{props.children ?? <Icon name="arrow-down" />}</StyledStatDownIndicator>
 }
 
 export interface StatGroupProps extends GroupProps, StatVariantProps {}
 
 export function StatGroup(props: StatGroupProps) {
-  const [variantProps, groupProps] = splitProps(props, stat.variantKeys)
+  const variantProps = pick(props, stat.variantKeys)
+  const groupProps = omit(props, ...stat.variantKeys)
   return (
     <PropsProvider value={variantProps}>
       <Group role="group" flexWrap="wrap" justifyContent="space-around" alignItems="flex-start" {...groupProps} />

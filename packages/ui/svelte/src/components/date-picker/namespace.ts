@@ -72,6 +72,5 @@ export {
   type DatePickerPresetTriggerProps as PresetTriggerProps,
 } from "./date-picker-preset-trigger.svelte"
 
-import { DatePicker } from "@ark-ui/svelte/date-picker"
-
-export const Context = DatePicker.Context
+export { DatePickerContext as Context, type DatePickerContextProps as ContextProps } from "./date-picker"
+export type { FocusChangeDetails, OpenChangeDetails, ValueChangeDetails, ViewChangeDetails } from "@zag-js/date-picker"

@@ -15,6 +15,5 @@ export {
   type PasswordInputIndicatorProps as IndicatorProps,
 } from "./password-input-indicator.svelte"
 
-import { PasswordInput } from "@ark-ui/svelte/password-input"
-
-export const Context = PasswordInput.Context
+export { PasswordInputContext as Context } from "./password-input"
+export type { PasswordInputContextProps as ContextProps } from "./password-input"

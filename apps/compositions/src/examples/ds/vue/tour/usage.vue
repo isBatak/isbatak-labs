@@ -20,7 +20,7 @@ const tour = useTour({
       title: "Share",
       description: "Sends a link to your team.",
       actions: [
-        { label: "Back", action: "prev" },
+        { label: "Back", action: "previous" },
         { label: "Next", action: "next" },
       ],
     },
@@ -31,17 +31,18 @@ const tour = useTour({
       title: "Export",
       description: "Downloads a copy as a PDF.",
       actions: [
-        { label: "Back", action: "prev" },
+        { label: "Back", action: "previous" },
         { label: "Done", action: "dismiss" },
       ],
     },
   ],
 })
+const { api } = tour
 </script>
 
 <template>
   <HStack gap="2">
-    <Button @click="tour.start()">Start tour</Button>
+    <Button @click="api.start()">Start tour</Button>
     <Button id="tour-usage-save" variant="outline">Save</Button>
     <Button id="tour-usage-share" variant="outline">Share</Button>
     <Button id="tour-usage-export" variant="outline">Export</Button>
@@ -62,7 +63,9 @@ const tour = useTour({
             <Tour.ProgressText />
             <Tour.Actions v-slot="actions">
               <Tour.ActionTrigger v-for="action in actions" :key="action.label" :action="action" :asChild="true">
-                <Button size="xs" :variant="action.action === 'prev' ? 'outline' : 'solid'">{{ action.label }}</Button>
+                <Button size="xs" :variant="action.action === 'previous' ? 'outline' : 'solid'">{{
+                  action.label
+                }}</Button>
               </Tour.ActionTrigger>
             </Tour.Actions>
           </Tour.Control>

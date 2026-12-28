@@ -5,7 +5,7 @@
 </script>
 
 <Stack gap="4" w="full" maxW="xs">
-  <NumberInput.Root defaultValue="10" variant="outline">
+  <NumberInput.Root defaultValue={10} variant="outline">
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />
@@ -16,7 +16,7 @@
     </NumberInput.Control>
     <NumberInput.Input />
   </NumberInput.Root>
-  <NumberInput.Root defaultValue="10" variant="subtle">
+  <NumberInput.Root defaultValue={10} variant="subtle">
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />
@@ -27,7 +27,7 @@
     </NumberInput.Control>
     <NumberInput.Input />
   </NumberInput.Root>
-  <NumberInput.Root defaultValue="10" variant="plain">
+  <NumberInput.Root defaultValue={10} variant="plain">
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />
@@ -38,7 +38,7 @@
     </NumberInput.Control>
     <NumberInput.Input />
   </NumberInput.Root>
-  <NumberInput.Root defaultValue="10" variant="flushed">
+  <NumberInput.Root defaultValue={10} variant="flushed">
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />

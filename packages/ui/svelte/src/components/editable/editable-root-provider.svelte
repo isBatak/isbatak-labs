@@ -1,12 +1,15 @@
 <script module lang="ts">
-  import { Editable } from "@ark-ui/svelte/editable"
+  import type { ComponentProps } from "svelte"
+  import { Editable } from "./editable-parts.svelte"
   import { editable, type EditableVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type EditableRootProviderProps = Editable.RootProviderProps & EditableVariantProps & { unstyled?: boolean | undefined }
+  export type EditableRootProviderProps = ComponentProps<typeof Editable.RootProvider> &
+    EditableVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { provideEditableStyles } from "./editable-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: EditableRootProviderProps = $props()
   const [variantProps, localProps] = $derived(editable.splitVariantProps(props))
@@ -14,4 +17,10 @@
   provideEditableStyles(() => styles)
 </script>
 
-<Editable.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Editable.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

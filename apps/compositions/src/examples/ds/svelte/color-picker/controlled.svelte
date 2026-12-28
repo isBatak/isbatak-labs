@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { ColorPicker, parseColor } from "@isbatak/svelte-ui/color-picker"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { HStack, Stack } from "@isbatak/svelte-ui/stack"
   import { Text } from "@isbatak/svelte-ui/text"
 

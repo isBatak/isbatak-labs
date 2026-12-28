@@ -6,10 +6,10 @@ icon: unlock
 links:
   source: packages/ui/react/src/components/pin-input
   recipe: packages/panda/ds/src/theme/recipes/pin-input.ts
-  ark: https://ark-ui.com/docs/components/pin-input
+  zag: https://zagjs.com/components/pin-input
 ---
 
-Built on Ark UI's Pin Input. Typing moves focus to the next input, Backspace moves back, and pasting a full code fills
+Built on Zag's Pin Input. Typing moves focus to the next input, Backspace moves back, and pasting a full code fills
 every input. The inputs share their sizes and variants with the `input` recipe.
 
 Set `count` to the number of inputs and render one `PinInput.Input` for each, with its `index`. `PinInput.HiddenInput`
@@ -49,13 +49,13 @@ Set `mask` to hide the characters, like a password.
 
 ### Placeholder
 
-`placeholder` sets the character shown in each empty input.
+`placeholder` on each `PinInput.Input` sets the character shown while it is empty.
 
 <Example id="pin-input/placeholder" />
 
 ### Alphanumeric
 
-`type` is `numeric` by default. Set it to `alphanumeric` or `alphabetic` to accept letters.
+The inputs take digits by default. Set `validationType` to `alphanumeric` or `alphabetic` to accept letters.
 
 <Example id="pin-input/alphanumeric" />
 

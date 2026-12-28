@@ -17,8 +17,3 @@ export type {
   ProgressValueTextProps as ValueTextProps,
   ProgressContextProps as ContextProps,
 } from "./progress"
-
-export type {
-  ProgressValueChangeDetails as ValueChangeDetails,
-  ProgressValueTranslationDetails as ValueTranslationDetails,
-} from "@ark-ui/svelte/progress"

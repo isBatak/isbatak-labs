@@ -1,6 +1,6 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
+import { ark } from "@isbatak/ark-kit/react/factory"
 import { createRecipeContext } from "@isbatak/panda-ds/jsx"
 import { ripple } from "@isbatak/panda-ds/recipes"
 import type { ComponentProps, MouseEvent, PointerEvent } from "react"

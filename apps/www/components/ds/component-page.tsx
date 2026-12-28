@@ -83,9 +83,9 @@ export function ComponentPage({ component, framework }: ComponentPageProps) {
             Recipe
           </ResourceLink>
         )}
-        {links.ark && (
-          <ResourceLink href={links.ark} icon="brand-ark">
-            Ark UI docs
+        {links.zag && (
+          <ResourceLink href={links.zag} icon="file-text">
+            Zag docs
           </ResourceLink>
         )}
         {hasDsDemo(component.slug) && (

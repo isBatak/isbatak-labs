@@ -200,6 +200,7 @@ export const selectSlotRecipe = defineSlotRecipe({
       flex: "1",
       minH: "0",
       overflowY: "auto",
+      outline: "0",
       p: "var(--select-content-padding)",
     },
     item: {

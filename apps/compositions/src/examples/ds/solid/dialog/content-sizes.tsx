@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Dialog } from "@isbatak/solid-ui/dialog"
 import { Wrap } from "@isbatak/solid-ui/wrap"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DialogContentSizesDemo() {
   return (

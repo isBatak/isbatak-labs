@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Icon } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { ToggleGroup } from "@isbatak/svelte-ui/toggle-group"
   import { Tooltip } from "@isbatak/svelte-ui/tooltip"
 </script>

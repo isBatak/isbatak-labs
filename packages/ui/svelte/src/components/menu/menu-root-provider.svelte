@@ -1,11 +1,13 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
   import { menu, type MenuVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuRootProviderProps = Menu.RootProviderProps & MenuVariantProps
+  export type MenuRootProviderProps = ComponentProps<typeof Menu.RootProvider> & MenuVariantProps
 </script>
 
 <script lang="ts">
+  import { attachments } from "../../utils/attachments"
   import { provideMenuStyles } from "./menu-styles"
 
   let { ...props }: MenuRootProviderProps = $props()
@@ -14,4 +16,4 @@
   provideMenuStyles(() => styles)
 </script>
 
-<Menu.RootProvider {...localProps} />
+<Menu.RootProvider {...localProps} {...attachments(props)} />

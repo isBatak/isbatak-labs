@@ -5,15 +5,15 @@
 </script>
 
 <script lang="ts">
-  import { DateInput } from "@ark-ui/svelte/date-input"
+  import DateInputSegmentContext from "./date-input-segment-context.svelte"
 
   import DateInputSegment from "./date-input-segment.svelte"
 
   let props: DateInputSegmentsProps = $props()
 </script>
 
-<DateInput.SegmentContext>
-  {#snippet render(segment)}
+<DateInputSegmentContext>
+  {#snippet children(segment)}
     <DateInputSegment {segment} {...props} />
   {/snippet}
-</DateInput.SegmentContext>
+</DateInputSegmentContext>

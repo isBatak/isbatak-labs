@@ -59,7 +59,7 @@ const variantsOf = (id: string) => {
 
 const installation = ({ id = "" }: Attributes) =>
   [
-    "Add the component with the shadcn CLI, using the registry item for your framework, styling and API (Zag or Ark UI):",
+    "Add the component with the shadcn CLI, using the registry item for your framework, styling and API (Zag or ark-kit):",
     fence(
       "sh",
       variantsOf(id)
@@ -70,7 +70,7 @@ const installation = ({ id = "" }: Attributes) =>
         .join("\n\n"),
     ),
     `With Panda CSS, add \`"${componentMeta[componentOf(id)].pandaPackage}"\` to \`presets\` in your Panda config, or import \`${componentMeta[componentOf(id)].preset}\` from it and add that instead.`,
-    "Preact with Ark UI uses the React components through `preact/compat`, so alias `react` and `react-dom` to `preact/compat` unless `@preact/preset-vite` already does.",
+    "Preact with ark-kit uses the React components through `preact/compat`, so alias `react` and `react-dom` to `preact/compat` unless `@preact/preset-vite` already does.",
   ].join("\n\n")
 
 const frameworkInstall = ({ id = "" }: Attributes) =>
@@ -135,7 +135,7 @@ const exampleSnippets = (attributes: string) => {
     exampleSnippet({ id, framework: "react", styling: "panda", api, settings, values: settings })
   const zag = snippet("zag")
   const ark = snippet("ark")
-  return ["With Zag (React):", fence(zag.lang, zag.code), "With Ark UI (React):", fence(ark.lang, ark.code)].join(
+  return ["With Zag (React):", fence(zag.lang, zag.code), "With ark-kit (React):", fence(ark.lang, ark.code)].join(
     "\n\n",
   )
 }

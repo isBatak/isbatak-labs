@@ -1,4 +1,5 @@
-import { type ComponentProps, type JSX, splitProps } from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { omit } from "solid-js"
 import { styled } from "@isbatak/solid-ui/jsx"
 import { colorSwatch } from "@isbatak/panda-ds/recipes"
 
@@ -9,11 +10,11 @@ export type ColorSwatchProps = ComponentProps<typeof StyledColorSwatch> & {
 }
 
 export function ColorSwatch(props: ColorSwatchProps) {
-  const [local, rest] = splitProps(props, ["value", "style"])
+  const rest = omit(props, "value", "style")
   return (
     <StyledColorSwatch
       {...rest}
-      style={{ "--color": local.value, ...(local.style as JSX.CSSProperties | undefined) }}
+      style={{ "--color": props.value, ...(props.style as JSX.CSSProperties | undefined) }}
     />
   )
 }

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { PasswordInput } from "@ark-ui/svelte/password-input"
+  import type { ComponentProps } from "svelte"
+  import { PasswordInput } from "./password-input-parts"
 
-  export type PasswordInputVisibilityTriggerProps = PasswordInput.VisibilityTriggerProps & { unstyled?: boolean | undefined }
+  export type PasswordInputVisibilityTriggerProps = ComponentProps<typeof PasswordInput.VisibilityTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = usePasswordInputStyles()
 </script>
 
-<PasswordInput.VisibilityTrigger bind:ref {...props} data-slot="visibilityTrigger" class={[!unstyled && styles().visibilityTrigger, className]} />
+<PasswordInput.VisibilityTrigger
+  bind:ref
+  {...props}
+  data-slot="visibilityTrigger"
+  class={[!unstyled && styles().visibilityTrigger, className]}
+/>

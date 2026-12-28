@@ -13,13 +13,14 @@
 
   import { Box } from "../box"
   import { provideAlertStatus, provideAlertStyles } from "./alert-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: AlertRootProps<T> = $props()
   const [variantProps, rest] = $derived(alert.splitVariantProps(props))
   const styles = $derived(alert(variantProps))
   provideAlertStyles(() => styles)
   provideAlertStatus(() => (typeof variantProps.status === "string" ? variantProps.status : "info"))
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="div" bind:ref role="alert" data-slot="root" {...boxProps} />

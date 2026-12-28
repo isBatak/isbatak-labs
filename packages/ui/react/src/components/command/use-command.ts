@@ -1,9 +1,10 @@
 "use client"
 
-import { type ListCollection, createListCollection } from "@ark-ui/react/collection"
-import { type Combobox, type UseComboboxReturn, useCombobox } from "@ark-ui/react/combobox"
+import { type ListCollection, createListCollection } from "@zag-js/collection"
+import type * as machine from "@zag-js/combobox"
 import { useCallback, useEffect, useMemo, useRef } from "react"
 
+import { type UseComboboxReturn, useCombobox } from "../combobox/combobox-parts"
 import {
   type CommandItem,
   type CommandModifierKeys,
@@ -27,7 +28,7 @@ export const comboboxPropKeys = [
   "scrollToIndexFn",
 ] as const
 
-type ComboboxOnlyProps<T extends CommandItem> = Pick<Combobox.RootBaseProps<T>, (typeof comboboxPropKeys)[number]>
+type ComboboxOnlyProps<T extends CommandItem> = Partial<Pick<machine.Props<T>, (typeof comboboxPropKeys)[number]>>
 
 export interface CommandSource<T extends CommandItem = CommandItem> extends UseCommandCollectionReturn<T> {}
 
@@ -76,9 +77,9 @@ export interface UseCommandReturn<T extends CommandItem = CommandItem> {
    */
   command: CommandSource<T> | undefined
   /**
-   * The underlying combobox API, such as `highlightedValue` and `focus`.
+   * The combobox behind it. Its `api` has `highlightedValue` and `focus`, among others.
    */
-  combobox: UseComboboxReturn<T>
+  combobox: UseComboboxReturn
   /**
    * Selects an item as if the user picked it.
    */
@@ -133,8 +134,8 @@ export function useCommand<T extends CommandItem = CommandItem>(props: UseComman
     if (item?.closeOnSelect ?? shouldClose) onClose?.()
   }
 
-  const combobox = useCombobox<T>({
-    inputBehavior: "autohighlight",
+  const combobox = useCombobox({
+    autoHighlight: true,
     selectionBehavior: "preserve",
     loopFocus: false,
     defaultHighlightedValue: collection.firstValue,
@@ -147,7 +148,7 @@ export function useCommand<T extends CommandItem = CommandItem>(props: UseComman
       onInputValueChange?.(details)
     },
     open: true,
-    disableLayer: true,
+    inline: true,
     onSelect(details) {
       const modifiers = modifiersRef.current
       modifiersRef.current = NO_MODIFIERS
@@ -166,9 +167,9 @@ export function useCommand<T extends CommandItem = CommandItem>(props: UseComman
   return { loading, command, combobox, selectItem, trackModifiers }
 }
 
-function useRestoreHighlight<T extends CommandItem>(combobox: UseComboboxReturn<T>, preferred: string | null) {
-  const { collection, highlightedValue } = combobox
-  const setHighlightRef = useLiveRef(combobox.setHighlightValue)
+function useRestoreHighlight(combobox: UseComboboxReturn, preferred: string | null) {
+  const { collection, highlightedValue } = combobox.api
+  const setHighlightRef = useLiveRef(combobox.api.setHighlightedValue)
   const preferredRef = useRef(preferred)
   const pendingRef = useRef<string | null>(null)
 

@@ -7,7 +7,7 @@ import {
   useMemo,
   useState,
 } from "react"
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { SegmentGroup } from "@isbatak/react-ui/segment-group"
 import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { css, cx } from "styled-system/css"
@@ -88,17 +88,19 @@ export function SelectInput(props: {
       <Portal>
         <Select.Positioner>
           <Select.Content minW="40">
-            {collection.group().map(([group, items]) => (
-              <Select.ItemGroup key={group}>
-                {group && <Select.ItemGroupLabel>{group}</Select.ItemGroupLabel>}
-                {items.map((item) => (
-                  <Select.Item key={item.value} item={item}>
-                    <Select.ItemText>{item.label}</Select.ItemText>
-                    <Select.ItemIndicator />
-                  </Select.Item>
-                ))}
-              </Select.ItemGroup>
-            ))}
+            <Select.List>
+              {collection.group().map(([group, items]) => (
+                <Select.ItemGroup key={group}>
+                  {group && <Select.ItemGroupLabel>{group}</Select.ItemGroupLabel>}
+                  {items.map((item) => (
+                    <Select.Item key={item.value} item={item}>
+                      <Select.ItemText>{item.label}</Select.ItemText>
+                      <Select.ItemIndicator />
+                    </Select.Item>
+                  ))}
+                </Select.ItemGroup>
+              ))}
+            </Select.List>
           </Select.Content>
         </Select.Positioner>
       </Portal>

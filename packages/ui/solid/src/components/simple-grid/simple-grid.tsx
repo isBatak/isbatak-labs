@@ -1,4 +1,5 @@
-import { type JSX, createMemo, splitProps } from "solid-js"
+import type { JSX } from "@solidjs/web"
+import { createMemo, omit } from "solid-js"
 import { token } from "@isbatak/panda-ds/tokens"
 import type { ConditionalValue, Token } from "@isbatak/panda-ds/types"
 
@@ -37,12 +38,12 @@ function columnVars(value: unknown, toColumns: (value: never) => string) {
 }
 
 export function SimpleGrid(props: SimpleGridProps) {
-  const [local, rest] = splitProps(props, ["columns", "minChildWidth", "style"])
+  const rest = omit(props, "columns", "minChildWidth", "style")
   const vars = createMemo(() =>
-    local.minChildWidth !== undefined
-      ? columnVars(local.minChildWidth, widthColumns)
-      : local.columns !== undefined
-        ? columnVars(local.columns, countColumns)
+    props.minChildWidth !== undefined
+      ? columnVars(props.minChildWidth, widthColumns)
+      : props.columns !== undefined
+        ? columnVars(props.columns, countColumns)
         : undefined,
   )
 
@@ -61,7 +62,7 @@ export function SimpleGrid(props: SimpleGridProps) {
           : undefined
       }
       {...rest}
-      style={vars() ? { ...vars(), ...(local.style as JSX.CSSProperties | undefined) } : local.style}
+      style={vars() ? { ...vars(), ...(props.style as JSX.CSSProperties | undefined) } : props.style}
     />
   )
 }

@@ -9,15 +9,15 @@
 </script>
 
 <script lang="ts">
-  import { useStepsItemContext } from "@ark-ui/svelte/steps"
+  import { Steps } from "./steps-parts"
 
   let { complete, incomplete, current }: StepsStatusProps = $props()
-  const item = useStepsItemContext()
+  const item = Steps.useItemContext()
 </script>
 
-{#if item().current}
+{#if item.current.current}
   {@render (current ?? incomplete)()}
-{:else if item().completed}
+{:else if item.current.completed}
   {@render complete()}
 {:else}
   {@render incomplete()}

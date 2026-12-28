@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 import { Stack } from "styled-system/jsx"
 
@@ -30,12 +30,14 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {outline.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {outline.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -57,12 +59,14 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {subtle.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {subtle.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -84,12 +88,14 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {plain.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {plain.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -111,12 +117,14 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {flushed.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {flushed.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>

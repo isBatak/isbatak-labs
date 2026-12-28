@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectItemGroupLabelProps = Select.ItemGroupLabelProps & { unstyled?: boolean | undefined }
+  export type SelectItemGroupLabelProps = ComponentProps<typeof Select.ItemGroupLabel> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useSelectStyles()
 </script>
 
-<Select.ItemGroupLabel bind:ref {...props} data-slot="itemGroupLabel" class={[!unstyled && styles().itemGroupLabel, className]} />
+<Select.ItemGroupLabel
+  bind:ref
+  {...props}
+  data-slot="itemGroupLabel"
+  class={[!unstyled && styles().itemGroupLabel, className]}
+/>

@@ -18,4 +18,4 @@ export type {
   ActionBarContextProps as ContextProps,
 } from "./action-bar"
 
-export type { PopoverOpenChangeDetails as OpenChangeDetails } from "@ark-ui/solid/popover"
+export type { OpenChangeDetails } from "@zag-js/popover"

@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Menu } from "@isbatak/react-ui/menu"
 
 export function MenuContextMenuDemo() {

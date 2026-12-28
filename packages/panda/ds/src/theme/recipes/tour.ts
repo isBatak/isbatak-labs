@@ -53,10 +53,10 @@ export const tourSlotRecipe = defineSlotRecipe({
     },
     positioner: {
       "--tour-z-index": "zIndex.popover",
+      zIndex: "calc(var(--tour-z-index) + var(--tour-layer))",
       "&:is([data-type=dialog], [data-type=floating])": {
         position: "fixed",
         inset: "0",
-        zIndex: "calc(var(--tour-z-index) + var(--tour-layer))",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",

@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon, type IconName } from "@isbatak/solid-ui/icon"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function CommandGroupsDemo() {
   const command = useCommandCollection({ initialItems: commands, groupBy: (item) => item.group })

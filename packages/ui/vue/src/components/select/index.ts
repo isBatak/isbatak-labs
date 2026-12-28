@@ -1,9 +1,9 @@
+export { createListCollection, useFilter, useListCollection } from "../collection"
+export { useSelect, useSelectContext } from "./select-parts"
+export type { UseSelectProps, UseSelectReturn } from "./select-parts"
 export type {
-  SelectHighlightChangeDetails,
-  SelectOpenChangeDetails,
-  SelectValueChangeDetails,
-} from "@ark-ui/vue/select"
-export { createListCollection, useListCollection } from "@ark-ui/vue/collection"
-export { useFilter } from "@ark-ui/vue/locale"
-export { useSelect, useSelectContext } from "@ark-ui/vue/select"
+  HighlightChangeDetails as SelectHighlightChangeDetails,
+  OpenChangeDetails as SelectOpenChangeDetails,
+  ValueChangeDetails as SelectValueChangeDetails,
+} from "@zag-js/select"
 export * as Select from "./namespace"

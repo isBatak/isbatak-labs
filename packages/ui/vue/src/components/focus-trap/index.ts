@@ -1,2 +1,2 @@
-export { FocusTrap } from "@ark-ui/vue/focus-trap"
-export type { FocusTrapBaseProps, FocusTrapProps } from "@ark-ui/vue/focus-trap"
+export { FocusTrap } from "./focus-trap"
+export type { FocusTrapProps } from "./focus-trap"

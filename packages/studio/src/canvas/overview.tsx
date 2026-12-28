@@ -1,17 +1,18 @@
-import { createListCollection } from "@ark-ui/react/collection"
-import { Select as ArkSelect } from "@ark-ui/react/select"
 import { Accordion } from "@isbatak/react-ui/accordion"
+import { Avatar } from "@isbatak/react-ui/avatar"
 import { Badge } from "@isbatak/react-ui/badge"
 import { Button } from "@isbatak/react-ui/button"
+import { Checkbox } from "@isbatak/react-ui/checkbox"
 import { RadioCard } from "@isbatak/react-ui/radio-card"
 import { SegmentGroup } from "@isbatak/react-ui/segment-group"
-import { Select } from "@isbatak/react-ui/select"
+import { createListCollection, Select } from "@isbatak/react-ui/select"
 import { Slider } from "@isbatak/react-ui/slider"
+import { Switch } from "@isbatak/react-ui/switch"
 import { Tabs } from "@isbatak/react-ui/tabs"
 import type { ReactNode } from "react"
 import { styled } from "styled-system/jsx"
 
-import { Alert, Avatar, Card, CheckIcon, ChevronDownIcon, Checkbox, InfoIcon, Input, Kbd, Switch } from "./primitives"
+import { Alert, Card, CheckIcon, ChevronDownIcon, InfoIcon, Input, Kbd } from "./primitives"
 import { availablePalette } from "../lib/theme-meta"
 import { Row, Stack } from "./layout"
 
@@ -274,21 +275,23 @@ function StockBlock() {
             <Select.Root collection={tickers} defaultValue={["VOO"]} positioning={{ sameWidth: true }}>
               <Select.Trigger asChild>
                 <Button variant="outline" justifyContent="space-between" w="full">
-                  <ArkSelect.ValueText />
+                  <Select.ValueText unstyled />
                   <ChevronDownIcon />
                 </Button>
               </Select.Trigger>
               <Select.Positioner>
                 <Select.Content>
-                  <Select.Item item="VOO">
-                    <Select.ItemText>VOO</Select.ItemText>
-                  </Select.Item>
-                  <Select.Item item="VTI">
-                    <Select.ItemText>VTI</Select.ItemText>
-                  </Select.Item>
-                  <Select.Item item="QQQ">
-                    <Select.ItemText>QQQ</Select.ItemText>
-                  </Select.Item>
+                  <Select.List>
+                    <Select.Item item="VOO">
+                      <Select.ItemText>VOO</Select.ItemText>
+                    </Select.Item>
+                    <Select.Item item="VTI">
+                      <Select.ItemText>VTI</Select.ItemText>
+                    </Select.Item>
+                    <Select.Item item="QQQ">
+                      <Select.ItemText>QQQ</Select.ItemText>
+                    </Select.Item>
+                  </Select.List>
                 </Select.Content>
               </Select.Positioner>
             </Select.Root>
@@ -550,7 +553,7 @@ function ProfileBlock() {
           </Stack>
           <Row gap="2" justifyContent="center">
             <Badge variant="outline">Panda CSS</Badge>
-            <Badge variant="outline">Ark UI</Badge>
+            <Badge variant="outline">ark-kit</Badge>
             <Badge variant="outline">Zag</Badge>
           </Row>
           <Row gap="2" justifyContent="center">

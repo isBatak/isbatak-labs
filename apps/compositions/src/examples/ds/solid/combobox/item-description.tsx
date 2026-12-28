@@ -1,6 +1,6 @@
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const plans = [
   { label: "Free", value: "free", description: "For personal projects. 1 seat." },
@@ -31,17 +31,19 @@ export function ComboboxItemDescriptionDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No plans found</Combobox.Empty>
-            <For each={list.collection().items}>
-              {(plan) => (
-                <Combobox.Item item={plan}>
-                  <Combobox.ItemContent>
-                    <Combobox.ItemText>{plan.label}</Combobox.ItemText>
-                    <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
-                  </Combobox.ItemContent>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              )}
-            </For>
+            <Combobox.List>
+              <For each={list.collection().items}>
+                {(plan) => (
+                  <Combobox.Item item={plan}>
+                    <Combobox.ItemContent>
+                      <Combobox.ItemText>{plan.label}</Combobox.ItemText>
+                      <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
+                    </Combobox.ItemContent>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                )}
+              </For>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

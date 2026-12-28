@@ -38,7 +38,8 @@ export type {
   PopoverContextProps,
 } from "./popover"
 
-export { usePopover, usePopoverContext } from "@ark-ui/react/popover"
-export type { PopoverOpenChangeDetails, UsePopoverProps, UsePopoverReturn } from "@ark-ui/react/popover"
+export { usePopover, usePopoverContext } from "./popover-parts"
+export type { UsePopoverProps, UsePopoverReturn } from "./popover-parts"
+export type { OpenChangeDetails as PopoverOpenChangeDetails } from "@zag-js/popover"
 
 export * as Popover from "./namespace"

@@ -1,9 +1,12 @@
 "use client"
 
-import { ToggleGroup } from "@ark-ui/react/toggle-group"
+import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/toggle-group"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { toggleGroup } from "@isbatak/panda-ds/recipes"
+
+const ToggleGroup = createParts(machine, { root: "div", item: "button" }, [locale, environment])
 
 const { withProvider, withContext } = createSlotRecipeContext(toggleGroup)
 
@@ -17,4 +20,8 @@ export const ToggleGroupItem = withContext(ToggleGroup.Item, "item")
 export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroupItem>
 
 export const ToggleGroupContext = ToggleGroup.Context
-export type ToggleGroupContextProps = ToggleGroup.ContextProps
+
+export const useToggleGroup = ToggleGroup.useMachine
+export const useToggleGroupContext = ToggleGroup.useContext
+export type UseToggleGroupReturn = ReturnType<typeof useToggleGroup>
+export type ToggleGroupContextProps = ComponentProps<typeof ToggleGroupContext>

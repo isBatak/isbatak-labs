@@ -1,14 +1,14 @@
 "use client"
 
-import { ark } from "@ark-ui/react/factory"
-import { Popover } from "@ark-ui/react/popover"
-import { usePresenceContext } from "@ark-ui/react/presence"
+import { ark } from "@isbatak/ark-kit/react/factory"
+import { usePresenceContext } from "@isbatak/ark-kit/react"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { popover } from "@isbatak/panda-ds/recipes"
 
 import { CloseButton } from "../button/close-button"
 import { Icon } from "../icon/icon"
+import { Popover } from "./popover-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(popover)
 
@@ -30,7 +30,7 @@ export type PopoverBackdropProps = ComponentProps<typeof StyledPopoverBackdrop>
 
 export function PopoverBackdrop(props: PopoverBackdropProps) {
   const presence = usePresenceContext()
-  if (presence.unmounted) return null
+  if (!presence || presence.unmounted) return null
   return <StyledPopoverBackdrop {...presence.getPresenceProps()} {...props} />
 }
 
@@ -80,4 +80,4 @@ export const PopoverActionTrigger = Popover.CloseTrigger
 export type PopoverActionTriggerProps = ComponentProps<typeof PopoverActionTrigger>
 
 export const PopoverContext = Popover.Context
-export type PopoverContextProps = Popover.ContextProps
+export type PopoverContextProps = ComponentProps<typeof PopoverContext>

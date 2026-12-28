@@ -7,7 +7,7 @@ import { defineComponentMatrix } from "../component-matrix/define-component-matr
 export const drawerMatrix = defineComponentMatrix({
   recipe: drawer,
   render: (props) => (
-    <Drawer.Root open modal={false} trapFocus={false} preventScroll={false} float {...props}>
+    <Drawer.Root open modal={false} float {...props}>
       <Drawer.Positioner>
         <Drawer.Content>
           <Drawer.Header>

@@ -10,7 +10,7 @@
   "compilerOptions": {
     "exactOptionalPropertyTypes": false,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "paths": {
       "styled-system/*": ["./styled-system/*"]

@@ -24,7 +24,4 @@ export type {
   RatingGroupItemContextProps as ItemContextProps,
 } from "./rating-group"
 
-export type {
-  RatingGroupHoverChangeDetails as HoverChangeDetails,
-  RatingGroupValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/react/rating-group"
+export type { HoverChangeDetails, ValueChangeDetails } from "@zag-js/rating-group"

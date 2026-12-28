@@ -3,8 +3,8 @@ import { Button } from "@isbatak/solid-ui/button"
 import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { EmptyState } from "@isbatak/solid-ui/empty-state"
 import { Icon } from "@isbatak/solid-ui/icon"
-import { For, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For } from "solid-js"
 import { token } from "styled-system/tokens"
 
 export function CommandEmptyStateDemo() {

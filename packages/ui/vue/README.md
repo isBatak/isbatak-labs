@@ -1,6 +1,7 @@
 # @isbatak/vue-ui
 
-Styled [Ark UI](https://ark-ui.com) Vue components built on the [`@isbatak/panda-ds`](../../panda/ds) design system.
+Vue components on [Zag](https://zagjs.com) machines, styled with the [`@isbatak/panda-ds`](../../panda/ds) design
+system.
 
 ```ts
 import { Button } from "@isbatak/vue-ui/button"

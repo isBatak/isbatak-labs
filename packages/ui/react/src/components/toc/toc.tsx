@@ -1,9 +1,25 @@
 "use client"
 
-import { Toc, useTocContext } from "@ark-ui/react/toc"
+import { createParts, defineTrait, environment, locale } from "@isbatak/ark-kit/react"
+import * as machine from "@zag-js/toc"
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { toc } from "@isbatak/panda-ds/recipes"
+
+const markEveryVisible = defineTrait({ name: "markEveryVisible", useInput: () => ({ multiple: true }) })
+
+const Toc = createParts(
+  machine,
+  {
+    root: "div",
+    title: "h2",
+    list: "ul",
+    item: { tag: "li", scope: true },
+    link: { tag: "a", from: "item" },
+    indicator: "div",
+  },
+  [locale, environment, markEveryVisible],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(toc)
 
@@ -24,9 +40,6 @@ export type TocLinkProps = ComponentProps<typeof TocLink>
 
 export const TocIndicator = withContext(Toc.Indicator, "indicator")
 export type TocIndicatorProps = ComponentProps<typeof TocIndicator>
-
-export const TocContext = Toc.Context
-export type TocContextProps = Toc.ContextProps
 
 const TrackSvg = withContext("svg", "track")
 
@@ -99,9 +112,9 @@ export interface TocTrackProps {
 export function TocTrack({ scrollEl }: TocTrackProps) {
   const ref = useRef<SVGSVGElement>(null)
   const [track, setTrack] = useState<Track | null>(null)
-  const api = useTocContext()
+  const activeIds = useTocContext()?.api.activeIds ?? []
   const direction = useScrollDirection(scrollEl)
-  const edge = direction === "up" ? api.activeIds[0] : api.activeIds[api.activeIds.length - 1]
+  const edge = direction === "up" ? activeIds[0] : activeIds[activeIds.length - 1]
 
   useLayoutEffect(() => {
     const listEl = ref.current?.parentElement
@@ -134,3 +147,11 @@ export function TocTrack({ scrollEl }: TocTrackProps) {
     </>
   )
 }
+
+export const TocContext = Toc.Context
+export type TocContextProps = ComponentProps<typeof TocContext>
+
+export const useToc = Toc.useMachine
+export const useTocContext = Toc.useContext
+export type UseTocProps = NonNullable<Parameters<typeof useToc>[0]>
+export type UseTocReturn = ReturnType<typeof useToc>

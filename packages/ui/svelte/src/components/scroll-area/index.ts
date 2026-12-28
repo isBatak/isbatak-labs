@@ -20,13 +20,12 @@ export type {
   ScrollAreaContextProps,
 } from "./scroll-area"
 
-export { useScrollArea, useScrollAreaContext } from "@ark-ui/svelte/scroll-area"
+export { useScrollArea, useScrollAreaContext } from "./scroll-area"
+export type { UseScrollAreaProps, UseScrollAreaReturn } from "./scroll-area"
 export type {
-  ScrollAreaScrollToDetails,
-  ScrollAreaScrollToEdge,
-  ScrollAreaScrollToEdgeDetails,
-  UseScrollAreaProps,
-  UseScrollAreaReturn,
-} from "@ark-ui/svelte/scroll-area"
+  ScrollToDetails as ScrollAreaScrollToDetails,
+  ScrollToEdge as ScrollAreaScrollToEdge,
+  ScrollToEdgeDetails as ScrollAreaScrollToEdgeDetails,
+} from "@zag-js/scroll-area"
 
 export * as ScrollArea from "./namespace"

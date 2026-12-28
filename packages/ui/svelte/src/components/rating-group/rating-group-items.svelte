@@ -10,16 +10,16 @@
 </script>
 
 <script lang="ts">
-  import { useRatingGroupContext } from "@ark-ui/svelte/rating-group"
+  import { RatingGroup } from "./rating-group-parts"
 
   import RatingGroupItem from "./rating-group-item.svelte"
   import RatingGroupItemIndicator from "./rating-group-item-indicator.svelte"
 
   let { icon, ...props }: RatingGroupItemsProps = $props()
-  const ratingGroup = useRatingGroupContext()
+  const ratingGroup = RatingGroup.useContext()!
 </script>
 
-{#each ratingGroup().items as index (index)}
+{#each ratingGroup.api.items as index (index)}
   <RatingGroupItem {index} {...props}>
     <RatingGroupItemIndicator {icon} />
   </RatingGroupItem>

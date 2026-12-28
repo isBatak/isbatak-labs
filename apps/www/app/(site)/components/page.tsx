@@ -27,8 +27,8 @@ export default function ComponentsPage() {
           Prototypes on their way to Zag.js.
         </styled.h1>
         <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-          Prototypes are headless components that Zag.js and Ark UI don't ship yet. Each one is a framework-agnostic
-          state machine proposed upstream, and you can use it today with copy-paste code for React, Vue, Svelte, Solid,
+          Prototypes are headless components that Zag.js doesn't ship yet. Each one is a framework-agnostic state
+          machine proposed upstream, and you can use it today with copy-paste code for React, Vue, Svelte, Solid,
           Preact, Lit and vanilla JS.
         </styled.p>
       </styled.div>

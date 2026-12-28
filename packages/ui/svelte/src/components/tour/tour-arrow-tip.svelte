@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Tour } from "@ark-ui/svelte/tour"
+  import type { ComponentProps } from "svelte"
+  import { Tour } from "./tour-parts"
 
-  export type TourArrowTipProps = Tour.ArrowTipProps & { unstyled?: boolean | undefined }
+  export type TourArrowTipProps = ComponentProps<typeof Tour.ArrowTip> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

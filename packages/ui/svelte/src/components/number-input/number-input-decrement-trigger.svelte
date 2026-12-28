@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { NumberInput } from "@ark-ui/svelte/number-input"
+  import type { ComponentProps } from "svelte"
+  import { NumberInput } from "./number-input-parts"
 
-  export type NumberInputDecrementTriggerProps = NumberInput.DecrementTriggerProps & { unstyled?: boolean | undefined }
+  export type NumberInputDecrementTriggerProps = ComponentProps<typeof NumberInput.DecrementTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useNumberInputStyles()
 </script>
 
-<NumberInput.DecrementTrigger bind:ref {...props} data-slot="decrementTrigger" class={[!unstyled && styles().decrementTrigger, className]} />
+<NumberInput.DecrementTrigger
+  bind:ref
+  {...props}
+  data-slot="decrementTrigger"
+  class={[!unstyled && styles().decrementTrigger, className]}
+/>

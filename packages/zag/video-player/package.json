@@ -68,7 +68,6 @@
     }
   },
   "dependencies": {
-    "@zag-js/anatomy": "catalog:",
     "@zag-js/core": "catalog:",
     "@zag-js/dom-query": "catalog:",
     "@zag-js/types": "catalog:",

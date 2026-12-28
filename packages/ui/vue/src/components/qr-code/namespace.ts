@@ -21,5 +21,5 @@ export type {
 export type {
   QrCodeGenerateOptions as GenerateOptions,
   QrCodeGenerateResult as GenerateResult,
-  QrCodeValueChangeDetails as ValueChangeDetails,
-} from "@ark-ui/vue/qr-code"
+  ValueChangeDetails,
+} from "@zag-js/qr-code"

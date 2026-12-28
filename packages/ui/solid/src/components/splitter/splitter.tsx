@@ -1,8 +1,30 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Splitter } from "@ark-ui/solid/splitter"
-import { type ComponentProps, splitProps } from "solid-js"
+import type { NormalizeProps, PropTypes } from "@zag-js/types"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, definePrimitive, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/splitter"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { splitter } from "@isbatak/panda-ds/recipes"
+
+const primitive = definePrimitive({
+  ...machine,
+  connect: <T extends PropTypes>(service: machine.Service, normalize: NormalizeProps<T>) => {
+    const api = machine.connect(service, normalize)
+    return { ...api, getResizeTriggerIndicatorProps: api.getResizeTriggerIndicator }
+  },
+})
+
+const Splitter = createParts(
+  primitive,
+  {
+    root: "div",
+    panel: "div",
+    resizeTrigger: { tag: "button", scope: true },
+    resizeTriggerIndicator: { tag: "div", from: "resizeTrigger" },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(splitter)
 
@@ -25,10 +47,10 @@ const StyledSplitterResizeTrigger = withContext(Splitter.ResizeTrigger, "resizeT
 export type SplitterResizeTriggerProps = ComponentProps<typeof StyledSplitterResizeTrigger>
 
 export function SplitterResizeTrigger(props: SplitterResizeTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
     <StyledSplitterResizeTrigger aria-label="Resize" {...rest}>
-      {local.children ?? (
+      {props.children ?? (
         <>
           <SplitterResizeTriggerSeparator />
           <SplitterResizeTriggerIndicator />
@@ -39,4 +61,9 @@ export function SplitterResizeTrigger(props: SplitterResizeTriggerProps) {
 }
 
 export const SplitterContext = Splitter.Context
-export type SplitterContextProps = Splitter.ContextProps
+export type SplitterContextProps = ComponentProps<typeof Splitter.Context>
+
+export const useSplitter = Splitter.useMachine
+export const useSplitterContext = Splitter.useContext
+export type UseSplitterProps = NonNullable<Parameters<typeof useSplitter>[0]>
+export type UseSplitterReturn = ReturnType<typeof useSplitter>

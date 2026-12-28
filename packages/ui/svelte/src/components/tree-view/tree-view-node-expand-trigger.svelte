@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TreeView } from "@ark-ui/svelte/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
 
-  export type TreeViewNodeExpandTriggerProps = TreeView.NodeExpandTriggerProps & { unstyled?: boolean | undefined }
+  export type TreeViewNodeExpandTriggerProps = ComponentProps<typeof TreeView.NodeExpandTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTreeViewStyles()
 </script>
 
-<TreeView.NodeExpandTrigger bind:ref {...props} data-slot="nodeExpandTrigger" class={[!unstyled && styles().nodeExpandTrigger, className]} />
+<TreeView.NodeExpandTrigger
+  bind:ref
+  {...props}
+  data-slot="nodeExpandTrigger"
+  class={[!unstyled && styles().nodeExpandTrigger, className]}
+/>

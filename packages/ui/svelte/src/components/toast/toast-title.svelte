@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Toast } from "@ark-ui/svelte/toast"
+  import type { ComponentProps } from "svelte"
+  import { Toast } from "./toast-parts"
 
-  export type ToastTitleProps = Toast.TitleProps & { unstyled?: boolean | undefined }
+  export type ToastTitleProps = ComponentProps<typeof Toast.Title> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

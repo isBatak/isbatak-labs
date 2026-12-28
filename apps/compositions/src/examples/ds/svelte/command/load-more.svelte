@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Box } from "@isbatak/svelte-ui/box"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommandCollection } from "@isbatak/svelte-ui/command"
   import { Icon } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Spinner } from "@isbatak/svelte-ui/spinner"
   import { Text } from "@isbatak/svelte-ui/text"
   import { css } from "styled-system/css"

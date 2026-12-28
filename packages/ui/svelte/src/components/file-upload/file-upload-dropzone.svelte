@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { FileUpload } from "@ark-ui/svelte/file-upload"
+  import type { ComponentProps } from "svelte"
+  import { FileUpload } from "./file-upload-parts"
 
-  export type FileUploadDropzoneProps = FileUpload.DropzoneProps & { unstyled?: boolean | undefined }
+  export type FileUploadDropzoneProps = ComponentProps<typeof FileUpload.Dropzone> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

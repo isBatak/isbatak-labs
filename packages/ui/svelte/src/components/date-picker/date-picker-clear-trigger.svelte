@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerClearTriggerProps = DatePicker.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type DatePickerClearTriggerProps = ComponentProps<typeof DatePicker.ClearTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,12 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.ClearTrigger bind:ref aria-label="Clear date" {...props} data-slot="clearTrigger" class={[!unstyled && styles().clearTrigger, className]}>
+<DatePicker.ClearTrigger
+  bind:ref
+  aria-label="Clear date"
+  {...props}
+  data-slot="clearTrigger"
+  class={[!unstyled && styles().clearTrigger, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="close" />{/if}
 </DatePicker.ClearTrigger>

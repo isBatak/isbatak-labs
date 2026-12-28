@@ -1,5 +1,5 @@
 import { GridVirtualizer, useGridVirtualizer } from "@isbatak/solid-ui/virtualizer"
-import { Index } from "solid-js"
+import { For } from "solid-js"
 
 export function VirtualizerGridDemo() {
   const virtualizer = useGridVirtualizer({
@@ -13,19 +13,19 @@ export function VirtualizerGridDemo() {
   return (
     <GridVirtualizer.Root value={virtualizer} striped h="96" maxW="4xl">
       <GridVirtualizer.Content>
-        <Index each={virtualizer.getVirtualRows()}>
+        <For keyed={false} each={virtualizer.getVirtualRows()}>
           {(row) => (
             <GridVirtualizer.Row row={row()}>
-              <Index each={row().columns}>
+              <For keyed={false} each={row().columns}>
                 {(column) => (
                   <GridVirtualizer.Cell column={column()}>
                     R{row().row + 1}C{column().column + 1}
                   </GridVirtualizer.Cell>
                 )}
-              </Index>
+              </For>
             </GridVirtualizer.Row>
           )}
-        </Index>
+        </For>
       </GridVirtualizer.Content>
     </GridVirtualizer.Root>
   )

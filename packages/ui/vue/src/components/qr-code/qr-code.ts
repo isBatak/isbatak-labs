@@ -1,8 +1,21 @@
-import { QrCode } from "@ark-ui/vue/qr-code"
+import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/qr-code"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { qrCode } from "@isbatak/panda-ds/recipes"
+
+const QrCode = createParts(
+  machine,
+  {
+    root: "div",
+    frame: "svg",
+    pattern: "path",
+    overlay: "div",
+    downloadTrigger: { tag: "button", props: ["fileName", "mimeType", "quality"] },
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(qrCode)
 
@@ -33,4 +46,9 @@ export const QrCodeDownloadTrigger = withContext(QrCode.DownloadTrigger, "downlo
 export type QrCodeDownloadTriggerProps = ComponentProps<typeof QrCodeDownloadTrigger>
 
 export const QrCodeContext = QrCode.Context
-export type QrCodeContextProps = QrCode.ContextProps
+export type QrCodeContextProps = ComponentProps<typeof QrCode.Context>
+
+export const useQrCode = QrCode.useMachine
+export const useQrCodeContext = QrCode.useContext
+export type UseQrCodeProps = NonNullable<Parameters<typeof useQrCode>[0]>
+export type UseQrCodeReturn = ReturnType<typeof useQrCode>

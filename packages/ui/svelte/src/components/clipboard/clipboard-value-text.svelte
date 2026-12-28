@@ -1,14 +1,18 @@
 <script module lang="ts">
-  import { Clipboard } from "@ark-ui/svelte/clipboard"
+  import { Ark, type HTMLArkProps } from "@isbatak/ark-kit/svelte"
 
-  export type ClipboardValueTextProps = Clipboard.ValueTextProps & { unstyled?: boolean | undefined }
+  export type ClipboardValueTextProps = HTMLArkProps<"span"> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
+  import { Clipboard } from "./clipboard-parts"
   import { useClipboardStyles } from "./clipboard-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: ClipboardValueTextProps = $props()
+  let { ref = $bindable(null), unstyled, class: className, children, ...props }: ClipboardValueTextProps = $props()
   const styles = useClipboardStyles()
+  const clipboard = Clipboard.useContext()!
 </script>
 
-<Clipboard.ValueText bind:ref {...props} data-slot="valueText" class={[!unstyled && styles().valueText, className]} />
+<Ark as="span" bind:ref {...props} data-slot="valueText" class={[!unstyled && styles().valueText, className]}>
+  {#if children}{@render children()}{:else}{clipboard.api.value}{/if}
+</Ark>

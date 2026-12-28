@@ -19,7 +19,7 @@ const tour = useTour({
       title: "Publish",
       description: "A tooltip step points at its target and cuts it out of the backdrop.",
       actions: [
-        { label: "Back", action: "prev" },
+        { label: "Back", action: "previous" },
         { label: "Next", action: "next" },
       ],
     },
@@ -30,7 +30,7 @@ const tour = useTour({
       title: "Need help?",
       description: "A floating step sits in a corner of the screen and doesn't block the page.",
       actions: [
-        { label: "Back", action: "prev" },
+        { label: "Back", action: "previous" },
         { label: "Next", action: "next" },
       ],
     },
@@ -43,11 +43,12 @@ const tour = useTour({
     },
   ],
 })
+const { api } = tour
 </script>
 
 <template>
   <HStack gap="2">
-    <Button @click="tour.start()">Start tour</Button>
+    <Button @click="api.start()">Start tour</Button>
     <Button id="tour-step-types-publish" variant="outline">Publish</Button>
   </HStack>
   <Tour.Root :tour="tour">
@@ -66,7 +67,9 @@ const tour = useTour({
             <Tour.ProgressText />
             <Tour.Actions v-slot="actions">
               <Tour.ActionTrigger v-for="action in actions" :key="action.label" :action="action" :asChild="true">
-                <Button size="xs" :variant="action.action === 'prev' ? 'outline' : 'solid'">{{ action.label }}</Button>
+                <Button size="xs" :variant="action.action === 'previous' ? 'outline' : 'solid'">{{
+                  action.label
+                }}</Button>
               </Tour.ActionTrigger>
             </Tour.Actions>
           </Tour.Control>

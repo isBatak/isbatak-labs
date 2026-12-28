@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Steps } from "@ark-ui/svelte/steps"
+  import type { ComponentProps } from "svelte"
+  import { Steps } from "./steps-parts"
 
-  export type StepsNextTriggerProps = Steps.NextTriggerProps & { unstyled?: boolean | undefined }
+  export type StepsNextTriggerProps = ComponentProps<typeof Steps.NextTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

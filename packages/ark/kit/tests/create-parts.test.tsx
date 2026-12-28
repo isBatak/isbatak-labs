@@ -1,11 +1,10 @@
-import { ark } from "@ark-ui/react/factory"
 import * as caliper from "@isbatak/zag-caliper"
 import * as checkbox from "@zag-js/checkbox"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { act, type ComponentProps } from "react"
 import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { createParts, definePrimitive } from "../src/react"
+import { ark, createParts, definePrimitive } from "../src/react"
 
 const Checkbox = createParts(checkbox, {
   root: "label",
@@ -200,4 +199,8 @@ describe("createParts", () => {
     // @ts-expect-error checkbox has no `nope` part
     createParts(checkbox, { nope: "div" })
   })
+})
+
+it("rejects defaultValue on a part whose machine doesn't take it", () => {
+  expectTypeOf(Badge.Root).parameter(0).not.toHaveProperty("defaultValue")
 })

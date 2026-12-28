@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { DatePicker } from "@isbatak/react-ui/date-picker"
 
 export function DatePickerRangeDemo() {

@@ -9,8 +9,8 @@
     <TagsInput.Label>variant outline</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>
@@ -31,8 +31,8 @@
     <TagsInput.Label>variant subtle</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>
@@ -53,8 +53,8 @@
     <TagsInput.Label>variant flushed</TagsInput.Label>
     <TagsInput.Control>
       <TagsInput.Context>
-        {#snippet render(tagsInput)}
-          {#each tagsInput().value as value, index (index)}
+        {#snippet children(tagsInput)}
+          {#each tagsInput.value as value, index (index)}
             <TagsInput.Item {index} {value}>
               <TagsInput.ItemPreview>
                 <TagsInput.ItemText>{value}</TagsInput.ItemText>

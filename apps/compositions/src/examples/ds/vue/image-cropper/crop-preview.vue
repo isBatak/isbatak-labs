@@ -8,10 +8,11 @@ import { HStack, Stack } from "@isbatak/vue-ui/stack"
 import { Text } from "@isbatak/vue-ui/text"
 
 const imageCropper = useImageCropper()
+const { api } = imageCropper
 const preview = ref<string | null>(null)
 
 const handleCrop = async () => {
-  const result = await imageCropper.value.getCroppedImage({ output: "dataUrl" })
+  const result = await api.value.getCroppedImage({ output: "dataUrl" })
   if (typeof result === "string") {
     preview.value = result
   }

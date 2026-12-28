@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Carousel } from "@ark-ui/svelte/carousel"
+  import type { ComponentProps } from "svelte"
+  import { Carousel } from "./carousel-parts"
 
-  export type CarouselPrevTriggerProps = Carousel.PrevTriggerProps & { unstyled?: boolean | undefined }
+  export type CarouselPrevTriggerProps = ComponentProps<typeof Carousel.PreviousTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -26,7 +29,7 @@
   </IconButton>
 {/snippet}
 
-<Carousel.PrevTrigger
+<Carousel.PreviousTrigger
   bind:ref
   {...props}
   {...asChild ? { asChild } : children ? {} : { asChild: iconButton }}
@@ -34,4 +37,4 @@
   class={[!unstyled && styles().prevTrigger, className]}
 >
   {@render children?.()}
-</Carousel.PrevTrigger>
+</Carousel.PreviousTrigger>

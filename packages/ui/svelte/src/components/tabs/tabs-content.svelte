@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Tabs } from "@ark-ui/svelte/tabs"
+  import type { ComponentProps } from "svelte"
+  import { Tabs } from "./tabs-parts"
 
-  export type TabsContentProps = Tabs.ContentProps & { unstyled?: boolean | undefined }
+  export type TabsContentProps = ComponentProps<typeof Tabs.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

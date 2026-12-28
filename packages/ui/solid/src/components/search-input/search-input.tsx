@@ -1,5 +1,5 @@
 import { SearchInput } from "@isbatak/ark-search-input/solid"
-import type { ComponentProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
 import { searchInput } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 

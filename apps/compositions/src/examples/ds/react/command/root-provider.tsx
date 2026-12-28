@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Command, useCommand, useCommandCollection } from "@isbatak/react-ui/command"
 import { Icon } from "@isbatak/react-ui/icon"
@@ -39,7 +39,7 @@ export function CommandRootProviderDemo() {
         </KbdGroup>
       </Button>
       <styled.p textStyle="sm" color="fg.muted">
-        Last search: <styled.span color="fg">{store.combobox.inputValue || "None"}</styled.span>
+        Last search: <styled.span color="fg">{store.combobox.api.inputValue || "None"}</styled.span>
       </styled.p>
       <Command.Provider value={command}>
         <Command.Dialog open={open} onOpenChange={(details) => setOpen(details.open)}>

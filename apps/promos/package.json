@@ -22,7 +22,6 @@
     "typecheck": "panda && pnpm icons && tsc --noEmit"
   },
   "dependencies": {
-    "@ark-ui/react": "catalog:",
     "@isbatak/ark-caliper": "workspace:*",
     "@isbatak/icons": "workspace:*",
     "@isbatak/panda-caliper": "workspace:*",

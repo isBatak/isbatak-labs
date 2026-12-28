@@ -15,15 +15,16 @@
     "@isbatak/zag-swipeable-list": "workspace:*",
     "@isbatak/zag-text-flip": "workspace:*",
     "@isbatak/zag-wheel-picker": "workspace:*",
+    "@solidjs/web": "^2.0.6",
     "@zag-js/date-input": "catalog:",
     "@zag-js/popover": "catalog:",
     "@zag-js/solid": "catalog:",
-    "solid-js": "^1.9.19"
+    "solid-js": "^2.0.6"
   },
   "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
     "storybook": "catalog:",
     "storybook-solidjs-vite": "catalog:",
-    "vite": "catalog:",
-    "vite-plugin-solid": "^2.11.16"
+    "vite": "catalog:"
   }
 }

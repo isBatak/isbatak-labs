@@ -20,7 +20,8 @@ export type {
   AccordionItemContextProps,
 } from "./accordion"
 
-export { useAccordion, useAccordionContext, useAccordionItemContext } from "@ark-ui/react/accordion"
-export type { AccordionValueChangeDetails, UseAccordionProps, UseAccordionReturn } from "@ark-ui/react/accordion"
+export { useAccordion, useAccordionContext, useAccordionItemContext } from "./accordion"
+export type { UseAccordionProps, UseAccordionReturn } from "./accordion"
+export type { ValueChangeDetails as AccordionValueChangeDetails } from "@zag-js/accordion"
 
 export * as Accordion from "./namespace"

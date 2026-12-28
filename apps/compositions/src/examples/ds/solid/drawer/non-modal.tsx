@@ -1,10 +1,10 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Drawer } from "@isbatak/solid-ui/drawer"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function DrawerNonModalDemo() {
   return (
-    <Drawer.Root modal={false} trapFocus={false} preventScroll={false} closeOnInteractOutside={false}>
+    <Drawer.Root modal={false}>
       <Drawer.Trigger asChild={(props) => <Button {...props()}>Open non-modal drawer</Button>} />
       <Portal>
         <Drawer.Positioner>

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Tour } from "@ark-ui/svelte/tour"
+  import type { ComponentProps } from "svelte"
+  import { Tour } from "./tour-parts"
 
-  export type TourArrowProps = Tour.ArrowProps & { unstyled?: boolean | undefined }
+  export type TourArrowProps = ComponentProps<typeof Tour.Arrow> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -9,6 +10,9 @@
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: TourArrowProps = $props()
   const styles = useTourStyles()
+  const scope = Tour.useContext()!
 </script>
 
-<Tour.Arrow bind:ref {...props} data-slot="arrow" class={[!unstyled && styles().arrow, className]} />
+{#if scope.api.step?.arrow}
+  <Tour.Arrow bind:ref {...props} data-slot="arrow" class={[!unstyled && styles().arrow, className]} />
+{/if}

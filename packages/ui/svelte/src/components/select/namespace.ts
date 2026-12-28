@@ -38,8 +38,14 @@ export {
 export { default as Search, type SelectSearchProps as SearchProps } from "./select-search.svelte"
 export { default as Empty, type SelectEmptyProps as EmptyProps } from "./select-empty.svelte"
 
-import { Select } from "@ark-ui/svelte/select"
-
-export const HiddenSelect = Select.HiddenSelect
-export const Context = Select.Context
-export const ItemContext = Select.ItemContext
+export {
+  SelectContext as Context,
+  type SelectContextProps as ContextProps,
+  SelectItemContext as ItemContext,
+  type SelectItemContextProps as ItemContextProps,
+} from "./select"
+export {
+  default as HiddenSelect,
+  type SelectHiddenSelectProps as HiddenSelectProps,
+} from "./select-hidden-select.svelte"
+export type { HighlightChangeDetails, OpenChangeDetails, ValueChangeDetails } from "@zag-js/select"

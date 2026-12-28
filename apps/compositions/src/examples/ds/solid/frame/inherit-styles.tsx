@@ -17,7 +17,7 @@ export function FrameInheritStylesDemo() {
       }}
     >
       <Heading size="lg" p="6" pb="1">
-        Ark UI / Frame
+        Frame
       </Heading>
       <Text color="fg.muted" px="6" pb="6">
         This component renders in an iframe that copied the page's stylesheets when it mounted.

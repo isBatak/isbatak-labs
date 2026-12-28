@@ -18,12 +18,11 @@ export type {
   PinInputContextProps,
 } from "./pin-input"
 
-export { usePinInput, usePinInputContext } from "@ark-ui/react/pin-input"
+export { usePinInput, usePinInputContext } from "./pin-input"
+export type { UsePinInputProps, UsePinInputReturn } from "./pin-input"
 export type {
-  PinInputValueChangeDetails,
-  PinInputValueInvalidDetails,
-  UsePinInputProps,
-  UsePinInputReturn,
-} from "@ark-ui/react/pin-input"
+  ValueChangeDetails as PinInputValueChangeDetails,
+  ValueInvalidDetails as PinInputValueInvalidDetails,
+} from "@zag-js/pin-input"
 
 export * as PinInput from "./namespace"

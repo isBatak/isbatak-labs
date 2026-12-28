@@ -1,11 +1,5 @@
-export {
-  useTour,
-  useTourContext,
-  waitForElement,
-  waitForElementValue,
-  waitForEvent,
-  waitForPromise,
-} from "@ark-ui/svelte/tour"
-export type { UseTourProps, UseTourReturn } from "@ark-ui/svelte/tour"
+export { useTour, useTourContext } from "./tour"
+export type { UseTourProps, UseTourReturn } from "./tour"
+export { waitForElement, waitForElementValue, waitForEvent, waitForPromise } from "./tour-parts"
 
 export * as Tour from "./namespace"

@@ -32,13 +32,12 @@ export type {
   CarouselContextProps,
 } from "./carousel"
 
-export { useCarousel, useCarouselContext } from "@ark-ui/solid/carousel"
+export { useCarousel, useCarouselContext } from "./carousel"
+export type { UseCarouselProps, UseCarouselReturn } from "./carousel"
 export type {
-  CarouselAutoplayStatusDetails,
-  CarouselDragStatusDetails,
-  CarouselPageChangeDetails,
-  UseCarouselProps,
-  UseCarouselReturn,
-} from "@ark-ui/solid/carousel"
+  PlayingChangeDetails as CarouselPlayingChangeDetails,
+  DragStatusDetails as CarouselDragStatusDetails,
+  PageChangeDetails as CarouselPageChangeDetails,
+} from "@zag-js/carousel"
 
 export * as Carousel from "./namespace"

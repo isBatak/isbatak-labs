@@ -1,9 +1,10 @@
+export { createListCollection, useFilter, useListCollection } from "../collection"
+export { useSelect, useSelectContext } from "./select"
+export type { UseSelectProps, UseSelectReturn } from "./select"
 export type {
-  SelectHighlightChangeDetails,
-  SelectOpenChangeDetails,
-  SelectValueChangeDetails,
-} from "@ark-ui/svelte/select"
-export { createListCollection, useListCollection } from "@ark-ui/svelte/collection"
-export { useFilter } from "@ark-ui/svelte/locale"
-export { useSelect, useSelectContext } from "@ark-ui/svelte/select"
+  HighlightChangeDetails as SelectHighlightChangeDetails,
+  OpenChangeDetails as SelectOpenChangeDetails,
+  ValueChangeDetails as SelectValueChangeDetails,
+} from "@zag-js/select"
+
 export * as Select from "./namespace"

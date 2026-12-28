@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommandCollection } from "@isbatak/svelte-ui/command"
   import { Icon, type IconName } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Text } from "@isbatak/svelte-ui/text"
   import { ListVirtualizer, useListVirtualizer } from "@isbatak/svelte-ui/virtualizer"
   import { css } from "styled-system/css"
@@ -38,7 +38,7 @@
   })
 
   const command = useCommandCollection({ initialItems: commands })
-  const virtualizer = useListVirtualizer(() => ({ count: command.collection.size, estimatedSize: () => 36, overscan: 10 }))
+  const virtualizer = useListVirtualizer(() => ({ count: command.collection.size, estimatedItemSize: () => 36, overscan: 10 }))
 </script>
 
 <Command.Provider value={command}>

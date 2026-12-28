@@ -9,8 +9,10 @@
 </script>
 
 <script lang="ts">
+  import { attachments } from "../../utils/attachments"
+
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: BadgeProps = $props()
   const [variantProps, localProps] = $derived(badge.splitVariantProps(props))
 </script>
 
-<span bind:this={ref} {...localProps} class={[!unstyled && badge(variantProps), className]}>{@render children?.()}</span>
+<span bind:this={ref} {...localProps} {...attachments(props)} class={[!unstyled && badge(variantProps), className]}>{@render children?.()}</span>

@@ -12,7 +12,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte"
 import vue from "@vitejs/plugin-vue"
 import { format } from "oxfmt"
 import { build } from "vite"
-import solid from "vite-plugin-solid"
+import solid from "@solidjs/vite-plugin"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const watch = process.argv.includes("--watch")
@@ -26,7 +26,7 @@ const stylings = [
 
 const apis = [
   { id: "zag", label: "Zag" },
-  { id: "ark", label: "Ark UI" },
+  { id: "ark", label: "ark-kit" },
 ]
 
 const components = [
@@ -63,24 +63,19 @@ const componentOf = (id) => components.find((component) => id.startsWith(`${comp
 const frameworks = [
   {
     id: "react",
-    ark: ["@ark-ui/react", "@zag-js/react"],
+    ark: ["@isbatak/ark-kit", "@zag-js/react@next"],
     label: "React",
     ext: "tsx",
     lang: "tsx",
     runtime: ["react", "react-dom"],
     target: "src/components",
     exportName: (name) => name,
-    external: [
-      /^react($|\/)/,
-      /^react-dom($|\/)/,
-      /^@ark-ui\/react($|\/)/,
-      /^@isbatak\/(react-ui|panda-ds|icons)($|\/)/,
-    ],
+    external: [/^react($|\/)/, /^react-dom($|\/)/, /^@isbatak\/(react-ui|ark-kit|panda-ds|icons)($|\/)/],
     banner: '"use client";',
   },
   {
     id: "vue",
-    ark: ["@ark-ui/vue", "@zag-js/vue"],
+    ark: ["@isbatak/ark-kit", "@zag-js/vue@next"],
     label: "Vue",
     ext: "vue",
     lang: "vue",
@@ -90,7 +85,7 @@ const frameworks = [
   },
   {
     id: "svelte",
-    ark: ["@ark-ui/svelte", "@zag-js/svelte"],
+    ark: ["@isbatak/ark-kit", "@zag-js/svelte@next"],
     label: "Svelte",
     ext: "svelte",
     lang: "svelte",
@@ -100,11 +95,11 @@ const frameworks = [
   },
   {
     id: "solid",
-    ark: ["@ark-ui/solid", "@zag-js/solid"],
+    ark: ["@isbatak/ark-kit", "@zag-js/solid@next"],
     label: "Solid",
     ext: "tsx",
     lang: "tsx",
-    runtime: ["solid-js"],
+    runtime: ["solid-js", "@solidjs/web"],
     target: "src/components",
     exportName: (name) => name,
     plugins: () => [solid()],
@@ -112,7 +107,7 @@ const frameworks = [
   {
     id: "preact",
     label: "Preact",
-    ark: ["@ark-ui/react", "@zag-js/react"],
+    ark: ["@isbatak/ark-kit", "@zag-js/react@next"],
     arkSource: "react",
     ext: "tsx",
     lang: "tsx",
@@ -443,7 +438,7 @@ await Promise.all(
         },
         rollupOptions: {
           external: framework.external ?? [/^@isbatak\/icons($|\/)/],
-          output: { banner: framework.banner ?? "" },
+          output: { banner: framework.banner ?? '"use no memo";' },
           onLog: (level, log, handler) => log.code !== "MODULE_LEVEL_DIRECTIVE" && handler(level, log),
         },
       },

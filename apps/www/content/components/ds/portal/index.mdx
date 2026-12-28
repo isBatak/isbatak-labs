@@ -5,7 +5,6 @@ category: Overlays
 icon: external-link
 links:
   source: packages/ui/react/src/components/portal
-  ark: https://ark-ui.com/docs/utilities/portal
 ---
 
 Overlays like Dialog, Popover and Menu put their positioner in a `Portal`, so a parent with `overflow: hidden` or its
@@ -13,8 +12,9 @@ own stacking context can't clip or cover them. It has no styles.
 
 Each framework uses its own portal:
 
-- **React and Svelte:** Ark UI's Portal. Pass `container` to render somewhere other than the end of the body, or
+- **React:** a wrapper around `createPortal`. Pass `container` to render somewhere other than the end of the body, or
   `disabled` to render in place.
+- **Svelte:** mounts its children in the container, with the same two props.
 - **Vue:** a thin wrapper around Vue's `Teleport`. `to` defaults to `body`; `disabled` and `defer` pass through.
 - **Solid:** a wrapper around Solid's Portal that only mounts when it has something to render. A portal that's always
   mounted would be hidden from screen readers by nested overlays.

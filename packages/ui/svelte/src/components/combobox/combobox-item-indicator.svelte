@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "./combobox-parts"
 
-  export type ComboboxItemIndicatorProps = Combobox.ItemIndicatorProps & { unstyled?: boolean | undefined }
+  export type ComboboxItemIndicatorProps = ComponentProps<typeof Combobox.ItemIndicator> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,11 @@
   const styles = useComboboxStyles()
 </script>
 
-<Combobox.ItemIndicator bind:ref {...props} data-slot="itemIndicator" class={[!unstyled && styles().itemIndicator, className]}>
+<Combobox.ItemIndicator
+  bind:ref
+  {...props}
+  data-slot="itemIndicator"
+  class={[!unstyled && styles().itemIndicator, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="check" />{/if}
 </Combobox.ItemIndicator>

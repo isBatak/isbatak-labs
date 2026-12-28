@@ -1,9 +1,8 @@
-import type { HTMLArkProps } from "@ark-ui/vue/factory"
-import { Listbox } from "@ark-ui/vue/listbox"
-import type { FunctionalComponent } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { listbox } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
+
+import { Listbox, ListboxEmptyBase, ListboxItemGroupBase, ListboxValueTextBase } from "./listbox-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(listbox)
 
@@ -16,13 +15,13 @@ export type ListboxRootProviderProps = ComponentProps<typeof ListboxRootProvider
 export const ListboxLabel = withContext(Listbox.Label, "label")
 export type ListboxLabelProps = ComponentProps<typeof ListboxLabel>
 
-export const ListboxInput = withContext(Listbox.Input as unknown as FunctionalComponent<HTMLArkProps<"input">>, "input")
+export const ListboxInput = withContext(Listbox.Input, "input")
 export type ListboxInputProps = ComponentProps<typeof ListboxInput>
 
 export const ListboxContent = withContext(Listbox.Content, "content")
 export type ListboxContentProps = ComponentProps<typeof ListboxContent>
 
-export const ListboxItemGroup = withContext(Listbox.ItemGroup, "itemGroup")
+export const ListboxItemGroup = withContext(ListboxItemGroupBase, "itemGroup")
 export type ListboxItemGroupProps = ComponentProps<typeof ListboxItemGroup>
 
 export const ListboxItemGroupLabel = withContext(Listbox.ItemGroupLabel, "itemGroupLabel")
@@ -37,10 +36,10 @@ export type ListboxItemTextProps = ComponentProps<typeof ListboxItemText>
 export const ListboxItemIndicator = withContext(Listbox.ItemIndicator, "itemIndicator")
 export type ListboxItemIndicatorProps = ComponentProps<typeof ListboxItemIndicator>
 
-export const ListboxValueText = withContext(Listbox.ValueText, "valueText")
+export const ListboxValueText = withContext(ListboxValueTextBase, "valueText")
 export type ListboxValueTextProps = ComponentProps<typeof ListboxValueText>
 
-export const ListboxEmpty = withContext(Listbox.Empty, "empty")
+export const ListboxEmpty = withContext(ListboxEmptyBase, "empty")
 export type ListboxEmptyProps = ComponentProps<typeof ListboxEmpty>
 
 export const ListboxContext = Listbox.Context

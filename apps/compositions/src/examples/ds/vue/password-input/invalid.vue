@@ -10,7 +10,7 @@ const fieldClasses = field()
   <PasswordInput.Root :invalid="true" maxW="xs">
     <PasswordInput.Label>Password</PasswordInput.Label>
     <PasswordInput.Control>
-      <PasswordInput.Input value="short" />
+      <PasswordInput.Input defaultValue="short" />
       <PasswordInput.VisibilityTrigger>
         <PasswordInput.Indicator>
           <template #fallback><Icon name="view-off" /></template>

@@ -13,7 +13,7 @@
 </script>
 
 <script lang="ts">
-  import { Ark } from "@ark-ui/svelte"
+  import { Ark } from "@isbatak/ark-kit/svelte"
 
   let { children, offset, style, ...props }: EndIconProps = $props()
 </script>

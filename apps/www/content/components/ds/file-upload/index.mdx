@@ -6,12 +6,12 @@ icon: upload
 links:
   source: packages/ui/react/src/components/file-upload
   recipe: packages/panda/ds/src/theme/recipes/file-upload.ts
-  ark: https://ark-ui.com/docs/components/file-upload
+  zag: https://zagjs.com/components/file-upload
 ---
 
-Built on Ark UI's File Upload. It keeps the picked files for you: `FileUpload.HiddenInput` sends them with a form, and
+Built on Zag's File Upload. It keeps the picked files for you: `FileUpload.HiddenInput` sends them with a form, and
 `maxFiles`, `accept`, `minFileSize` and `maxFileSize` decide which files it takes. Files it rejects go to
-`onFileReject`.
+`onFileReject`. It takes one file until you set `multiple`, which `maxFiles` needs too.
 
 `FileUpload.List` renders the item group with an item for each picked file. Set `showSize` to show each file's size and
 `clearable` to add a button that removes it. `FileUpload.ItemPreview` and `FileUpload.ItemDeleteTrigger` draw a file

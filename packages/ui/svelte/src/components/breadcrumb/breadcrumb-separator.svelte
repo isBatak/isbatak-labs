@@ -1,12 +1,12 @@
 <script module lang="ts">
-  import type { HTMLProps, PolymorphicProps } from "@ark-ui/svelte"
+  import type { HTMLProps, PolymorphicProps } from "@isbatak/ark-kit/svelte"
 
   export type BreadcrumbSeparatorProps = HTMLProps<"li"> &
-    PolymorphicProps<"li"> & { unstyled?: boolean | undefined; ref?: Element | null }
+    PolymorphicProps & { unstyled?: boolean | undefined; ref?: Element | null }
 </script>
 
 <script lang="ts">
-  import { Ark } from "@ark-ui/svelte/factory"
+  import { Ark } from "@isbatak/ark-kit/svelte"
   import { Icon } from "../icon"
   import { useBreadcrumbStyles } from "./breadcrumb-styles"
 

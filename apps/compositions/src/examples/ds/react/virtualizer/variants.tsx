@@ -4,9 +4,17 @@ import { ListVirtualizer, useListVirtualizer } from "@isbatak/react-ui/virtualiz
 const items = Array.from({ length: 1000 }, (_, index) => `Item ${index + 1}`)
 
 export function VirtualizerVariantsDemo() {
-  const outline = useListVirtualizer({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 48 })
-  const subtle = useListVirtualizer({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 48 })
-  const plain = useListVirtualizer({ observeScrollElementSize: true, count: items.length, estimatedSize: () => 48 })
+  const outline = useListVirtualizer({
+    observeScrollElementSize: true,
+    count: items.length,
+    estimatedItemSize: () => 48,
+  })
+  const subtle = useListVirtualizer({
+    observeScrollElementSize: true,
+    count: items.length,
+    estimatedItemSize: () => 48,
+  })
+  const plain = useListVirtualizer({ observeScrollElementSize: true, count: items.length, estimatedItemSize: () => 48 })
 
   return (
     <Stack gap="6" maxW="xl">

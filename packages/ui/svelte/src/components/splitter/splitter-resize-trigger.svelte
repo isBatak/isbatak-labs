@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Splitter } from "@ark-ui/svelte/splitter"
+  import type { ComponentProps } from "svelte"
+  import { Splitter } from "./splitter-parts"
 
-  export type SplitterResizeTriggerProps = Splitter.ResizeTriggerProps & { unstyled?: boolean | undefined }
+  export type SplitterResizeTriggerProps = ComponentProps<typeof Splitter.ResizeTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

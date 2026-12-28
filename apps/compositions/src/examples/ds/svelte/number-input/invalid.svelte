@@ -5,7 +5,7 @@
 </script>
 
 <Box maxW="xs" w="full">
-  <NumberInput.Root defaultValue="10" invalid>
+  <NumberInput.Root defaultValue={10} invalid>
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />

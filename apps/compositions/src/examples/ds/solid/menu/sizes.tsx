@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Menu } from "@isbatak/solid-ui/menu"
 import { HStack } from "@isbatak/solid-ui/stack"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 export function MenuSizesDemo() {
   return (

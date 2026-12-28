@@ -17,7 +17,7 @@
     "@zag-js/date-input": "catalog:",
     "@zag-js/popover": "catalog:",
     "@zag-js/preact": "catalog:",
-    "preact": "^10.29.8"
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

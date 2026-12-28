@@ -4,8 +4,8 @@ import { Command, useCommandCollection } from "@isbatak/solid-ui/command"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { Spinner } from "@isbatak/solid-ui/spinner"
 import { Text } from "@isbatak/solid-ui/text"
+import { Portal } from "@solidjs/web"
 import { For, Show } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function CommandAsyncContentDemo() {
   const command = useCommandCollection<Painter>({

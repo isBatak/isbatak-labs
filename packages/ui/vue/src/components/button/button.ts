@@ -1,5 +1,5 @@
-import { ark, type HTMLArkProps } from "@ark-ui/vue/factory"
-import { dataAttr } from "@ark-ui/vue/utils"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/vue"
+import { dataAttr } from "@zag-js/dom-query"
 import { createRecipeContext } from "@isbatak/vue-ui/jsx"
 import { button } from "@isbatak/panda-ds/recipes"
 import { type FunctionalComponent, defineComponent, h, type PropType } from "vue"

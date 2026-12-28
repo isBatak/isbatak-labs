@@ -256,10 +256,11 @@ export const tabsSlotRecipe = defineSlotRecipe({
           "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
             color: "var(--segment-indicator-fg)",
           },
-          "&:is([aria-selected=true], [data-selected], [data-state=checked])[data-ssr]": {
-            bg: "var(--tabs-panel-bg)",
-            borderColor: "border",
-          },
+          "&:is([aria-selected=true], [data-selected], [data-state=checked]):is([data-ssr], [data-indicator-pending])":
+            {
+              bg: "var(--tabs-panel-bg)",
+              borderColor: "border",
+            },
           _before: {
             content: '""',
             position: "absolute",

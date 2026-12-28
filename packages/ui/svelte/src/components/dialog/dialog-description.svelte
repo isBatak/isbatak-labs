@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Dialog } from "@ark-ui/svelte/dialog"
+  import type { ComponentProps } from "svelte"
+  import { Dialog } from "./dialog-parts"
 
-  export type DialogDescriptionProps = Dialog.DescriptionProps & { unstyled?: boolean | undefined }
+  export type DialogDescriptionProps = ComponentProps<typeof Dialog.Description> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useDialogStyles()
 </script>
 
-<Dialog.Description bind:ref {...props} data-slot="description" class={[!unstyled && styles().description, className]} />
+<Dialog.Description
+  bind:ref
+  {...props}
+  data-slot="description"
+  class={[!unstyled && styles().description, className]}
+/>

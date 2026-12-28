@@ -1,7 +1,7 @@
 "use client"
 
-import { useTabsContext } from "@ark-ui/react/tabs"
 import { Button } from "@isbatak/react-ui/button"
+import { useTabsContext } from "@isbatak/react-ui/tabs"
 import { useEffect, useState } from "react"
 
 import { Icon } from "../ui/icon"
@@ -38,6 +38,6 @@ export function CopyButton({ value }: { value: string }) {
 }
 
 export function TabsCopyButton({ files }: { files: Record<string, string> }) {
-  const { value } = useTabsContext()
+  const value = useTabsContext()?.api.value
   return <CopyButton value={files[value ?? ""] ?? ""} />
 }

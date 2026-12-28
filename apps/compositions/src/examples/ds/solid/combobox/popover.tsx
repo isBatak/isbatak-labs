@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { Popover } from "@isbatak/solid-ui/popover"
 import { Combobox, useFilter, useListCollection } from "@isbatak/solid-ui/combobox"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 
@@ -41,14 +41,16 @@ export function ComboboxPopoverDemo() {
                 <Combobox.Positioner>
                   <Combobox.Content>
                     <Combobox.Empty>No frameworks found</Combobox.Empty>
-                    <For each={list.collection().items}>
-                      {(framework) => (
-                        <Combobox.Item item={framework}>
-                          <Combobox.ItemText>{framework}</Combobox.ItemText>
-                          <Combobox.ItemIndicator />
-                        </Combobox.Item>
-                      )}
-                    </For>
+                    <Combobox.List>
+                      <For each={list.collection().items}>
+                        {(framework) => (
+                          <Combobox.Item item={framework}>
+                            <Combobox.ItemText>{framework}</Combobox.ItemText>
+                            <Combobox.ItemIndicator />
+                          </Combobox.Item>
+                        )}
+                      </For>
+                    </Combobox.List>
                   </Combobox.Content>
                 </Combobox.Positioner>
               </Combobox.Root>

@@ -24,11 +24,11 @@ export function ToggleGroupRootProviderDemo() {
             <Icon name="align-justify" />
           </ToggleGroup.Item>
         </ToggleGroup.RootProvider>
-        <Button variant="outline" size="sm" onClick={() => toggleGroup().setValue(["center"])}>
+        <Button variant="outline" size="sm" onClick={() => toggleGroup.api().setValue(["center"])}>
           Set to center
         </Button>
       </HStack>
-      <p class={css({ color: "fg.muted", textStyle: "sm" })}>Aligned: {toggleGroup().value.join(", ")}</p>
+      <p class={css({ color: "fg.muted", textStyle: "sm" })}>Aligned: {toggleGroup.api().value.join(", ")}</p>
     </Stack>
   )
 }

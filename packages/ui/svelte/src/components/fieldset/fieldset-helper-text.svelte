@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Fieldset } from "@ark-ui/svelte/fieldset"
+  import type { ComponentProps } from "svelte"
+  import { Fieldset } from "./fieldset-parts"
 
-  export type FieldsetHelperTextProps = Fieldset.HelperTextProps & { unstyled?: boolean | undefined }
+  export type FieldsetHelperTextProps = ComponentProps<typeof Fieldset.HelperText> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

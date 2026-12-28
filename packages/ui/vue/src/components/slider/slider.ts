@@ -1,9 +1,37 @@
-import { useFocusVisible } from "@ark-ui/vue/interaction"
-import { Slider, useSliderContext } from "@ark-ui/vue/slider"
-import { type Component, type PropType, type VNodeChild, defineComponent, h } from "vue"
+import { createParts, environment, field, locale } from "@isbatak/ark-kit/vue"
+import { isFocusVisible, trackFocusVisible } from "@zag-js/dom-query/focus-visible"
+import * as machine from "@zag-js/slider"
+import {
+  type Component,
+  type PropType,
+  type VNodeChild,
+  defineComponent,
+  h,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { slider } from "@isbatak/panda-ds/recipes"
+
+const Slider = createParts(
+  machine,
+  {
+    root: "div",
+    label: "label",
+    valueText: "span",
+    control: "div",
+    track: "div",
+    range: "div",
+    thumb: { tag: "div", scope: true },
+    hiddenInput: { tag: "input", from: "thumb" },
+    draggingIndicator: { tag: "span", from: "thumb" },
+    markerGroup: "div",
+    marker: "span",
+  },
+  [locale, environment, field({ ids: (ids) => ({ label: ids.label }) })],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(slider)
 
@@ -16,7 +44,16 @@ export type SliderRootProviderProps = ComponentProps<typeof SliderRootProvider>
 export const SliderLabel = withContext(Slider.Label, "label")
 export type SliderLabelProps = ComponentProps<typeof SliderLabel>
 
-export const SliderValueText = withContext(Slider.ValueText, "valueText")
+const SliderValue = defineComponent({
+  name: "SliderValue",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const { api } = Slider.useContext()!
+    return () => h(Slider.ValueText as Component, attrs, () => slots.default?.() ?? api.value.value.join(", "))
+  },
+}) as unknown as typeof Slider.ValueText
+
+export const SliderValueText = withContext(SliderValue, "valueText")
 export type SliderValueTextProps = ComponentProps<typeof SliderValueText>
 
 export const SliderControl = withContext(Slider.Control, "control")
@@ -30,6 +67,20 @@ export type SliderRangeProps = ComponentProps<typeof SliderRange>
 
 const StyledSliderThumb = withContext(Slider.Thumb, "thumb")
 export type SliderThumbProps = ComponentProps<typeof StyledSliderThumb>
+
+function useFocusVisible() {
+  const visible = ref(false)
+  let stop: (() => void) | undefined
+  onMounted(() => {
+    const update = () => {
+      visible.value = isFocusVisible()
+    }
+    update()
+    stop = trackFocusVisible({ onChange: update })
+  })
+  onBeforeUnmount(() => stop?.())
+  return visible
+}
 
 export const SliderThumb = defineComponent({
   name: "SliderThumb",
@@ -63,11 +114,20 @@ export type SliderMarkerIndicatorProps = ComponentProps<typeof SliderMarkerIndic
 export const SliderMarkerLabel = withContext("span", "markerLabel")
 export type SliderMarkerLabelProps = ComponentProps<typeof SliderMarkerLabel>
 
-export const SliderDraggingIndicator = withContext(Slider.DraggingIndicator, "draggingIndicator")
+const DraggingValue = defineComponent({
+  name: "SliderDraggingValue",
+  inheritAttrs: false,
+  setup(_, { attrs, slots }) {
+    const thumb = Slider.useThumbContext()
+    return () => h(Slider.DraggingIndicator as Component, attrs, () => slots.default?.() ?? thumb.value.value)
+  },
+}) as unknown as typeof Slider.DraggingIndicator
+
+export const SliderDraggingIndicator = withContext(DraggingValue, "draggingIndicator")
 export type SliderDraggingIndicatorProps = ComponentProps<typeof SliderDraggingIndicator>
 
 export const SliderContext = Slider.Context
-export type SliderContextProps = Slider.ContextProps
+export type SliderContextProps = ComponentProps<typeof SliderContext>
 
 export type SliderThumbsProps = Omit<SliderThumbProps, "index">
 
@@ -75,9 +135,9 @@ export const SliderThumbs = defineComponent({
   name: "SliderThumbs",
   inheritAttrs: false,
   setup(_, { attrs }) {
-    const slider = useSliderContext()
+    const { api } = Slider.useContext()!
     return () =>
-      slider.value.value.map((_, index) =>
+      api.value.value.map((_, index) =>
         h(SliderThumb as Component, { key: index, index, ...attrs }, () => h(SliderHiddenInput as Component)),
       )
   },
@@ -111,3 +171,8 @@ export const SliderMarks = defineComponent({
     }
   },
 }) as unknown as Component<SliderMarksProps>
+
+export const useSlider = Slider.useMachine
+export const useSliderContext = Slider.useContext
+export type UseSliderProps = NonNullable<Parameters<typeof useSlider>[0]>
+export type UseSliderReturn = ReturnType<typeof useSlider>

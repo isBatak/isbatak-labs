@@ -1,10 +1,10 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Drawer } from "@isbatak/react-ui/drawer"
 
 export function DrawerNonModalDemo() {
   return (
-    <Drawer.Root modal={false} trapFocus={false} preventScroll={false} closeOnInteractOutside={false}>
+    <Drawer.Root modal={false}>
       <Drawer.Trigger asChild>
         <Button>Open non-modal drawer</Button>
       </Drawer.Trigger>

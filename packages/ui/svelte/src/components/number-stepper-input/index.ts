@@ -1,6 +1,4 @@
-export {
-  useNumberInput as useNumberStepperInput,
-  useNumberInputContext as useNumberStepperInputContext,
-} from "@ark-ui/svelte/number-input"
+export { useNumberStepperInput, useNumberStepperInputContext } from "./number-stepper-input"
+export type { UseNumberStepperInputProps, UseNumberStepperInputReturn } from "./number-stepper-input"
 
 export * as NumberStepperInput from "./namespace"

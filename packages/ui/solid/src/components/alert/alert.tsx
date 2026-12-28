@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { alert } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, createContext, Show, splitProps, useContext } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { createContext, omit, useContext } from "solid-js"
 
 import { Icon, type IconProps } from "../icon/icon"
 
@@ -16,11 +17,9 @@ export type AlertRootProps = ComponentProps<typeof StyledAlertRoot>
 
 export function AlertRoot(props: AlertRootProps) {
   return (
-    <AlertStatusContext.Provider
-      value={() => (typeof props.status === "string" ? props.status : "info") as AlertStatus}
-    >
+    <AlertStatusContext value={() => (typeof props.status === "string" ? props.status : "info") as AlertStatus}>
       <StyledAlertRoot {...props} />
-    </AlertStatusContext.Provider>
+    </AlertStatusContext>
   )
 }
 
@@ -48,12 +47,8 @@ export type AlertIndicatorProps = ComponentProps<typeof StyledAlertIndicator>
 
 export function AlertIndicator(props: AlertIndicatorProps) {
   const status = useContext(AlertStatusContext)
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
   return (
-    <StyledAlertIndicator {...rest}>
-      <Show when={local.children} fallback={<Icon name={statusIcons[status()]} />}>
-        {local.children}
-      </Show>
-    </StyledAlertIndicator>
+    <StyledAlertIndicator {...rest}>{props.children ?? <Icon name={statusIcons[status()]} />}</StyledAlertIndicator>
   )
 }

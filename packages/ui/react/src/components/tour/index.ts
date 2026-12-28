@@ -5,7 +5,7 @@ export {
   waitForElementValue,
   waitForEvent,
   waitForPromise,
-} from "@ark-ui/react/tour"
-export type { UseTourProps, UseTourReturn } from "@ark-ui/react/tour"
+} from "./tour-parts"
+export type { UseTourProps, UseTourReturn } from "./tour-parts"
 
 export * as Tour from "./namespace"

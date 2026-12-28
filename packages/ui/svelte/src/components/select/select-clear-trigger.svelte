@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectClearTriggerProps = Select.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type SelectClearTriggerProps = ComponentProps<typeof Select.ClearTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -12,6 +13,12 @@
   const styles = useSelectStyles()
 </script>
 
-<Select.ClearTrigger bind:ref aria-label="Clear selection" {...props} data-slot="clearTrigger" class={[!unstyled && styles().clearTrigger, className]}>
+<Select.ClearTrigger
+  bind:ref
+  aria-label="Clear selection"
+  {...props}
+  data-slot="clearTrigger"
+  class={[!unstyled && styles().clearTrigger, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="close" />{/if}
 </Select.ClearTrigger>

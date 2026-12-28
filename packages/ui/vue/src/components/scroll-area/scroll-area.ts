@@ -1,8 +1,22 @@
-import { ScrollArea } from "@ark-ui/vue/scroll-area"
+import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import * as machine from "@zag-js/scroll-area"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { scrollArea } from "@isbatak/panda-ds/recipes"
+
+const ScrollArea = createParts(
+  machine,
+  {
+    root: "div",
+    viewport: "div",
+    content: "div",
+    scrollbar: { tag: "div", props: ["orientation"], scope: true },
+    thumb: { tag: "div", from: "scrollbar" },
+    corner: "div",
+  },
+  [locale, environment],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(scrollArea)
 
@@ -37,4 +51,9 @@ export const ScrollAreaCorner = withContext(ScrollArea.Corner, "corner")
 export type ScrollAreaCornerProps = ComponentProps<typeof ScrollAreaCorner>
 
 export const ScrollAreaContext = ScrollArea.Context
-export type ScrollAreaContextProps = ScrollArea.ContextProps
+export type ScrollAreaContextProps = ComponentProps<typeof ScrollArea.Context>
+
+export const useScrollArea = ScrollArea.useMachine
+export const useScrollAreaContext = ScrollArea.useContext
+export type UseScrollAreaProps = NonNullable<Parameters<typeof useScrollArea>[0]>
+export type UseScrollAreaReturn = ReturnType<typeof useScrollArea>

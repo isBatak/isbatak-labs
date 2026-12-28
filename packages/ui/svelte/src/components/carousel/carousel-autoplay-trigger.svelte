@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Carousel } from "@ark-ui/svelte/carousel"
+  import type { ComponentProps } from "svelte"
+  import { Carousel } from "./carousel-parts"
 
-  export type CarouselAutoplayTriggerProps = Carousel.AutoplayTriggerProps & { unstyled?: boolean | undefined }
+  export type CarouselAutoplayTriggerProps = ComponentProps<typeof Carousel.AutoplayTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useCarouselStyles()
 </script>
 
-<Carousel.AutoplayTrigger bind:ref {...props} data-slot="autoplayTrigger" class={[!unstyled && styles().autoplayTrigger, className]} />
+<Carousel.AutoplayTrigger
+  bind:ref
+  {...props}
+  data-slot="autoplayTrigger"
+  class={[!unstyled && styles().autoplayTrigger, className]}
+/>

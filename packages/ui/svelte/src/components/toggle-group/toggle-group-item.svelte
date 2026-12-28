@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { ToggleGroup } from "@ark-ui/svelte/toggle-group"
+  import type { ComponentProps } from "svelte"
+  import { ToggleGroup } from "./toggle-group-parts"
 
-  export type ToggleGroupItemProps = ToggleGroup.ItemProps & { unstyled?: boolean | undefined }
+  export type ToggleGroupItemProps = ComponentProps<typeof ToggleGroup.Item> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

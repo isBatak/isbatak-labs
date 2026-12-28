@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Drawer } from "@ark-ui/svelte/drawer"
+  import type { ComponentProps } from "svelte"
+  import { Drawer } from "./drawer-parts.svelte"
 
-  export type DrawerDescriptionProps = Drawer.DescriptionProps & { unstyled?: boolean | undefined }
+  export type DrawerDescriptionProps = ComponentProps<typeof Drawer.Description> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useDrawerStyles()
 </script>
 
-<Drawer.Description bind:ref {...props} data-slot="description" class={[!unstyled && styles().description, className]} />
+<Drawer.Description
+  bind:ref
+  {...props}
+  data-slot="description"
+  class={[!unstyled && styles().description, className]}
+/>

@@ -1,8 +1,8 @@
 import { Button } from "@isbatak/solid-ui/button"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Tour, useTour } from "@isbatak/solid-ui/tour"
+import { Portal } from "@solidjs/web"
 import { For } from "solid-js"
-import { Portal } from "solid-js/web"
 
 export function TourStepTypesDemo() {
   const tour = useTour({
@@ -21,7 +21,7 @@ export function TourStepTypesDemo() {
         title: "Publish",
         description: "A tooltip step points at its target and cuts it out of the backdrop.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -32,7 +32,7 @@ export function TourStepTypesDemo() {
         title: "Need help?",
         description: "A floating step sits in a corner of the screen and doesn't block the page.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -49,7 +49,7 @@ export function TourStepTypesDemo() {
   return (
     <>
       <HStack gap="2">
-        <Button onClick={() => tour().start()}>Start tour</Button>
+        <Button onClick={() => tour.api().start()}>Start tour</Button>
         <Button id="tour-step-types-publish" variant="outline">
           Publish
         </Button>
@@ -75,7 +75,7 @@ export function TourStepTypesDemo() {
                         <Tour.ActionTrigger
                           action={action}
                           asChild={(props) => (
-                            <Button {...props()} size="xs" variant={action.action === "prev" ? "outline" : "solid"}>
+                            <Button {...props()} size="xs" variant={action.action === "previous" ? "outline" : "solid"}>
                               {action.label}
                             </Button>
                           )}

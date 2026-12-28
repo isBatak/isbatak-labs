@@ -87,8 +87,8 @@ export function FolderTabs() {
     })
   }
 
-  const showStart = scrollArea.hasOverflowX && !scrollArea.isAtLeft
-  const showEnd = scrollArea.hasOverflowX && !scrollArea.isAtRight
+  const showStart = scrollArea.api.hasOverflowX && !scrollArea.api.isAtLeft
+  const showEnd = scrollArea.api.hasOverflowX && !scrollArea.api.isAtRight
   const flushStart = open && selected === tabs[0]?.id && !showStart
 
   return (

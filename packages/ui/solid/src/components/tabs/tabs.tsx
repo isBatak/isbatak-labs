@@ -1,8 +1,25 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Tabs } from "@ark-ui/solid/tabs"
-import type { ComponentProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import { createParts, eachPresence, environment, locale } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/tabs"
+import type { ComponentProps } from "@solidjs/web"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { tabs } from "@isbatak/panda-ds/recipes"
+
+const Tabs = createParts(
+  machine,
+  {
+    root: "div",
+    list: "div",
+    trigger: "button",
+    content: "div",
+    indicator: "span",
+  },
+  [
+    locale,
+    environment,
+    eachPresence({ part: "content", present: (api, own) => api.value === own.value, immediate: true }),
+  ],
+)
 
 const { withProvider, withContext } = createSlotRecipeContext(tabs)
 
@@ -21,7 +38,7 @@ export type TabsTriggerProps = ComponentProps<typeof TabsTrigger>
 export const TabsTriggerLabel = withContext(ark.span, "triggerLabel")
 export type TabsTriggerLabelProps = ComponentProps<typeof TabsTriggerLabel>
 
-export const TabsSeparator = withContext(ark.span, "separator", { defaultProps: { "aria-hidden": true } })
+export const TabsSeparator = withContext(ark.span, "separator", { defaultProps: { "aria-hidden": "true" } })
 export type TabsSeparatorProps = ComponentProps<typeof TabsSeparator>
 
 export const TabsContent = withContext(Tabs.Content, "content")
@@ -31,4 +48,8 @@ export const TabsIndicator = withContext(Tabs.Indicator, "indicator")
 export type TabsIndicatorProps = ComponentProps<typeof TabsIndicator>
 
 export const TabsContext = Tabs.Context
-export type TabsContextProps = Tabs.ContextProps
+export type TabsContextProps = ComponentProps<typeof Tabs.Context>
+
+export const useTabs = Tabs.useMachine
+export const useTabsContext = Tabs.useContext
+export type UseTabsReturn = ReturnType<typeof useTabs>

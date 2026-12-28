@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { TagsInput } from "@ark-ui/svelte/tags-input"
+  import type { ComponentProps } from "svelte"
+  import { TagsInput } from "./tags-input-parts"
 
-  export type TagsInputInputProps = TagsInput.InputProps & { unstyled?: boolean | undefined }
+  export type TagsInputInputProps = ComponentProps<typeof TagsInput.Input> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,11 +1,11 @@
-import { children, type ComponentProps, Show, splitProps } from "solid-js"
-import { Portal as SolidPortal } from "solid-js/web"
+import { type ComponentProps, Portal as SolidPortal } from "@solidjs/web"
+import { children, omit, Show } from "solid-js"
 
 export type PortalProps = ComponentProps<typeof SolidPortal>
 
 export function Portal(props: PortalProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  const resolved = children(() => local.children)
+  const rest = omit(props, "children")
+  const resolved = children(() => props.children)
   return (
     <Show when={resolved.toArray().some((node) => node != null)}>
       <SolidPortal {...rest}>{resolved()}</SolidPortal>

@@ -21,7 +21,4 @@ export type {
   ProgressCircleContextProps as ContextProps,
 } from "./progress-circle"
 
-export type {
-  ProgressValueChangeDetails as ValueChangeDetails,
-  ProgressValueTranslationDetails as ValueTranslationDetails,
-} from "@ark-ui/vue/progress"
+export type { ValueTranslationDetails } from "@zag-js/progress"

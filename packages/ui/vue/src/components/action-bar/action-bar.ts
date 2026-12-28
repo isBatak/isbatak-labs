@@ -1,10 +1,10 @@
-import { ark } from "@ark-ui/vue/factory"
-import { Popover } from "@ark-ui/vue/popover"
+import { ark } from "@isbatak/ark-kit/vue"
 import { type Component, defineComponent, h } from "vue"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { actionBar } from "@isbatak/panda-ds/recipes"
 import { CloseButton } from "../button"
+import { Popover } from "../popover/popover-parts"
 
 const { withRootProvider, withContext } = createSlotRecipeContext(actionBar)
 
@@ -13,8 +13,8 @@ export const ActionBarRoot = withRootProvider(Popover.Root, {
     lazyMount: true,
     unmountOnExit: true,
     modal: false,
-    autoFocus: false,
-    closeOnInteractOutside: false,
+    initialFocusEl: false,
+    dismissable: ({ reason }) => reason === "escape-key",
   },
 })
 export type ActionBarRootProps = ComponentProps<typeof ActionBarRoot>
@@ -46,4 +46,4 @@ export const ActionBarCloseTrigger = defineComponent({
 }) as unknown as typeof StyledActionBarCloseTrigger
 
 export const ActionBarContext = Popover.Context
-export type ActionBarContextProps = Popover.ContextProps
+export type ActionBarContextProps = ComponentProps<typeof ActionBarContext>

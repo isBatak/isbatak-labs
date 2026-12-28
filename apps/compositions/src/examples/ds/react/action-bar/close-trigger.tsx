@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { ActionBar } from "@isbatak/react-ui/action-bar"
 import { Button } from "@isbatak/react-ui/button"
 import { Checkbox } from "@isbatak/react-ui/checkbox"

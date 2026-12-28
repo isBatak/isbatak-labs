@@ -1,43 +1,83 @@
-import { ark } from "@ark-ui/solid/factory"
-import { type ComponentProps, createMemo, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { children, createMemo, For, omit, Show } from "solid-js"
 import {
-  type StackProperties,
   type HstackProperties,
+  type StackProperties,
   type VstackProperties,
-  stack,
   hstack,
+  stack,
   vstack,
 } from "@isbatak/panda-ds/patterns"
 import { styled } from "@isbatak/solid-ui/jsx"
+import { pick } from "../../pick"
 
 const StyledStack = styled(ark.div)
 
-export interface StackProps extends Omit<ComponentProps<typeof StyledStack>, keyof StackProperties>, StackProperties {}
+type StackElementProps = ComponentProps<typeof StyledStack>
 
-export function Stack(props: StackProps) {
-  const [patternProps, rest] = splitProps(props, stack.propKeys)
-  const styles = createMemo(() => stack.raw(patternProps))
-  return <StyledStack {...(styles() as ComponentProps<typeof StyledStack>)} {...rest} />
+interface SeparatorProp {
+  /** `true` for a border between the items, or a function that renders one. */
+  separator?: boolean | (() => JSX.Element) | undefined
 }
 
-const StyledHStack = styled(ark.div)
+export interface StackProps
+  extends Omit<StackElementProps, keyof StackProperties>, Omit<StackProperties, "separator">, SeparatorProp {}
 
 export interface HStackProps
-  extends Omit<ComponentProps<typeof StyledHStack>, keyof HstackProperties>, HstackProperties {}
-
-export function HStack(props: HStackProps) {
-  const [patternProps, rest] = splitProps(props, hstack.propKeys)
-  const styles = createMemo(() => hstack.raw(patternProps))
-  return <StyledHStack {...(styles() as ComponentProps<typeof StyledHStack>)} {...rest} />
-}
-
-const StyledVStack = styled(ark.div)
+  extends Omit<StackElementProps, keyof HstackProperties>, Omit<HstackProperties, "separator">, SeparatorProp {}
 
 export interface VStackProps
-  extends Omit<ComponentProps<typeof StyledVStack>, keyof VstackProperties>, VstackProperties {}
+  extends Omit<StackElementProps, keyof VstackProperties>, Omit<VstackProperties, "separator">, SeparatorProp {}
 
-export function VStack(props: VStackProps) {
-  const [patternProps, rest] = splitProps(props, vstack.propKeys)
-  const styles = createMemo(() => vstack.raw(patternProps))
-  return <StyledVStack {...(styles() as ComponentProps<typeof StyledVStack>)} {...rest} />
+function Separated(props: { separator: () => JSX.Element; children: JSX.Element }) {
+  const content = children(() => props.children)
+  const items = createMemo(() => content.toArray().filter((child) => child != null && typeof child !== "boolean"))
+  return (
+    <For each={items()}>
+      {(child, index) => (
+        <>
+          {child}
+          <Show when={index() < items().length - 1}>{props.separator()}</Show>
+        </>
+      )}
+    </For>
+  )
 }
+
+function createStack<P extends SeparatorProp & { children?: JSX.Element }>(pattern: {
+  raw: (props: any) => object
+  propKeys: readonly string[]
+}) {
+  return (props: P) => {
+    const keys = pattern.propKeys as (keyof P)[]
+    const patternProps = pick(props, keys)
+    const rest = omit(props, ...keys, "separator", "children")
+    const render = () => (typeof props.separator === "function" ? props.separator : undefined)
+    const styles = createMemo(() => pattern.raw({ ...patternProps, separator: render() ? undefined : props.separator }))
+    return (
+      <StyledStack {...(styles() as StackElementProps)} {...(rest as StackElementProps)}>
+        <Show when={render()} fallback={props.children}>
+          {(separator) => <Separated separator={separator()}>{props.children}</Separated>}
+        </Show>
+      </StyledStack>
+    )
+  }
+}
+
+export const Stack = createStack<StackProps>(stack)
+
+export const HStack = createStack<HStackProps>(hstack)
+
+export const VStack = createStack<VStackProps>(vstack)
+
+export const StackSeparator = styled(ark.div, {
+  base: {
+    alignSelf: "stretch",
+    flexShrink: "0",
+    minW: "[1px]",
+    minH: "[1px]",
+    bg: "border",
+  },
+})
+export type StackSeparatorProps = ComponentProps<typeof StackSeparator>

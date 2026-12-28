@@ -8,10 +8,12 @@ export function ScrollAreaScrollToEdgeDemo() {
   return (
     <Stack gap="8" align="flex-start" maxW="xl">
       <ButtonGroup variant="outline" size="sm">
-        <Button onClick={() => scrollArea().scrollToEdge({ edge: "bottom", behavior: "smooth" })}>
+        <Button onClick={() => scrollArea.api().scrollToEdge({ edge: "bottom", behavior: "smooth" })}>
           Scroll to bottom
         </Button>
-        <Button onClick={() => scrollArea().scrollToEdge({ edge: "top", behavior: "smooth" })}>Scroll to top</Button>
+        <Button onClick={() => scrollArea.api().scrollToEdge({ edge: "top", behavior: "smooth" })}>
+          Scroll to top
+        </Button>
       </ButtonGroup>
       <ScrollArea.RootProvider value={scrollArea} h="32" w="sm" maxW="full">
         <ScrollArea.Viewport>

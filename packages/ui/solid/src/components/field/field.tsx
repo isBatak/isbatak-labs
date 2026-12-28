@@ -1,8 +1,9 @@
-import { ark } from "@ark-ui/solid/factory"
-import { Field, useFieldContext } from "@ark-ui/solid/field"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { ark } from "@isbatak/ark-kit/solid"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { omit, Show } from "solid-js"
 import { field } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
+import { Field } from "./field-parts"
 
 const { withProvider, withContext } = createSlotRecipeContext(field)
 
@@ -21,20 +22,31 @@ export type FieldHelperTextProps = ComponentProps<typeof FieldHelperText>
 export const FieldErrorText = withContext(Field.ErrorText, "errorText")
 export type FieldErrorTextProps = ComponentProps<typeof FieldErrorText>
 
-const StyledRequiredIndicator = withContext(Field.RequiredIndicator, "requiredIndicator")
-
-export type FieldRequiredIndicatorProps = ComponentProps<typeof StyledRequiredIndicator>
-export function FieldRequiredIndicator(props: FieldRequiredIndicatorProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return <StyledRequiredIndicator {...rest}>{local.children ?? "*"}</StyledRequiredIndicator>
+interface RequiredIndicatorProps extends Omit<ComponentProps<typeof Field.Indicator>, "type"> {
+  /** What to show when the field isn't required. */
+  fallback?: JSX.Element
 }
 
-function OptionalText(props: ComponentProps<typeof ark.span>) {
-  const fieldContext = useFieldContext()
-  const [local, rest] = splitProps(props, ["children"])
+function RequiredIndicator(props: RequiredIndicatorProps) {
+  const scope = Field.useContext()
+  const rest = omit(props, "fallback")
   return (
-    <Show when={!fieldContext?.().required}>
-      <ark.span {...rest}>{local.children ?? "(optional)"}</ark.span>
+    <Show when={scope?.api().required} fallback={props.fallback}>
+      <Field.Indicator {...rest} type="required">
+        {props.children ?? "*"}
+      </Field.Indicator>
+    </Show>
+  )
+}
+
+export const FieldRequiredIndicator = withContext(RequiredIndicator, "requiredIndicator")
+export type FieldRequiredIndicatorProps = ComponentProps<typeof FieldRequiredIndicator>
+
+function OptionalText(props: ComponentProps<typeof ark.span>) {
+  const scope = Field.useContext()
+  return (
+    <Show when={!scope?.api().required}>
+      <ark.span {...props}>{props.children ?? "(optional)"}</ark.span>
     </Show>
   )
 }
@@ -43,4 +55,9 @@ export const FieldOptionalText = withContext(OptionalText, "optionalText")
 export type FieldOptionalTextProps = ComponentProps<typeof FieldOptionalText>
 
 export const FieldContext = Field.Context
-export type FieldContextProps = Field.ContextProps
+export type FieldContextProps = ComponentProps<typeof FieldContext>
+
+export const useField = Field.useMachine
+export const useFieldContext = Field.useContext
+export type UseFieldProps = NonNullable<Parameters<typeof useField>[0]>
+export type UseFieldReturn = ReturnType<typeof useField>

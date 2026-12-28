@@ -12,10 +12,11 @@
   import { link } from "@isbatak/panda-ds/recipes"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: LinkProps<T> = $props()
   const [variantProps, rest] = $derived(link.splitVariantProps(props))
-  const boxProps = $derived({ ...rest, class: [!unstyled && link(variantProps), className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && link(variantProps), className] } as Record<string, unknown>)
 </script>
 
 <Box as="a" bind:ref {...boxProps} />

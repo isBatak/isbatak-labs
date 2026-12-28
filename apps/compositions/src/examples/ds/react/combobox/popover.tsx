@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button } from "@isbatak/react-ui/button"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 import { Popover } from "@isbatak/react-ui/popover"
@@ -33,12 +33,14 @@ export function ComboboxPopoverDemo() {
                 <Combobox.Positioner>
                   <Combobox.Content>
                     <Combobox.Empty>No frameworks found</Combobox.Empty>
-                    {collection.items.map((framework) => (
-                      <Combobox.Item key={framework} item={framework}>
-                        <Combobox.ItemText>{framework}</Combobox.ItemText>
-                        <Combobox.ItemIndicator />
-                      </Combobox.Item>
-                    ))}
+                    <Combobox.List>
+                      {collection.items.map((framework) => (
+                        <Combobox.Item key={framework} item={framework}>
+                          <Combobox.ItemText>{framework}</Combobox.ItemText>
+                          <Combobox.ItemIndicator />
+                        </Combobox.Item>
+                      ))}
+                    </Combobox.List>
                   </Combobox.Content>
                 </Combobox.Positioner>
               </Combobox.Root>

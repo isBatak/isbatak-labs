@@ -1,4 +1,4 @@
-import { Show, createSignal } from "solid-js"
+import { createSignal, Show } from "solid-js"
 import { Icon } from "@isbatak/solid-ui/icon"
 import { TreeView, createTreeCollection } from "@isbatak/solid-ui/tree-view"
 

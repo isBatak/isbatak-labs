@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Carousel } from "@ark-ui/svelte/carousel"
+  import type { ComponentProps } from "svelte"
+  import { Carousel } from "./carousel-parts"
 
-  export type CarouselIndicatorProps = Carousel.IndicatorProps & { unstyled?: boolean | undefined }
+  export type CarouselIndicatorProps = ComponentProps<typeof Carousel.Indicator> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,7 +1,8 @@
-import { ark } from "@ark-ui/solid/factory"
+import { ark } from "@isbatak/ark-kit/solid"
 import { tag } from "@isbatak/panda-ds/recipes"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import type { ComponentProps } from "@solidjs/web"
+import { omit } from "solid-js"
 
 import { Icon } from "../icon/icon"
 
@@ -27,12 +28,6 @@ const StyledTagCloseTrigger = withContext(ark.button, "closeTrigger", {
 export type TagCloseTriggerProps = ComponentProps<typeof StyledTagCloseTrigger>
 
 export function TagCloseTrigger(props: TagCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
-  return (
-    <StyledTagCloseTrigger {...rest}>
-      <Show when={local.children} fallback={<Icon name="close" />}>
-        {local.children}
-      </Show>
-    </StyledTagCloseTrigger>
-  )
+  const rest = omit(props, "children")
+  return <StyledTagCloseTrigger {...rest}>{props.children ?? <Icon name="close" />}</StyledTagCloseTrigger>
 }

@@ -63,7 +63,7 @@ system. The website serves static builds of both, at `/studio` and `/studio/anal
   picked in the matrix or Variations. After clicking a sample, its values show as chips; the ◇ chip combines the values
   that differ from the defaults (`ghost + sm`) and opts into a `compoundVariants` entry, which Save to source finds or
   adds in the recipe. Values accept token names (`blue.500`, `4`, `l2`) with suggestions, or raw CSS.
-- **Color picker**: color tokens and color properties open a picker (Ark UI `ColorPicker`, styled by the design system's
+- **Color picker**: color tokens and color properties open a picker (our `ColorPicker`, styled by the design system's
   `colorPicker` recipe). **Tokens** links to a palette or semantic token; **Custom** picks a raw color with an area, eye
   dropper, hue/alpha sliders and RGBA/HSLA/HSBA inputs. The Light and Dark rows are the colors the page palette uses;
   Recent keeps your last custom colors.

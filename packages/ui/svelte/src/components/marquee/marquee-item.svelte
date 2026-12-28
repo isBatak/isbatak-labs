@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Marquee } from "@ark-ui/svelte/marquee"
+  import type { ComponentProps } from "svelte"
+  import { Marquee } from "./marquee-parts"
 
-  export type MarqueeItemProps = Marquee.ItemProps & { unstyled?: boolean | undefined }
+  export type MarqueeItemProps = ComponentProps<typeof Marquee.Item> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

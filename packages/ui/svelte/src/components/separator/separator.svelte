@@ -10,6 +10,7 @@
   import { separator } from "@isbatak/panda-ds/recipes"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, orientation = "horizontal", ...props }: SeparatorProps = $props()
   const [variantProps, rest] = $derived(separator.splitVariantProps(props))
@@ -23,4 +24,5 @@
   aria-orientation={fixed ? (orientation as "horizontal" | "vertical") : undefined}
   class={[!unstyled && separator({ ...variantProps, orientation }), className]}
   {...rest}
+  {...attachments(props)}
 />

@@ -1,10 +1,10 @@
 {
   "name": "@isbatak/ark-caliper",
   "version": "0.3.0",
-  "description": "Headless Ark UI parts for Caliper: draw dimension lines, hatching and outlines over live UI",
+  "description": "Headless React parts for Caliper: draw dimension lines, hatching and outlines over live UI",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "caliper",
     "spec",
@@ -56,12 +56,10 @@
     "@isbatak/zag-caliper": "workspace:*"
   },
   "peerDependencies": {
-    "@ark-ui/react": ">=6.0.0-next.0",
-    "@zag-js/react": ">=2.0.0-next.0",
+    "@zag-js/react": ">=2.0.0-next.9",
     "react": ">=19.0.0"
   },
   "devDependencies": {
-    "@ark-ui/react": "catalog:",
     "@types/react": "catalog:",
     "@zag-js/react": "catalog:",
     "react": "catalog:"

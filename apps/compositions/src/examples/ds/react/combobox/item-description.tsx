@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 
 const plans = [
@@ -26,15 +26,17 @@ export function ComboboxItemDescriptionDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No plans found</Combobox.Empty>
-            {collection.items.map((plan) => (
-              <Combobox.Item key={plan.value} item={plan}>
-                <Combobox.ItemContent>
-                  <Combobox.ItemText>{plan.label}</Combobox.ItemText>
-                  <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
-                </Combobox.ItemContent>
-                <Combobox.ItemIndicator />
-              </Combobox.Item>
-            ))}
+            <Combobox.List>
+              {collection.items.map((plan) => (
+                <Combobox.Item key={plan.value} item={plan}>
+                  <Combobox.ItemContent>
+                    <Combobox.ItemText>{plan.label}</Combobox.ItemText>
+                    <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
+                  </Combobox.ItemContent>
+                  <Combobox.ItemIndicator />
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

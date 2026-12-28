@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Popover } from "@ark-ui/svelte/popover"
+  import type { ComponentProps } from "svelte"
+  import { Popover } from "./popover-parts"
 
-  export type PopoverContentProps = Popover.ContentProps & { unstyled?: boolean | undefined }
+  export type PopoverContentProps = ComponentProps<typeof Popover.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

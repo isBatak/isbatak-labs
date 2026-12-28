@@ -18,4 +18,4 @@ export type {
   MarqueeContextProps as ContextProps,
 } from "./marquee"
 
-export type { MarqueePauseStatusDetails as PauseStatusDetails, MarqueeSide as Side } from "@ark-ui/vue/marquee"
+export type { PlayingChangeDetails, Side } from "@zag-js/marquee"

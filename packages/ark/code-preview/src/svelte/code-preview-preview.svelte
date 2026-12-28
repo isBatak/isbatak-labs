@@ -1,25 +1,19 @@
 <script module lang="ts">
-  import type { Snippet } from "svelte"
-  import type { HTMLProps, RefAttribute } from "./types.js"
+  import type { ComponentProps } from "svelte"
+  import { parts } from "./code-preview-parts.js"
 
-  export interface CodePreviewPreviewBaseProps extends RefAttribute {
-    children?: Snippet
-  }
-  export interface CodePreviewPreviewProps extends Omit<HTMLProps<"div">, "children">, CodePreviewPreviewBaseProps {}
+  export type CodePreviewPreviewProps = Omit<ComponentProps<typeof parts.Preview>, "asChild" | "render">
 </script>
 
 <script lang="ts">
-  import { LocaleProvider } from "@ark-ui/svelte"
-  import { mergeProps } from "@zag-js/svelte"
-  import { useCodePreviewContext } from "./use-code-preview-context.js"
+  import { LocaleProvider } from "@isbatak/ark-kit/svelte"
 
   let { ref = $bindable(null), children, ...props }: CodePreviewPreviewProps = $props()
-  const api = useCodePreviewContext()
-  const mergedProps = $derived(mergeProps(api().getPreviewProps(), props))
+  const codePreview = parts.useContext()!
 </script>
 
-<div bind:this={ref} {...mergedProps}>
-  <LocaleProvider locale={api().previewLocale}>
+<parts.Preview bind:ref {...props}>
+  <LocaleProvider locale={codePreview.api.previewLocale}>
     {@render children?.()}
   </LocaleProvider>
-</div>
+</parts.Preview>

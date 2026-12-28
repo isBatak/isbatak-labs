@@ -1,7 +1,8 @@
-import { ark, type HTMLArkProps } from "@ark-ui/solid/factory"
+import { ark, type HTMLArkProps } from "@isbatak/ark-kit/solid"
 import { createRecipeContext } from "@isbatak/solid-ui/jsx"
 import { ripple } from "@isbatak/panda-ds/recipes"
-import { type Component, type ComponentProps, type JSX, mergeProps, splitProps } from "solid-js"
+import type { ComponentProps, JSX } from "@solidjs/web"
+import { type Component, merge, omit } from "solid-js"
 
 import { spawnRipple } from "./spawn-ripple"
 
@@ -35,18 +36,18 @@ function callHandler<E extends Event>(
 }
 
 export function Ripple(props: RippleProps) {
-  const merged = mergeProps({ centered: false, disabled: false }, props)
-  const [local, rest] = splitProps(merged, ["centered", "disabled", "onPointerDown", "onClick"])
+  const merged = merge({ centered: false, disabled: false }, props)
+  const rest = omit(merged, "centered", "disabled", "onPointerDown", "onClick")
 
   const handlePointerDown = (event: PointerEvent & { currentTarget: HTMLSpanElement; target: Element }) => {
-    callHandler(local.onPointerDown as Handler<PointerEvent>, event)
-    if (local.disabled || event.defaultPrevented || event.button !== 0) return
-    spawnRipple(event.currentTarget, local.centered ? undefined : { x: event.clientX, y: event.clientY })
+    callHandler(merged.onPointerDown as Handler<PointerEvent>, event)
+    if (merged.disabled || event.defaultPrevented || event.button !== 0) return
+    spawnRipple(event.currentTarget, merged.centered ? undefined : { x: event.clientX, y: event.clientY })
   }
 
   const handleClick = (event: MouseEvent & { currentTarget: HTMLSpanElement; target: Element }) => {
-    callHandler(local.onClick as Handler<MouseEvent>, event)
-    if (local.disabled || event.defaultPrevented || event.detail !== 0) return
+    callHandler(merged.onClick as Handler<MouseEvent>, event)
+    if (merged.disabled || event.defaultPrevented || event.detail !== 0) return
     spawnRipple(event.currentTarget)
   }
 

@@ -4,8 +4,8 @@ import { Icon, type IconName } from "@isbatak/solid-ui/icon"
 import { Kbd, KbdGroup } from "@isbatak/solid-ui/kbd"
 import { HStack } from "@isbatak/solid-ui/stack"
 import { Text } from "@isbatak/solid-ui/text"
-import { For, Show, createSignal } from "solid-js"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
+import { createSignal, For, Show } from "solid-js"
 
 export function CommandDemo() {
   const [lastCommand, setLastCommand] = createSignal<string>()

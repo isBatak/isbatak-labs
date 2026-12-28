@@ -1,7 +1,7 @@
 import { Button } from "@isbatak/solid-ui/button"
 
 import { createToaster, Toaster } from "@isbatak/solid-ui/toast"
-import { Portal } from "solid-js/web"
+import { Portal } from "@solidjs/web"
 
 const toaster = createToaster({ placement: "bottom-end", overlap: true, gap: 16 })
 

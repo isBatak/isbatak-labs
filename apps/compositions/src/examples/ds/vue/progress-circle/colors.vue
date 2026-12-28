@@ -5,31 +5,31 @@ import { HStack } from "@isbatak/vue-ui/stack"
 
 <template>
   <HStack gap="6">
-    <ProgressCircle.Root colorPalette="gray" :defaultValue="65">
+    <ProgressCircle.Root colorPalette="gray" :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />
       </ProgressCircle.Circle>
     </ProgressCircle.Root>
-    <ProgressCircle.Root colorPalette="red" :defaultValue="65">
+    <ProgressCircle.Root colorPalette="red" :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />
       </ProgressCircle.Circle>
     </ProgressCircle.Root>
-    <ProgressCircle.Root colorPalette="green" :defaultValue="65">
+    <ProgressCircle.Root colorPalette="green" :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />
       </ProgressCircle.Circle>
     </ProgressCircle.Root>
-    <ProgressCircle.Root colorPalette="blue" :defaultValue="65">
+    <ProgressCircle.Root colorPalette="blue" :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />
       </ProgressCircle.Circle>
     </ProgressCircle.Root>
-    <ProgressCircle.Root colorPalette="purple" :defaultValue="65">
+    <ProgressCircle.Root colorPalette="purple" :value="65">
       <ProgressCircle.Circle>
         <ProgressCircle.Track />
         <ProgressCircle.Range />

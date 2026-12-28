@@ -23,14 +23,14 @@ export function JsonTreeViewRootProviderDemo() {
   return (
     <Stack gap="3" align="flex-start">
       <Stack direction="row" gap="2" align="center">
-        <Button size="xs" variant="outline" onClick={() => jsonTreeView.expand()}>
+        <Button size="xs" variant="outline" onClick={() => jsonTreeView.api.expand()}>
           Expand all
         </Button>
-        <Button size="xs" variant="outline" onClick={() => jsonTreeView.collapse()}>
+        <Button size="xs" variant="outline" onClick={() => jsonTreeView.api.collapse()}>
           Collapse all
         </Button>
         <Text textStyle="sm" color="fg.muted">
-          Expanded: {jsonTreeView.expandedValue.length}
+          Expanded: {jsonTreeView.api.expandedValue.length}
         </Text>
       </Stack>
       <JsonTreeView.RootProvider value={jsonTreeView}>

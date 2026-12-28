@@ -10,5 +10,6 @@ export type {
   TextFlipApi as Api,
   TextFlipMachine as Machine,
   TextFlipProps as Props,
+  TextFlipSchema as Schema,
   TextFlipService as Service,
 } from "./text-flip.types"

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { NavigationMenu } from "@ark-ui/svelte/navigation-menu"
+  import type { ComponentProps } from "svelte"
+  import { NavigationMenu } from "./navigation-menu-parts"
 
-  export type NavigationMenuLinkProps = NavigationMenu.LinkProps & { unstyled?: boolean | undefined }
+  export type NavigationMenuLinkProps = ComponentProps<typeof NavigationMenu.Link> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

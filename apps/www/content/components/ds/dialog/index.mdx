@@ -6,15 +6,18 @@ icon: message
 links:
   source: packages/ui/react/src/components/dialog
   recipe: packages/panda/ds/src/theme/recipes/dialog.ts
-  ark: https://ark-ui.com/docs/components/dialog
+  zag: https://zagjs.com/components/dialog
 ---
 
-Built on Ark UI's Dialog. While it's open, focus stays inside it, the page behind can't be scrolled or clicked, and
-Escape or a click on the backdrop closes it. Focus goes back to the trigger when it closes.
+Built on Zag's Dialog. While it's open, focus stays inside it, the page behind can't be scrolled or clicked, and Escape
+or a click on the backdrop closes it. Focus goes back to the trigger when it closes.
 
 `Dialog.CloseTrigger` renders a close button in the top corner unless you give it children. `Dialog.ActionTrigger`
 closes the dialog too, but takes no styles, so use it for buttons in the footer. The dialog mounts when it first opens
 and unmounts when it closes.
+
+`dismissable` decides what closes it: pass `false`, or a function that gets the `reason`, such as `escape-key` or
+`interact-outside`, and returns whether to close. Popover and Drawer work the same way.
 
 ## Examples
 

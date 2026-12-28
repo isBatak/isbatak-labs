@@ -1,5 +1,7 @@
-import { FloatingPanel } from "@ark-ui/solid/floating-panel"
-import { type ComponentProps, Show, splitProps } from "solid-js"
+import { createParts, environment, locale, presence } from "@isbatak/ark-kit/solid"
+import * as machine from "@zag-js/floating-panel"
+import type { ComponentProps } from "@solidjs/web"
+import { omit, Show, children } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { floatingPanel } from "@isbatak/panda-ds/recipes"
 
@@ -7,9 +9,27 @@ import { CloseButton } from "../button/close-button"
 import { IconButton } from "../button/icon-button"
 import { Icon, type IconProps } from "../icon/icon"
 
+const FloatingPanel = createParts(
+  machine,
+  {
+    trigger: "button",
+    positioner: "div",
+    content: "div",
+    dragTrigger: "div",
+    header: "div",
+    title: "h2",
+    control: "div",
+    stageTrigger: { tag: "button", props: ["stage"] },
+    closeTrigger: "button",
+    body: "div",
+    resizeTrigger: "div",
+  },
+  [locale, environment, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+)
+
 const { withRootProvider, withContext } = createSlotRecipeContext(floatingPanel)
 
-const stageIcons: Record<FloatingPanel.StageTriggerProps["stage"], IconProps["name"]> = {
+const stageIcons: Record<machine.Stage, IconProps["name"]> = {
   minimized: "minus",
   maximized: "fullscreen",
   default: "window-restore",
@@ -46,10 +66,11 @@ const StyledFloatingPanelStageTrigger = withContext(FloatingPanel.StageTrigger, 
 export type FloatingPanelStageTriggerProps = ComponentProps<typeof StyledFloatingPanelStageTrigger>
 
 export function FloatingPanelStageTrigger(props: FloatingPanelStageTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledFloatingPanelStageTrigger
           asChild={(triggerProps) => (
@@ -61,7 +82,7 @@ export function FloatingPanelStageTrigger(props: FloatingPanelStageTriggerProps)
         />
       }
     >
-      <StyledFloatingPanelStageTrigger {...rest}>{local.children}</StyledFloatingPanelStageTrigger>
+      <StyledFloatingPanelStageTrigger {...rest}>{content()}</StyledFloatingPanelStageTrigger>
     </Show>
   )
 }
@@ -70,10 +91,11 @@ const StyledFloatingPanelCloseTrigger = withContext(FloatingPanel.CloseTrigger, 
 export type FloatingPanelCloseTriggerProps = ComponentProps<typeof StyledFloatingPanelCloseTrigger>
 
 export function FloatingPanelCloseTrigger(props: FloatingPanelCloseTriggerProps) {
-  const [local, rest] = splitProps(props, ["children"])
+  const rest = omit(props, "children")
+  const content = children(() => props.children)
   return (
     <Show
-      when={local.children}
+      when={content()}
       fallback={
         <StyledFloatingPanelCloseTrigger
           asChild={(triggerProps) => <CloseButton {...triggerProps()} size="xs" />}
@@ -81,7 +103,7 @@ export function FloatingPanelCloseTrigger(props: FloatingPanelCloseTriggerProps)
         />
       }
     >
-      <StyledFloatingPanelCloseTrigger {...rest}>{local.children}</StyledFloatingPanelCloseTrigger>
+      <StyledFloatingPanelCloseTrigger {...rest}>{content()}</StyledFloatingPanelCloseTrigger>
     </Show>
   )
 }
@@ -93,4 +115,9 @@ export const FloatingPanelResizeTrigger = withContext(FloatingPanel.ResizeTrigge
 export type FloatingPanelResizeTriggerProps = ComponentProps<typeof FloatingPanelResizeTrigger>
 
 export const FloatingPanelContext = FloatingPanel.Context
-export type FloatingPanelContextProps = FloatingPanel.ContextProps
+export type FloatingPanelContextProps = ComponentProps<typeof FloatingPanel.Context>
+
+export const useFloatingPanel = FloatingPanel.useMachine
+export const useFloatingPanelContext = FloatingPanel.useContext
+export type UseFloatingPanelProps = NonNullable<Parameters<typeof useFloatingPanel>[0]>
+export type UseFloatingPanelReturn = ReturnType<typeof useFloatingPanel>

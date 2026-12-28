@@ -1,4 +1,4 @@
-import { Portal } from "@ark-ui/react/portal"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Combobox, useFilter, useListCollection } from "@isbatak/react-ui/combobox"
 
 const frameworks = [
@@ -34,17 +34,19 @@ export function ComboboxOptionGroupDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            {collection.group().map(([group, items]) => (
-              <Combobox.ItemGroup key={group}>
-                <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
-                {items.map((item) => (
-                  <Combobox.Item key={item.value} item={item}>
-                    <Combobox.ItemText>{item.label}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                ))}
-              </Combobox.ItemGroup>
-            ))}
+            <Combobox.List>
+              {collection.group().map(([group, items]) => (
+                <Combobox.ItemGroup key={group}>
+                  <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
+                  {items.map((item) => (
+                    <Combobox.Item key={item.value} item={item}>
+                      <Combobox.ItemText>{item.label}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  ))}
+                </Combobox.ItemGroup>
+              ))}
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

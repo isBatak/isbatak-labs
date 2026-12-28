@@ -1,4 +1,5 @@
-import { FloatingPanel } from "@ark-ui/svelte/floating-panel"
+import type { ComponentProps } from "svelte"
+import { FloatingPanel } from "./floating-panel-parts"
 
 export { default as FloatingPanelRoot, type FloatingPanelRootProps } from "./floating-panel-root.svelte"
 export {
@@ -31,5 +32,11 @@ export {
   default as FloatingPanelResizeTrigger,
   type FloatingPanelResizeTriggerProps,
 } from "./floating-panel-resize-trigger.svelte"
+
 export const FloatingPanelContext = FloatingPanel.Context
-export type FloatingPanelContextProps = FloatingPanel.ContextProps
+export type FloatingPanelContextProps = ComponentProps<typeof FloatingPanel.Context>
+
+export const useFloatingPanel = FloatingPanel.useMachine
+export const useFloatingPanelContext = FloatingPanel.useContext
+export type UseFloatingPanelProps = Exclude<Parameters<typeof useFloatingPanel>[0], () => unknown>
+export type UseFloatingPanelReturn = ReturnType<typeof useFloatingPanel>

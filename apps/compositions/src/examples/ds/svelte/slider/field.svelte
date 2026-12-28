@@ -8,7 +8,7 @@
     <Slider.Label>Auto-approve expenses</Slider.Label>
     <Slider.ValueText>
       <Slider.Context>
-        {#snippet render(slider)}${slider().value[0]} – ${slider().value[1]}{/snippet}
+        {#snippet children(slider)}${slider.value[0]} – ${slider.value[1]}{/snippet}
       </Slider.Context>
     </Slider.ValueText>
     <Slider.Control>
