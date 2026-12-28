@@ -28,12 +28,14 @@ export function ComboboxInvalidDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            {collection.items.map((framework) => (
-              <Combobox.Item key={framework} item={framework}>
-                <Combobox.ItemText>{framework}</Combobox.ItemText>
-                <Combobox.ItemIndicator />
-              </Combobox.Item>
-            ))}
+            <Combobox.List>
+              {collection.items.map((framework) => (
+                <Combobox.Item key={framework} item={framework}>
+                  <Combobox.ItemText>{framework}</Combobox.ItemText>
+                  <Combobox.ItemIndicator />
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

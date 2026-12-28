@@ -22,18 +22,20 @@
   <Portal>
     <Select.Positioner>
       <Select.Content class={css({ minW: "40" })}>
-        <Select.Item item="Newest">
-          <Select.ItemText>Newest</Select.ItemText>
-          <Select.ItemIndicator />
-        </Select.Item>
-        <Select.Item item="Oldest">
-          <Select.ItemText>Oldest</Select.ItemText>
-          <Select.ItemIndicator />
-        </Select.Item>
-        <Select.Item item="Most popular">
-          <Select.ItemText>Most popular</Select.ItemText>
-          <Select.ItemIndicator />
-        </Select.Item>
+        <Select.List>
+          <Select.Item item="Newest">
+            <Select.ItemText>Newest</Select.ItemText>
+            <Select.ItemIndicator />
+          </Select.Item>
+          <Select.Item item="Oldest">
+            <Select.ItemText>Oldest</Select.ItemText>
+            <Select.ItemIndicator />
+          </Select.Item>
+          <Select.Item item="Most popular">
+            <Select.ItemText>Most popular</Select.ItemText>
+            <Select.ItemIndicator />
+          </Select.Item>
+        </Select.List>
       </Select.Content>
     </Select.Positioner>
   </Portal>

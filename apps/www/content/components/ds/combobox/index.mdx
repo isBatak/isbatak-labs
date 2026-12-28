@@ -19,6 +19,9 @@ in Vue. `Combobox.HiddenInput` sends the value with a form.
 have no children. The input leaves room for whichever of the two triggers are there. `Combobox.Empty` shows its text
 only when no item matches, and the list hides itself when it's empty and has no `Combobox.Empty`.
 
+Put the items in `Combobox.List`, inside `Combobox.Content`, and `Combobox.Empty` next to it. The list has the `listbox`
+role, so without it screen readers don't announce the options as a list and the arrow keys don't scroll to them.
+
 ## Examples
 
 ### Sizes

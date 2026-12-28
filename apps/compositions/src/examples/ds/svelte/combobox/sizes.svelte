@@ -30,12 +30,14 @@
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          {#each xs.collection.items as framework (framework)}
-            <Combobox.Item item={framework}>
-              <Combobox.ItemText>{framework}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
-          {/each}
+          <Combobox.List>
+            {#each xs.collection.items as framework (framework)}
+              <Combobox.Item item={framework}>
+                <Combobox.ItemText>{framework}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            {/each}
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Portal>
@@ -57,12 +59,14 @@
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          {#each sm.collection.items as framework (framework)}
-            <Combobox.Item item={framework}>
-              <Combobox.ItemText>{framework}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
-          {/each}
+          <Combobox.List>
+            {#each sm.collection.items as framework (framework)}
+              <Combobox.Item item={framework}>
+                <Combobox.ItemText>{framework}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            {/each}
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Portal>
@@ -84,12 +88,14 @@
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          {#each md.collection.items as framework (framework)}
-            <Combobox.Item item={framework}>
-              <Combobox.ItemText>{framework}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
-          {/each}
+          <Combobox.List>
+            {#each md.collection.items as framework (framework)}
+              <Combobox.Item item={framework}>
+                <Combobox.ItemText>{framework}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            {/each}
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Portal>
@@ -111,12 +117,14 @@
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          {#each lg.collection.items as framework (framework)}
-            <Combobox.Item item={framework}>
-              <Combobox.ItemText>{framework}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
-          {/each}
+          <Combobox.List>
+            {#each lg.collection.items as framework (framework)}
+              <Combobox.Item item={framework}>
+                <Combobox.ItemText>{framework}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            {/each}
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Portal>

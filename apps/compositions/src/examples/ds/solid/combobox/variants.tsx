@@ -31,14 +31,16 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={outline.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={outline.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -60,14 +62,16 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={subtle.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={subtle.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -89,14 +93,16 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={plain.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={plain.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -118,14 +124,16 @@ export function ComboboxVariantsDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              <For each={flushed.collection().items}>
-                {(framework) => (
-                  <Combobox.Item item={framework}>
-                    <Combobox.ItemText>{framework}</Combobox.ItemText>
-                    <Combobox.ItemIndicator />
-                  </Combobox.Item>
-                )}
-              </For>
+              <Combobox.List>
+                <For each={flushed.collection().items}>
+                  {(framework) => (
+                    <Combobox.Item item={framework}>
+                      <Combobox.ItemText>{framework}</Combobox.ItemText>
+                      <Combobox.ItemIndicator />
+                    </Combobox.Item>
+                  )}
+                </For>
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>

@@ -30,13 +30,15 @@ const { collection, filter } = useListCollection({ initialItems: plans, filter: 
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No plans found</Combobox.Empty>
-          <Combobox.Item v-for="plan in collection.items" :key="plan.value" :item="plan">
-            <Combobox.ItemContent>
-              <Combobox.ItemText>{{ plan.label }}</Combobox.ItemText>
-              <Combobox.ItemDescription>{{ plan.description }}</Combobox.ItemDescription>
-            </Combobox.ItemContent>
-            <Combobox.ItemIndicator />
-          </Combobox.Item>
+          <Combobox.List>
+            <Combobox.Item v-for="plan in collection.items" :key="plan.value" :item="plan">
+              <Combobox.ItemContent>
+                <Combobox.ItemText>{{ plan.label }}</Combobox.ItemText>
+                <Combobox.ItemDescription>{{ plan.description }}</Combobox.ItemDescription>
+              </Combobox.ItemContent>
+              <Combobox.ItemIndicator />
+            </Combobox.Item>
+          </Combobox.List>
         </Combobox.Content>
       </Combobox.Positioner>
     </Teleport>

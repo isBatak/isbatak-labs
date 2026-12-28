@@ -281,15 +281,17 @@ function StockBlock() {
               </Select.Trigger>
               <Select.Positioner>
                 <Select.Content>
-                  <Select.Item item="VOO">
-                    <Select.ItemText>VOO</Select.ItemText>
-                  </Select.Item>
-                  <Select.Item item="VTI">
-                    <Select.ItemText>VTI</Select.ItemText>
-                  </Select.Item>
-                  <Select.Item item="QQQ">
-                    <Select.ItemText>QQQ</Select.ItemText>
-                  </Select.Item>
+                  <Select.List>
+                    <Select.Item item="VOO">
+                      <Select.ItemText>VOO</Select.ItemText>
+                    </Select.Item>
+                    <Select.Item item="VTI">
+                      <Select.ItemText>VTI</Select.ItemText>
+                    </Select.Item>
+                    <Select.Item item="QQQ">
+                      <Select.ItemText>QQQ</Select.ItemText>
+                    </Select.Item>
+                  </Select.List>
                 </Select.Content>
               </Select.Positioner>
             </Select.Root>

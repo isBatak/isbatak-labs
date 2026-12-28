@@ -31,15 +31,17 @@
     <Combobox.Positioner>
       <Combobox.Content>
         <Combobox.Empty>No plans found</Combobox.Empty>
-        {#each list.collection.items as plan (plan.value)}
-          <Combobox.Item item={plan}>
-            <Combobox.ItemContent>
-              <Combobox.ItemText>{plan.label}</Combobox.ItemText>
-              <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
-            </Combobox.ItemContent>
-            <Combobox.ItemIndicator />
-          </Combobox.Item>
-        {/each}
+        <Combobox.List>
+          {#each list.collection.items as plan (plan.value)}
+            <Combobox.Item item={plan}>
+              <Combobox.ItemContent>
+                <Combobox.ItemText>{plan.label}</Combobox.ItemText>
+                <Combobox.ItemDescription>{plan.description}</Combobox.ItemDescription>
+              </Combobox.ItemContent>
+              <Combobox.ItemIndicator />
+            </Combobox.Item>
+          {/each}
+        </Combobox.List>
       </Combobox.Content>
     </Combobox.Positioner>
   </Portal>

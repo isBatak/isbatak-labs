@@ -30,12 +30,14 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {xs.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {xs.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -57,12 +59,14 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {sm.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {sm.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -84,12 +88,14 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {md.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {md.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>
@@ -111,12 +117,14 @@ export function ComboboxSizesDemo() {
           <Combobox.Positioner>
             <Combobox.Content>
               <Combobox.Empty>No frameworks found</Combobox.Empty>
-              {lg.collection.items.map((framework) => (
-                <Combobox.Item key={framework} item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              ))}
+              <Combobox.List>
+                {lg.collection.items.map((framework) => (
+                  <Combobox.Item key={framework} item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                ))}
+              </Combobox.List>
             </Combobox.Content>
           </Combobox.Positioner>
         </Portal>

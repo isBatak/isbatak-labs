@@ -88,17 +88,19 @@ export function SelectInput(props: {
       <Portal>
         <Select.Positioner>
           <Select.Content minW="40">
-            {collection.group().map(([group, items]) => (
-              <Select.ItemGroup key={group}>
-                {group && <Select.ItemGroupLabel>{group}</Select.ItemGroupLabel>}
-                {items.map((item) => (
-                  <Select.Item key={item.value} item={item}>
-                    <Select.ItemText>{item.label}</Select.ItemText>
-                    <Select.ItemIndicator />
-                  </Select.Item>
-                ))}
-              </Select.ItemGroup>
-            ))}
+            <Select.List>
+              {collection.group().map(([group, items]) => (
+                <Select.ItemGroup key={group}>
+                  {group && <Select.ItemGroupLabel>{group}</Select.ItemGroupLabel>}
+                  {items.map((item) => (
+                    <Select.Item key={item.value} item={item}>
+                      <Select.ItemText>{item.label}</Select.ItemText>
+                      <Select.ItemIndicator />
+                    </Select.Item>
+                  ))}
+                </Select.ItemGroup>
+              ))}
+            </Select.List>
           </Select.Content>
         </Select.Positioner>
       </Portal>

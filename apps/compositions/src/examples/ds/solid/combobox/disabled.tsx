@@ -27,14 +27,16 @@ export function ComboboxDisabledDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <For each={list.collection().items}>
-              {(framework) => (
-                <Combobox.Item item={framework}>
-                  <Combobox.ItemText>{framework}</Combobox.ItemText>
-                  <Combobox.ItemIndicator />
-                </Combobox.Item>
-              )}
-            </For>
+            <Combobox.List>
+              <For each={list.collection().items}>
+                {(framework) => (
+                  <Combobox.Item item={framework}>
+                    <Combobox.ItemText>{framework}</Combobox.ItemText>
+                    <Combobox.ItemIndicator />
+                  </Combobox.Item>
+                )}
+              </For>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

@@ -17,6 +17,9 @@ on hover and takes the focus color while the list is open.
 `Select.Indicator`, `Select.ItemIndicator` and `Select.ClearTrigger` render a chevron, a check and a cross when they
 have no children. `Select.HiddenSelect` renders a native `<select>` so the value is sent with a form.
 
+Put the items in `Select.List`, inside `Select.Content`. The list has the `listbox` role, so without it screen readers
+don't announce the options as a list and the arrow keys don't scroll to them.
+
 ## Examples
 
 ### Sizes
@@ -93,7 +96,7 @@ Add `Select.ClearTrigger` to the indicator group to let people clear the value. 
 
 ### Overflow
 
-Long lists scroll inside the content. Set `maxH` on `Select.Content` to change the height, `24rem` by default.
+Long lists scroll inside `Select.List`. Set `maxH` on `Select.Content` to change the height, `24rem` by default.
 
 <Example id="select/overflow" />
 

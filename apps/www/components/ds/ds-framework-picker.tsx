@@ -65,34 +65,36 @@ export function DsFrameworkPicker({ slug, framework }: DsFrameworkPickerProps) {
       <Portal>
         <Select.Positioner>
           <Select.Content minW="40">
-            <Select.Item item={react}>
-              <Icon size="sm" name="brand-react" />
-              <Select.ItemText flex="1">React</Select.ItemText>
-              <Select.ItemIndicator>
-                <Icon name="check" />
-              </Select.ItemIndicator>
-            </Select.Item>
-            <Select.Item item={vue}>
-              <Icon size="sm" name="brand-vue" />
-              <Select.ItemText flex="1">Vue</Select.ItemText>
-              <Select.ItemIndicator>
-                <Icon name="check" />
-              </Select.ItemIndicator>
-            </Select.Item>
-            <Select.Item item={svelte}>
-              <Icon size="sm" name="brand-svelte" />
-              <Select.ItemText flex="1">Svelte</Select.ItemText>
-              <Select.ItemIndicator>
-                <Icon name="check" />
-              </Select.ItemIndicator>
-            </Select.Item>
-            <Select.Item item={solid}>
-              <Icon size="sm" name="brand-solidjs" />
-              <Select.ItemText flex="1">Solid</Select.ItemText>
-              <Select.ItemIndicator>
-                <Icon name="check" />
-              </Select.ItemIndicator>
-            </Select.Item>
+            <Select.List>
+              <Select.Item item={react}>
+                <Icon size="sm" name="brand-react" />
+                <Select.ItemText flex="1">React</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Icon name="check" />
+                </Select.ItemIndicator>
+              </Select.Item>
+              <Select.Item item={vue}>
+                <Icon size="sm" name="brand-vue" />
+                <Select.ItemText flex="1">Vue</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Icon name="check" />
+                </Select.ItemIndicator>
+              </Select.Item>
+              <Select.Item item={svelte}>
+                <Icon size="sm" name="brand-svelte" />
+                <Select.ItemText flex="1">Svelte</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Icon name="check" />
+                </Select.ItemIndicator>
+              </Select.Item>
+              <Select.Item item={solid}>
+                <Icon size="sm" name="brand-solidjs" />
+                <Select.ItemText flex="1">Solid</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Icon name="check" />
+                </Select.ItemIndicator>
+              </Select.Item>
+            </Select.List>
           </Select.Content>
         </Select.Positioner>
       </Portal>

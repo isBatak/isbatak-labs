@@ -35,17 +35,19 @@
     <Combobox.Positioner>
       <Combobox.Content>
         <Combobox.Empty>No frameworks found</Combobox.Empty>
-        {#each list.collection.group() as [group, groupItems] (group)}
-          <Combobox.ItemGroup>
-            <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
-            {#each groupItems as item (item.value)}
-              <Combobox.Item {item}>
-                <Combobox.ItemText>{item.label}</Combobox.ItemText>
-                <Combobox.ItemIndicator />
-              </Combobox.Item>
-            {/each}
-          </Combobox.ItemGroup>
-        {/each}
+        <Combobox.List>
+          {#each list.collection.group() as [group, groupItems] (group)}
+            <Combobox.ItemGroup>
+              <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
+              {#each groupItems as item (item.value)}
+                <Combobox.Item {item}>
+                  <Combobox.ItemText>{item.label}</Combobox.ItemText>
+                  <Combobox.ItemIndicator />
+                </Combobox.Item>
+              {/each}
+            </Combobox.ItemGroup>
+          {/each}
+        </Combobox.List>
       </Combobox.Content>
     </Combobox.Positioner>
   </Portal>

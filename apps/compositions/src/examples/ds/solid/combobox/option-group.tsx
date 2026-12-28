@@ -35,21 +35,23 @@ export function ComboboxOptionGroupDemo() {
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <For each={list.collection().group()}>
-              {([group, groupItems]) => (
-                <Combobox.ItemGroup>
-                  <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
-                  <For each={groupItems}>
-                    {(item) => (
-                      <Combobox.Item item={item}>
-                        <Combobox.ItemText>{item.label}</Combobox.ItemText>
-                        <Combobox.ItemIndicator />
-                      </Combobox.Item>
-                    )}
-                  </For>
-                </Combobox.ItemGroup>
-              )}
-            </For>
+            <Combobox.List>
+              <For each={list.collection().group()}>
+                {([group, groupItems]) => (
+                  <Combobox.ItemGroup>
+                    <Combobox.ItemGroupLabel>{group}</Combobox.ItemGroupLabel>
+                    <For each={groupItems}>
+                      {(item) => (
+                        <Combobox.Item item={item}>
+                          <Combobox.ItemText>{item.label}</Combobox.ItemText>
+                          <Combobox.ItemIndicator />
+                        </Combobox.Item>
+                      )}
+                    </For>
+                  </Combobox.ItemGroup>
+                )}
+              </For>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Portal>

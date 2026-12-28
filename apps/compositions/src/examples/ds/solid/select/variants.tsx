@@ -21,26 +21,28 @@ export function SelectVariantsDemo() {
         <Portal>
           <Select.Positioner>
             <Select.Content>
-              <Select.Item item="React">
-                <Select.ItemText>React</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Vue">
-                <Select.ItemText>Vue</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Solid">
-                <Select.ItemText>Solid</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Svelte">
-                <Select.ItemText>Svelte</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Angular">
-                <Select.ItemText>Angular</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
+              <Select.List>
+                <Select.Item item="React">
+                  <Select.ItemText>React</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Vue">
+                  <Select.ItemText>Vue</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Solid">
+                  <Select.ItemText>Solid</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Svelte">
+                  <Select.ItemText>Svelte</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Angular">
+                  <Select.ItemText>Angular</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+              </Select.List>
             </Select.Content>
           </Select.Positioner>
         </Portal>
@@ -59,26 +61,28 @@ export function SelectVariantsDemo() {
         <Portal>
           <Select.Positioner>
             <Select.Content>
-              <Select.Item item="React">
-                <Select.ItemText>React</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Vue">
-                <Select.ItemText>Vue</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Solid">
-                <Select.ItemText>Solid</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Svelte">
-                <Select.ItemText>Svelte</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Angular">
-                <Select.ItemText>Angular</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
+              <Select.List>
+                <Select.Item item="React">
+                  <Select.ItemText>React</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Vue">
+                  <Select.ItemText>Vue</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Solid">
+                  <Select.ItemText>Solid</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Svelte">
+                  <Select.ItemText>Svelte</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Angular">
+                  <Select.ItemText>Angular</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+              </Select.List>
             </Select.Content>
           </Select.Positioner>
         </Portal>
@@ -97,26 +101,28 @@ export function SelectVariantsDemo() {
         <Portal>
           <Select.Positioner>
             <Select.Content>
-              <Select.Item item="React">
-                <Select.ItemText>React</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Vue">
-                <Select.ItemText>Vue</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Solid">
-                <Select.ItemText>Solid</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Svelte">
-                <Select.ItemText>Svelte</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
-              <Select.Item item="Angular">
-                <Select.ItemText>Angular</Select.ItemText>
-                <Select.ItemIndicator />
-              </Select.Item>
+              <Select.List>
+                <Select.Item item="React">
+                  <Select.ItemText>React</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Vue">
+                  <Select.ItemText>Vue</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Solid">
+                  <Select.ItemText>Solid</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Svelte">
+                  <Select.ItemText>Svelte</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+                <Select.Item item="Angular">
+                  <Select.ItemText>Angular</Select.ItemText>
+                  <Select.ItemIndicator />
+                </Select.Item>
+              </Select.List>
             </Select.Content>
           </Select.Positioner>
         </Portal>

@@ -30,10 +30,12 @@ const { collection: lgCollection, filter: lgFilter } = useListCollection({ initi
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in xsCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in xsCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -55,10 +57,12 @@ const { collection: lgCollection, filter: lgFilter } = useListCollection({ initi
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in smCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in smCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -80,10 +84,12 @@ const { collection: lgCollection, filter: lgFilter } = useListCollection({ initi
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in mdCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in mdCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>
@@ -105,10 +111,12 @@ const { collection: lgCollection, filter: lgFilter } = useListCollection({ initi
         <Combobox.Positioner>
           <Combobox.Content>
             <Combobox.Empty>No frameworks found</Combobox.Empty>
-            <Combobox.Item v-for="framework in lgCollection.items" :key="framework" :item="framework">
-              <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
-              <Combobox.ItemIndicator />
-            </Combobox.Item>
+            <Combobox.List>
+              <Combobox.Item v-for="framework in lgCollection.items" :key="framework" :item="framework">
+                <Combobox.ItemText>{{ framework }}</Combobox.ItemText>
+                <Combobox.ItemIndicator />
+              </Combobox.Item>
+            </Combobox.List>
           </Combobox.Content>
         </Combobox.Positioner>
       </Teleport>

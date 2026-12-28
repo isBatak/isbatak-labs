@@ -23,18 +23,20 @@ export const selectMatrix = defineComponentMatrix({
       </Select.Control>
       <Select.Positioner>
         <Select.Content>
-          <Select.Item item="Built-in speakers">
-            <Select.ItemText>Built-in speakers</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item="Headphones">
-            <Select.ItemText>Headphones</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
-          <Select.Item item="USB audio interface">
-            <Select.ItemText>USB audio interface</Select.ItemText>
-            <Select.ItemIndicator />
-          </Select.Item>
+          <Select.List>
+            <Select.Item item="Built-in speakers">
+              <Select.ItemText>Built-in speakers</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item="Headphones">
+              <Select.ItemText>Headphones</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+            <Select.Item item="USB audio interface">
+              <Select.ItemText>USB audio interface</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+          </Select.List>
         </Select.Content>
       </Select.Positioner>
     </Select.Root>

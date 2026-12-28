@@ -29,12 +29,14 @@
     <Combobox.Positioner>
       <Combobox.Content>
         <Combobox.Empty>No frameworks found</Combobox.Empty>
-        {#each list.collection.items as framework (framework)}
-          <Combobox.Item item={framework}>
-            <Combobox.ItemText>{framework}</Combobox.ItemText>
-            <Combobox.ItemIndicator />
-          </Combobox.Item>
-        {/each}
+        <Combobox.List>
+          {#each list.collection.items as framework (framework)}
+            <Combobox.Item item={framework}>
+              <Combobox.ItemText>{framework}</Combobox.ItemText>
+              <Combobox.ItemIndicator />
+            </Combobox.Item>
+          {/each}
+        </Combobox.List>
       </Combobox.Content>
     </Combobox.Positioner>
   </Portal>
