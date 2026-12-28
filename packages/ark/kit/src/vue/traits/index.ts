@@ -19,4 +19,4 @@ export {
   presence,
   type PresenceOptions,
 } from "./presence"
-export { type SubmenuOptions, useSubmenu } from "./submenu"
+export { submenu, type SubmenuOptions } from "./submenu"

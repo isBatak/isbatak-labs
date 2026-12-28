@@ -59,24 +59,19 @@ type WithController<M> = {
   controller?: PartsController<ApiOf<M>> | undefined
 }
 
-type WithParts<D> = {
-  /** Patches the parts inside by name: props, a ref or another getter. */
-  parts?: PartPatches<keyof D & string> | undefined
-}
-
 /** A machine or controller needs an id, and only a component can make one, with `$props.id()`. */
 type WithId<M, P> = M extends { machine: unknown } | { create: unknown } ? P & { id: string } : P
 
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
-  /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
-  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D> & WithController<M>, ModelKeys<OwnOf<M>>>
-  /** `Root` for a scope from `useMachine`, when the component above needs the api, such as to link a submenu. */
-  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
+  /** Starts the machine or controller and shares it with the parts inside. */
+  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithController<M>, ModelKeys<OwnOf<M>>>
+  /** `Root` for a scope from `useMachine`, when the component above needs the api. */
+  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T>>
   /**
    * Patches the parts below it, up to the next `Root` of these parts: props, a ref, another getter or an unmount.
    * Patches from traits come first, then the outer `PartProps`, then the inner one, then the user's props.
    */
-  PartProps: PartComponent<{ parts: PartPatches<keyof D & string> } & ChildrenProp>
+  PartProps: PartComponent<{ parts: PartPatches<Exclude<keyof D, "root"> & string> } & ChildrenProp>
   /**
    * Starts the machine or controller with the traits' input and returns its `api` and `service`. Pass a function when
    * the props change, and read `api` from what it returns each time, since a destructured one stops updating.
@@ -143,7 +138,7 @@ const contextOf = <Extra extends object>(scope: Scope<AnyRecord, unknown>, extra
  * A part with `scope` shares its own props with the parts that name it in `from`, so an item's trigger needs no `value`
  * of its own, and gets a `<Part>Context` that renders from its state and a `use<Part>Context` that returns it.
  *
- * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field` or `locale`; see
+ * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field`, `locale` or `submenu`; see
  * `defineTrait`.
  *
  * @example
@@ -198,7 +193,7 @@ export function createParts<
     const own = view(() => props, traitKeys)
     const context: TraitContext<AnyRecord> = contextOf(scope, { parent, props: own })
     const states = traits.map((trait) => trait.useScope?.(context))
-    const result: Rooted = contextOf(scope, { parent, states, layers: [() => props.parts] })
+    const result: Rooted = contextOf(scope, { parent, states, layers: [] })
     setContext(ScopeKey, result)
     return result
   }
@@ -237,7 +232,7 @@ export function createParts<
       tag: root.tag,
       own,
       props,
-      taken: [...taken, ...traitKeys, "parts"],
+      taken: [...taken, ...traitKeys],
       patches: usePatches("root", scope, own),
     })
   }

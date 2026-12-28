@@ -20,4 +20,4 @@ export {
   presence,
   type PresenceOptions,
 } from "./presence.svelte.js"
-export { type SubmenuOptions, useSubmenu } from "./submenu.js"
+export { submenu, type SubmenuOptions } from "./submenu.js"

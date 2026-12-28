@@ -86,10 +86,6 @@
             "type": "boolean | undefined",
             "description": "Whether closed items stay searchable with the browser's find-in-page.\nUses `hidden=\"until-found\"`, and expands an item when a match is found inside it."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -251,10 +247,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -358,10 +350,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "The callback function for when the value changes."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -399,10 +387,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -472,10 +456,6 @@
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the avatar. Useful for composition."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -492,10 +472,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -745,10 +721,6 @@
             "description": "The orientation of the element.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -840,10 +812,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -959,10 +927,6 @@
             "type": "boolean | undefined",
             "description": "Whether the checkbox is disabled"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -1003,10 +967,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -1111,10 +1071,6 @@
             "type": "boolean | undefined",
             "description": "Whether the checkbox is disabled"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -1155,10 +1111,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -1271,10 +1223,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "The function to be called when the value changes"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -1366,10 +1314,6 @@
             "type": "boolean | undefined",
             "description": "Whether the closed content stays searchable with the browser's find-in-page.\nUses `hidden=\"until-found\"`, and opens the collapsible when a match is found inside it."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -1418,10 +1362,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -1492,10 +1432,6 @@
           "onValueChange": {
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Handler that is called when the value changes, as the user drags."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -1638,10 +1574,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -1899,10 +1831,6 @@
             "type": "boolean | undefined",
             "description": "Unmount once the exit animation ends."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -2158,10 +2086,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -2453,10 +2377,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -2639,10 +2559,6 @@
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "A function called when the date input gains or loses focus."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -2752,10 +2668,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -2904,10 +2816,6 @@
           "onFocusChange": {
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "Function called when the focused date changes."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "focusedValue": {
             "type": "DateValue | undefined",
@@ -3126,10 +3034,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -3434,10 +3338,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -3486,10 +3386,6 @@
           "immediate": {
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -3725,10 +3621,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -3777,10 +3669,6 @@
           "immediate": {
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -3899,10 +3787,6 @@
             "type": "((details: EditableValueChangeDetails) => void) | undefined",
             "description": "Called when an edit is saved and the text changed."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "name": {
             "type": "string | undefined",
             "description": "The name `Editable.HiddenInput` submits the saved text under."
@@ -3968,10 +3852,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -4032,10 +3912,6 @@
             "description": "Whether the field is disabled. Also inherited from a surrounding native `<fieldset disabled>`.",
             "defaultValue": "false"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -4091,10 +3967,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -4173,10 +4045,6 @@
             "description": "Whether the fieldset is disabled. Native `<fieldset disabled>` semantics\ncarry the disabled state to all descendant form controls.",
             "defaultValue": "false"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -4248,10 +4116,6 @@
           "disabled": {
             "type": "boolean | undefined",
             "description": "Whether the file input is disabled"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -4354,10 +4218,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -4747,10 +4607,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -4799,10 +4655,6 @@
           "immediate": {
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -5321,10 +5173,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -5467,10 +5315,6 @@
             "type": "ElementIds | undefined",
             "description": "The ids of the image cropper elements"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -5575,10 +5419,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -5744,10 +5584,6 @@
             "type": "((details: FocusChangeDetails<T>) => void) | undefined",
             "description": "Called when the focused node changes"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "focusedValue": {
             "type": "string | null | undefined",
             "description": "The value of the focused node"
@@ -5887,10 +5723,6 @@
           "value": {
             "type": "UseJsonTreeViewReturn",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -5966,10 +5798,6 @@
       {
         "name": "Listbox.Root",
         "props": {
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -6086,10 +5914,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -6243,10 +6067,6 @@
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the marquee. Useful for composition."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -6324,10 +6144,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -6540,10 +6356,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -6592,10 +6404,6 @@
           "immediate": {
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "children": {
             "type": "ReactNode",
@@ -6787,10 +6595,6 @@
             "description": "The orientation of the menubar.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -6808,10 +6612,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -6918,10 +6718,6 @@
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "The orientation of the element.",
             "defaultValue": "\"horizontal\""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -7091,10 +6887,6 @@
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "Function invoked when the number input is focused"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -7204,10 +6996,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -7291,10 +7079,6 @@
           "onFocusChange": {
             "type": "((details: FocusChangeDetails) => void) | undefined",
             "description": "Function invoked when the number input is focused"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -7405,10 +7189,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -7462,10 +7242,6 @@
           "disabled": {
             "type": "boolean | undefined",
             "description": "Whether pressing the items and triggers does nothing. The API still changes the page."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -7528,10 +7304,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -7617,10 +7389,6 @@
             "type": "boolean | undefined",
             "description": "Whether the password input is disabled."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -7678,10 +7446,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -7773,10 +7537,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Function called on input change"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -7842,10 +7602,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -7994,10 +7750,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8142,10 +7894,6 @@
             "description": "The orientation of the element.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8177,10 +7925,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -8252,10 +7996,6 @@
             "description": "The orientation of the element.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8287,10 +8027,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -8357,10 +8093,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Callback fired when the value changes."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8394,10 +8126,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -8484,10 +8212,6 @@
           "orientation": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -8628,10 +8352,6 @@
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8664,10 +8384,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -8803,10 +8519,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Function to be called when the rating value changes."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8857,10 +8569,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -8964,10 +8672,6 @@
             "description": "The axes the area scrolls on. With `\"vertical\"`, content keeps the viewport's\nwidth, so long text can wrap or truncate.",
             "defaultValue": "\"both\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -8985,10 +8689,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -9062,10 +8762,6 @@
             "type": "(details: ValueChangeDetails) => void",
             "description": ""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -9098,10 +8794,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -9171,10 +8863,6 @@
           "orientation": {
             "type": "\"horizontal\" | \"vertical\" | undefined",
             "description": "Orientation of the radio group"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -9282,10 +8970,6 @@
           "unmountOnExit": {
             "type": "boolean | undefined",
             "description": "Unmount once the exit animation ends."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -9506,10 +9190,6 @@
             "type": "ScopeOf<M>",
             "description": ""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
             "description": "Skip the enter animation of content that is open on the first render."
@@ -9663,10 +9343,6 @@
             "type": "boolean | undefined",
             "description": "Whether the signature pad is disabled."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -9724,10 +9400,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -9935,10 +9607,6 @@
             "description": "The orientation of the slider",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10027,10 +9695,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -10176,10 +9840,6 @@
             "description": "The orientation of the splitter. Can be `horizontal` or `vertical`",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10234,10 +9894,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -10413,10 +10069,6 @@
             "description": "The orientation of the stepper",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10449,10 +10101,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -10554,10 +10202,6 @@
             "type": "boolean | undefined",
             "description": "Unmount once the exit animation ends."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10606,10 +10250,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -10693,10 +10333,6 @@
             "type": "boolean | undefined",
             "description": "Whether the switch is disabled."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10737,10 +10373,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -10891,10 +10523,6 @@
             "description": "The orientation of the tabs. Can be `horizontal` or `vertical`\n- `horizontal`: only left and right arrow key navigation will work.\n- `vertical`: only up and down arrow key navigation will work.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -10970,10 +10598,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -11105,10 +10729,6 @@
             "type": "((details: ValueChangeDetails) => void) | undefined",
             "description": "Callback fired when the tag values is updated"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -11219,10 +10839,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -11337,10 +10953,6 @@
             "type": "ElementIds | undefined",
             "description": "The ids of the timer parts"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -11386,10 +10998,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -11433,17 +11041,7 @@
     }
   },
   "toast": {
-    "parts": [
-      {
-        "name": "Toast.Root",
-        "props": {
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          }
-        }
-      }
-    ],
+    "parts": [],
     "variants": {}
   },
   "toc": {
@@ -11477,10 +11075,6 @@
             "type": "boolean | undefined",
             "description": "Whether every visible heading can be active at once.\nWhen `false`, only the topmost visible heading is active.",
             "defaultValue": "false"
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -11579,10 +11173,6 @@
             "type": "boolean | undefined",
             "description": "Whether the toggle is disabled."
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -11664,10 +11254,6 @@
             "description": "The orientation of the toggle group.",
             "defaultValue": "\"horizontal\""
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -11695,10 +11281,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },
@@ -11857,10 +11439,6 @@
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
-          },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
             "description": "The value of `createController`, to call the api from outside."
@@ -11921,10 +11499,6 @@
           "unmountOnExit": {
             "type": "boolean | undefined",
             "description": "Unmount once the exit animation ends."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
@@ -11994,10 +11568,6 @@
           "unmountOnExit": {
             "type": "boolean | undefined",
             "description": "Unmount once the exit animation ends."
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           },
           "controller": {
             "type": "PartsController<ApiOf<M>> | undefined",
@@ -12143,10 +11713,6 @@
           "value": {
             "type": "ScopeOf<M>",
             "description": ""
-          },
-          "parts": {
-            "type": "PartPatches<keyof D & string> | undefined",
-            "description": "Patches the parts inside by name: props, a ref or a wrapper."
           }
         }
       },

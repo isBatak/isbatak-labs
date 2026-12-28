@@ -1,6 +1,5 @@
 "use client"
 
-import { splitProps } from "@isbatak/panda-ds/helpers"
 import {
   createParts,
   definePrimitive,
@@ -8,7 +7,7 @@ import {
   environment,
   locale,
   presence,
-  useSubmenu,
+  submenu,
 } from "@isbatak/ark-kit/react"
 import * as machine from "@zag-js/menu"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
@@ -65,35 +64,19 @@ export const Menu = createParts(
     separator: "hr",
     list: "div",
   },
-  [locale, environment, menubar, presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] })],
+  [
+    locale,
+    environment,
+    menubar,
+    submenu(),
+    presence({ parts: "content", gate: ["positioner"], controls: ["trigger"] }),
+  ],
 )
 
 export const useMenu = Menu.useMachine
 export const useMenuContext = Menu.useContext
 export type UseMenuProps = NonNullable<Parameters<typeof useMenu>[0]>
 export type UseMenuReturn = ReturnType<typeof useMenu>
-
-type MenuRootBaseProps = ComponentProps<typeof Menu.Root>
-type MenuRootProviderBaseProps = ComponentProps<typeof Menu.RootProvider>
-
-function SubmenuProvider(props: MenuRootProviderBaseProps) {
-  const parts = useSubmenu(Menu.useContext(), props.value)
-  return <Menu.RootProvider parts={parts} {...props} />
-}
-
-function Submenu({ controller: _controller, ...props }: MenuRootBaseProps) {
-  const [own, rest] = splitProps(props, machine.props)
-  return <SubmenuProvider {...rest} value={Menu.useMachine(own)} />
-}
-
-/** A menu inside another one becomes its submenu. */
-export function MenuRootBase(props: MenuRootBaseProps) {
-  return Menu.useContext() ? <Submenu {...props} /> : <Menu.Root {...props} />
-}
-
-export function MenuRootProviderBase(props: MenuRootProviderBaseProps) {
-  return Menu.useContext() ? <SubmenuProvider {...props} /> : <Menu.RootProvider {...props} />
-}
 
 type MenuItemPartProps = Omit<ComponentProps<typeof Menu.Item>, keyof OptionProps | "onSelect">
 

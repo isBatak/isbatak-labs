@@ -56,21 +56,16 @@ type WithController<M> = {
   controller?: PartsController<ApiOf<M>> | undefined
 }
 
-type WithParts<D> = {
-  /** Patches the parts inside by name: props, a ref or a wrapper. */
-  parts?: PartPatches<keyof D & string> | undefined
-}
-
 export type Parts<M, D, T extends readonly AnyTrait[] = []> = {
-  /** Starts the machine or controller and shares it with the parts inside. `parts` patches them, `root` too. */
-  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithParts<D> & WithController<M>>
-  /** `Root` for a scope from `useMachine`, when the component above needs the api, such as to link a submenu. */
-  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T> & WithParts<D>>
+  /** Starts the machine or controller and shares it with the parts inside. */
+  Root: RootOf<M, D, OwnOf<M> & TraitProps<T> & WithController<M>>
+  /** `Root` for a scope from `useMachine`, when the component above needs the api. */
+  RootProvider: RootOf<M, D, { value: ScopeOf<M> } & TraitProps<T>>
   /**
    * Patches the parts below it, up to the next `Root` of these parts: props, a ref, another getter, an unmount or a
    * wrapper. Patches from traits come first, then the outer `PartProps`, then the inner one, then the user's props.
    */
-  PartProps: Component<{ parts: PartPatches<keyof D & string>; children?: JSX.Element }>
+  PartProps: Component<{ parts: PartPatches<Exclude<keyof D, "root"> & string>; children?: JSX.Element }>
   /**
    * Starts the machine or controller with the traits' input and returns its `api`, an accessor, and `service`. Takes
    * the props or an accessor of them.
@@ -102,9 +97,6 @@ interface Rooted extends Scope<AnyRecord, unknown> {
   layers: PatchLayer[]
 }
 
-const rootKeys = ["parts", "controller"]
-const providerKeys = ["parts", "value"]
-
 /**
  * Every part of a primitive as a component. `source` is a Zag machine module, such as `@zag-js/checkbox`, or a
  * primitive from `definePrimitive`. `Root` starts the machine or controller and shares the api with the parts inside
@@ -118,7 +110,7 @@ const providerKeys = ["parts", "value"]
  * A part with `scope` shares its own props with the parts that name it in `from`, so an item's trigger needs no `value`
  * of its own, and gets a `<Part>Context` that renders from its state and a `use<Part>Context` that returns it.
  *
- * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field` or `locale`; see
+ * `traits` compose more behaviour into `Root` and the parts, such as `presence`, `field`, `locale` or `submenu`; see
  * `defineTrait`.
  *
  * @example
@@ -170,11 +162,11 @@ export function createParts<
     })
   }
 
-  function useRooted(scope: Scope<AnyRecord, unknown>, props: AnyRecord, layer: PatchLayer): Rooted {
+  function useRooted(scope: Scope<AnyRecord, unknown>, props: AnyRecord): Rooted {
     const parent = useContext(ScopeContext) ?? undefined
     const states = traits.map((trait) => trait.useScope?.({ ...scope, parent, props }))
     // Patches stop at a Root: a nested Root of the same parts, such as a submenu, starts with its own.
-    return { ...scope, parent, states, layers: [layer] }
+    return { ...scope, parent, states, layers: [] }
   }
 
   function usePatches(part: string, rooted: Rooted, props: Accessor<AnyRecord>) {
@@ -219,11 +211,10 @@ export function createParts<
 
   function Root(props: AnyRecord) {
     const traitProps = view(() => props, traitKeys)
-    const local = omit(props, ...rootKeys, ...traitKeys, ...ownKeys)
+    const local = omit(props, "controller", ...traitKeys, ...ownKeys)
     const rooted = useRooted(
       useInput(() => props),
       traitProps,
-      () => props.parts,
     )
     useController(
       () => props.controller,
@@ -235,19 +226,14 @@ export function createParts<
 
   function RootProvider(props: AnyRecord) {
     const traitProps = view(() => props, traitKeys)
-    const local = omit(props, ...providerKeys, ...traitKeys)
+    const local = omit(props, "value", ...traitKeys)
     const scope: Scope<AnyRecord> = {
       api: () => props.value.api(),
       get service() {
         return props.value.service
       },
     }
-    return provideRoot(
-      useRooted(scope, traitProps, () => props.parts),
-      traitProps,
-      () => ({}),
-      local,
-    )
+    return provideRoot(useRooted(scope, traitProps), traitProps, () => ({}), local)
   }
 
   function useRootedContext() {

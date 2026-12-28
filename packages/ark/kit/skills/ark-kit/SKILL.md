@@ -33,7 +33,7 @@ makes from it: `Root` plus one per anatomy part, each rendering `ark.<tag>` with
 
 Every path ends the same way:
 
-3. **Compose it**: patch parts, build a submenu, or add locale, field and presence in
+3. **Compose it**: patch parts, nest a submenu, or add locale, field and presence in
    [references/compose-traits.md](references/compose-traits.md).
 4. **Style it**: [references/style-with-panda.md](references/style-with-panda.md).
 5. **Test it**: [references/testing.md](references/testing.md).

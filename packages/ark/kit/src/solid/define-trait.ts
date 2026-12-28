@@ -69,7 +69,7 @@ export type AnyTrait = Trait<any, any>
 /** A patch for one part, or a function of the part's own props, such as an item's `value`. */
 export type PartPatchInput = PartPatch | ((props: AnyRecord) => PartPatch | undefined)
 
-/** Patches by part name, for `Parts.PartProps` and the `parts` prop of `Root` and `RootProvider`. */
+/** Patches by part name, for `Parts.PartProps`. */
 export type PartPatches<Name extends string = string> = { [K in Name]?: PartPatchInput }
 
 type UnionToIntersection<U> = (U extends unknown ? (u: U) => void : never) extends (i: infer I) => void ? I : never

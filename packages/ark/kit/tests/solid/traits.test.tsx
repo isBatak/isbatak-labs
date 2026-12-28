@@ -21,8 +21,8 @@ import {
   presence,
   provideField,
   provideFieldset,
+  submenu,
   usePresenceContext,
-  useSubmenu,
 } from "../../src/solid"
 import { mount, settle, unmountAll } from "./mount"
 
@@ -55,7 +55,7 @@ const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "
 const Menu = createParts(
   menu,
   { trigger: "button", positioner: "div", content: "div", item: "div", triggerItem: "div" },
-  [locale, presence({ parts: "content", gate: ["positioner"] })],
+  [locale, submenu(), presence({ parts: "content", gate: ["positioner"] })],
 )
 
 const Accordion = createParts(
@@ -76,17 +76,6 @@ const Accordion = createParts(
     }),
   ],
 )
-
-function MenuSub(props: Omit<ComponentProps<typeof Menu.Root>, "parts">) {
-  const parent = Menu.useContext()
-  const child = Menu.useMachine(props)
-  const parts = useSubmenu(parent, child)
-  return (
-    <Menu.RootProvider value={child} parts={parts}>
-      {props.children}
-    </Menu.RootProvider>
-  )
-}
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -337,17 +326,17 @@ describe("eachCollapsible", () => {
 })
 
 describe("submenu", () => {
-  it("links a Sub built from use, RootProvider and useSubmenu to its parent", async () => {
+  it("makes a nested Root the submenu of the Root around it", async () => {
     const { container } = mount(() => (
       <Menu.Root id="file" open>
         <Menu.Content>
           <Menu.Item value="new">New</Menu.Item>
-          <MenuSub id="share">
+          <Menu.Root id="share">
             <Menu.TriggerItem>Share</Menu.TriggerItem>
             <Menu.Content>
               <Menu.Item value="email">Email</Menu.Item>
             </Menu.Content>
-          </MenuSub>
+          </Menu.Root>
         </Menu.Content>
       </Menu.Root>
     ))
@@ -366,11 +355,11 @@ describe("submenu", () => {
 describe("PartProps", () => {
   const Plain = createParts(checkbox, { root: "label", control: "div", label: "span" })
 
-  it("patches the root and deeper parts in order, and follows a signal", () => {
+  it("patches the parts below it in order, and follows a signal", () => {
     const [hidden, setHidden] = createSignal(true)
     const [layer, setLayer] = createSignal("inner")
     const { container } = mount(() => (
-      <Plain.Root parts={{ root: { props: { "data-from": "root" } }, label: { props: { "data-layer": "root" } } }}>
+      <Plain.Root>
         <Plain.PartProps parts={{ label: { props: { "data-layer": "outer" } }, control: { unmount: hidden() } }}>
           <Plain.PartProps parts={{ label: () => ({ props: { "data-layer": layer() } }) }}>
             <Plain.Control />
@@ -380,7 +369,6 @@ describe("PartProps", () => {
       </Plain.Root>
     ))
     const label = container.querySelector("span")!
-    expect(container.querySelector("label")!.dataset.from).toBe("root")
     expect(container.querySelector("[data-checkbox-control]")).toBeNull()
     expect([label.dataset.layer, label.dataset.user]).toEqual(["inner", "yes"])
     setHidden(false)
@@ -394,10 +382,14 @@ describe("PartProps", () => {
   it("composes a patch's ref with the user's and wraps the element", () => {
     const refs: string[] = []
     const { container } = mount(() => (
-      <Plain.Root
-        parts={{ label: { ref: () => refs.push("patch"), wrap: (children: () => JSX.Element) => <b>{children()}</b> } }}
-      >
-        <Plain.Label ref={() => refs.push("user")} />
+      <Plain.Root>
+        <Plain.PartProps
+          parts={{
+            label: { ref: () => refs.push("patch"), wrap: (children: () => JSX.Element) => <b>{children()}</b> },
+          }}
+        >
+          <Plain.Label ref={() => refs.push("user")} />
+        </Plain.PartProps>
       </Plain.Root>
     ))
     expect(refs).toEqual(["patch", "user"])
@@ -420,9 +412,11 @@ describe("PartProps", () => {
   it("warns about two getters for one part and two traits with one prop", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     mount(() => (
-      <Plain.Root parts={{ label: { getProps: () => ({}) } }}>
+      <Plain.Root>
         <Plain.PartProps parts={{ label: { getProps: () => ({}) } }}>
-          <Plain.Label />
+          <Plain.PartProps parts={{ label: { getProps: () => ({}) } }}>
+            <Plain.Label />
+          </Plain.PartProps>
         </Plain.PartProps>
       </Plain.Root>
     ))

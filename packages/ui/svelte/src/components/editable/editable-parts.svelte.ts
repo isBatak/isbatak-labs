@@ -12,7 +12,6 @@ import { createAnatomy } from "@zag-js/utils/anatomy"
 import { dataAttr } from "@zag-js/dom-query"
 import * as machine from "@zag-js/editable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
-import type { ComponentProps } from "svelte"
 
 const parts = createAnatomy("editable")
   .parts(
@@ -276,6 +275,4 @@ export function useEditable(props: MaybeGetter<UseEditableProps & { id: string }
 
 export type UseEditableReturn = ReturnType<typeof useEditable>
 
-export type EditableRootBaseProps = UseEditableProps &
-  Omit<HTMLArkProps<"div">, keyof UseEditableProps> &
-  Pick<ComponentProps<typeof Editable.RootProvider>, "parts">
+export type EditableRootBaseProps = UseEditableProps & Omit<HTMLArkProps<"div">, keyof UseEditableProps>

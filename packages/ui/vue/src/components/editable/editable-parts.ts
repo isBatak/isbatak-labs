@@ -289,8 +289,7 @@ interface EditableModelProps {
 
 export type EditableRootBaseProps = UseEditableProps &
   EditableModelProps &
-  Omit<HTMLArkProps<"div">, keyof UseEditableProps> &
-  Pick<InstanceType<typeof Editable.RootProvider>["$props"], "parts">
+  Omit<HTMLArkProps<"div">, keyof UseEditableProps>
 
 const optionalBoolean = { type: Boolean, default: undefined }
 
