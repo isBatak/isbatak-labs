@@ -1,13 +1,13 @@
 # @isbatak/ark-kit
 
-Build your own headless React, Solid, Vue or web components from a primitive, with Zag machines and no component library
-underneath. `definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into parts:
-`Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its props,
-passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the
+Build your own headless React, Solid, Vue, Svelte or web components from a primitive, with Zag machines and no component
+library underneath. `definePrimitive` holds the behaviour and `createParts` turns it, or a Zag machine module, into
+parts: `Root` plus one component per anatomy part. Each part renders `ark.<tag>`, merges `api.get<Part>Props()` into its
+props, passes `api.get<Part>State()` to `render`, and takes `asChild`. Part names, props and state are typed from the
 primitive.
 
-The examples use React. [Solid](#solid) and [Vue](#vue) have the same api with their own reactivity, and
-[web components](#web-components) take the same primitives.
+The examples use React. [Solid](#solid), [Vue](#vue) and [Svelte](#svelte) have the same api with their own reactivity,
+and [web components](#web-components) take the same primitives.
 
 ## Installation
 
@@ -452,6 +452,74 @@ What differs from React:
   ```
 
 - **There is no `hideMode`**, which needs React's `Activity`.
+
+## Svelte
+
+`@isbatak/ark-kit/svelte` is the same kit for Svelte 5: the same `createParts` call, tags, traits and `PartProps`.
+
+```sh
+pnpm add @isbatak/ark-kit @zag-js/svelte@next
+```
+
+```ts
+import { createParts } from "@isbatak/ark-kit/svelte"
+import * as checkbox from "@zag-js/checkbox"
+
+export const Checkbox = createParts(checkbox, { root: "label", control: "div", label: "span", hiddenInput: "input" })
+```
+
+```svelte
+<script lang="ts">
+  import { Checkbox } from "./checkbox"
+
+  let checked = $state<boolean | "indeterminate">(false)
+</script>
+
+<Checkbox.Root bind:checked onCheckedChange={(details) => console.log(details.checked)}>
+  <Checkbox.Control />
+  <Checkbox.Label>I agree to the terms</Checkbox.Label>
+  <Checkbox.HiddenInput />
+</Checkbox.Root>
+```
+
+What differs from React:
+
+- **`bind:`** works for every prop with a `default` counterpart, such as `bind:value` and `bind:open`. Every part with
+  an element takes `bind:ref`.
+- **`useMachine` needs an `id`**, since only a component can make one: `const id = $props.id()`, then
+  `Checkbox.useMachine({ id })`. Pass a function when the props change. `Root` makes its own id.
+- **Read `api` where you use it**: `checkbox.api.checked` follows the machine, but a destructured `api` doesn't. The
+  same goes for a controller's `api` and for the `ctx` of a trait. `use<Part>Context` returns an object with `current`.
+- **`asChild` and `render` are snippets** that spread the part's props. Pass your own to `props()` to merge them:
+
+  ```svelte
+  <Tabs.Trigger value="docs">
+    {#snippet render(props, state)}<a {...props({ class: "link" })} data-open={state.selected}>Docs</a>{/snippet}
+  </Tabs.Trigger>
+  ```
+
+- **`Context` and `<Part>Context` pass their value to the `children` snippet**:
+  `<Checkbox.Context>{#snippet children(api)}{api.checked}{/snippet}</Checkbox.Context>`.
+- **The factory is one component**: `<Ark as="button">` in place of `ark.button`.
+- **A part's `children` option is `text`**, since Svelte can only make elements in a template.
+- **A trait has `useInput`, `useScope` and `part`**, which run once while the component initialises. Call Svelte's
+  `setContext` in `useScope` or `part` where React's traits have `provide` and `wrap`. Return a getter from `part` to
+  keep the patch reactive:
+
+  ```ts
+  const tone = defineTrait<{ tone?: "warm" | "cool" }, () => string>({
+    name: "tone",
+    props: ["tone"],
+    useScope: ({ props }) => setContext(ToneKey, () => props.tone ?? "cool"),
+    part:
+      (part, { state }) =>
+      () => ({ props: { "data-tone": state?.() } }),
+  })
+  ```
+
+- **There is no `hideMode`**, which needs React's `Activity`.
+
+The package ships `.svelte` files, so your bundler needs the Svelte plugin. It renders on the server.
 
 ## Web components
 

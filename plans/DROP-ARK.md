@@ -74,6 +74,13 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Vite's dev server keeps one `@zag-js/dom-query`. When `next.7` wins, the Vue wheel picker, still on `next.3`, throws
   that `getByTypeahead` is missing. Builds are fine. Moving `packages/zag/*` fixes it.
 
+- A Svelte component is a function of its anchor and its props, so `createParts` wraps one generic `part.svelte` per
+  part and hands it the raw props. A bound prop is one with a setter; `$props()` would hide which ones are.
+- In Svelte, `api` is a getter on the scope: `tabs.api.value`, as in React. Ark's `useTabs()()` accessors go away.
+- The Svelte tests compile inline templates with `svelte/compiler` and run them on `svelte/internal`. A Svelte upgrade
+  can break that helper, `tests/svelte/compile.ts`, without breaking the kit.
+- `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.
+
 ## React
 
 - [x] Kit: factory, locale, environment, presence, field, item scope. Caliper.
@@ -112,4 +119,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] `packages/ui/vue` 3: forms.
 - [x] `packages/ui/vue` 4: overlays and collections.
 - [x] The Vue adapters in `packages/ark/*`. No Vue code imports Ark, and `@ark-ui/vue` is gone from the workspace.
-- [ ] Kit for Svelte, then its UI package.
+- [x] Kit for Svelte: `@isbatak/ark-kit/svelte`.
+- [ ] `packages/ui/svelte`, in the same four waves as Vue.
+- [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`.

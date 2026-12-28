@@ -283,6 +283,9 @@ catalogs:
     '@zag-js/steps':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
+    '@zag-js/svelte':
+      specifier: 2.0.0-next.7
+      version: 2.0.0-next.7
     '@zag-js/switch':
       specifier: 2.0.0-next.7
       version: 2.0.0-next.7
@@ -1217,6 +1220,12 @@ importers:
       '@solidjs/web':
         specifier: ^2.0.6
         version: 2.0.6(solid-js@2.0.6)
+      '@sveltejs/package':
+        specifier: ^2.5.8
+        version: 2.5.8(svelte@5.57.3)(typescript@6.0.3)
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.1
+        version: 7.3.1(svelte@5.57.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -1247,6 +1256,9 @@ importers:
       '@zag-js/solid':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@zag-js/svelte':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(svelte@5.57.3)
       '@zag-js/tabs':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
@@ -1268,6 +1280,12 @@ importers:
       solid-js:
         specifier: ^2.0.6
         version: 2.0.6
+      svelte:
+        specifier: ^5.57.3
+        version: 5.57.3
+      svelte-check:
+        specifier: ^4.7.8
+        version: 4.7.8(picomatch@4.0.7)(svelte@5.57.3)(typescript@6.0.3)
       vite:
         specifier: 'catalog:'
         version: 8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1)
@@ -6497,6 +6515,11 @@ packages:
     resolution: {integrity: sha512-GTnZyF2xLBEDqds7SqEXDA/K+XjDEuLy9sJ2F610QVFQDVbUl+CLjMvyFs6I2Hwg56Atgc+ghgH8bfevR9eyYg==}
     peerDependencies:
       svelte: '>=5'
+
+  '@zag-js/svelte@2.0.0-next.7':
+    resolution: {integrity: sha512-Eb92fa0pfwT6oEScjd46K0E2R7gvbvnwjTQvjstNzFMrGVd0+8ZtKyxOfz53gbMO6D/Yl1L4Gw4LB1xeMf6mcg==}
+    peerDependencies:
+      svelte: '>=5.29.0'
 
   '@zag-js/switch@2.0.0-next.3':
     resolution: {integrity: sha512-09JRopLQGB0gTjcOOXjXGPLpMQ3Byc4x/HAOhfx8dN0c4PdvLMeYfx2tjUSjq1ItImOk/BvN2swuyK42/qfsnA==}
@@ -13816,6 +13839,15 @@ snapshots:
       '@zag-js/types': 2.0.0-next.3
       '@zag-js/utils': 2.0.0-next.3
       svelte: 5.57.3
+
+  '@zag-js/svelte@2.0.0-next.7(@internationalized/date@3.12.4)(svelte@5.57.3)':
+    dependencies:
+      '@zag-js/core': 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/types': 2.0.0-next.7
+      '@zag-js/utils': 2.0.0-next.7(@internationalized/date@3.12.4)
+      svelte: 5.57.3
+    transitivePeerDependencies:
+      - '@internationalized/date'
 
   '@zag-js/switch@2.0.0-next.3':
     dependencies:

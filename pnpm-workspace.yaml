@@ -126,6 +126,7 @@ catalogs:
     "@zag-js/solid": 2.0.0-next.7
     "@zag-js/splitter": 2.0.0-next.7
     "@zag-js/steps": 2.0.0-next.7
+    "@zag-js/svelte": 2.0.0-next.7
     "@zag-js/switch": 2.0.0-next.7
     "@zag-js/tabs": 2.0.0-next.7
     "@zag-js/tags-input": 2.0.0-next.7

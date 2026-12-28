@@ -1,7 +1,7 @@
 {
   "name": "@isbatak/ark-kit",
   "version": "0.1.0",
-  "description": "Build your own headless React, Solid, Vue and web components from Zag machines, a connect or your own hook",
+  "description": "Build your own headless React, Solid, Vue, Svelte and web components from Zag machines, a connect or your own hook",
   "keywords": [
     "ark",
     "ark-ui",
@@ -9,6 +9,7 @@
     "react",
     "solid",
     "vue",
+    "svelte",
     "web-components",
     "primitive",
     "parts",
@@ -36,13 +37,18 @@
     "./react/factory": "./src/react/factory.ts",
     "./solid": "./src/solid/index.ts",
     "./vue": "./src/vue/index.ts",
+    "./svelte": {
+      "types": "./src/svelte/index.ts",
+      "svelte": "./src/svelte/index.ts",
+      "default": "./src/svelte/index.ts"
+    },
     "./web": "./src/web/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && svelte-package -i src/svelte -o dist/svelte --tsconfig ./tsconfig.svelte.json",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && tsc --noEmit -p tsconfig.vue.json && tsc --noEmit -p tsconfig.web.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json && tsc --noEmit -p tsconfig.vue.json && tsc --noEmit -p tsconfig.web.json && svelte-check --tsconfig ./tsconfig.svelte.json --fail-on-warnings"
   },
   "publishConfig": {
     "access": "public",
@@ -87,6 +93,11 @@
           "default": "./dist/vue/index.cjs"
         }
       },
+      "./svelte": {
+        "types": "./dist/svelte/index.d.ts",
+        "svelte": "./dist/svelte/index.js",
+        "default": "./dist/svelte/index.js"
+      },
       "./web": {
         "import": {
           "types": "./dist/web/index.d.ts",
@@ -111,10 +122,12 @@
     "@solidjs/web": ">=2.0.0",
     "@zag-js/react": ">=2.0.0-next.7",
     "@zag-js/solid": ">=2.0.0-next.7",
+    "@zag-js/svelte": ">=2.0.0-next.7",
     "@zag-js/vanilla": ">=2.0.0-next.7",
     "@zag-js/vue": ">=2.0.0-next.7",
     "react": ">=19.0.0",
     "solid-js": ">=2.0.0",
+    "svelte": ">=5.29.0",
     "vue": ">=3.5.0"
   },
   "peerDependenciesMeta": {
@@ -125,6 +138,9 @@
       "optional": true
     },
     "@zag-js/solid": {
+      "optional": true
+    },
+    "@zag-js/svelte": {
       "optional": true
     },
     "@zag-js/vanilla": {
@@ -139,6 +155,9 @@
     "solid-js": {
       "optional": true
     },
+    "svelte": {
+      "optional": true
+    },
     "vue": {
       "optional": true
     }
@@ -147,6 +166,8 @@
     "@isbatak/zag-caliper": "workspace:*",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.6",
+    "@sveltejs/package": "^2.5.8",
+    "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@zag-js/accordion": "catalog:zag-next",
@@ -157,6 +178,7 @@
     "@zag-js/menu": "catalog:zag-next",
     "@zag-js/react": "catalog:zag-next",
     "@zag-js/solid": "catalog:zag-next",
+    "@zag-js/svelte": "catalog:zag-next",
     "@zag-js/tabs": "catalog:zag-next",
     "@zag-js/vanilla": "catalog:zag-next",
     "@zag-js/vue": "catalog:zag-next",
@@ -164,6 +186,8 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "solid-js": "^2.0.6",
+    "svelte": "^5.57.3",
+    "svelte-check": "^4.7.8",
     "vite": "catalog:",
     "vitest": "catalog:",
     "vue": "^3.5.43"
