@@ -79,6 +79,11 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - In Svelte, `api` is a getter on the scope: `tabs.api.value`, as in React. Ark's `useTabs()()` accessors go away.
 - The Svelte tests compile inline templates with `svelte/compiler` and run them on `svelte/internal`. A Svelte upgrade
   can break that helper, `tests/svelte/compile.ts`, without breaking the kit.
+- In Svelte, Zag `next.7` passes styles as attachments, under symbol keys. Panda's prop splits only copy string keys, so
+  a component spreads `{...attachments(props)}` next to the rest of a split. Every new split needs it.
+- `LocaleProvider` and `Frame` in `packages/ui/svelte` provide both Ark's context and the kit's. Drop Ark's in wave 4.
+- Spreading typed props into a generic Svelte component such as `Stack` can hang the type check. Cast it first, as
+  `DivStack` does in `skeleton-text.svelte`.
 - `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.
 
 ## React
@@ -120,5 +125,7 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] `packages/ui/vue` 4: overlays and collections.
 - [x] The Vue adapters in `packages/ark/*`. No Vue code imports Ark, and `@ark-ui/vue` is gone from the workspace.
 - [x] Kit for Svelte: `@isbatak/ark-kit/svelte`.
-- [ ] `packages/ui/svelte`, in the same four waves as Vue.
+- [x] `packages/ui/svelte` 1: `Ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
+      progress-circle.
+- [ ] `packages/ui/svelte` 2: the rest of the uncoupled components. Then 3, forms, and 4, overlays and collections.
 - [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`.

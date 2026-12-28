@@ -19,8 +19,3 @@ export type {
   ProgressCircleValueTextProps as ValueTextProps,
   ProgressCircleContextProps as ContextProps,
 } from "./progress-circle"
-
-export type {
-  ProgressValueChangeDetails as ValueChangeDetails,
-  ProgressValueTranslationDetails as ValueTranslationDetails,
-} from "@ark-ui/svelte/progress"

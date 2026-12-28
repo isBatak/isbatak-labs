@@ -2287,6 +2287,9 @@ importers:
       '@ark-ui/svelte':
         specifier: 'catalog:'
         version: 6.0.0-next.0(svelte@5.57.3)
+      '@isbatak/ark-kit':
+        specifier: workspace:*
+        version: link:../../ark/kit
       '@isbatak/ark-search-input':
         specifier: workspace:*
         version: link:../../ark/search-input
@@ -2296,7 +2299,40 @@ importers:
       '@isbatak/panda-ds':
         specifier: workspace:*
         version: link:../../panda/ds
+      '@zag-js/avatar':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/collapsible':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/dom-query':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/progress':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/svelte':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)(svelte@5.57.3)
+      '@zag-js/tabs':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toggle':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/toggle-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
     devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.3.1
+        version: 7.3.1(svelte@5.57.3)(vite@8.3.8(@types/node@25.9.5)(esbuild@0.28.1)(terser@5.51.2)(yaml@2.9.1))
+      '@zag-js/types':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3
       svelte:
         specifier: ^5.57.3
         version: 5.57.3

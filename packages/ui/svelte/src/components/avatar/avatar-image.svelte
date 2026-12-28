@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Avatar } from "@ark-ui/svelte/avatar"
+  import type { ComponentProps } from "svelte"
+  import { Avatar } from "./avatar-parts"
 
-  export type AvatarImageProps = Avatar.ImageProps & { unstyled?: boolean | undefined }
+  export type AvatarImageProps = ComponentProps<typeof Avatar.Image> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

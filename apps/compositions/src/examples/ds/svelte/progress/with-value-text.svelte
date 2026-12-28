@@ -4,7 +4,7 @@
   import { HStack } from "@isbatak/svelte-ui/stack"
 </script>
 
-<Progress.Root defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+<Progress.Root value={40} class={css({ width: "full", maxW: "xs" })}>
   <HStack justify="space-between">
     <Progress.Label>Upload</Progress.Label>
     <Progress.ValueText />

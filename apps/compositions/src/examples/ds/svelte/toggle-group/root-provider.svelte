@@ -25,7 +25,7 @@
         <Icon name="align-justify" />
       </ToggleGroup.Item>
     </ToggleGroup.RootProvider>
-    <Button variant="outline" size="sm" onclick={() => toggleGroup().setValue(["center"])}>Set to center</Button>
+    <Button variant="outline" size="sm" onclick={() => toggleGroup.api.setValue(["center"])}>Set to center</Button>
   </HStack>
-  <p class={css({ color: "fg.muted", textStyle: "sm" })}>Aligned: {toggleGroup().value.join(", ")}</p>
+  <p class={css({ color: "fg.muted", textStyle: "sm" })}>Aligned: {toggleGroup.api.value.join(", ")}</p>
 </Stack>

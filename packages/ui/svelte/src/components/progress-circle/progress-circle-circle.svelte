@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Progress } from "@ark-ui/svelte/progress"
+  import type { ComponentProps } from "svelte"
+  import { ProgressCircle } from "./progress-circle-parts"
 
-  export type ProgressCircleCircleProps = Progress.CircleProps & { unstyled?: boolean | undefined }
+  export type ProgressCircleCircleProps = ComponentProps<typeof ProgressCircle.Circle> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,4 @@
   const styles = useProgressCircleStyles()
 </script>
 
-<Progress.Circle bind:ref {...props} data-slot="circle" class={[!unstyled && styles().circle, className]} />
+<ProgressCircle.Circle bind:ref {...props} data-slot="circle" class={[!unstyled && styles().circle, className]} />

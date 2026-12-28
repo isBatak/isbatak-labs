@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Progress } from "@ark-ui/svelte/progress"
+  import type { ComponentProps } from "svelte"
+  import { Progress } from "./progress-parts"
 
-  export type ProgressTrackProps = Progress.TrackProps & { unstyled?: boolean | undefined }
+  export type ProgressTrackProps = ComponentProps<typeof Progress.Track> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

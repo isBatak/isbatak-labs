@@ -20,15 +20,7 @@ export type {
   ProgressCircleContextProps,
 } from "./progress-circle"
 
-export {
-  useProgress as useProgressCircle,
-  useProgressContext as useProgressCircleContext,
-} from "@ark-ui/svelte/progress"
-export type {
-  ProgressValueChangeDetails as ProgressCircleValueChangeDetails,
-  ProgressValueTranslationDetails as ProgressCircleValueTranslationDetails,
-  UseProgressProps as UseProgressCircleProps,
-  UseProgressReturn as UseProgressCircleReturn,
-} from "@ark-ui/svelte/progress"
+export { useProgressCircle, useProgressCircleContext } from "./progress-circle"
+export type { UseProgressCircleReturn } from "./progress-circle"
 
 export * as ProgressCircle from "./namespace"

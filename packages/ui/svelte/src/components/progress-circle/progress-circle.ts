@@ -1,4 +1,5 @@
-import { Progress } from "@ark-ui/svelte/progress"
+import type { ComponentProps } from "svelte"
+import { ProgressCircle } from "./progress-circle-parts"
 
 export { default as ProgressCircleRoot, type ProgressCircleRootProps } from "./progress-circle-root.svelte"
 export {
@@ -13,5 +14,10 @@ export {
   default as ProgressCircleValueText,
   type ProgressCircleValueTextProps,
 } from "./progress-circle-value-text.svelte"
-export const ProgressCircleContext = Progress.Context
-export type ProgressCircleContextProps = Progress.ContextProps
+
+export const ProgressCircleContext = ProgressCircle.Context
+export type ProgressCircleContextProps = ComponentProps<typeof ProgressCircle.Context>
+
+export const useProgressCircle = ProgressCircle.useMachine
+export const useProgressCircleContext = ProgressCircle.useContext
+export type UseProgressCircleReturn = ReturnType<typeof useProgressCircle>

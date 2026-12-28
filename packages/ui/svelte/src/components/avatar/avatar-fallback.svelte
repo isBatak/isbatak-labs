@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Avatar } from "@ark-ui/svelte/avatar"
+  import type { ComponentProps } from "svelte"
+  import { Avatar } from "./avatar-parts"
 
-  export type AvatarFallbackProps = Avatar.FallbackProps & {
+  export type AvatarFallbackProps = ComponentProps<typeof Avatar.Fallback> & {
     /**
      * The name to take the initials from. Without it, the fallback shows a user icon.
      */

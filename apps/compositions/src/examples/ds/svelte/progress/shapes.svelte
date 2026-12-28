@@ -5,17 +5,17 @@
 </script>
 
 <VStack gap="6">
-  <Progress.Root shape="square" defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+  <Progress.Root shape="square" value={40} class={css({ width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root shape="rounded" defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+  <Progress.Root shape="rounded" value={40} class={css({ width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root shape="full" defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+  <Progress.Root shape="full" value={40} class={css({ width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>

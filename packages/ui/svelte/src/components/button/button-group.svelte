@@ -10,6 +10,7 @@
   import { button } from "@isbatak/panda-ds/recipes"
   import { Group } from "../group"
   import { provideButtonProps } from "./button-props"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), ...props }: ButtonGroupProps = $props()
   const sharedKeys = button.variantKeys.filter((key) => key !== "orientation")
@@ -17,4 +18,4 @@
   provideButtonProps(() => variantProps)
 </script>
 
-<Group bind:ref {...groupProps} />
+<Group bind:ref {...groupProps} {...attachments(props)} />

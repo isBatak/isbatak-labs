@@ -27,8 +27,9 @@
 </script>
 
 <script lang="ts">
-  import { EnvironmentProvider } from "@ark-ui/svelte/environment"
+  import { EnvironmentProvider as ArkEnvironmentProvider } from "@ark-ui/svelte/environment"
   import { Portal } from "@ark-ui/svelte/portal"
+  import { EnvironmentProvider } from "@isbatak/ark-kit/svelte"
   import { frame } from "@isbatak/panda-ds/recipes"
 
   import FrameContent from "./frame-content.svelte"
@@ -77,17 +78,19 @@
 
 <iframe bind:this={ref} {...props} class={[!unstyled && frame(), className]}>
   <EnvironmentProvider value={() => ref?.contentDocument ?? document}>
-    {#if mountNode}
-      <Portal container={mountNode}>
-        <FrameContent {onMount} {onUnmount}>
-          {@render children?.()}
-        </FrameContent>
-      </Portal>
-      {#if head && ref?.contentDocument?.head}
-        <Portal container={ref.contentDocument.head}>
-          {@render head()}
+    <ArkEnvironmentProvider value={() => ref?.contentDocument ?? document}>
+      {#if mountNode}
+        <Portal container={mountNode}>
+          <FrameContent {onMount} {onUnmount}>
+            {@render children?.()}
+          </FrameContent>
         </Portal>
+        {#if head && ref?.contentDocument?.head}
+          <Portal container={ref.contentDocument.head}>
+            {@render head()}
+          </Portal>
+        {/if}
       {/if}
-    {/if}
+    </ArkEnvironmentProvider>
   </EnvironmentProvider>
 </iframe>

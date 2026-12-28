@@ -5,12 +5,12 @@
 </script>
 
 <VStack gap="6">
-  <Progress.Root variant="outline" defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+  <Progress.Root variant="outline" value={40} class={css({ width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>
   </Progress.Root>
-  <Progress.Root variant="subtle" defaultValue={40} class={css({ width: "full", maxW: "xs" })}>
+  <Progress.Root variant="subtle" value={40} class={css({ width: "full", maxW: "xs" })}>
     <Progress.Track>
       <Progress.Range />
     </Progress.Track>

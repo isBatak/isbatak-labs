@@ -18,12 +18,7 @@ export type {
   ProgressContextProps,
 } from "./progress"
 
-export { useProgress, useProgressContext } from "@ark-ui/svelte/progress"
-export type {
-  ProgressValueChangeDetails,
-  ProgressValueTranslationDetails,
-  UseProgressProps,
-  UseProgressReturn,
-} from "@ark-ui/svelte/progress"
+export { useProgress, useProgressContext } from "./progress"
+export type { UseProgressReturn } from "./progress"
 
 export * as Progress from "./namespace"

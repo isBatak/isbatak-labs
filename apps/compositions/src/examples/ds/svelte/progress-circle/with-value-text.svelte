@@ -3,7 +3,7 @@
   import { AbsoluteCenter } from "@isbatak/svelte-ui/absolute-center"
 </script>
 
-<ProgressCircle.Root size="xl" defaultValue={65}>
+<ProgressCircle.Root size="xl" value={65}>
   <ProgressCircle.Circle>
     <ProgressCircle.Track />
     <ProgressCircle.Range />

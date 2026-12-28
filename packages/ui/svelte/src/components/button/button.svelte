@@ -24,11 +24,12 @@
 </script>
 
 <script lang="ts">
-  import { Ark } from "@ark-ui/svelte"
-  import { dataAttr } from "@ark-ui/svelte/utils"
+  import { Ark } from "@isbatak/ark-kit/svelte"
+  import { dataAttr } from "@zag-js/dom-query"
   import { button } from "@isbatak/panda-ds/recipes"
   import { Loader } from "../loader"
   import { hasButtonProps, useButtonProps } from "./button-props"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(null),
@@ -59,6 +60,7 @@
   bind:ref
   type="button"
   {...localProps}
+  {...attachments(props)}
   data-loading={dataAttr(loading)}
   data-disabled={dataAttr(isDisabled)}
   disabled={accessibleWhenDisabled ? undefined : isDisabled}

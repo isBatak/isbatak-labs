@@ -5,31 +5,31 @@
 </script>
 
 <HStack gap="6">
-  <ProgressCircle.Root class={css({ colorPalette: "gray" })} defaultValue={65}>
+  <ProgressCircle.Root class={css({ colorPalette: "gray" })} value={65}>
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />
     </ProgressCircle.Circle>
   </ProgressCircle.Root>
-  <ProgressCircle.Root class={css({ colorPalette: "red" })} defaultValue={65}>
+  <ProgressCircle.Root class={css({ colorPalette: "red" })} value={65}>
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />
     </ProgressCircle.Circle>
   </ProgressCircle.Root>
-  <ProgressCircle.Root class={css({ colorPalette: "green" })} defaultValue={65}>
+  <ProgressCircle.Root class={css({ colorPalette: "green" })} value={65}>
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />
     </ProgressCircle.Circle>
   </ProgressCircle.Root>
-  <ProgressCircle.Root class={css({ colorPalette: "blue" })} defaultValue={65}>
+  <ProgressCircle.Root class={css({ colorPalette: "blue" })} value={65}>
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />
     </ProgressCircle.Circle>
   </ProgressCircle.Root>
-  <ProgressCircle.Root class={css({ colorPalette: "purple" })} defaultValue={65}>
+  <ProgressCircle.Root class={css({ colorPalette: "purple" })} value={65}>
     <ProgressCircle.Circle>
       <ProgressCircle.Track />
       <ProgressCircle.Range />

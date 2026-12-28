@@ -11,10 +11,11 @@
   import { avatar } from "@isbatak/panda-ds/recipes"
   import { Group } from "../group"
   import { provideAvatarProps } from "./avatar-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), class: className, ...props }: AvatarGroupProps = $props()
   const [variantProps, groupProps] = $derived(splitProps(props, avatar.variantKeys))
   provideAvatarProps(() => variantProps)
 </script>
 
-<Group bind:ref {...groupProps} class={[css({ gap: "0", spaceX: "-3" }), className]} />
+<Group bind:ref {...groupProps} {...attachments(props)} class={[css({ gap: "0", spaceX: "-3" }), className]} />
