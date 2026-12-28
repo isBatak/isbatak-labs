@@ -26,7 +26,7 @@ const stylings = [
 
 const apis = [
   { id: "zag", label: "Zag" },
-  { id: "ark", label: "Ark UI" },
+  { id: "ark", label: "ark-kit" },
 ]
 
 const components = [

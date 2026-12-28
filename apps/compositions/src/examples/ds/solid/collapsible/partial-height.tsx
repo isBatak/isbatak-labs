@@ -7,10 +7,10 @@ export function CollapsiblePartialHeightDemo() {
     <Collapsible.Root collapsedHeight={64} maxW="sm">
       <Collapsible.Content>
         <div class={css({ textStyle: "sm", color: "fg.muted" })}>
-          Ark UI's Collapsible shows and hides a single section of content. It animates the height, and keeps the
-          trigger and content linked for screen readers. Ark UI's Collapsible shows and hides a single section of
-          content. It animates the height, and keeps the trigger and content linked for screen readers. Set
-          collapsedHeight to keep part of the content visible while it's closed.
+          Zag's Collapsible shows and hides a single section of content. It animates the height, and keeps the trigger
+          and content linked for screen readers. Zag's Collapsible shows and hides a single section of content. It
+          animates the height, and keeps the trigger and content linked for screen readers. Set collapsedHeight to keep
+          part of the content visible while it's closed.
         </div>
       </Collapsible.Content>
       <Collapsible.Trigger

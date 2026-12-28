@@ -31,7 +31,7 @@ export function installPrompt({ example, frameworkLabel, docsUrl, ...item }: Ins
       "- Preact: there is no Preact adapter, so this uses the React components. Make sure `react` and `react-dom` resolve to `preact/compat`. `@preact/preset-vite` does this by default; with another bundler, add the aliases.",
   ].filter(Boolean)
 
-  return `Add the ${meta.name} from isbatak-labs to this project. ${meta.summary} Use the ${frameworkLabel} version styled with ${panda ? "Panda CSS" : "plain CSS"} and built on ${ark ? "Ark UI components" : "the Zag state machine"}. Docs: ${docsUrl}
+  return `Add the ${meta.name} from isbatak-labs to this project. ${meta.summary} Use the ${frameworkLabel} version styled with ${panda ? "Panda CSS" : "plain CSS"} and built on ${ark ? "ark-kit components" : "the Zag state machine"}. Docs: ${docsUrl}
 
 1. Install it with the shadcn CLI. Swap \`pnpm dlx\` for \`npx\`, \`yarn dlx\` or \`bunx\` to match the project's lockfile:
 

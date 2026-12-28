@@ -4,7 +4,7 @@
   "description": "Headless React parts for Caliper: draw dimension lines, hatching and outlines over live UI",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "caliper",
     "spec",

@@ -33,8 +33,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   Solid's, so `scripts/build.mjs` marks them `"use no memo"`.
 - `apps/compositions` leaves `@isbatak/ark-kit` out of the React bundle. A second copy has its own `LocaleProvider`, so
   examples would ignore the page's direction.
-- Shared docs pages say "Built on Ark UI's X", and the prototypes' API picker says "Ark UI", until the other frameworks
-  move.
 - The Solid kit has no JSX, so it builds without a Solid compiler. Elements come from `dynamic(…, { static: true })`.
 - In Solid, a ref runs before the machine starts and Zag drops events until then, so `usePresence` sends its node a
   microtask after the element settles. Without that, content open from the start skips its exit animation.

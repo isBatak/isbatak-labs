@@ -363,7 +363,7 @@ export function HeaderNav({ prototypes, tools, size }: HeaderNavProps) {
             <EntryLink
               entry={{
                 title: "Components",
-                description: "Ark UI components styled with the design system recipes.",
+                description: "Zag components styled with the design system recipes.",
                 href: "/ds/components",
                 icon: "components",
               }}

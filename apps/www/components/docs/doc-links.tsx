@@ -25,8 +25,8 @@ export function DocLinks({ links }: { links: Prototype["links"] }) {
         </ResourceLink>
       )}
       {ark && (
-        <ResourceLink href={repoUrl(ark)} icon="brand-ark">
-          Ark
+        <ResourceLink href={repoUrl(ark)} icon="brand-github">
+          ark-kit parts
         </ResourceLink>
       )}
     </styled.div>

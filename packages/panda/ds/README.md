@@ -32,7 +32,7 @@ Also exported: `/patterns`, `/jsx`, `/tokens`, the raw theme from `/theme` and r
 
 ## Components
 
-Styled [Ark UI](https://ark-ui.com) components built on this design system live in framework packages under
+Styled components built on this design system and [Zag](https://zagjs.com) machines live in framework packages under
 `packages/ui/*`, starting with `packages/ui/react`.
 
 ## License

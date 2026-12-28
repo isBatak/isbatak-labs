@@ -1,10 +1,10 @@
 {
   "name": "@isbatak/ark-masonry",
   "version": "0.3.0",
-  "description": "Ark UI style masonry components for React, Solid, Vue and Svelte",
+  "description": "Unstyled masonry components for React, Solid, Vue and Svelte",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "solid",
     "vue",

@@ -1,10 +1,10 @@
 {
   "name": "@isbatak/ark-wheel-picker",
   "version": "0.3.0",
-  "description": "Ark UI style wheel-picker components for React, Solid, Vue and Svelte, built on native scroll snapping",
+  "description": "Unstyled wheel-picker components for React, Solid, Vue and Svelte, built on native scroll snapping",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "solid",
     "vue",

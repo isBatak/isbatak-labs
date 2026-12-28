@@ -55,8 +55,8 @@ export default function BlocksPage() {
           Compositions built from the prototypes.
         </styled.h1>
         <styled.p mt="5" maxW="lg" color="fg.muted" lineHeight="1.7" textWrap="pretty">
-          Bigger pieces you can copy into an app, assembled from the wheel picker and the Ark UI components around it.
-          They are React and Ark UI for now, styled with the design system recipes.
+          Bigger pieces you can copy into an app, assembled from the wheel picker and the design system components
+          around it. They are React only for now.
         </styled.p>
       </styled.div>
 

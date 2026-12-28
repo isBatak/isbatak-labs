@@ -31,7 +31,7 @@ cross-framework.
 
 ## Headless machine
 
-When Ark UI has no component for it, build one:
+When Zag has no machine for it, build one:
 
 - `packages/zag/<name>`: the Zag state machine (`@isbatak/zag-<name>`).
 - `packages/ark/<name>`: the framework bindings in `src/{react,vue,svelte,solid}` (`@isbatak/ark-<name>`).

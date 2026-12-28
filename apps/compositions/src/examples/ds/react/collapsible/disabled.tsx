@@ -19,8 +19,8 @@ export function CollapsibleDisabledDemo() {
             color: "fg.muted",
           })}
         >
-          Ark UI's Collapsible shows and hides a single section of content. It animates the height, and keeps the
-          trigger and content linked for screen readers.
+          Zag's Collapsible shows and hides a single section of content. It animates the height, and keeps the trigger
+          and content linked for screen readers.
         </div>
       </Collapsible.Content>
     </Collapsible.Root>

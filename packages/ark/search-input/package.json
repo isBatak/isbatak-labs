@@ -1,10 +1,10 @@
 {
   "name": "@isbatak/ark-search-input",
   "version": "0.1.0",
-  "description": "Ark UI style search input components for React, Solid, Vue and Svelte",
+  "description": "Unstyled search input components for React, Solid, Vue and Svelte",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "solid",
     "vue",

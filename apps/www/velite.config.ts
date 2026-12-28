@@ -35,7 +35,7 @@ const components = defineCollection({
       links: s.object({
         source: s.string(),
         recipe: s.string().optional(),
-        ark: s.string().url().optional(),
+        zag: s.string().url().optional(),
       }),
       path: s.path(),
       toc: s.toc(),

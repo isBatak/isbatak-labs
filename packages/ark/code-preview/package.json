@@ -1,10 +1,10 @@
 {
   "name": "@isbatak/ark-code-preview",
   "version": "0.1.0",
-  "description": "Ark UI style code preview components for React, Solid, Vue and Svelte",
+  "description": "Unstyled code preview components for React, Solid, Vue and Svelte",
   "keywords": [
     "ark",
-    "ark-ui",
+    "ark-kit",
     "react",
     "solid",
     "vue",

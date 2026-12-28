@@ -551,7 +551,7 @@ function ProfileBlock() {
           </Stack>
           <Row gap="2" justifyContent="center">
             <Badge variant="outline">Panda CSS</Badge>
-            <Badge variant="outline">Ark UI</Badge>
+            <Badge variant="outline">ark-kit</Badge>
             <Badge variant="outline">Zag</Badge>
           </Row>
           <Row gap="2" justifyContent="center">
