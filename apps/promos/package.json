@@ -29,7 +29,7 @@
     "@isbatak/react-ui": "workspace:*",
     "@remotion/cli": "4.0.545",
     "@remotion/google-fonts": "4.0.545",
-    "@zag-js/react": "catalog:zag-next",
+    "@zag-js/react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "remotion": "4.0.545",

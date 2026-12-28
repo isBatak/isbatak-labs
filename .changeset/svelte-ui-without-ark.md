@@ -2,7 +2,7 @@
 "@isbatak/svelte-ui": minor
 ---
 
-The components no longer need `@ark-ui/svelte`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.7`. The hooks
+The components no longer need `@ark-ui/svelte`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.9`. The hooks
 return `{ api, service }`, so `useTabs()().value` is now `useTabs().api.value`; read `api` where you use it instead of
 destructuring it. A `Context` takes its content as `{#snippet children(api)}`, with the api itself instead of a function
 that returns it. `useLocaleContext()` returns the locale itself, not a function.

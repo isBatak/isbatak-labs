@@ -7,7 +7,7 @@
 "@isbatak/zag-text-flip": patch
 ---
 
-The React parts no longer need `@ark-ui/react`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.7`, so install
+The React parts no longer need `@ark-ui/react`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.9`, so install
 `@isbatak/ark-kit` and `@zag-js/react@next` next to them.
 
 In React, the hooks and `RootProvider` now use `{ api, service }`: `useTextFlip().next()` is `useTextFlip().api.next()`.

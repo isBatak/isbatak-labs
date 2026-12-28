@@ -2,7 +2,7 @@
 "@isbatak/vue-ui": minor
 ---
 
-The components no longer need `@ark-ui/vue`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.7`. The hooks
+The components no longer need `@ark-ui/vue`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.9`. The hooks
 return `{ api, service }`, so `useTabs().value` is now `useTabs().api.value`, a computed ref. Progress takes `value`
 only: `defaultValue`, `v-model` and `onValueChange` are gone in Zag.
 

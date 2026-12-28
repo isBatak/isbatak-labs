@@ -13,9 +13,7 @@
     "jsxImportSource": "@solidjs/web",
     "types": ["node"],
     "paths": {
-      "styled-system/*": ["./styled-system/*"],
-      "@zag-js/core": ["../../packages/ui/solid/node_modules/@zag-js/core"],
-      "@zag-js/types": ["../../packages/ui/solid/node_modules/@zag-js/types"]
+      "styled-system/*": ["./styled-system/*"]
     },
     "tsBuildInfoFile": "node_modules/.cache/.tsbuildinfo.solid"
   }

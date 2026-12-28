@@ -1,4 +1,4 @@
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { createParts, definePrimitive, eachPresence } from "@isbatak/ark-kit/solid"
 import type { ComponentProps } from "@solidjs/web"

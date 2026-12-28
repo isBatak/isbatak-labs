@@ -1,4 +1,5 @@
-import { ariaAttr, dataAttr, getDocument, getEventKey, isLeftClick, trackPointerMove } from "@zag-js/dom-query"
+import { ariaAttr, dataAttr, getDocument, getEventKey, isLeftClick } from "@zag-js/dom-query"
+import { trackDrag } from "@zag-js/dom-query/drag"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import { clampValue } from "@zag-js/utils"
 import { parts } from "./code-preview.anatomy"
@@ -167,18 +168,18 @@ export function createCodePreview(): CodePreviewController {
             const previewEl = dom.getPreviewEl(props)
             if (!previewEl || !isLeftClick(event)) return
             event.preventDefault()
-            const startX = event.clientX
             const startWidth = previewEl.offsetWidth
             const direction = dir === "rtl" ? -1 : 1
             stopDrag?.()
             setState({ dragging: true })
-            stopDrag = trackPointerMove(getDocument(event.currentTarget), {
-              onPointerMove({ point }) {
-                setWidth(startWidth + (point.x - startX) * direction)
+            stopDrag = trackDrag(getDocument(event.currentTarget), {
+              startPoint: { x: event.clientX, y: event.clientY },
+              pointerId: event.pointerId,
+              onMove({ offset }) {
+                setWidth(startWidth + offset.x * direction)
               },
-              onPointerUp() {
+              onEnd() {
                 setState({ dragging: false })
-                stopDrag?.()
                 stopDrag = undefined
               },
             })

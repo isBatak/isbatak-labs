@@ -7,7 +7,7 @@ import {
   useFieldsetContext,
   useLocaleContext,
 } from "@isbatak/ark-kit/solid"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import { dataAttr } from "@zag-js/dom-query"
 import * as machine from "@zag-js/editable"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"

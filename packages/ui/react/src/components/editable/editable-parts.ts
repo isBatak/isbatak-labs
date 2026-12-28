@@ -8,7 +8,7 @@ import {
   useLocaleContext,
   useEnvironmentContext,
 } from "@isbatak/ark-kit/react"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import { dataAttr } from "@zag-js/dom-query"
 import { createSplitProps } from "@zag-js/utils/object"
 import * as machine from "@zag-js/editable"

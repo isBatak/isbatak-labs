@@ -44,10 +44,3 @@ About 420 files import Solid, zag's Solid adapter or Ark Solid:
 4. Fix Suspense, store and signal API changes the Solid 2 migration guide lists.
 5. Update `peerDependencies` in `packages/ui/solid` and `packages/ark/*` to `solid-js >=2`, with a major changeset.
 6. Run `pnpm typecheck`, `pnpm test`, `pnpm exec oxlint`, the Solid storybook and the www Solid previews.
-
-## Related
-
-- `@zag-js/dismissable` is forced to `2.0.0-next.4` through `overrides` in `pnpm-workspace.yaml`, replacing the old
-  patch. Remove the override once Ark depends on zag `next.4` or later itself.
-- Remove the `@zag-js/*@2.0.0-next.4` entries in `minimumReleaseAgeExclude` once they are past the 24h window (after
-  2026-11-14 21:05 UTC).

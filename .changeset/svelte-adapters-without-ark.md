@@ -6,7 +6,7 @@
 "@isbatak/ark-wheel-picker": minor
 ---
 
-The Svelte parts no longer need `@ark-ui/svelte`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.7`, so
+The Svelte parts no longer need `@ark-ui/svelte`. They're built with `@isbatak/ark-kit` on Zag `2.0.0-next.9`, so
 install `@isbatak/ark-kit` and `@zag-js/svelte@next` next to them, with Svelte 5.29 or later.
 
 In Svelte, the hooks and `RootProvider` now use `{ api, service }`, where `api` is a getter: `useTextFlip()().next()` is

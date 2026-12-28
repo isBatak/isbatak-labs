@@ -30,7 +30,7 @@ import {
   resolveStateValue,
   watchEffect,
 } from "@zag-js/core"
-import type { Teardown } from "@zag-js/utils"
+import type { Teardown } from "@zag-js/types"
 import { compact, identity, isEqual, toArray, warn } from "@zag-js/utils"
 import { createBindable } from "./bindable"
 import { createRefs } from "./refs"
@@ -60,6 +60,7 @@ export class LitMachine<T extends MachineSchema> {
   readonly #prop: PropFn<T>
   readonly #refs: BindableRefs<T>
   readonly #replaceTracker = createReplaceTracker()
+  #scheduled = false
   readonly #scope: Scope
   readonly #state: Bindable<T["state"]>
   #status = MachineStatus.NotStarted
@@ -77,7 +78,7 @@ export class LitMachine<T extends MachineSchema> {
       return props[key] as never
     }
 
-    const bindable = createBindable(this.#publish, (cleanup) => this.#cleanups.push(cleanup))
+    const bindable = createBindable(this.#schedule, (cleanup) => this.#cleanups.push(cleanup))
     const context =
       definition.context?.({
         bindable,
@@ -232,6 +233,15 @@ export class LitMachine<T extends MachineSchema> {
     if (this.#status !== MachineStatus.Started) return
     this.#sync()
     for (const callback of this.#subscriptions) callback(this.service)
+  }
+
+  readonly #schedule = (): void => {
+    if (this.#scheduled) return
+    this.#scheduled = true
+    queueMicrotask(() => {
+      this.#scheduled = false
+      this.#publish()
+    })
   }
 
   #sync(): void {

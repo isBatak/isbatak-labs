@@ -1,5 +1,6 @@
-import { dataAttr, getByTypeahead, type TypeaheadState } from "@zag-js/dom-query"
+import { dataAttr } from "@zag-js/dom-query"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
+import { createTypeahead, findByText, isTypeaheadKey } from "@zag-js/utils/search"
 import { parts } from "./wheel-picker.anatomy"
 import type { ItemProps, WheelPickerApi, WheelPickerController, WheelPickerProps } from "./wheel-picker.types"
 import {
@@ -22,7 +23,7 @@ const getViewportEl = (props: WheelPickerProps) => document.getElementById(getVi
 export function createWheelPicker(): WheelPickerController {
   let pendingRow: number | undefined
   let mounted = false
-  const typeahead: TypeaheadState = { ...getByTypeahead.defaultOptions }
+  const typeahead = createTypeahead()
 
   function settle(props: WheelPickerProps, el: HTMLElement) {
     const { items, loop } = resolveProps(props)
@@ -137,12 +138,13 @@ export function createWheelPicker(): WheelPickerController {
 
             let row = keyMap[event.key]?.()
 
-            if (row === undefined && getByTypeahead.isValidEvent(event)) {
-              const match = getByTypeahead(
-                items.filter((item) => !item.disabled).map((item) => ({ id: item.value, textContent: item.label })),
-                { state: typeahead, activeId: value, key: event.key },
-              )
-              if (match) row = getRowOf(props, match.id, from)
+            if (row === undefined && isTypeaheadKey(event)) {
+              const match = findByText(items, typeahead.type(event.key), {
+                activeIndex: index,
+                itemToString: (item) => item.label,
+                isItemDisabled: (item) => !!item.disabled,
+              })
+              if (match) row = getRowOf(props, match.value, from)
             }
 
             if (row === undefined) return

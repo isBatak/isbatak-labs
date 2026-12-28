@@ -1,5 +1,5 @@
 import { createParts, definePrimitive, eachPresence } from "@isbatak/ark-kit/vue"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import type { ComponentProps } from "vue-component-type-helpers"
 import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"

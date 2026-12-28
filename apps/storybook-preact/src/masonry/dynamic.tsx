@@ -38,7 +38,7 @@ export function Dynamic(props: DynamicProps) {
       <div {...api.getRootProps()} className={styles.root}>
         {tiles.map((tile) => (
           <div key={tile.value} {...api.getItemProps({ value: tile.value })} className={styles.item}>
-            <div className={classes.tile} style={{ height: tile.height }}>
+            <div className={classes.tile} style={{ height: `${tile.height}px` }}>
               {tile.value}
             </div>
           </div>

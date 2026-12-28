@@ -1,13 +1,7 @@
-import { createParts, definePrimitive, environment } from "@isbatak/ark-kit/vue"
+import { createParts, environment } from "@isbatak/ark-kit/vue"
 import * as textFlip from "@isbatak/zag-text-flip"
-import type { Machine } from "@zag-js/core"
 
-const primitive = definePrimitive({
-  ...textFlip,
-  machine: textFlip.machine as unknown as Machine<textFlip.Schema>,
-})
-
-const parts = createParts(primitive, { root: { tag: "span", booleans: ["autoplay"] }, item: "span" }, [environment])
+const parts = createParts(textFlip, { root: { tag: "span", booleans: ["autoplay"] }, item: "span" }, [environment])
 
 export const TextFlipRoot = parts.Root
 export type TextFlipRootProps = InstanceType<typeof TextFlipRoot>["$props"]

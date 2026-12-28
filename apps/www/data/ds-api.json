@@ -163,7 +163,7 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
           },
           "modal": {
@@ -1543,8 +1543,13 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
+          },
+          "modal": {
+            "type": "boolean | undefined",
+            "description": "Whether the color picker blocks outside pointers and locks scroll while open. Ignored when `inline` is set.",
+            "defaultValue": "false"
           },
           "positioning": {
             "type": "PositioningOptions | undefined",
@@ -1994,8 +1999,13 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
+          },
+          "modal": {
+            "type": "boolean | undefined",
+            "description": "Whether the list blocks outside pointers and locks scroll while open. The input, triggers and chips stay usable.\nIgnored when `inline` is set.",
+            "defaultValue": "false"
           },
           "positioning": {
             "type": "PositioningOptions | undefined",
@@ -2048,6 +2058,11 @@
           "loopFocus": {
             "type": "boolean | undefined",
             "description": "Whether to loop the keyboard navigation through the items",
+            "defaultValue": "true"
+          },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
             "defaultValue": "true"
           },
           "popupType": {
@@ -2953,6 +2968,11 @@
           "open": {
             "type": "boolean | undefined",
             "description": "The controlled open state of the date picker"
+          },
+          "modal": {
+            "type": "boolean | undefined",
+            "description": "Whether the calendar blocks outside pointers and locks scroll while open. The inputs and triggers stay usable.\nIgnored when `inline` is set.",
+            "defaultValue": "false"
           },
           "positioning": {
             "type": "PositioningOptions | undefined",
@@ -5228,7 +5248,7 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
           },
           "positioning": {
@@ -6003,6 +6023,11 @@
             "description": "Whether to loop the keyboard navigation through the options",
             "defaultValue": "false"
           },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+            "defaultValue": "true"
+          },
           "collection": {
             "type": "ListCollection<T> | GridCollection<T>",
             "description": "The item collection"
@@ -6043,6 +6068,11 @@
           "deselectable": {
             "type": "boolean | undefined",
             "description": "Whether the selection can be cleared: clicking the selected item in single mode deselects it,\nand Escape clears the selection"
+          },
+          "virtualFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus and is the tab stop.",
+            "defaultValue": "true"
           },
           "id": {
             "type": "string | undefined",
@@ -6093,10 +6123,6 @@
           "item": {
             "type": "T",
             "description": "The item to render"
-          },
-          "highlightOnHover": {
-            "type": "boolean | undefined",
-            "description": "Whether to highlight the item on hover"
           }
         }
       },
@@ -6362,7 +6388,7 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
           },
           "modal": {
@@ -6425,6 +6451,11 @@
             "description": "Whether to loop the keyboard navigation.",
             "defaultValue": "false"
           },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+            "defaultValue": "true"
+          },
           "popupType": {
             "type": "\"menu\" | \"dialog\" | undefined",
             "description": "The type of popup the trigger opens.\n- `\"menu\"`: the content is the menu and manages keyboard focus across its items.\n- `\"dialog\"`: the content is a dialog holding the menu list, for widgets that keep focus such as a filter input.",
@@ -6462,6 +6493,11 @@
           "typeahead": {
             "type": "boolean | undefined",
             "description": "Whether the pressing printable characters should trigger typeahead navigation",
+            "defaultValue": "true"
+          },
+          "virtualFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether the content keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus. A menu with a filter input always keeps focus in the input.",
             "defaultValue": "true"
           },
           "anchorPoint": {
@@ -7870,7 +7906,7 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
           },
           "modal": {
@@ -9338,8 +9374,13 @@
           },
           "dismissable": {
             "type": "Dismissable | undefined",
-            "description": "Whether the user can dismiss it with Escape, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
             "defaultValue": "true"
+          },
+          "modal": {
+            "type": "boolean | undefined",
+            "description": "Whether the select blocks outside pointers and locks scroll while open",
+            "defaultValue": "false"
           },
           "positioning": {
             "type": "PositioningOptions | undefined",
@@ -9388,6 +9429,11 @@
             "description": "Whether to loop the keyboard navigation through the options",
             "defaultValue": "false"
           },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+            "defaultValue": "true"
+          },
           "popupType": {
             "type": "\"listbox\" | \"dialog\" | undefined",
             "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and\nthe `role` of the content element.\n- `\"listbox\"` (default): content is a passthrough wrapper; the list bears `role=\"listbox\"`.\n- `\"dialog\"`: content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.",
@@ -9420,6 +9466,11 @@
           "deselectable": {
             "type": "boolean | undefined",
             "description": "Whether the value can be cleared by clicking the selected item.\n\n**Note:** this is only applicable for single selection"
+          },
+          "virtualFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether the list keeps focus and points at the highlighted item with `aria-activedescendant`.\nWhen `false`, the highlighted item takes focus. A select with a filter input always keeps focus in the input.",
+            "defaultValue": "true"
           },
           "alignItemWithTrigger": {
             "type": "boolean | undefined",
@@ -10890,14 +10941,14 @@
             "type": "boolean | undefined",
             "description": "Whether the active tab can be deselected when clicking on it."
           },
-          "previewOnHover": {
-            "type": "boolean | undefined",
-            "description": "Whether the indicator moves to the hovered tab as a preview. It goes back to the selected tab\nwhen the pointer leaves the list. Hovering doesn't change the value."
-          },
           "virtualFocus": {
             "type": "boolean | undefined",
             "description": "Whether the tabs use virtual focus instead of roving tabindex.\n\nWhen `true`, triggers receive no DOM focus: arrow keys update `focusedValue`\nand all triggers remain `tabIndex: -1`. Useful when tabs live inside another\nwidget that manages focus (e.g. a combobox).",
             "defaultValue": "false"
+          },
+          "previewOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether the indicator moves to the hovered tab as a preview. It goes back to the selected tab\nwhen the pointer leaves the list. Hovering doesn't change the value."
           }
         }
       },
@@ -11537,11 +11588,11 @@
             "description": "The value of `createController`, to call the api from outside."
           },
           "pressed": {
-            "type": "boolean | undefined",
-            "description": "The pressed state of the toggle."
+            "type": "PressedState | undefined",
+            "description": "The pressed state of the toggle. `\"mixed\"` shows it partly pressed; a press makes it pressed."
           },
           "defaultPressed": {
-            "type": "boolean | undefined",
+            "type": "PressedState | undefined",
             "description": "The default pressed state of the toggle."
           },
           "onPressedChange": {
@@ -11579,6 +11630,10 @@
           "id": {
             "type": "string | undefined",
             "description": "The unique identifier of the component."
+          },
+          "toolbar": {
+            "type": "ToolbarContext | undefined",
+            "description": "The toolbar this component sits in. Pass the toolbar's api."
           },
           "getRootNode": {
             "type": "(() => ShadowRoot | Document | Node) | undefined",

@@ -1,7 +1,7 @@
 "use client"
 
 import { createParts, definePrimitive, eachPresence } from "@isbatak/ark-kit/react"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 import type { ComponentProps } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"

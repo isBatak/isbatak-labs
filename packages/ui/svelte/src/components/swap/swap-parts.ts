@@ -1,5 +1,5 @@
 import { createParts, definePrimitive, eachPresence } from "@isbatak/ark-kit/svelte"
-import { createAnatomy } from "@zag-js/anatomy"
+import { createAnatomy } from "@zag-js/utils/anatomy"
 import type { NormalizeProps, PropTypes } from "@zag-js/types"
 
 interface SwapOwnProps {

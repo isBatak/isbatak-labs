@@ -16,9 +16,9 @@
     "@isbatak/zag-text-flip": "workspace:*",
     "@isbatak/zag-wheel-picker": "workspace:*",
     "@solidjs/web": "^2.0.6",
-    "@zag-js/date-input": "catalog:zag-next",
-    "@zag-js/popover": "catalog:zag-next",
-    "@zag-js/solid": "catalog:zag-next",
+    "@zag-js/date-input": "catalog:",
+    "@zag-js/popover": "catalog:",
+    "@zag-js/solid": "catalog:",
     "solid-js": "^2.0.6"
   },
   "devDependencies": {

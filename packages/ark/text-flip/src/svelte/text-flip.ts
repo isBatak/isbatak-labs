@@ -1,14 +1,8 @@
-import { createParts, definePrimitive, environment } from "@isbatak/ark-kit/svelte"
+import { createParts, environment } from "@isbatak/ark-kit/svelte"
 import * as textFlip from "@isbatak/zag-text-flip"
-import type { Machine } from "@zag-js/core"
 import type { ComponentProps } from "svelte"
 
-const primitive = definePrimitive({
-  ...textFlip,
-  machine: textFlip.machine as unknown as Machine<textFlip.Schema>,
-})
-
-const parts = createParts(primitive, { root: "span", item: "span" }, [environment])
+const parts = createParts(textFlip, { root: "span", item: "span" }, [environment])
 
 export const TextFlipRoot = parts.Root
 export type TextFlipRootProps = ComponentProps<typeof TextFlipRoot>
