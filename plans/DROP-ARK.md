@@ -84,8 +84,8 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - `LocaleProvider` and `Frame` in `packages/ui/svelte` provide both Ark's context and the kit's. Drop Ark's in wave 4.
 - In a Svelte test, an array of several components makes TypeScript compare their types, which takes a minute. Put them
   in a `Record<string, unknown>`.
-- The toc's `multiple` is off by default in `next.7`, so only one heading is marked, in every framework. Our docs still
-  say it marks the ones in view.
+- The toc's `multiple` is off by default in `next.7`. The `markEveryVisible` trait turns it on in every framework, so
+  the toc marks each heading in view, as our docs say.
 - Spreading typed props into a generic Svelte component such as `Stack` can hang the type check. Cast it first, as
   `DivStack` does in `skeleton-text.svelte`.
 - `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.

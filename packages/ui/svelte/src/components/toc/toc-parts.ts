@@ -1,5 +1,7 @@
-import { createParts, environment, locale } from "@isbatak/ark-kit/svelte"
+import { createParts, defineTrait, environment, locale } from "@isbatak/ark-kit/svelte"
 import * as machine from "@zag-js/toc"
+
+const markEveryVisible = defineTrait({ name: "markEveryVisible", useInput: () => ({ multiple: true }) })
 
 export const Toc = createParts(
   machine,
@@ -11,5 +13,5 @@ export const Toc = createParts(
     link: { tag: "a", from: "item" },
     indicator: "div",
   },
-  [locale, environment],
+  [locale, environment, markEveryVisible],
 )

@@ -10,7 +10,6 @@ that returns it. `useLocaleContext()` returns the locale itself, not a function.
 Zag also renamed some props. Steps take `items` and a `value` in place of `count`, `step` and `index`, so `bind:step` is
 `bind:value`. The virtualizer takes `estimatedItemSize` and measures items by itself, so `measure` is gone. The image
 cropper's `initialCrop` is `defaultCrop`, the floating panel's `getAnchorPosition` is `defaultPosition`, and `resume()`
-on a marquee is `play()`. Progress takes `value` only: `defaultValue`, `bind:value` and `onValueChange` are gone. A
-table of contents marks one active link unless you set `multiple`.
+on a marquee is `play()`. Progress takes `value` only: `defaultValue`, `bind:value` and `onValueChange` are gone.
 
 Every component keeps the attachments it is given, such as `{@attach}` and the ones `asChild` passes on.

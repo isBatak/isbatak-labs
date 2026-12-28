@@ -1,10 +1,12 @@
 "use client"
 
-import { createParts, environment, locale } from "@isbatak/ark-kit/react"
+import { createParts, defineTrait, environment, locale } from "@isbatak/ark-kit/react"
 import * as machine from "@zag-js/toc"
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { toc } from "@isbatak/panda-ds/recipes"
+
+const markEveryVisible = defineTrait({ name: "markEveryVisible", useInput: () => ({ multiple: true }) })
 
 const Toc = createParts(
   machine,
@@ -16,7 +18,7 @@ const Toc = createParts(
     link: { tag: "a", from: "item" },
     indicator: "div",
   },
-  [locale, environment],
+  [locale, environment, markEveryVisible],
 )
 
 const { withProvider, withContext } = createSlotRecipeContext(toc)

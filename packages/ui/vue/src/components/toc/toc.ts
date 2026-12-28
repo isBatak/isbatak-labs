@@ -1,4 +1,4 @@
-import { createParts, environment, locale } from "@isbatak/ark-kit/vue"
+import { createParts, defineTrait, environment, locale } from "@isbatak/ark-kit/vue"
 import * as machine from "@zag-js/toc"
 import {
   type Component,
@@ -16,6 +16,8 @@ import { createSlotRecipeContext } from "@isbatak/vue-ui/jsx"
 import { toc } from "@isbatak/panda-ds/recipes"
 import { type Track, measureTrack, watchScrollDirection } from "./toc-track-measure"
 
+const markEveryVisible = defineTrait({ name: "markEveryVisible", useInput: () => ({ multiple: true }) })
+
 const Toc = createParts(
   machine,
   {
@@ -26,7 +28,7 @@ const Toc = createParts(
     link: { tag: "a", from: "item" },
     indicator: "div",
   },
-  [locale, environment],
+  [locale, environment, markEveryVisible],
 )
 
 const { withProvider, withContext } = createSlotRecipeContext(toc)
