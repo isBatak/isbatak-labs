@@ -1,5 +1,19 @@
 # @isbatak/react-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 5d8fc62: **Breaking:** `Root` and `RootProvider` no longer take the `parts` prop. Set props on the parts themselves.
+
+  In React and Solid, a nested `Menu.Root` takes `controller`, which it ignored before.
+
+### Patch Changes
+
+- Updated dependencies [5d8fc62]
+  - @isbatak/ark-kit@0.3.0
+  - @isbatak/ark-search-input@0.2.1
+
 ## 0.3.1
 
 ### Patch Changes
