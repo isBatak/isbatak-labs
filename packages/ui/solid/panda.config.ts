@@ -1,6 +1,7 @@
 import { defineConfig } from "@pandacss/dev"
 
-const componentGetter = "get component() {\n          return (mergedProps.as ?? __base__)\n        },"
+const htmlPropsLast = "merge(elementProps, () => normalizeHTMLProps(htmlProps), {"
+const htmlPropsFirst = "merge(() => normalizeHTMLProps(htmlProps), elementProps, {"
 
 export default defineConfig({
   designSystem: "@isbatak/panda-ds",
@@ -16,10 +17,7 @@ export default defineConfig({
             ...artifact,
             files: artifact.files.map((file) => ({
               ...file,
-              code: file.code.replace(
-                componentGetter,
-                `${componentGetter}\n        get children() {\n          return mergedProps.children\n        },`,
-              ),
+              code: file.code.replace(htmlPropsLast, htmlPropsFirst),
             })),
           })),
       },

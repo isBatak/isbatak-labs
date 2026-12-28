@@ -105,7 +105,7 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       `"solid"` stays Solid 1.
 - [x] `styled()` in the `solid-v2` output re-created a part's children on every machine update in 2.8.0. A
       `codegen:prepare` plugin in `packages/ui/solid` fixes it.
-- [ ] Report that bug to Panda, then drop the plugin.
+- [ ] Drop the plugin once [panda#4201](https://github.com/chakra-ui/panda/issues/4201) is fixed.
 - [x] `packages/ui/solid`, the Solid adapters in `packages/ark/*`, the Solid demos and `apps/storybook-solid`. No Solid
       code imports Ark.
 - [x] Kit for web components: `@isbatak/ark-kit/web`, on `@zag-js/vanilla`, with `presence`.
