@@ -1,5 +1,12 @@
 # @isbatak/ark-masonry
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [5d8fc62]
+  - @isbatak/ark-kit@0.3.0
+
 ## 0.4.0
 
 ### Minor Changes

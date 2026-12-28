@@ -1,5 +1,11 @@
 # @isbatak/panda-code-preview
 
+## 0.1.3
+
+### Patch Changes
+
+- @isbatak/ark-code-preview@0.2.1
+
 ## 0.1.2
 
 ### Patch Changes

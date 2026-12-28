@@ -1,5 +1,14 @@
 # @isbatak/ark-kit
 
+## 0.3.0
+
+### Minor Changes
+
+- 5d8fc62: A `Menu.Root` inside another one is its submenu again: add the new `submenu()` trait to `createParts` and
+  nest `Root`, in React, Solid, Vue and Svelte.
+
+  **Breaking:** `useSubmenu` and the `parts` prop of `Root` and `RootProvider` are gone. Patch parts with `PartProps`.
+
 ## 0.2.0
 
 ### Minor Changes

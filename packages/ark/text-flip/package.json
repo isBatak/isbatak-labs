@@ -1,6 +1,6 @@
 {
   "name": "@isbatak/ark-text-flip",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Unstyled text flip components for React, Solid, Vue and Svelte",
   "keywords": [
     "ark",

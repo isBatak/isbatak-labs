@@ -1,5 +1,12 @@
 # @isbatak/ark-text-flip
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [5d8fc62]
+  - @isbatak/ark-kit@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
