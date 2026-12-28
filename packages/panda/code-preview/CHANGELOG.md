@@ -1,5 +1,15 @@
 # @isbatak/panda-code-preview
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+  - @isbatak/ark-code-preview@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes

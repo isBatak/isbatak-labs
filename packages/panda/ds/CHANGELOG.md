@@ -1,5 +1,25 @@
 # @isbatak/panda-ds
 
+## 1.3.0
+
+### Minor Changes
+
+- 3116517: The positioner of color-picker, date-picker, hover-card, menu, popover, tooltip and tour sets its own
+  `z-index`, which Zag `2.0.0-next.9` no longer copies from the content. The menu recipe has a `list` slot for the
+  scrolling list that `next.9` expects inside the content.
+
+### Patch Changes
+
+- 3116517: Generate `styled-system` with Panda 2.8.0. The CSS is the same. The SVG `d` style prop now has its own
+  `svg-d` class, so it no longer clashes with `display`.
+- 3116517: The tabs and segment group indicator sets its own transition, which Zag `2.0.0-next.9` no longer does.
+- 3116517: A select or combobox whose items are in `Select.List` or `Combobox.List` looks and scrolls right: the select
+  list no longer shows the browser's focus outline, and the combobox list scrolls to the item the arrow keys highlight.
+- 3116517: Overlapping toasts stack in CSS perspective: the further back a toast is, the less it shrinks and moves. In a
+  long stack they used to shrink to nothing and then flip upside down.
+- 3116517: Toasts below the `md` breakpoint fill the width between the viewport offsets. They were as narrow as their
+  padding.
+
 ## 1.2.0
 
 ### Minor Changes

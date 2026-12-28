@@ -1,5 +1,38 @@
 # @isbatak/solid-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 3116517: The components need Solid 2 and no longer need `@ark-ui/solid`. They're built with `@isbatak/ark-kit` on Zag
+  `2.0.0-next.9`. The hooks return `{ api, service }`, where `api` is an accessor: `useTabs()().value` is
+  `useTabs().api().value`. `Stack`'s `separator` takes a function that returns the element, since each gap needs its
+  own.
+
+### Patch Changes
+
+- 3116517: Children are no longer created twice, or again when another prop changes, and style props added after the
+  first render now apply. Both come from Panda 2.8.0.
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+- Updated dependencies [3116517]
+  - @isbatak/ark-kit@0.2.0
+  - @isbatak/panda-ds@1.3.0
+  - @isbatak/ark-search-input@0.2.0
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,12 @@
 # @isbatak/panda-masonry
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [3116517]
+  - @isbatak/zag-masonry@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes
