@@ -85,7 +85,7 @@ const frameworks = [
   },
   {
     id: "svelte",
-    ark: ["@ark-ui/svelte", "@zag-js/svelte"],
+    ark: ["@isbatak/ark-kit", "@zag-js/svelte@next"],
     label: "Svelte",
     ext: "svelte",
     lang: "svelte",

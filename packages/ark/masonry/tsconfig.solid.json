@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src/types.ts", "src/machine.ts", "src/solid"],
+  "include": ["src/machine.ts", "src/solid"],
   "compilerOptions": {
     "jsx": "preserve",
     "exactOptionalPropertyTypes": false,

@@ -35,8 +35,8 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   `@zag-js/*` out of prebundling. Remove that when the two catalogs merge. A wrong Zag version there looks like a
   component bug.
 - A hook in a kit file that `react/factory` imports breaks server components. Only the website shows it.
-- Masonry, wheel-picker, search-input and code-preview had no machine. The React and Solid adapters wrap the controller
-  in one, in `src/machine.ts`. Vue and Svelte still use the controller.
+- Masonry, wheel-picker, search-input and code-preview had no machine. The adapters wrap the controller in one, in
+  `src/machine.ts`.
 - `packages/ark/text-flip` casts its `next.3` machine to `next.7`'s type. Drop the cast when the catalogs merge.
 - The website's React Compiler would compile the Solid, Vue and Svelte bundles of `apps/compositions` too, and break
   Solid's, so `scripts/build.mjs` marks them `"use no memo"`.
@@ -134,7 +134,5 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       progress-circle.
 - [x] `packages/ui/svelte` 2: the rest of the uncoupled components.
 - [x] `packages/ui/svelte` 3: forms.
-- [x] `packages/ui/svelte` 4: overlays and collections. `packages/ui/svelte` no longer imports Ark; its adapters still
-      do.
-- [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`. Until then, the direction switch in the
-      Svelte code preview sets Ark's locale, which our components no longer read.
+- [x] `packages/ui/svelte` 4: overlays and collections.
+- [x] The Svelte adapters in `packages/ark/*`. No code imports Ark, and `@ark-ui/svelte` is gone from the workspace.

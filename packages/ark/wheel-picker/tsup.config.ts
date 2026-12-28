@@ -2,14 +2,7 @@ import { esbuildPluginFilePathExtensions } from "esbuild-plugin-file-path-extens
 import { defineConfig } from "tsup"
 
 export default defineConfig({
-  entry: [
-    "src/types.ts",
-    "src/machine.ts",
-    "src/react/**/*.ts",
-    "src/react/**/*.tsx",
-    "src/solid/**/*.ts",
-    "src/vue/**/*.ts",
-  ],
+  entry: ["src/machine.ts", "src/react/**/*.ts", "src/react/**/*.tsx", "src/solid/**/*.ts", "src/vue/**/*.ts"],
   format: ["esm", "cjs"],
   target: "es2020",
   dts: true,

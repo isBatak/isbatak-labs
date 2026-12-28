@@ -1,37 +1,47 @@
-export type { ValueChangeDetails } from "../core/index.js"
-export {
-  default as ClearTrigger,
-  type SearchInputClearTriggerBaseProps as ClearTriggerBaseProps,
-  type SearchInputClearTriggerProps as ClearTriggerProps,
-} from "./search-input-clear-trigger.svelte"
-export { default as Context, type SearchInputContextProps as ContextProps } from "./search-input-context.svelte"
-export {
-  default as Control,
-  type SearchInputControlBaseProps as ControlBaseProps,
-  type SearchInputControlProps as ControlProps,
-} from "./search-input-control.svelte"
-export {
-  default as Icon,
-  type SearchInputIconBaseProps as IconBaseProps,
-  type SearchInputIconProps as IconProps,
-} from "./search-input-icon.svelte"
-export {
-  default as Input,
-  type SearchInputInputBaseProps as InputBaseProps,
-  type SearchInputInputProps as InputProps,
-} from "./search-input-input.svelte"
-export {
-  default as Label,
-  type SearchInputLabelBaseProps as LabelBaseProps,
-  type SearchInputLabelProps as LabelProps,
-} from "./search-input-label.svelte"
-export {
-  default as Root,
-  type SearchInputRootBaseProps as RootBaseProps,
-  type SearchInputRootProps as RootProps,
-} from "./search-input-root.svelte"
-export {
-  default as RootProvider,
-  type SearchInputRootProviderBaseProps as RootProviderBaseProps,
-  type SearchInputRootProviderProps as RootProviderProps,
-} from "./search-input-root-provider.svelte"
+import { createParts, definePrimitive, locale } from "@isbatak/ark-kit/svelte"
+import { anatomy, props } from "../core/index.js"
+import { connect, machine } from "../machine.js"
+import type { ComponentProps } from "svelte"
+
+const parts = createParts(
+  definePrimitive({ anatomy, machine, connect, props }),
+  {
+    root: "div",
+    label: "label",
+    control: "div",
+    icon: "div",
+    input: "input",
+    clearTrigger: "button",
+  },
+  [locale],
+)
+
+export const SearchInputRoot = parts.Root
+export type SearchInputRootProps = ComponentProps<typeof SearchInputRoot>
+
+export const SearchInputRootProvider = parts.RootProvider
+export type SearchInputRootProviderProps = ComponentProps<typeof SearchInputRootProvider>
+
+export const SearchInputLabel = parts.Label
+export type SearchInputLabelProps = ComponentProps<typeof SearchInputLabel>
+
+export const SearchInputControl = parts.Control
+export type SearchInputControlProps = ComponentProps<typeof SearchInputControl>
+
+export const SearchInputIcon = parts.Icon
+export type SearchInputIconProps = ComponentProps<typeof SearchInputIcon>
+
+export const SearchInputInput = parts.Input
+export type SearchInputInputProps = ComponentProps<typeof SearchInputInput>
+
+export const SearchInputClearTrigger = parts.ClearTrigger
+export type SearchInputClearTriggerProps = ComponentProps<typeof SearchInputClearTrigger>
+
+export const SearchInputContext = parts.Context
+export type SearchInputContextProps = ComponentProps<typeof SearchInputContext>
+
+export const useSearchInput = parts.useMachine
+export type UseSearchInputProps = Exclude<Parameters<typeof useSearchInput>[0], () => unknown>
+export type UseSearchInputReturn = ReturnType<typeof useSearchInput>
+
+export const useSearchInputContext = parts.useContext

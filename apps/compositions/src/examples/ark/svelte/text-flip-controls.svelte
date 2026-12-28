@@ -35,14 +35,14 @@
     </TextFlip.RootProvider>
   </p>
   <div class={classes.actions}>
-    <button type="button" class={classes.button} onclick={() => textFlip().prev()}>Previous</button>
+    <button type="button" class={classes.button} onclick={() => textFlip.api.prev()}>Previous</button>
     <button
       type="button"
       class={classes.button}
-      onclick={() => (textFlip().playing ? textFlip().pause() : textFlip().play())}
+      onclick={() => (textFlip.api.playing ? textFlip.api.pause() : textFlip.api.play())}
     >
-      {textFlip().playing ? "Pause" : "Play"}
+      {textFlip.api.playing ? "Pause" : "Play"}
     </button>
-    <button type="button" class={classes.button} onclick={() => textFlip().next()}>Next</button>
+    <button type="button" class={classes.button} onclick={() => textFlip.api.next()}>Next</button>
   </div>
 </div>

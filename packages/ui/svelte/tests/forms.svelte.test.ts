@@ -13,11 +13,13 @@ import { PasswordInput } from "../src/components/password-input"
 import { PinInput } from "../src/components/pin-input"
 import { RadioGroup } from "../src/components/radio-group"
 import { RatingGroup } from "../src/components/rating-group"
+import { SearchInput } from "../src/components/search-input"
 import { SignaturePad } from "../src/components/signature-pad"
 import { Slider } from "../src/components/slider"
 import { Switch } from "../src/components/switch"
 import { TagsInput } from "../src/components/tags-input"
 import { Textarea } from "../src/components/textarea"
+import SearchControls from "./search-controls.svelte"
 import { click, mount as render, reactive, settle, stubResizeObserver, unmountAll } from "./mount.svelte"
 
 beforeAll(stubResizeObserver)
@@ -38,6 +40,7 @@ const components: Record<string, unknown> = {
   PinInput,
   RadioGroup,
   RatingGroup,
+  SearchInput,
   SignaturePad,
   Slider,
   Switch,
@@ -339,5 +342,34 @@ describe("date input", () => {
       { date },
     )
     expect(container.querySelector("[data-date-input-segment-group]")!.textContent!.replace(/\s/g, "")).toBe("1/2/2026")
+  })
+})
+
+describe("search input", () => {
+  it("binds the value, submits it and clears it", async () => {
+    const state = reactive({ value: "tabs" })
+    const container = await mount(
+      `<form>
+        <SearchInput.Root name="query" bind:value={state.value}>
+          <SearchInput.Input placeholder="Search" /><SearchInput.ClearTrigger>Clear</SearchInput.ClearTrigger>
+        </SearchInput.Root>
+      </form>`,
+      { state },
+    )
+    const input = container.querySelector("input")!
+    const submitted = () => new FormData(container.querySelector("form")!).get("query")
+    expect([input.placeholder, submitted()]).toEqual(["Search", "tabs"])
+    await type(input, "toast")
+    expect(state.value).toBe("toast")
+    await click(container.querySelector("button")!)
+    expect([state.value, submitted()]).toEqual(["", ""])
+  })
+
+  it("is driven from outside through RootProvider", async () => {
+    const container = await mount(`<SearchControls />`, { SearchControls })
+    const button = container.querySelector("button")!
+    expect(button.textContent).toBe("tabs")
+    await click(button)
+    expect([button.textContent, container.querySelector("input")!.value]).toEqual(["menu", "menu"])
   })
 })

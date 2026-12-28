@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src/types.ts", "src/svelte"],
+  "include": ["src/machine.ts", "src/svelte"],
   "compilerOptions": {
     "exactOptionalPropertyTypes": false,
     "types": ["node"],

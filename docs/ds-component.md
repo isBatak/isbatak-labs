@@ -36,8 +36,8 @@ When Ark UI has no component for it, build one:
 - `packages/zag/<name>`: the Zag state machine (`@isbatak/zag-<name>`).
 - `packages/ark/<name>`: the framework bindings in `src/{react,vue,svelte,solid}` (`@isbatak/ark-<name>`).
 
-Only Svelte still uses Ark: its sources are in `packages/ui/svelte/node_modules/@ark-ui/svelte/`. Zag sources are in
-`node_modules/.pnpm/@zag-js+<name>@<version>/`; `ls -d node_modules/.pnpm/@zag-js+<name>@*` finds the version.
+Zag sources are in `node_modules/.pnpm/@zag-js+<name>@<version>/`; `ls -d node_modules/.pnpm/@zag-js+<name>@*` finds the
+version.
 
 ## Demos
 

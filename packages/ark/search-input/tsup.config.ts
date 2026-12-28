@@ -3,7 +3,6 @@ import { defineConfig } from "tsup"
 
 export default defineConfig({
   entry: [
-    "src/types.ts",
     "src/machine.ts",
     "src/core/**/*.ts",
     "src/react/**/*.ts",

@@ -7,6 +7,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["tests/*.svelte.test.ts", "src/**/*.spec.ts"],
-    server: { deps: { inline: [/@isbatak/, /@zag-js\/svelte/, /@ark-ui/] } },
+    server: { deps: { inline: [/@isbatak/, /@zag-js\/svelte/] } },
   },
 })

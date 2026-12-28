@@ -25,7 +25,7 @@ gets the `reason`. A drawer with `modal={false}` needs no other props. A tour go
 `allowOutsideDaySelection`. The combobox takes `autoHighlight` in place of `inputBehavior`, and its new `HiddenInput`
 submits the value. `useListCollection().collection` is the collection itself, not a function, and so are the toast that
 `Toaster` passes to its `children` and the actions `Tour.Actions` passes. `Menu.Content` holds its items in the new
-`Menu.List`. The select and combobox now take `bind:value`.
+`Menu.List`. The select, combobox and search input now take `bind:value`.
 
 `Portal`, the hotkey hooks and the collection helpers are our own. `PresenceProvider` is now `providePresence`.
 
