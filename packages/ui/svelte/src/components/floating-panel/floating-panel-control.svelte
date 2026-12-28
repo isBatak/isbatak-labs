@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { FloatingPanel } from "@ark-ui/svelte/floating-panel"
+  import type { ComponentProps } from "svelte"
+  import { FloatingPanel } from "./floating-panel-parts"
 
-  export type FloatingPanelControlProps = FloatingPanel.ControlProps & { unstyled?: boolean | undefined }
+  export type FloatingPanelControlProps = ComponentProps<typeof FloatingPanel.Control> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { ImageCropper } from "@ark-ui/svelte/image-cropper"
+  import type { ComponentProps } from "svelte"
+  import { ImageCropper } from "./image-cropper-parts"
   import { imageCropper, type ImageCropperVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type ImageCropperRootProviderProps = ImageCropper.RootProviderProps &
+  export type ImageCropperRootProviderProps = ComponentProps<typeof ImageCropper.RootProvider> &
     ImageCropperVariantProps & { unstyled?: boolean | undefined }
 </script>
 
@@ -16,4 +17,10 @@
   provideImageCropperStyles(() => styles)
 </script>
 
-<ImageCropper.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ImageCropper.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

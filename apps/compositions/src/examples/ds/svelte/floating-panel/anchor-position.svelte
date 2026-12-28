@@ -4,7 +4,7 @@
   import { FloatingPanel } from "@isbatak/svelte-ui/floating-panel"
 </script>
 
-<FloatingPanel.Root getAnchorPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}>
+<FloatingPanel.Root defaultPosition={({ triggerRect }) => ({ x: triggerRect?.left ?? 0, y: (triggerRect?.bottom ?? 0) + 8 })}>
   <FloatingPanel.Trigger>
     {#snippet asChild(props)}
       <Button {...props()} variant="outline">Open panel</Button>

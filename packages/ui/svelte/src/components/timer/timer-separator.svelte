@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Timer } from "@ark-ui/svelte/timer"
+  import type { ComponentProps } from "svelte"
+  import { Timer } from "./timer-parts"
 
-  export type TimerSeparatorProps = Timer.SeparatorProps & { unstyled?: boolean | undefined }
+  export type TimerSeparatorProps = ComponentProps<typeof Timer.Separator> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TreeView } from "@ark-ui/svelte/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
 
-  export type TreeViewNodeRenameInputProps = TreeView.NodeRenameInputProps & { unstyled?: boolean | undefined }
+  export type TreeViewNodeRenameInputProps = ComponentProps<typeof TreeView.NodeRenameInput> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTreeViewStyles()
 </script>
 
-<TreeView.NodeRenameInput bind:ref {...props} data-slot="nodeRenameInput" class={[!unstyled && styles().nodeRenameInput, className]} />
+<TreeView.NodeRenameInput
+  bind:ref
+  {...props}
+  data-slot="nodeRenameInput"
+  class={[!unstyled && styles().nodeRenameInput, className]}
+/>

@@ -1,15 +1,24 @@
 <script module lang="ts">
-  import { Pagination } from "@ark-ui/svelte/pagination"
+  import type { ComponentProps } from "svelte"
+  import { Pagination } from "./pagination-parts"
   import { pagination, type PaginationVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type PaginationRootProps = Pagination.RootProps & PaginationVariantProps & { unstyled?: boolean | undefined }
+  export type PaginationRootProps = ComponentProps<typeof Pagination.Root> &
+    PaginationVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
   import { providePaginationStyles } from "./pagination-styles"
   import { attachments } from "../../utils/attachments"
 
-  let { ref = $bindable(null), page = $bindable(), pageSize = $bindable(), unstyled, class: className, ...props }: PaginationRootProps = $props()
+  let {
+    ref = $bindable(null),
+    page = $bindable(),
+    pageSize = $bindable(),
+    unstyled,
+    class: className,
+    ...props
+  }: PaginationRootProps = $props()
   const [variantProps, localProps] = $derived(pagination.splitVariantProps(props))
   const styles = $derived(pagination(variantProps))
   providePaginationStyles(() => styles)

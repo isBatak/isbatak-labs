@@ -38,7 +38,7 @@
   })
 
   const command = useCommandCollection({ initialItems: commands })
-  const virtualizer = useListVirtualizer(() => ({ count: command.collection.size, estimatedSize: () => 36, overscan: 10 }))
+  const virtualizer = useListVirtualizer(() => ({ count: command.collection.size, estimatedItemSize: () => 36, overscan: 10 }))
 </script>
 
 <Command.Provider value={command}>

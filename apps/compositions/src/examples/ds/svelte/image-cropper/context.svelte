@@ -9,15 +9,15 @@
 <Stack gap="4" maxW="md" w="full">
   <ImageCropper.Root>
     <ImageCropper.Context>
-      {#snippet render(context)}
+      {#snippet children(cropper)}
         <HStack gap="2">
-          <IconButton variant="outline" size="sm" aria-label="Zoom out" onclick={() => context().zoomBy(-0.1)}>
+          <IconButton variant="outline" size="sm" aria-label="Zoom out" onclick={() => cropper.zoomBy(-0.1)}>
             <Icon name="zoom-out" />
           </IconButton>
           <Text textStyle="sm" minW="12" textAlign="center">
-            {context().zoom.toFixed(1)}x
+            {cropper.zoom.toFixed(1)}x
           </Text>
-          <IconButton variant="outline" size="sm" aria-label="Zoom in" onclick={() => context().zoomBy(0.1)}>
+          <IconButton variant="outline" size="sm" aria-label="Zoom in" onclick={() => cropper.zoomBy(0.1)}>
             <Icon name="zoom-in" />
           </IconButton>
         </HStack>

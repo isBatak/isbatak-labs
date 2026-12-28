@@ -10,9 +10,9 @@ links:
 ---
 
 Built on Ark UI's Steps. Pass the steps as `items` on the root and give each `Steps.Item` and `Steps.Content` its
-`value`; an item with `completed: true` starts out complete. In Svelte, set `count` on the root and give them an
-`index`. Move between steps with `Steps.PrevTrigger` and `Steps.NextTrigger`. With no children, `Steps.Indicator` shows
-the step's number, then a check once the step is complete.
+`value`; an item with `completed: true` starts out complete. Move between steps with `Steps.PrevTrigger` and
+`Steps.NextTrigger`. With no children, `Steps.Indicator` shows the step's number, then a check once the step is
+complete.
 
 ## Examples
 
@@ -42,8 +42,8 @@ Set `orientation` to `vertical` to stack the steps.
 
 ### Controlled
 
-Pass `value` and `onValueChange` (`step` and `onStepChange` in Svelte), or `v-model` in Vue, to drive the current step
-from your own state.
+Pass `value` and `onValueChange`, `v-model` in Vue, or `bind:value` in Svelte, to drive the current step from your own
+state.
 
 <Example id="steps/controlled" />
 

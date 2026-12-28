@@ -56,10 +56,10 @@
   <HStack justify="space-between">
     <TreeView.Label>Tree</TreeView.Label>
     <TreeView.Context>
-      {#snippet render(tree)}
+      {#snippet children(tree)}
         <HStack gap="2">
-          <Button size="xs" variant="outline" onclick={() => tree().expand()}>Expand all</Button>
-          <Button size="xs" variant="outline" onclick={() => tree().collapse()}>Collapse all</Button>
+          <Button size="xs" variant="outline" onclick={() => tree.expand()}>Expand all</Button>
+          <Button size="xs" variant="outline" onclick={() => tree.collapse()}>Collapse all</Button>
         </HStack>
       {/snippet}
     </TreeView.Context>

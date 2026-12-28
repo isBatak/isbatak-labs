@@ -18,9 +18,4 @@ export type {
   SplitterContextProps as ContextProps,
 } from "./splitter"
 
-export type {
-  SplitterExpandCollapseDetails as ExpandCollapseDetails,
-  SplitterPanelData as PanelData,
-  SplitterResizeDetails as ResizeDetails,
-  SplitterResizeEndDetails as ResizeEndDetails,
-} from "@ark-ui/svelte/splitter"
+export type { ExpandCollapseDetails, PanelData, ResizeDetails, ResizeEndDetails } from "@zag-js/splitter"

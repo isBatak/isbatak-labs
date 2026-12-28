@@ -1,19 +1,41 @@
 <script module lang="ts">
-  import { ListVirtualizer } from "@ark-ui/svelte/virtualizer"
+  import type { HTMLArkProps } from "@isbatak/ark-kit/svelte"
   import { virtualizer, type VirtualizerVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { UseListVirtualizerReturn } from "./virtualizer-store.svelte"
 
-  export type ListVirtualizerRootProps = ListVirtualizer.RootProps &
-    VirtualizerVariantProps & { unstyled?: boolean | undefined }
+  export type ListVirtualizerRootProps = HTMLArkProps<"div"> &
+    VirtualizerVariantProps & {
+      /** What `useListVirtualizer` returned. */
+      value: UseListVirtualizerReturn
+      unstyled?: boolean | undefined
+    }
 </script>
 
 <script lang="ts">
+  import { Ark } from "@isbatak/ark-kit/svelte"
+  import { mergeProps } from "@zag-js/svelte"
+  import { provideListVirtualizer } from "./virtualizer-store.svelte"
   import { provideVirtualizerStyles } from "./virtualizer-styles"
   import { attachments } from "../../utils/attachments"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: ListVirtualizerRootProps = $props()
+  let {
+    ref = $bindable(null),
+    value,
+    unstyled,
+    class: className,
+    ...props
+  }: ListVirtualizerRootProps = $props()
   const [variantProps, localProps] = $derived(virtualizer.splitVariantProps(props))
   const styles = $derived(virtualizer(variantProps))
   provideVirtualizerStyles(() => styles)
+  provideListVirtualizer(() => value)
 </script>
 
-<ListVirtualizer.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Ark
+  as="div"
+  bind:ref
+  {@attach value.attach}
+  {...mergeProps(value.getRootProps(), localProps, attachments(props))}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

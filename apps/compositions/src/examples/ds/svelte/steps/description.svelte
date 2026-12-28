@@ -2,11 +2,17 @@
   import { Button, ButtonGroup } from "@isbatak/svelte-ui/button"
   import { Stack } from "@isbatak/svelte-ui/stack"
   import { Steps } from "@isbatak/svelte-ui/steps"
+
+  const items = [
+    { value: "contact", title: "Contact" },
+    { value: "shipping", title: "Shipping" },
+    { value: "payment", title: "Payment" },
+  ]
 </script>
 
-<Steps.Root count={3}>
+<Steps.Root {items}>
   <Steps.List>
-    <Steps.Item index={0}>
+    <Steps.Item value="contact">
       <Steps.Indicator />
       <Stack gap="0">
         <Steps.Title>Contact</Steps.Title>
@@ -14,7 +20,7 @@
       </Stack>
       <Steps.Separator />
     </Steps.Item>
-    <Steps.Item index={1}>
+    <Steps.Item value="shipping">
       <Steps.Indicator />
       <Stack gap="0">
         <Steps.Title>Shipping</Steps.Title>
@@ -22,7 +28,7 @@
       </Stack>
       <Steps.Separator />
     </Steps.Item>
-    <Steps.Item index={2}>
+    <Steps.Item value="payment">
       <Steps.Indicator />
       <Stack gap="0">
         <Steps.Title>Payment</Steps.Title>
@@ -31,9 +37,9 @@
       <Steps.Separator />
     </Steps.Item>
   </Steps.List>
-  <Steps.Content index={0}>Tell us how to reach you.</Steps.Content>
-  <Steps.Content index={1}>Choose where the order goes.</Steps.Content>
-  <Steps.Content index={2}>Pick how you'd like to pay.</Steps.Content>
+  <Steps.Content value="contact">Tell us how to reach you.</Steps.Content>
+  <Steps.Content value="shipping">Choose where the order goes.</Steps.Content>
+  <Steps.Content value="payment">Pick how you'd like to pay.</Steps.Content>
   <Steps.CompletedContent>All steps are complete.</Steps.CompletedContent>
   <ButtonGroup size="sm" variant="outline">
     <Steps.PrevTrigger>

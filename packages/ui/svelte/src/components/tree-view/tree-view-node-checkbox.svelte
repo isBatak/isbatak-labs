@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TreeView } from "@ark-ui/svelte/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
 
-  export type TreeViewNodeCheckboxProps = TreeView.NodeCheckboxProps & { unstyled?: boolean | undefined }
+  export type TreeViewNodeCheckboxProps = ComponentProps<typeof TreeView.NodeCheckbox> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTreeViewStyles()
 </script>
 
-<TreeView.NodeCheckbox bind:ref {...props} data-slot="nodeCheckbox" class={[!unstyled && styles().nodeCheckbox, className]} />
+<TreeView.NodeCheckbox
+  bind:ref
+  {...props}
+  data-slot="nodeCheckbox"
+  class={[!unstyled && styles().nodeCheckbox, className]}
+/>

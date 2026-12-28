@@ -9,7 +9,7 @@
   const virtualizer = useListVirtualizer(() => ({
     observeScrollElementSize: true,
     count: items.length,
-    estimatedSize: () => 48,
+    estimatedItemSize: () => 48,
   }))
 </script>
 

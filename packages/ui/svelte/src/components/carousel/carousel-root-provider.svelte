@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { Carousel } from "@ark-ui/svelte/carousel"
+  import type { ComponentProps } from "svelte"
+  import { Carousel } from "./carousel-parts"
   import { carousel, type CarouselVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type CarouselRootProviderProps = Carousel.RootProviderProps &
+  export type CarouselRootProviderProps = ComponentProps<typeof Carousel.RootProvider> &
     CarouselVariantProps & { unstyled?: boolean | undefined }
 </script>
 
@@ -16,4 +17,10 @@
   provideCarouselStyles(() => styles)
 </script>
 
-<Carousel.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Carousel.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

@@ -5,16 +5,16 @@
 </script>
 
 <script lang="ts">
-  import { useCarouselContext } from "@ark-ui/svelte/carousel"
+  import { Carousel } from "./carousel-parts"
   import CarouselIndicatorGroup from "./carousel-indicator-group.svelte"
   import CarouselIndicator from "./carousel-indicator.svelte"
 
   let props: CarouselIndicatorsProps = $props()
-  const context = useCarouselContext()
+  const context = Carousel.useContext()!
 </script>
 
 <CarouselIndicatorGroup>
-  {#each context().pageSnapPoints as _, index (index)}
+  {#each context.api.pageSnapPoints as _, index (index)}
     <CarouselIndicator {...props} {index} />
   {/each}
 </CarouselIndicatorGroup>

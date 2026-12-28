@@ -5,4 +5,4 @@ export { default as Input, type ClipboardInputProps as InputProps } from "./clip
 export { default as Trigger, type ClipboardTriggerProps as TriggerProps } from "./clipboard-trigger.svelte"
 export { default as Indicator, type ClipboardIndicatorProps as IndicatorProps } from "./clipboard-indicator.svelte"
 export { default as ValueText, type ClipboardValueTextProps as ValueTextProps } from "./clipboard-value-text.svelte"
-export { ClipboardContext as Context } from "@ark-ui/svelte/clipboard"
+export { ClipboardContext as Context } from "./clipboard"

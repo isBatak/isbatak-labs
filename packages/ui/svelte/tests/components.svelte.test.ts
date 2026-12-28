@@ -69,15 +69,13 @@ describe("asChild", () => {
     { handle: "div" },
   )
 
-  it.each([
-    ["Button", Button],
-    ["Flex", Flex],
-    ["Link", Link],
-  ])("keeps the part's style and ref on a %s", (_, Child) => {
+  const hosts: Record<string, unknown> = { Button, Flex, Link }
+
+  it.each(Object.keys(hosts))("keeps the part's style and ref on a %s", (name) => {
     const state = reactive({ ref: null as Element | null })
     const container = mount(
       `<Styled.Handle bind:ref={state.ref}>{#snippet asChild(props)}<Child {...props()}>Drag</Child>{/snippet}</Styled.Handle>`,
-      { Styled, Child, state },
+      { Styled, Child: hosts[name], state },
     )
     const element = container.firstElementChild as HTMLElement
     expect(element.style.getPropertyValue("touch-action")).toBe("none")

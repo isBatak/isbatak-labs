@@ -5,20 +5,20 @@
 </script>
 
 <script lang="ts">
-  import { useTocContext } from "@ark-ui/svelte/toc"
+  import { Toc } from "./toc-parts"
   import { useTocStyles } from "./toc-styles"
   import { type Track, measureTrack, watchScrollDirection } from "./toc-track-measure"
 
   let { scrollEl }: TocTrackProps = $props()
   const styles = useTocStyles()
-  const api = useTocContext()
+  const toc = Toc.useContext()!
 
   let svgEl = $state<SVGSVGElement | null>(null)
   let track = $state<Track | null>(null)
   let direction = $state<"up" | "down">("down")
 
   const edge = $derived.by(() => {
-    const ids = api().activeIds
+    const ids = toc.api.activeIds
     return direction === "up" ? ids[0] : ids[ids.length - 1]
   })
   const viewBox = $derived(track ? `0 0 ${track.width} ${track.height}` : undefined)

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Timer } from "@ark-ui/svelte/timer"
+  import type { ComponentProps } from "svelte"
+  import { Timer } from "./timer-parts"
 
-  export type TimerActionTriggerProps = Timer.ActionTriggerProps & { unstyled?: boolean | undefined }
+  export type TimerActionTriggerProps = ComponentProps<typeof Timer.ActionTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useTimerStyles()
 </script>
 
-<Timer.ActionTrigger bind:ref {...props} data-slot="actionTrigger" class={[!unstyled && styles().actionTrigger, className]} />
+<Timer.ActionTrigger
+  bind:ref
+  {...props}
+  data-slot="actionTrigger"
+  class={[!unstyled && styles().actionTrigger, className]}
+/>

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Pagination } from "@ark-ui/svelte/pagination"
+  import type { ComponentProps } from "svelte"
+  import { Pagination } from "./pagination-parts"
 
-  export type PaginationFirstTriggerProps = Pagination.FirstTriggerProps & { unstyled?: boolean | undefined }
+  export type PaginationFirstTriggerProps = ComponentProps<typeof Pagination.FirstTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,11 @@
   const styles = usePaginationStyles()
 </script>
 
-<Pagination.FirstTrigger bind:ref {...props} data-slot="firstTrigger" class={[!unstyled && styles().firstTrigger, className]}>
+<Pagination.FirstTrigger
+  bind:ref
+  {...props}
+  data-slot="firstTrigger"
+  class={[!unstyled && styles().firstTrigger, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="chevrons-left" />{/if}
 </Pagination.FirstTrigger>

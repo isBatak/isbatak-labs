@@ -27,12 +27,11 @@ export type {
   PaginationPageTextFormat,
 } from "./pagination"
 
-export { usePagination, usePaginationContext } from "@ark-ui/svelte/pagination"
+export { usePagination, usePaginationContext } from "./pagination"
+export type { UsePaginationProps, UsePaginationReturn } from "./pagination"
 export type {
-  PaginationPageChangeDetails,
-  PaginationPageSizeChangeDetails,
-  UsePaginationProps,
-  UsePaginationReturn,
-} from "@ark-ui/svelte/pagination"
+  PageChangeDetails as PaginationPageChangeDetails,
+  PageSizeChangeDetails as PaginationPageSizeChangeDetails,
+} from "@zag-js/pagination"
 
 export * as Pagination from "./namespace"

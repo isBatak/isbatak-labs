@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ImageCropper } from "@ark-ui/svelte/image-cropper"
+  import type { ComponentProps } from "svelte"
+  import { ImageCropper } from "./image-cropper-parts"
 
-  export type ImageCropperViewportProps = ImageCropper.ViewportProps & { unstyled?: boolean | undefined }
+  export type ImageCropperViewportProps = ComponentProps<typeof ImageCropper.Viewport> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

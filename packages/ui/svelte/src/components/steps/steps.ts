@@ -1,4 +1,5 @@
-import { Steps } from "@ark-ui/svelte/steps"
+import type { ComponentProps } from "svelte"
+import { Steps } from "./steps-parts"
 
 export { default as StepsRoot, type StepsRootProps } from "./steps-root.svelte"
 export { default as StepsRootProvider, type StepsRootProviderProps } from "./steps-root-provider.svelte"
@@ -16,7 +17,15 @@ export { default as StepsCompletedContent, type StepsCompletedContentProps } fro
 export { default as StepsPrevTrigger, type StepsPrevTriggerProps } from "./steps-prev-trigger.svelte"
 export { default as StepsNextTrigger, type StepsNextTriggerProps } from "./steps-next-trigger.svelte"
 export { default as StepsProgress, type StepsProgressProps } from "./steps-progress.svelte"
+
 export const StepsContext = Steps.Context
-export type StepsContextProps = Steps.ContextProps
+export type StepsContextProps = ComponentProps<typeof Steps.Context>
+
 export const StepsItemContext = Steps.ItemContext
-export type StepsItemContextProps = Steps.ItemContextProps
+export type StepsItemContextProps = ComponentProps<typeof Steps.ItemContext>
+export const useStepsItemContext = Steps.useItemContext
+
+export const useSteps = Steps.useMachine
+export const useStepsContext = Steps.useContext
+export type UseStepsProps = Exclude<Parameters<typeof useSteps>[0], () => unknown>
+export type UseStepsReturn = ReturnType<typeof useSteps>

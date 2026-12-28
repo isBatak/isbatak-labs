@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { Splitter } from "@ark-ui/svelte/splitter"
+  import type { ComponentProps } from "svelte"
+  import { Splitter } from "./splitter-parts"
   import { splitter, type SplitterVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type SplitterRootProviderProps = Splitter.RootProviderProps &
+  export type SplitterRootProviderProps = ComponentProps<typeof Splitter.RootProvider> &
     SplitterVariantProps & { unstyled?: boolean | undefined }
 </script>
 
@@ -16,4 +17,10 @@
   provideSplitterStyles(() => styles)
 </script>
 
-<Splitter.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Splitter.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

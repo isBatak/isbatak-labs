@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { Clipboard } from "@ark-ui/svelte/clipboard"
+  import type { ComponentProps } from "svelte"
+  import { Clipboard } from "./clipboard-parts"
   import { type ClipboardVariantProps, clipboard } from "@isbatak/panda-ds/recipes"
 
-  export type ClipboardRootProps = Clipboard.RootProps & ClipboardVariantProps & { unstyled?: boolean | undefined }
+  export type ClipboardRootProps = ComponentProps<typeof Clipboard.Root> &
+    ClipboardVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideClipboardStyles(() => styles)
 </script>
 
-<Clipboard.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Clipboard.Root
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

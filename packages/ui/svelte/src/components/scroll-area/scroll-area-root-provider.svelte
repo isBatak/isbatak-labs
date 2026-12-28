@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { ScrollArea } from "@ark-ui/svelte/scroll-area"
+  import type { ComponentProps } from "svelte"
+  import { ScrollArea } from "./scroll-area-parts"
   import { scrollArea, type ScrollAreaVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type ScrollAreaRootProviderProps = ScrollArea.RootProviderProps & ScrollAreaVariantProps & { unstyled?: boolean | undefined }
+  export type ScrollAreaRootProviderProps = ComponentProps<typeof ScrollArea.RootProvider> &
+    ScrollAreaVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideScrollAreaStyles(() => styles)
 </script>
 
-<ScrollArea.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ScrollArea.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

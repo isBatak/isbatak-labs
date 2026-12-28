@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Splitter } from "@ark-ui/svelte/splitter"
+  import type { ComponentProps } from "svelte"
+  import { Splitter } from "./splitter-parts"
 
-  export type SplitterPanelProps = Splitter.PanelProps & { unstyled?: boolean | undefined }
+  export type SplitterPanelProps = ComponentProps<typeof Splitter.Panel> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

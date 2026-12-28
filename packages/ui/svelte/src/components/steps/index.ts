@@ -40,7 +40,13 @@ export type {
   StepsItemContextProps,
 } from "./steps"
 
-export { useSteps, useStepsContext, useStepsItemContext } from "@ark-ui/svelte/steps"
-export type { StepChangeDetails, StepInvalidDetails, UseStepsProps, UseStepsReturn } from "@ark-ui/svelte/steps"
+export { useSteps, useStepsContext, useStepsItemContext } from "./steps"
+export type { UseStepsProps, UseStepsReturn } from "./steps"
+export type {
+  StepItem,
+  ValueChangeDetails as StepsValueChangeDetails,
+  CompleteDetails as StepsCompleteDetails,
+  NavigationBlockedDetails as StepsNavigationBlockedDetails,
+} from "@zag-js/steps"
 
 export * as Steps from "./namespace"

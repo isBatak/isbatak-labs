@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Clipboard } from "@ark-ui/svelte/clipboard"
+  import type { ComponentProps } from "svelte"
+  import { Clipboard } from "./clipboard-parts"
 
-  export type ClipboardControlProps = Clipboard.ControlProps & { unstyled?: boolean | undefined }
+  export type ClipboardControlProps = ComponentProps<typeof Clipboard.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

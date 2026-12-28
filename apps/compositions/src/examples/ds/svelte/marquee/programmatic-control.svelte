@@ -22,7 +22,7 @@
     </Marquee.Viewport>
   </Marquee.RootProvider>
   <ButtonGroup variant="outline" size="sm">
-    <Button onclick={() => marquee().pause()}>Pause</Button>
-    <Button onclick={() => marquee().resume()}>Resume</Button>
+    <Button onclick={() => marquee.api.pause()}>Pause</Button>
+    <Button onclick={() => marquee.api.play()}>Resume</Button>
   </ButtonGroup>
 </Stack>

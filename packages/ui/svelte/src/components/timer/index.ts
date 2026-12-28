@@ -24,7 +24,8 @@ export type {
   TimerContextProps,
 } from "./timer"
 
-export { useTimer, useTimerContext } from "@ark-ui/svelte/timer"
-export type { UseTimerProps, UseTimerReturn, UseTimerContext, TimerTickDetails } from "@ark-ui/svelte/timer"
+export { useTimer, useTimerContext } from "./timer"
+export type { UseTimerProps, UseTimerReturn } from "./timer"
+export type { TickDetails as TimerTickDetails } from "@zag-js/timer"
 
 export * as Timer from "./namespace"

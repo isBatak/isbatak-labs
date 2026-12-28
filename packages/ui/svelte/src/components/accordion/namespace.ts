@@ -20,4 +20,4 @@ export type {
   AccordionItemContextProps as ItemContextProps,
 } from "./accordion"
 
-export type { AccordionValueChangeDetails as ValueChangeDetails } from "@ark-ui/svelte/accordion"
+export type { ValueChangeDetails } from "@zag-js/accordion"

@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { Pagination } from "@ark-ui/svelte/pagination"
+  import type { ComponentProps } from "svelte"
+  import { Pagination } from "./pagination-parts"
   import { pagination, type PaginationVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type PaginationRootProviderProps = Pagination.RootProviderProps & PaginationVariantProps & { unstyled?: boolean | undefined }
+  export type PaginationRootProviderProps = ComponentProps<typeof Pagination.RootProvider> &
+    PaginationVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

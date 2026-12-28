@@ -17,8 +17,8 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - Check each machine's `props` against its demos: `next.7` drops some (`defaultValue` on progress). Then look at it in
   Storybook, since types and jsdom miss styling changes such as the tabs indicator's transition.
 - A machine may rename props between `next.3` and `next.7` (steps `index` is now `value` with `items`, virtualizer
-  `estimatedSize` is `estimatedItemSize`). React and Solid take the new names; Vue and Svelte keep the old ones until
-  they move, so shared docs pages name both. Drop the old names there when they do.
+  `estimatedSize` is `estimatedItemSize`). Every UI package takes the new names. In a wave that has not moved yet,
+  shared docs pages name both; drop the old names there when it does.
 - Our part names stay (`Carousel.ItemGroup`, `PrevTrigger`) even where Zag renamed its own.
 - `next.7` drops state it now leaves to the app, and types don't show it: the radio indicator, the pin placeholder, the
   editable value, its triggers and its `name`. Our wrapper puts back what a demo or a form needs. Test new controls in
@@ -82,6 +82,10 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - In Svelte, Zag `next.7` passes styles as attachments, under symbol keys. Panda's prop splits only copy string keys, so
   a component spreads `{...attachments(props)}` next to the rest of a split. Every new split needs it.
 - `LocaleProvider` and `Frame` in `packages/ui/svelte` provide both Ark's context and the kit's. Drop Ark's in wave 4.
+- In a Svelte test, an array of several components makes TypeScript compare their types, which takes a minute. Put them
+  in a `Record<string, unknown>`.
+- The toc's `multiple` is off by default in `next.7`, so only one heading is marked, in every framework. Our docs still
+  say it marks the ones in view.
 - Spreading typed props into a generic Svelte component such as `Stack` can hang the type check. Cast it first, as
   `DivStack` does in `skeleton-text.svelte`.
 - `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.
@@ -127,5 +131,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] Kit for Svelte: `@isbatak/ark-kit/svelte`.
 - [x] `packages/ui/svelte` 1: `Ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
       progress-circle.
-- [ ] `packages/ui/svelte` 2: the rest of the uncoupled components. Then 3, forms, and 4, overlays and collections.
+- [x] `packages/ui/svelte` 2: the rest of the uncoupled components.
+- [ ] `packages/ui/svelte` 3: forms. Then 4, overlays and collections.
 - [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`.

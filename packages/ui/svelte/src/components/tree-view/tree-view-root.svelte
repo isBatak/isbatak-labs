@@ -1,8 +1,14 @@
 <script module lang="ts">
-  import { type TreeNode, TreeView } from "@ark-ui/svelte/tree-view"
+  import type { Props, TreeNode } from "@zag-js/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
   import { treeView, type TreeViewVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type TreeViewRootProps<T extends TreeNode = TreeNode> = TreeView.RootProps<T> &
+  export type TreeViewRootProps<T extends TreeNode = TreeNode> = Omit<
+    ComponentProps<typeof TreeView.Root>,
+    keyof Props
+  > &
+    Partial<Props<T>> &
     TreeViewVariantProps & { unstyled?: boolean | undefined }
 </script>
 

@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { TreeView } from "@ark-ui/svelte/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
 
-  export type TreeViewNodeIndicatorProps = Omit<TreeView.NodeIndicatorProps, "type"> & {
-    type?: TreeView.NodeIndicatorProps["type"]
+  export type TreeViewNodeIndicatorProps = Omit<ComponentProps<typeof TreeView.NodeIndicator>, "type"> & {
+    type?: ComponentProps<typeof TreeView.NodeIndicator>["type"]
     unstyled?: boolean | undefined
   }
 </script>

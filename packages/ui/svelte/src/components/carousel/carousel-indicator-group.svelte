@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Carousel } from "@ark-ui/svelte/carousel"
+  import type { ComponentProps } from "svelte"
+  import { Carousel } from "./carousel-parts"
 
-  export type CarouselIndicatorGroupProps = Carousel.IndicatorGroupProps & { unstyled?: boolean | undefined }
+  export type CarouselIndicatorGroupProps = ComponentProps<typeof Carousel.IndicatorGroup> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useCarouselStyles()
 </script>
 
-<Carousel.IndicatorGroup bind:ref {...props} data-slot="indicatorGroup" class={[!unstyled && styles().indicatorGroup, className]} />
+<Carousel.IndicatorGroup
+  bind:ref
+  {...props}
+  data-slot="indicatorGroup"
+  class={[!unstyled && styles().indicatorGroup, className]}
+/>

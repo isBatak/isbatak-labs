@@ -25,9 +25,9 @@
 
 <Stack gap="3" align="flex-start">
   <Stack direction="row" gap="2" align="center">
-    <Button size="xs" variant="outline" onclick={() => jsonTreeView().expand()}>Expand all</Button>
-    <Button size="xs" variant="outline" onclick={() => jsonTreeView().collapse()}>Collapse all</Button>
-    <Text textStyle="sm" color="fg.muted">Expanded: {jsonTreeView().expandedValue.length}</Text>
+    <Button size="xs" variant="outline" onclick={() => jsonTreeView.api.expand()}>Expand all</Button>
+    <Button size="xs" variant="outline" onclick={() => jsonTreeView.api.collapse()}>Collapse all</Button>
+    <Text textStyle="sm" color="fg.muted">Expanded: {jsonTreeView.api.expandedValue.length}</Text>
   </Stack>
   <JsonTreeView.RootProvider value={jsonTreeView}>
     <JsonTreeView.Tree />

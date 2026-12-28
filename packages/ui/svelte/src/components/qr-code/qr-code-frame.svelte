@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { QrCode } from "@ark-ui/svelte/qr-code"
+  import type { ComponentProps } from "svelte"
+  import { QrCode } from "./qr-code-parts"
 
-  export type QrCodeFrameProps = QrCode.FrameProps & { unstyled?: boolean | undefined }
+  export type QrCodeFrameProps = ComponentProps<typeof QrCode.Frame> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

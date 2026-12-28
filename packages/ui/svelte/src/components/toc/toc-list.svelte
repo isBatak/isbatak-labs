@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Toc } from "@ark-ui/svelte/toc"
+  import type { ComponentProps } from "svelte"
+  import { Toc } from "./toc-parts"
 
-  export type TocListProps = Toc.ListProps & { unstyled?: boolean | undefined }
+  export type TocListProps = ComponentProps<typeof Toc.List> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

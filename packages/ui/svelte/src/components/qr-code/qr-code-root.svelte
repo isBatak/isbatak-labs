@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { QrCode } from "@ark-ui/svelte/qr-code"
+  import type { ComponentProps } from "svelte"
+  import { QrCode } from "./qr-code-parts"
   import { qrCode, type QrCodeVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type QrCodeRootProps = QrCode.RootProps & QrCodeVariantProps & { unstyled?: boolean | undefined }
+  export type QrCodeRootProps = ComponentProps<typeof QrCode.Root> &
+    QrCodeVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,11 @@
   provideQrCodeStyles(() => styles)
 </script>
 
-<QrCode.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<QrCode.Root
+  bind:ref
+  bind:value
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

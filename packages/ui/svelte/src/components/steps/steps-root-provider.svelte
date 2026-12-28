@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { Steps } from "@ark-ui/svelte/steps"
+  import type { ComponentProps } from "svelte"
+  import { Steps } from "./steps-parts"
   import { steps, type StepsVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type StepsRootProviderProps = Steps.RootProviderProps & StepsVariantProps & { unstyled?: boolean | undefined }
+  export type StepsRootProviderProps = ComponentProps<typeof Steps.RootProvider> &
+    StepsVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideStepsStyles(() => styles)
 </script>
 
-<Steps.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Steps.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

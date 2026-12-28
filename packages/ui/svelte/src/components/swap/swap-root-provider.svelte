@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { Swap } from "@ark-ui/svelte/swap"
+  import type { ComponentProps } from "svelte"
+  import { Swap } from "./swap-parts"
   import { swap, type SwapVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type SwapRootProviderProps = Swap.RootProviderProps & SwapVariantProps & { unstyled?: boolean | undefined }
+  export type SwapRootProviderProps = ComponentProps<typeof Swap.RootProvider> &
+    SwapVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideSwapStyles(() => styles)
 </script>
 
-<Swap.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Swap.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

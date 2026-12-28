@@ -1,4 +1,5 @@
-import { type TreeNode, TreeView } from "@ark-ui/svelte/tree-view"
+import type { ComponentProps } from "svelte"
+import { TreeView } from "./tree-view-parts"
 
 export { default as TreeViewRoot, type TreeViewRootProps } from "./tree-view-root.svelte"
 export { default as TreeViewRootProvider, type TreeViewRootProviderProps } from "./tree-view-root-provider.svelte"
@@ -28,9 +29,18 @@ export {
 } from "./tree-view-node-rename-input.svelte"
 export { default as TreeViewIndentGuide, type TreeViewIndentGuideProps } from "./tree-view-indent-guide.svelte"
 export { default as TreeViewCell, type TreeViewCellProps } from "./tree-view-cell.svelte"
-export const TreeViewNodeProvider = TreeView.NodeProvider
-export type TreeViewNodeProviderProps<T extends TreeNode = TreeNode> = TreeView.NodeProviderProps<T>
-export const TreeViewNodeContext = TreeView.NodeContext
-export type TreeViewNodeContextProps = TreeView.NodeContextProps
+
 export const TreeViewContext = TreeView.Context
-export type TreeViewContextProps = TreeView.ContextProps
+export type TreeViewContextProps = ComponentProps<typeof TreeView.Context>
+
+export const TreeViewNodeContext = TreeView.NodeProviderContext
+export type TreeViewNodeContextProps = ComponentProps<typeof TreeView.NodeProviderContext>
+export const useTreeViewNodeContext = TreeView.useNodeProviderContext
+
+export const TreeViewNodeProvider = TreeView.NodeProvider
+export type TreeViewNodeProviderProps = ComponentProps<typeof TreeView.NodeProvider>
+
+export const useTreeView = TreeView.useMachine
+export const useTreeViewContext = TreeView.useContext
+export type UseTreeViewProps = Exclude<Parameters<typeof useTreeView>[0], () => unknown>
+export type UseTreeViewReturn = ReturnType<typeof useTreeView>

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TreeView } from "@ark-ui/svelte/tree-view"
+  import type { ComponentProps } from "svelte"
+  import { TreeView } from "./tree-view-parts"
 
-  export type TreeViewIndentGuideProps = TreeView.IndentGuideProps & { unstyled?: boolean | undefined }
+  export type TreeViewIndentGuideProps = ComponentProps<typeof TreeView.IndentGuide> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTreeViewStyles()
 </script>
 
-<TreeView.IndentGuide bind:ref {...props} data-slot="indentGuide" class={[!unstyled && styles().indentGuide, className]} />
+<TreeView.IndentGuide
+  bind:ref
+  {...props}
+  data-slot="indentGuide"
+  class={[!unstyled && styles().indentGuide, className]}
+/>

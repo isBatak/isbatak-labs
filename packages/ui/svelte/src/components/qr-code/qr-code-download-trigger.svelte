@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { QrCode } from "@ark-ui/svelte/qr-code"
+  import type { ComponentProps } from "svelte"
+  import { QrCode } from "./qr-code-parts"
 
-  export type QrCodeDownloadTriggerProps = QrCode.DownloadTriggerProps & { unstyled?: boolean | undefined }
+  export type QrCodeDownloadTriggerProps = ComponentProps<typeof QrCode.DownloadTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useQrCodeStyles()
 </script>
 
-<QrCode.DownloadTrigger bind:ref {...props} data-slot="download-trigger" class={[!unstyled && styles().downloadTrigger, className]} />
+<QrCode.DownloadTrigger
+  bind:ref
+  {...props}
+  data-slot="download-trigger"
+  class={[!unstyled && styles().downloadTrigger, className]}
+/>

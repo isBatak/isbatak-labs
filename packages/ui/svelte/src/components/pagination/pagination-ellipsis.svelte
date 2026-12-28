@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Pagination } from "@ark-ui/svelte/pagination"
+  import type { ComponentProps } from "svelte"
+  import { Pagination } from "./pagination-parts"
 
-  export type PaginationEllipsisProps = Pagination.EllipsisProps & { unstyled?: boolean | undefined }
+  export type PaginationEllipsisProps = ComponentProps<typeof Pagination.Ellipsis> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

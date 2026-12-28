@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { ImageCropper } from "@ark-ui/svelte/image-cropper"
+  import type { ComponentProps } from "svelte"
+  import { ImageCropper } from "./image-cropper-parts"
 
-  export type ImageCropperGridProps = ImageCropper.GridProps & { unstyled?: boolean | undefined }
+  export type ImageCropperGridProps = ComponentProps<typeof ImageCropper.Grid> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

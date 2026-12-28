@@ -38,22 +38,21 @@ export {
   useListVirtualizerContext,
   useWindowVirtualizer,
   useWindowVirtualizerContext,
-} from "@ark-ui/svelte/virtualizer"
+} from "./virtualizer-store.svelte"
+export type {
+  UseGridVirtualizerReturn,
+  UseListVirtualizerReturn,
+  UseWindowVirtualizerReturn,
+} from "./virtualizer-store.svelte"
 export type {
   GridVirtualizerOptions,
   ListVirtualizerOptions,
   ScrollToIndexOptions,
-  UseGridVirtualizerProps,
-  UseGridVirtualizerReturn,
-  UseListVirtualizerProps,
-  UseListVirtualizerReturn,
-  UseWindowVirtualizerProps,
-  UseWindowVirtualizerReturn,
   VirtualColumn,
   VirtualItem,
   VirtualRow,
   WindowVirtualizerOptions,
-} from "@ark-ui/svelte/virtualizer"
+} from "@zag-js/virtualizer"
 
 export * as GridVirtualizer from "./grid-virtualizer"
 export * as ListVirtualizer from "./list-virtualizer"

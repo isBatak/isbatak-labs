@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { FloatingPanel } from "@ark-ui/svelte/floating-panel"
+  import type { ComponentProps } from "svelte"
+  import { FloatingPanel } from "./floating-panel-parts"
 
-  export type FloatingPanelCloseTriggerProps = FloatingPanel.CloseTriggerProps & { unstyled?: boolean | undefined }
+  export type FloatingPanelCloseTriggerProps = ComponentProps<typeof FloatingPanel.CloseTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { FloatingPanel } from "@ark-ui/svelte/floating-panel"
+  import type { ComponentProps } from "svelte"
+  import { FloatingPanel } from "./floating-panel-parts"
   import { floatingPanel, type FloatingPanelVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type FloatingPanelRootProviderProps = FloatingPanel.RootProviderProps & FloatingPanelVariantProps
+  export type FloatingPanelRootProviderProps = ComponentProps<typeof FloatingPanel.RootProvider> &
+    FloatingPanelVariantProps
 </script>
 
 <script lang="ts">

@@ -6,7 +6,7 @@
 
   const virtualizer = useWindowVirtualizer(() => ({
     count: items.length,
-    estimatedSize: () => 48,
+    estimatedItemSize: () => 48,
   }))
 </script>
 
