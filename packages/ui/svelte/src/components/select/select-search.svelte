@@ -1,18 +1,35 @@
 <script module lang="ts">
-  import type { SvelteHTMLElements } from "svelte/elements"
+  import type { HTMLArkProps } from "@isbatak/ark-kit/svelte"
 
-  import type { BoxProps } from "../box"
-
-  export type SelectSearchProps<T extends keyof SvelteHTMLElements = "input"> = BoxProps<T> & { unstyled?: boolean | undefined }
+  export type SelectSearchProps = HTMLArkProps<"input"> & { unstyled?: boolean | undefined }
 </script>
 
-<script lang="ts" generics="T extends keyof SvelteHTMLElements = 'input'">
-  import { Box } from "../box"
+<script lang="ts">
+  import { Ark } from "@isbatak/ark-kit/svelte"
   import { useSelectStyles } from "./select-styles"
 
-  let { ref = $bindable(), unstyled, class: className, ...props }: SelectSearchProps<T> = $props()
+  let {
+    ref = $bindable(null),
+    value = $bindable(),
+    unstyled,
+    class: className,
+    oninput,
+    ...props
+  }: SelectSearchProps = $props()
   const styles = useSelectStyles()
-  const boxProps = $derived({ ...props, class: [!unstyled && styles().search, className] } as Record<string, unknown>)
 </script>
 
-<Box as="input" bind:ref type="search" autocomplete="off" {...boxProps} data-slot="search" />
+<Ark
+  as="input"
+  bind:ref
+  type="search"
+  autocomplete="off"
+  {...props}
+  {value}
+  oninput={(event: Event & { currentTarget: EventTarget & HTMLInputElement }) => {
+    value = event.currentTarget.value
+    oninput?.(event)
+  }}
+  data-slot="search"
+  class={[!unstyled && styles().search, className]}
+/>

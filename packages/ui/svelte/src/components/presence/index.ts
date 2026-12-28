@@ -1,2 +1,3 @@
-export { Presence, PresenceProvider, usePresence, usePresenceContext } from "@ark-ui/svelte/presence"
-export type { PresenceProps, UsePresenceContext, UsePresenceProps, UsePresenceReturn } from "@ark-ui/svelte/presence"
+export { providePresence, usePresence, usePresenceContext } from "@isbatak/ark-kit/svelte"
+export type { UsePresenceProps, UsePresenceReturn } from "@isbatak/ark-kit/svelte"
+export { default as Presence, type PresenceProps } from "./presence.svelte"

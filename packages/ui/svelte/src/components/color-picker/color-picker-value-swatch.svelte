@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerValueSwatchProps = ColorPicker.ValueSwatchProps & { unstyled?: boolean | undefined }
+  export type ColorPickerValueSwatchProps = Omit<ComponentProps<typeof ColorPicker.Swatch>, "value"> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -9,6 +12,13 @@
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ColorPickerValueSwatchProps = $props()
   const styles = useColorPickerStyles()
+  const scope = ColorPicker.useContext()!
 </script>
 
-<ColorPicker.ValueSwatch bind:ref {...props} data-slot="swatch" class={[!unstyled && styles().swatch, className]} />
+<ColorPicker.Swatch
+  bind:ref
+  {...props}
+  value={scope.api.valueAsString}
+  data-slot="swatch"
+  class={[!unstyled && styles().swatch, className]}
+/>

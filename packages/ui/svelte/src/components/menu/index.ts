@@ -52,13 +52,9 @@ export type {
   MenuItemContextProps,
 } from "./menu"
 
-export { useMenu, useMenuContext } from "@ark-ui/svelte/menu"
-export type {
-  MenuSelectionDetails,
-  MenuOpenChangeDetails,
-  MenuValueChangeDetails,
-  UseMenuProps,
-  UseMenuReturn,
-} from "@ark-ui/svelte/menu"
+export { useMenu, useMenuContext } from "./menu"
+export type { UseMenuProps, UseMenuReturn } from "./menu"
+export type { MenuValueChangeDetails } from "./menu-parts.svelte"
+export type { OpenChangeDetails as MenuOpenChangeDetails, SelectionDetails as MenuSelectionDetails } from "@zag-js/menu"
 
 export * as Menu from "./namespace"

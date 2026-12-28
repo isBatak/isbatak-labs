@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerNextTriggerProps = DatePicker.NextTriggerProps & { unstyled?: boolean | undefined }
+  export type DatePickerNextTriggerProps = ComponentProps<typeof DatePicker.NextTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,11 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.NextTrigger bind:ref {...props} data-slot="nextTrigger" class={[!unstyled && styles().nextTrigger, className]}>
+<DatePicker.NextTrigger
+  bind:ref
+  {...props}
+  data-slot="nextTrigger"
+  class={[!unstyled && styles().nextTrigger, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="chevron-right" />{/if}
 </DatePicker.NextTrigger>

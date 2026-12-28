@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommandCollection } from "@isbatak/svelte-ui/command"
   import { Icon, type IconName } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { onMount } from "svelte"
   import { css } from "styled-system/css"
 

@@ -1,4 +1,5 @@
-import { Popover } from "@ark-ui/svelte/popover"
+import type { ComponentProps } from "svelte"
+import { Popover } from "./popover-parts"
 
 export { default as PopoverRoot, type PopoverRootProps } from "./popover-root.svelte"
 export { default as PopoverTrigger, type PopoverTriggerProps } from "./popover-trigger.svelte"
@@ -15,7 +16,14 @@ export { default as PopoverCloseTrigger, type PopoverCloseTriggerProps } from ".
 export { default as PopoverHeader, type PopoverHeaderProps } from "./popover-header.svelte"
 export { default as PopoverBody, type PopoverBodyProps } from "./popover-body.svelte"
 export { default as PopoverFooter, type PopoverFooterProps } from "./popover-footer.svelte"
+
 export const PopoverActionTrigger = Popover.CloseTrigger
-export type PopoverActionTriggerProps = Popover.CloseTriggerProps
+export type PopoverActionTriggerProps = ComponentProps<typeof Popover.CloseTrigger>
+
 export const PopoverContext = Popover.Context
-export type PopoverContextProps = Popover.ContextProps
+export type PopoverContextProps = ComponentProps<typeof Popover.Context>
+
+export const usePopover = Popover.useMachine
+export const usePopoverContext = Popover.useContext
+export type UsePopoverProps = Exclude<Parameters<typeof usePopover>[0], () => unknown>
+export type UsePopoverReturn = ReturnType<typeof usePopover>

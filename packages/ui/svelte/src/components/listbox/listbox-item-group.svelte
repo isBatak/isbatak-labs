@@ -1,14 +1,25 @@
 <script module lang="ts">
-  import { Listbox } from "@ark-ui/svelte/listbox"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxItemGroupProps = Listbox.ItemGroupProps & { unstyled?: boolean | undefined }
+  export type ListboxItemGroupProps = Omit<ComponentProps<typeof Listbox.ItemGroup>, "id"> & {
+    id?: string | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useListboxStyles } from "./listbox-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: ListboxItemGroupProps = $props()
+  const uid = $props.id()
+  let { ref = $bindable(null), id = uid, unstyled, class: className, ...props }: ListboxItemGroupProps = $props()
   const styles = useListboxStyles()
 </script>
 
-<Listbox.ItemGroup bind:ref {...props} data-slot="itemGroup" class={[!unstyled && styles().itemGroup, className]} />
+<Listbox.ItemGroup
+  bind:ref
+  {id}
+  {...props}
+  data-slot="itemGroup"
+  class={[!unstyled && styles().itemGroup, className]}
+/>

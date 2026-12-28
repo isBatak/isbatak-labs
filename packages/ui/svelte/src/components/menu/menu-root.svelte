@@ -1,18 +1,24 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
   import { menu, type MenuVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "./menu-parts.svelte"
 
-  export type MenuRootProps = Menu.RootProps & MenuVariantProps
+  export type MenuRootProps = ComponentProps<typeof Menu.Root> & MenuVariantProps
 </script>
 
 <script lang="ts">
-  import { provideMenuStyles } from "./menu-styles"
   import { attachments } from "../../utils/attachments"
+  import { provideMenuStyles } from "./menu-styles"
 
-  let { open = $bindable(), ...props }: MenuRootProps = $props()
+  let {
+    open = $bindable(),
+    highlightedValue = $bindable(),
+    triggerValue = $bindable(),
+    ...props
+  }: MenuRootProps = $props()
   const [variantProps, localProps] = $derived(menu.splitVariantProps(props))
   const styles = $derived(menu(variantProps))
   provideMenuStyles(() => styles)
 </script>
 
-<Menu.Root bind:open {...localProps} {...attachments(props)} />
+<Menu.Root bind:open bind:highlightedValue bind:triggerValue {...localProps} {...attachments(props)} />

@@ -1,21 +1,21 @@
 <script module lang="ts">
-  import { Popover } from "@ark-ui/svelte/popover"
   import { actionBar, type ActionBarVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Popover } from "../popover/popover-parts"
 
-  export type ActionBarRootProps = Popover.RootProps & ActionBarVariantProps
+  export type ActionBarRootProps = ComponentProps<typeof Popover.Root> & ActionBarVariantProps
 </script>
 
 <script lang="ts">
-  import { provideActionBarStyles } from "./action-bar-styles"
   import { attachments } from "../../utils/attachments"
+  import { provideActionBarStyles } from "./action-bar-styles"
 
-  let {
-    open = $bindable(),
+  let { open = $bindable(),
     lazyMount = true,
     unmountOnExit = true,
     modal = false,
-    autoFocus = false,
-    closeOnInteractOutside = false,
+    initialFocusEl = false,
+    dismissable = ({ reason }) => reason === "escape-key",
     ...props
   }: ActionBarRootProps = $props()
   const [variantProps, localProps] = $derived(actionBar.splitVariantProps(props))
@@ -23,13 +23,12 @@
   provideActionBarStyles(() => styles)
 </script>
 
-<Popover.Root
-  bind:open
+<Popover.Root bind:open
   {lazyMount}
   {unmountOnExit}
   {modal}
-  {autoFocus}
-  {closeOnInteractOutside}
+  {initialFocusEl}
+  {dismissable}
   {...localProps}
   {...attachments(props)}
 />

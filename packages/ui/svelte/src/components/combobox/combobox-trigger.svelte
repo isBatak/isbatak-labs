@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "./combobox-parts"
 
-  export type ComboboxTriggerProps = Combobox.TriggerProps & { unstyled?: boolean | undefined }
+  export type ComboboxTriggerProps = ComponentProps<typeof Combobox.Trigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

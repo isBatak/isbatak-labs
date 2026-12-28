@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectControlProps = Select.ControlProps & { unstyled?: boolean | undefined }
+  export type SelectControlProps = ComponentProps<typeof Select.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

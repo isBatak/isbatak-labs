@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerAreaBackgroundProps = ColorPicker.AreaBackgroundProps & { unstyled?: boolean | undefined }
+  export type ColorPickerAreaBackgroundProps = ComponentProps<typeof ColorPicker.AreaBackground> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.AreaBackground bind:ref {...props} data-slot="areaBackground" class={[!unstyled && styles().areaBackground, className]} />
+<ColorPicker.AreaBackground
+  bind:ref
+  {...props}
+  data-slot="areaBackground"
+  class={[!unstyled && styles().areaBackground, className]}
+/>

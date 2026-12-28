@@ -15,7 +15,7 @@ Each framework uses its own portal:
 
 - **React:** a wrapper around `createPortal`. Pass `container` to render somewhere other than the end of the body, or
   `disabled` to render in place.
-- **Svelte:** Ark UI's Portal, with the same two props.
+- **Svelte:** mounts its children in the container, with the same two props.
 - **Vue:** a thin wrapper around Vue's `Teleport`. `to` defaults to `body`; `disabled` and `defer` pass through.
 - **Solid:** a wrapper around Solid's Portal that only mounts when it has something to render. A portal that's always
   mounted would be hidden from screen readers by nested overlays.

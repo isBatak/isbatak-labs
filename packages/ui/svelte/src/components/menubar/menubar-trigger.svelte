@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Menu } from "@ark-ui/svelte/menu"
+  import type { ComponentProps } from "svelte"
+  import { Menu } from "../menu/menu-parts.svelte"
 
-  export type MenubarTriggerProps = Menu.TriggerProps & { unstyled?: boolean | undefined }
+  export type MenubarTriggerProps = ComponentProps<typeof Menu.Trigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

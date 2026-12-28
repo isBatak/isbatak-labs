@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
-  import { Popover } from "@isbatak/svelte-ui/popover"
   import { Combobox, useFilter, useListCollection } from "@isbatak/svelte-ui/combobox"
+  import { Popover } from "@isbatak/svelte-ui/popover"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 
   const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 
@@ -24,7 +24,7 @@
         </Popover.Header>
         <Popover.Body>
           <Combobox.Root
-            collection={list.collection()}
+            collection={list.collection}
             onInputValueChange={(details) => list.filter(details.inputValue)}
           >
             <Combobox.Label>Framework</Combobox.Label>
@@ -38,7 +38,7 @@
             <Combobox.Positioner>
               <Combobox.Content>
                 <Combobox.Empty>No frameworks found</Combobox.Empty>
-                {#each list.collection().items as framework (framework)}
+                {#each list.collection.items as framework (framework)}
                   <Combobox.Item item={framework}>
                     <Combobox.ItemText>{framework}</Combobox.ItemText>
                     <Combobox.ItemIndicator />

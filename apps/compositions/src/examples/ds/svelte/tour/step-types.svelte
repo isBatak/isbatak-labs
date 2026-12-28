@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { HStack } from "@isbatak/svelte-ui/stack"
   import { Tour, useTour } from "@isbatak/svelte-ui/tour"
 
@@ -22,7 +22,7 @@
         title: "Publish",
         description: "A tooltip step points at its target and cuts it out of the backdrop.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -33,7 +33,7 @@
         title: "Need help?",
         description: "A floating step sits in a corner of the screen and doesn't block the page.",
         actions: [
-          { label: "Back", action: "prev" },
+          { label: "Back", action: "previous" },
           { label: "Next", action: "next" },
         ],
       },
@@ -49,7 +49,7 @@
 </script>
 
 <HStack gap="2">
-  <Button onclick={() => tour().start()}>Start tour</Button>
+  <Button onclick={() => tour.api.start()}>Start tour</Button>
   <Button id="tour-step-types-publish" variant="outline">Publish</Button>
 </HStack>
 <Tour.Root {tour}>
@@ -68,10 +68,10 @@
           <Tour.ProgressText />
           <Tour.Actions>
             {#snippet children(actions)}
-              {#each actions() as action (action.label)}
+              {#each actions as action (action.label)}
                 <Tour.ActionTrigger {action}>
                   {#snippet asChild(props)}
-                    <Button {...props()} size="xs" variant={action.action === "prev" ? "outline" : "solid"}>{action.label}</Button>
+                    <Button {...props()} size="xs" variant={action.action === "previous" ? "outline" : "solid"}>{action.label}</Button>
                   {/snippet}
                 </Tour.ActionTrigger>
               {/each}

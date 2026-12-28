@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "../combobox/combobox-parts"
 
-  export type CommandItemTextProps = Combobox.ItemTextProps & {
+  export type CommandItemTextProps = ComponentProps<typeof Combobox.ItemText> & {
     /**
      * The item's text, rendered when there are no children.
      */
@@ -15,8 +16,6 @@
 </script>
 
 <script lang="ts">
-  import { useComboboxContext } from "@ark-ui/svelte/combobox"
-
   import { useCommandContext, useCommandStyles } from "./command-context"
   import { getHighlightChunks } from "./command-store"
 
@@ -30,10 +29,10 @@
     ...props
   }: CommandItemTextProps = $props()
   const styles = useCommandStyles()
-  const combobox = useComboboxContext()
+  const combobox = Combobox.useContext()!
   const context = useCommandContext()
   const chunks = $derived(
-    highlight && text != null ? getHighlightChunks(text, context.command?.filterQuery ?? combobox().inputValue) : null,
+    highlight && text != null ? getHighlightChunks(text, context.command?.filterQuery ?? combobox.api.inputValue) : null,
   )
 </script>
 

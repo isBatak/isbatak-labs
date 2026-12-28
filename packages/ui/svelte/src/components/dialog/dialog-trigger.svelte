@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Dialog } from "@ark-ui/svelte/dialog"
+  import type { ComponentProps } from "svelte"
+  import { Dialog } from "./dialog-parts"
 
-  export type DialogTriggerProps = Dialog.TriggerProps & { unstyled?: boolean | undefined }
+  export type DialogTriggerProps = ComponentProps<typeof Dialog.Trigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

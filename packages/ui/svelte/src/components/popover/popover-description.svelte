@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Popover } from "@ark-ui/svelte/popover"
+  import type { ComponentProps } from "svelte"
+  import { Popover } from "./popover-parts"
 
-  export type PopoverDescriptionProps = Popover.DescriptionProps & { unstyled?: boolean | undefined }
+  export type PopoverDescriptionProps = ComponentProps<typeof Popover.Description> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = usePopoverStyles()
 </script>
 
-<Popover.Description bind:ref {...props} data-slot="description" class={[!unstyled && styles().description, className]} />
+<Popover.Description
+  bind:ref
+  {...props}
+  data-slot="description"
+  class={[!unstyled && styles().description, className]}
+/>

@@ -1,14 +1,29 @@
 <script module lang="ts">
-  import { Listbox } from "@ark-ui/svelte/listbox"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxValueTextProps = Listbox.ValueTextProps & { unstyled?: boolean | undefined }
+  export type ListboxValueTextProps = ComponentProps<typeof Listbox.ValueText> & {
+    /** What shows while nothing is selected. */
+    placeholder?: string | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useListboxStyles } from "./listbox-styles"
 
-  let { unstyled, class: className, ...props }: ListboxValueTextProps = $props()
+  let {
+    ref = $bindable(null),
+    unstyled,
+    class: className,
+    children,
+    placeholder,
+    ...props
+  }: ListboxValueTextProps = $props()
   const styles = useListboxStyles()
+  const scope = Listbox.useContext()!
 </script>
 
-<Listbox.ValueText {...props} data-slot="valueText" class={[!unstyled && styles().valueText, className]} />
+<Listbox.ValueText bind:ref {...props} data-slot="valueText" class={[!unstyled && styles().valueText, className]}>
+  {#if children}{@render children()}{:else}{scope.api.valueAsString || placeholder}{/if}
+</Listbox.ValueText>

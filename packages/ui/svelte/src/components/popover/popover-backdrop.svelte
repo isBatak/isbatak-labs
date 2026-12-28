@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { usePresenceContext } from "@ark-ui/svelte/presence"
+  import { usePresenceContext } from "@isbatak/ark-kit/svelte"
   import { usePopoverStyles } from "./popover-styles"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: PopoverBackdropProps = $props()
@@ -16,10 +16,10 @@
   const styles = usePopoverStyles()
 </script>
 
-{#if !presence().unmounted}
+{#if presence && !presence.unmounted}
   <div
     bind:this={ref}
-    {...presence().getPresenceProps()}
+    {...presence.presenceProps}
     {...props}
     data-slot="backdrop"
     class={[!unstyled && styles().backdrop, className]}

@@ -90,10 +90,9 @@ export default function InstallationPage() {
                   <code>@next</code> tag, so they match <code>@zag-js/react</code>.
                 </p>
                 <p>
-                  Vue, Solid and Svelte versions live next to it under <code>packages/ui</code>. Vue and Solid 2 use
-                  ark-kit too, with <code>@zag-js/vue@next</code> or <code>@zag-js/solid@next</code> in place of{" "}
-                  <code>@zag-js/react@next</code>. Svelte is built on Ark UI, so install <code>@ark-ui/svelte</code>{" "}
-                  instead of ark-kit.
+                  Vue, Solid 2 and Svelte versions live next to it under <code>packages/ui</code>. They use ark-kit too,
+                  with <code>@zag-js/vue@next</code>, <code>@zag-js/solid@next</code> or{" "}
+                  <code>@zag-js/svelte@next</code> in place of <code>@zag-js/react@next</code>.
                 </p>
                 <CodeBlock code={usage} lang="tsx" title="save.tsx" />
 

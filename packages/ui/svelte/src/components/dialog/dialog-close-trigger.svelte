@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Dialog } from "@ark-ui/svelte/dialog"
+  import type { ComponentProps } from "svelte"
+  import { Dialog } from "./dialog-parts"
 
-  export type DialogCloseTriggerProps = Dialog.CloseTriggerProps & { unstyled?: boolean | undefined }
+  export type DialogCloseTriggerProps = ComponentProps<typeof Dialog.CloseTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,17 +1,18 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
   import { command, type CommandVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "../combobox/combobox-parts"
 
   import type { CommandItem } from "./command-store"
   import type { UseCommandReturn } from "./use-command.svelte"
 
-  export type CommandRootProviderProps = Omit<Combobox.RootProviderProps<CommandItem>, "value"> &
+  export type CommandRootProviderProps = Omit<ComponentProps<typeof Combobox.RootProvider>, "value"> &
     CommandVariantProps & { value: UseCommandReturn<any>; unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
-  import { provideCommandContext, provideCommandStyles } from "./command-context"
   import { attachments } from "../../utils/attachments"
+  import { provideCommandContext, provideCommandStyles } from "./command-context"
 
   let {
     ref = $bindable(null),
@@ -54,7 +55,7 @@
     value.trackModifiers(event)
   }}
   data-loading={value.loading ? "" : undefined}
-  data-empty={value.combobox().collection.size === 0 ? "" : undefined}
+  data-empty={value.combobox.api.collection.size === 0 ? "" : undefined}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

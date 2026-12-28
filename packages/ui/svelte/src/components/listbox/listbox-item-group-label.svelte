@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Listbox } from "@ark-ui/svelte/listbox"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxItemGroupLabelProps = Listbox.ItemGroupLabelProps & { unstyled?: boolean | undefined }
+  export type ListboxItemGroupLabelProps = ComponentProps<typeof Listbox.ItemGroupLabel> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useListboxStyles()
 </script>
 
-<Listbox.ItemGroupLabel bind:ref {...props} data-slot="itemGroupLabel" class={[!unstyled && styles().itemGroupLabel, className]} />
+<Listbox.ItemGroupLabel
+  bind:ref
+  {...props}
+  data-slot="itemGroupLabel"
+  class={[!unstyled && styles().itemGroupLabel, className]}
+/>

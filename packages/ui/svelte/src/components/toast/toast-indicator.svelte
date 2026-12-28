@@ -8,9 +8,9 @@
 </script>
 
 <script lang="ts">
-  import { useToastContext } from "@ark-ui/svelte/toast"
   import { Icon } from "../icon"
   import { Spinner } from "../spinner"
+  import { useToastContext } from "./toast-parts"
   import { useToastStyles } from "./toast-styles"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: ToastIndicatorProps = $props()
@@ -24,7 +24,7 @@
     warning: "warning",
   } as const
 
-  const type = $derived(toast().type)
+  const type = $derived(toast?.api.type)
   const icon = $derived(type && type in typeIcons ? typeIcons[type as keyof typeof typeIcons] : undefined)
 </script>
 

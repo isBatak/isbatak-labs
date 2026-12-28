@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { ActionBar } from "@isbatak/svelte-ui/action-bar"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Checkbox } from "@isbatak/svelte-ui/checkbox"
   import { Icon } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
 
   let open = $state(false)
 </script>

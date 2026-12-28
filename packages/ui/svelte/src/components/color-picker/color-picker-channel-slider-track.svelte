@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerChannelSliderTrackProps = ColorPicker.ChannelSliderTrackProps & { unstyled?: boolean | undefined }
+  export type ColorPickerChannelSliderTrackProps = ComponentProps<typeof ColorPicker.ChannelSliderTrack> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.ChannelSliderTrack bind:ref {...props} data-slot="channelSliderTrack" class={[!unstyled && styles().channelSliderTrack, className]} />
+<ColorPicker.ChannelSliderTrack
+  bind:ref
+  {...props}
+  data-slot="channelSliderTrack"
+  class={[!unstyled && styles().channelSliderTrack, className]}
+/>

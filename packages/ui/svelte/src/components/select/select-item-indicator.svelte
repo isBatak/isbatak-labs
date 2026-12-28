@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectItemIndicatorProps = Select.ItemIndicatorProps & { unstyled?: boolean | undefined }
+  export type SelectItemIndicatorProps = ComponentProps<typeof Select.ItemIndicator> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,11 @@
   const styles = useSelectStyles()
 </script>
 
-<Select.ItemIndicator bind:ref {...props} data-slot="itemIndicator" class={[!unstyled && styles().itemIndicator, className]}>
+<Select.ItemIndicator
+  bind:ref
+  {...props}
+  data-slot="itemIndicator"
+  class={[!unstyled && styles().itemIndicator, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="check" />{/if}
 </Select.ItemIndicator>

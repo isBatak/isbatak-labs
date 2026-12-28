@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Tour } from "@ark-ui/svelte/tour"
+  import type { ComponentProps } from "svelte"
+  import { Tour } from "./tour-parts"
 
-  export type TourCloseTriggerProps = Tour.CloseTriggerProps & { unstyled?: boolean | undefined }
+  export type TourCloseTriggerProps = ComponentProps<typeof Tour.CloseTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

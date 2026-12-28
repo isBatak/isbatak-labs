@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { createListCollection, Select } from "@isbatak/svelte-ui/select"
   import { css } from "styled-system/css"
 

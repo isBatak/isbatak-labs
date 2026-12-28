@@ -1,13 +1,14 @@
 <script module lang="ts">
-  import { Drawer } from "@ark-ui/svelte/drawer"
   import { drawer, type DrawerVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Drawer } from "./drawer-parts.svelte"
 
-  export type DrawerRootProviderProps = Drawer.RootProviderProps & DrawerVariantProps
+  export type DrawerRootProviderProps = ComponentProps<typeof Drawer.RootProvider> & DrawerVariantProps
 </script>
 
 <script lang="ts">
-  import { provideDrawerStyles } from "./drawer-styles"
   import { attachments } from "../../utils/attachments"
+  import { provideDrawerStyles } from "./drawer-styles"
 
   let { lazyMount = true, unmountOnExit = true, ...props }: DrawerRootProviderProps = $props()
   const [variantProps, localProps] = $derived(drawer.splitVariantProps(props))

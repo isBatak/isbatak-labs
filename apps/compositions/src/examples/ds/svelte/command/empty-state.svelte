@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Box } from "@isbatak/svelte-ui/box"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Command, useCommandCollection } from "@isbatak/svelte-ui/command"
   import { EmptyState } from "@isbatak/svelte-ui/empty-state"
   import { Icon } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { token } from "styled-system/tokens"
   import { css } from "styled-system/css"
 
@@ -76,13 +76,13 @@
                   <EmptyState.Title>No labels found</EmptyState.Title>
                   <EmptyState.Description>There's no label matching "{command.query}" yet</EmptyState.Description>
                   <Command.Context>
-                    {#snippet render(combobox)}
+                    {#snippet children(combobox)}
                       <Button
                         size="xs"
                         variant="outline"
                         onclick={() => {
                           createLabel()
-                          combobox().focus()
+                          combobox.focus()
                         }}
                       >
                         <Icon name="plus" /> Create "{command.query}"

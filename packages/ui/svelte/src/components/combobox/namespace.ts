@@ -39,7 +39,19 @@ export {
 } from "./combobox-item-indicator.svelte"
 export { default as Empty, type ComboboxEmptyProps as EmptyProps } from "./combobox-empty.svelte"
 
-import { Combobox } from "@ark-ui/svelte/combobox"
-
-export const Context = Combobox.Context
-export const ItemContext = Combobox.ItemContext
+export {
+  ComboboxContext as Context,
+  type ComboboxContextProps as ContextProps,
+  ComboboxItemContext as ItemContext,
+  type ComboboxItemContextProps as ItemContextProps,
+} from "./combobox"
+export {
+  default as HiddenInput,
+  type ComboboxHiddenInputProps as HiddenInputProps,
+} from "./combobox-hidden-input.svelte"
+export type {
+  HighlightChangeDetails,
+  InputValueChangeDetails,
+  OpenChangeDetails,
+  ValueChangeDetails,
+} from "@zag-js/combobox"

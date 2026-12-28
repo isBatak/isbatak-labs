@@ -1,18 +1,20 @@
 <script module lang="ts">
-  import { NavigationMenu } from "@ark-ui/svelte/navigation-menu"
   import { navigationMenu, type NavigationMenuVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { NavigationMenu } from "./navigation-menu-parts"
 
-  export type NavigationMenuRootProps = NavigationMenu.RootProps &
+  export type NavigationMenuRootProps = ComponentProps<typeof NavigationMenu.Root> &
     NavigationMenuVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
-  import { provideNavigationMenuStyles } from "./navigation-menu-styles"
   import { attachments } from "../../utils/attachments"
+  import { provideNavigationMenuStyles } from "./navigation-menu-styles"
 
   let {
     ref = $bindable(null),
     value = $bindable(),
+    positioning,
     unstyled,
     class: className,
     ...props
@@ -25,6 +27,7 @@
 <NavigationMenu.Root
   bind:ref
   bind:value
+  positioning={{ gutter: 0, ...positioning }}
   {...localProps}
   {...attachments(props)}
   data-slot="root"

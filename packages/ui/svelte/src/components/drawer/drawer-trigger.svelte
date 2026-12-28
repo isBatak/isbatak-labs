@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Drawer } from "@ark-ui/svelte/drawer"
+  import type { ComponentProps } from "svelte"
+  import { Drawer } from "./drawer-parts.svelte"
 
-  export type DrawerTriggerProps = Drawer.TriggerProps & { unstyled?: boolean | undefined }
+  export type DrawerTriggerProps = ComponentProps<typeof Drawer.Trigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
+  import { Combobox, useFilter, useListCollection } from "@isbatak/svelte-ui/combobox"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Stack } from "@isbatak/svelte-ui/stack"
   import { Text } from "@isbatak/svelte-ui/text"
-  import { Combobox, useFilter, useListCollection } from "@isbatak/svelte-ui/combobox"
 
   const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
 
@@ -13,7 +13,7 @@
 
 <Stack gap="3" w="full" maxW="xs">
   <Combobox.Root
-    collection={list.collection()}
+    collection={list.collection}
     {value}
     onValueChange={(details) => (value = details.value)}
     onInputValueChange={(details) => list.filter(details.inputValue)}
@@ -30,7 +30,7 @@
       <Combobox.Positioner>
         <Combobox.Content>
           <Combobox.Empty>No frameworks found</Combobox.Empty>
-          {#each list.collection().items as framework (framework)}
+          {#each list.collection.items as framework (framework)}
             <Combobox.Item item={framework}>
               <Combobox.ItemText>{framework}</Combobox.ItemText>
               <Combobox.ItemIndicator />

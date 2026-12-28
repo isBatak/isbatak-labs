@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Menu } from "@isbatak/svelte-ui/menu"
   import { Menubar, useMenubar } from "@isbatak/svelte-ui/menubar"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { Stack } from "@isbatak/svelte-ui/stack"
   import { css } from "styled-system/css"
 
@@ -10,7 +10,7 @@
 </script>
 
 <Stack gap="3" align="flex-start">
-  <p class={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar().hasOpenMenu)}</p>
+  <p class={css({ color: "fg.muted", textStyle: "sm" })}>Menu open: {String(menubar.api.hasOpenMenu)}</p>
   <Menubar.RootProvider value={menubar}>
     <Menu.Root>
       <Menubar.Trigger>File</Menubar.Trigger>

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Listbox } from "@ark-ui/svelte/listbox"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxContentProps = Listbox.ContentProps & { unstyled?: boolean | undefined }
+  export type ListboxContentProps = ComponentProps<typeof Listbox.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

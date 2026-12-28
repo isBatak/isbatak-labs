@@ -1,4 +1,5 @@
-import { Tour } from "@ark-ui/svelte/tour"
+import type { ComponentProps } from "svelte"
+import { Tour } from "./tour-parts"
 
 export { default as TourRoot, type TourRootProps } from "./tour-root.svelte"
 export { default as TourBackdrop, type TourBackdropProps } from "./tour-backdrop.svelte"
@@ -13,7 +14,12 @@ export { default as TourProgressText, type TourProgressTextProps } from "./tour-
 export { default as TourCloseTrigger, type TourCloseTriggerProps } from "./tour-close-trigger.svelte"
 export { default as TourControl, type TourControlProps } from "./tour-control.svelte"
 export { default as TourActionTrigger, type TourActionTriggerProps } from "./tour-action-trigger.svelte"
-export const TourActions = Tour.Actions
-export type { TourActionsProps } from "@ark-ui/svelte/tour"
+export { default as TourActions, type TourActionsProps } from "./tour-actions.svelte"
+
 export const TourContext = Tour.Context
-export type TourContextProps = Tour.ContextProps
+export type TourContextProps = ComponentProps<typeof Tour.Context>
+
+export const useTour = Tour.useMachine
+export const useTourContext = Tour.useContext
+export type UseTourProps = Exclude<Parameters<typeof useTour>[0], () => unknown>
+export type UseTourReturn = ReturnType<typeof useTour>

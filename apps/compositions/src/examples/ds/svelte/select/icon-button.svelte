@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { IconButton } from "@isbatak/svelte-ui/button"
   import { Icon } from "@isbatak/svelte-ui/icon"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { createListCollection, Select } from "@isbatak/svelte-ui/select"
   import { css } from "styled-system/css"
 

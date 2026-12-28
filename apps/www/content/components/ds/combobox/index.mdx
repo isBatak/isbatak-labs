@@ -12,8 +12,8 @@ links:
 Built on Ark UI's Combobox. Use it when the list is long enough that people would rather type than scroll; for a short
 list, use Select. The items come from `useListCollection`, which filters them as people type: pass a filter from
 `useFilter` and call `filter` with the input value in `onInputValueChange`. The demos render the list in a portal: our
-[Portal](/ds/components/portal) in React, Ark's `Portal` in Svelte, `Portal` from `@solidjs/web` in Solid, and
-`<Teleport to="body">` in Vue. `Combobox.HiddenInput` sends the value with a form; in Svelte the input sends itself.
+[Portal](/ds/components/portal) in React and Svelte, `Portal` from `@solidjs/web` in Solid, and `<Teleport to="body">`
+in Vue. `Combobox.HiddenInput` sends the value with a form.
 
 `Combobox.Trigger`, `Combobox.ItemIndicator` and `Combobox.ClearTrigger` render a chevron, a check and a cross when they
 have no children. The input leaves room for whichever of the two triggers are there. `Combobox.Empty` shows its text

@@ -1,14 +1,19 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectItemGroupProps = Select.ItemGroupProps & { unstyled?: boolean | undefined }
+  export type SelectItemGroupProps = Omit<ComponentProps<typeof Select.ItemGroup>, "id"> & {
+    id?: string | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useSelectStyles } from "./select-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: SelectItemGroupProps = $props()
+  const uid = $props.id()
+  let { ref = $bindable(null), id = uid, unstyled, class: className, ...props }: SelectItemGroupProps = $props()
   const styles = useSelectStyles()
 </script>
 
-<Select.ItemGroup bind:ref {...props} data-slot="itemGroup" class={[!unstyled && styles().itemGroup, className]} />
+<Select.ItemGroup bind:ref {id} {...props} data-slot="itemGroup" class={[!unstyled && styles().itemGroup, className]} />

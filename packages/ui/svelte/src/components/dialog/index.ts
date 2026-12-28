@@ -1,3 +1,5 @@
-export type { DialogOpenChangeDetails } from "@ark-ui/svelte/dialog"
-export { useDialog, useDialogContext } from "@ark-ui/svelte/dialog"
+export { useDialog, useDialogContext } from "./dialog"
+export type { UseDialogProps, UseDialogReturn } from "./dialog"
+export type { OpenChangeDetails as DialogOpenChangeDetails } from "@zag-js/dialog"
+
 export * as Dialog from "./namespace"

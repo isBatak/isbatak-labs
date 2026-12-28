@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Toast } from "@ark-ui/svelte/toast"
+  import type { ComponentProps } from "svelte"
+  import { Toast } from "./toast-parts"
 
-  export type ToastActionTriggerProps = Toast.ActionTriggerProps & { unstyled?: boolean | undefined }
+  export type ToastActionTriggerProps = ComponentProps<typeof Toast.ActionTrigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useToastStyles()
 </script>
 
-<Toast.ActionTrigger bind:ref {...props} data-slot="actionTrigger" class={[!unstyled && styles().actionTrigger, className]} />
+<Toast.ActionTrigger
+  bind:ref
+  {...props}
+  data-slot="actionTrigger"
+  class={[!unstyled && styles().actionTrigger, className]}
+/>

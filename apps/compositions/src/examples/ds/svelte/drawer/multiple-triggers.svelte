@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Drawer } from "@isbatak/svelte-ui/drawer"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { css } from "styled-system/css"
 </script>
 
@@ -26,13 +26,13 @@
     <Drawer.Positioner>
       <Drawer.Content>
         <Drawer.Context>
-          {#snippet render(drawer)}
+          {#snippet children(drawer)}
             <Drawer.Header>
-              <Drawer.Title class={css({ textTransform: "capitalize" })}>{drawer().triggerValue}</Drawer.Title>
+              <Drawer.Title class={css({ textTransform: "capitalize" })}>{drawer.triggerValue}</Drawer.Title>
             </Drawer.Header>
             <Drawer.Body>
               <Drawer.Description>
-                The {drawer().triggerValue} button opened this drawer. Every trigger shares it, and triggerValue says which
+                The {drawer.triggerValue} button opened this drawer. Every trigger shares it, and triggerValue says which
                 one was used.
               </Drawer.Description>
             </Drawer.Body>

@@ -10,8 +10,8 @@
 </script>
 
 <script lang="ts">
-  import { useMenuContext } from "@ark-ui/svelte/menu"
   import { CloseButton } from "../button"
+  import { Menu } from "./menu-parts.svelte"
   import { useMenuStyles } from "./menu-styles"
 
   let {
@@ -23,7 +23,7 @@
     onclick,
     ...props
   }: MenuCloseTriggerProps = $props()
-  const menu = useMenuContext()
+  const menu = Menu.useContext()
   const styles = useMenuStyles()
 
   const mergedProps = $derived({
@@ -33,7 +33,7 @@
     onclick: (event: MouseEvent & { currentTarget: EventTarget & HTMLButtonElement }) => {
       onclick?.(event)
       if (event.defaultPrevented) return
-      menu().setOpen(false)
+      menu?.api.setOpen(false)
     },
     "data-slot": "closeTrigger",
     class: [!unstyled && styles().closeTrigger, className],

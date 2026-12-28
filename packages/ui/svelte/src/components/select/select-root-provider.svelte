@@ -1,20 +1,27 @@
 <script module lang="ts">
-  import { type CollectionItem, Select } from "@ark-ui/svelte/select"
   import { select, type SelectVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectRootProviderProps<T extends CollectionItem = CollectionItem> = Select.RootProviderProps<T> &
+  export type SelectRootProviderProps = ComponentProps<typeof Select.RootProvider> &
     SelectVariantProps & { unstyled?: boolean | undefined }
 </script>
 
-<script lang="ts" generics="T extends CollectionItem = CollectionItem">
-  import { provideSelectAlignItemWithTrigger, provideSelectStyles } from "./select-styles"
+<script lang="ts">
   import { attachments } from "../../utils/attachments"
+  import { provideSelectAlignItemWithTrigger, provideSelectStyles } from "./select-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: SelectRootProviderProps<T> = $props()
+  let { ref = $bindable(null), unstyled, class: className, ...props }: SelectRootProviderProps = $props()
   const [variantProps, localProps] = $derived(select.splitVariantProps(props))
   const styles = $derived(select(variantProps))
   provideSelectStyles(() => styles)
   provideSelectAlignItemWithTrigger(() => false)
 </script>
 
-<Select.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Select.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

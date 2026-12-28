@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "../combobox/combobox-parts"
 
-  export type CommandInputProps = Combobox.InputProps & { unstyled?: boolean | undefined }
+  export type CommandInputProps = ComponentProps<typeof Combobox.Input> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -16,11 +17,12 @@
 
 <Combobox.Input
   bind:ref
+  data-autofocus
   aria-labelledby={provider?.labelId}
   {...props}
   onkeydown={(event) => {
     onkeydown?.(event)
-    const combobox = context.combobox()
+    const combobox = context.combobox.api
     handleCommandInputKeyDown(event, {
       command: context.command,
       highlightedValue: combobox.highlightedValue,

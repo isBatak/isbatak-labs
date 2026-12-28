@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   
   import { createToaster, Toaster } from "@isbatak/svelte-ui/toast"
 

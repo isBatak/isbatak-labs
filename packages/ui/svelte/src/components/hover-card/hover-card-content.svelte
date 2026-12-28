@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { HoverCard } from "@ark-ui/svelte/hover-card"
+  import type { ComponentProps } from "svelte"
+  import { HoverCard } from "./hover-card-parts"
 
-  export type HoverCardContentProps = HoverCard.ContentProps & { unstyled?: boolean | undefined }
+  export type HoverCardContentProps = ComponentProps<typeof HoverCard.Content> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

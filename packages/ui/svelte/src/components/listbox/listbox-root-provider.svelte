@@ -1,18 +1,26 @@
 <script module lang="ts">
-  import { type CollectionItem, Listbox } from "@ark-ui/svelte/listbox"
   import { listbox, type ListboxVariantProps } from "@isbatak/panda-ds/recipes"
+  import type { ComponentProps } from "svelte"
+  import { Listbox } from "./listbox-parts"
 
-  export type ListboxRootProviderProps<T extends CollectionItem = CollectionItem> = Listbox.RootProviderProps<T> & ListboxVariantProps & { unstyled?: boolean | undefined }
+  export type ListboxRootProviderProps = ComponentProps<typeof Listbox.RootProvider> &
+    ListboxVariantProps & { unstyled?: boolean | undefined }
 </script>
 
-<script lang="ts" generics="T extends CollectionItem = CollectionItem">
-  import { provideListboxStyles } from "./listbox-styles"
+<script lang="ts">
   import { attachments } from "../../utils/attachments"
+  import { provideListboxStyles } from "./listbox-styles"
 
-  let { unstyled, class: className, ...props }: ListboxRootProviderProps<T> = $props()
+  let { ref = $bindable(null), unstyled, class: className, ...props }: ListboxRootProviderProps = $props()
   const [variantProps, localProps] = $derived(listbox.splitVariantProps(props))
   const styles = $derived(listbox(variantProps))
   provideListboxStyles(() => styles)
 </script>
 
-<Listbox.RootProvider {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Listbox.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

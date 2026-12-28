@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Drawer } from "@ark-ui/svelte/drawer"
+  import type { ComponentProps } from "svelte"
+  import { Drawer } from "./drawer-parts.svelte"
 
-  export type DrawerGrabberIndicatorProps = Drawer.GrabberIndicatorProps & { unstyled?: boolean | undefined }
+  export type DrawerGrabberIndicatorProps = ComponentProps<typeof Drawer.GrabberIndicator> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDrawerStyles()
 </script>
 
-<Drawer.GrabberIndicator bind:ref {...props} data-slot="grabberIndicator" class={[!unstyled && styles().grabberIndicator, className]} />
+<Drawer.GrabberIndicator
+  bind:ref
+  {...props}
+  data-slot="grabberIndicator"
+  class={[!unstyled && styles().grabberIndicator, className]}
+/>

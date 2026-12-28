@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerEyeDropperTriggerProps = ColorPicker.EyeDropperTriggerProps & { unstyled?: boolean | undefined }
+  export type ColorPickerEyeDropperTriggerProps = ComponentProps<typeof ColorPicker.EyeDropperTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.EyeDropperTrigger bind:ref {...props} data-slot="eyeDropperTrigger" class={[!unstyled && styles().eyeDropperTrigger, className]} />
+<ColorPicker.EyeDropperTrigger
+  bind:ref
+  {...props}
+  data-slot="eyeDropperTrigger"
+  class={[!unstyled && styles().eyeDropperTrigger, className]}
+/>

@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerPositionerProps = ColorPicker.PositionerProps & { unstyled?: boolean | undefined }
+  export type ColorPickerPositionerProps = ComponentProps<typeof ColorPicker.Positioner> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useColorPickerStyles()
 </script>
 
-<ColorPicker.Positioner bind:ref {...props} data-slot="positioner" class={[!unstyled && styles().positioner, className]} />
+<ColorPicker.Positioner
+  bind:ref
+  {...props}
+  data-slot="positioner"
+  class={[!unstyled && styles().positioner, className]}
+/>

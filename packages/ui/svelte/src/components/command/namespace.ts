@@ -38,9 +38,10 @@ export type {
   CommandSelectionDetails as SelectionDetails,
 } from "./command-store"
 
-import { Combobox } from "@ark-ui/svelte/combobox"
-import { Dialog } from "@ark-ui/svelte/dialog"
-
-export const Context = Combobox.Context
-export const DialogContext = Dialog.Context
-export const ItemContext = Combobox.ItemContext
+export {
+  ComboboxContext as Context,
+  type ComboboxContextProps as ContextProps,
+  ComboboxItemContext as ItemContext,
+  type ComboboxItemContextProps as ItemContextProps,
+} from "../combobox/combobox"
+export { DialogContext, type DialogContextProps } from "../dialog/dialog"

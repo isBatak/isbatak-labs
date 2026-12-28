@@ -5,21 +5,21 @@
 </script>
 
 <script lang="ts">
-  import { useDatePickerContext } from "@ark-ui/svelte/date-picker"
+  import { DatePicker } from "./date-picker-parts"
 
-  import DatePickerTable from "./date-picker-table.svelte"
   import DatePickerTableBody from "./date-picker-table-body.svelte"
-  import DatePickerTableCell from "./date-picker-table-cell.svelte"
   import DatePickerTableCellTrigger from "./date-picker-table-cell-trigger.svelte"
+  import DatePickerTableCell from "./date-picker-table-cell.svelte"
   import DatePickerTableRow from "./date-picker-table-row.svelte"
+  import DatePickerTable from "./date-picker-table.svelte"
 
   let { ...props }: DatePickerYearTableProps = $props()
-  const datePicker = useDatePickerContext()
+  const datePicker = DatePicker.useContext()!
 </script>
 
 <DatePickerTable columns={4} {...props}>
   <DatePickerTableBody>
-    {#each datePicker().getYearsGrid({ columns: 4 }) as years (years[0]?.value)}
+    {#each datePicker.api.getYearsGrid({ columns: 4 }) as years (years[0]?.value)}
       <DatePickerTableRow>
         {#each years as year (year.value)}
           <DatePickerTableCell value={year.value}>

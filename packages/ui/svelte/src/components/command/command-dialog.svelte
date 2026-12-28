@@ -9,18 +9,31 @@
   import { getCommandProvider } from "./command-context"
   import CommandDialogCloseProvider from "./command-dialog-close-provider.svelte"
 
-  let { open = $bindable(), ids, onEscapeKeyDown, onExitComplete, children, ...props }: CommandDialogProps = $props()
+  let {
+    open = $bindable(),
+    triggerValue = $bindable(),
+    ids,
+    modal,
+    dismissable,
+    onExitComplete,
+    children,
+    ...props
+  }: CommandDialogProps = $props()
   const provider = getCommandProvider()
 </script>
 
 <DialogRoot
   placement="top"
   bind:open
+  bind:triggerValue
   {...props}
   ids={provider ? { title: provider.labelId, ...ids } : ids}
-  onEscapeKeyDown={(event) => {
-    onEscapeKeyDown?.(event)
-    if (!event.defaultPrevented && provider?.value.popPage()) event.preventDefault()
+  {modal}
+  dismissable={(details) => {
+    const escape = details.reason === "escape-key"
+    const allowed =
+      typeof dismissable === "function" ? dismissable(details) : (dismissable ?? (modal !== false || escape))
+    return allowed && !(escape && provider?.value.popPage())
   }}
   onExitComplete={() => {
     onExitComplete?.()

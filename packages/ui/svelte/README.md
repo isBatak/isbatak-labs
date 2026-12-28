@@ -1,6 +1,7 @@
 # @isbatak/svelte-ui
 
-Styled [Ark UI](https://ark-ui.com) Svelte components built on the [`@isbatak/panda-ds`](../../panda/ds) design system.
+Svelte components on [Zag](https://zagjs.com) machines, styled with the [`@isbatak/panda-ds`](../../panda/ds) design
+system.
 
 ```ts
 import { Button } from "@isbatak/svelte-ui/button"
@@ -12,7 +13,7 @@ Available: `accordion`, `badge`, `box`, `button`, `group`, `hover-card`, `icon`,
 
 Panda has no `jsx` helpers for Svelte, so each part applies its recipe through `class` and shares slot styles with
 Svelte context. Pass extra classes with `class`, including `css()` results. Roots forward `bind:value` or `bind:open` to
-Ark.
+the machine.
 
 `Box` takes Panda style props, conditions and the `css` prop, and renders the tag in `as` (a `div` by default). Panda
 extracts its styles from Svelte templates like it does from JSX:

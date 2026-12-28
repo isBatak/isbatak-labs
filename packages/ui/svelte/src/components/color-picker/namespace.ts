@@ -89,7 +89,10 @@ export {
 } from "./color-picker-format-trigger.svelte"
 export { default as View, type ColorPickerViewProps as ViewProps } from "./color-picker-view.svelte"
 
-import { ColorPicker } from "@ark-ui/svelte/color-picker"
-
-export const HiddenInput = ColorPicker.HiddenInput
-export const Context = ColorPicker.Context
+export {
+  ColorPickerHiddenInput as HiddenInput,
+  type ColorPickerHiddenInputProps as HiddenInputProps,
+  ColorPickerContext as Context,
+  type ColorPickerContextProps as ContextProps,
+} from "./color-picker"
+export type { FormatChangeDetails, OpenChangeDetails, ValueChangeDetails } from "@zag-js/color-picker"

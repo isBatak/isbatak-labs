@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DatePicker } from "@ark-ui/svelte/date-picker"
+  import type { ComponentProps } from "svelte"
+  import { DatePicker } from "./date-picker-parts"
 
-  export type DatePickerViewControlProps = DatePicker.ViewControlProps & { unstyled?: boolean | undefined }
+  export type DatePickerViewControlProps = ComponentProps<typeof DatePicker.ViewControl> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDatePickerStyles()
 </script>
 
-<DatePicker.ViewControl bind:ref {...props} data-slot="viewControl" class={[!unstyled && styles().viewControl, className]} />
+<DatePicker.ViewControl
+  bind:ref
+  {...props}
+  data-slot="viewControl"
+  class={[!unstyled && styles().viewControl, className]}
+/>

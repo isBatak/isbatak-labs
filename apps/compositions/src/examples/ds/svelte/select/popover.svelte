@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
   import { Popover } from "@isbatak/svelte-ui/popover"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { createListCollection, Select } from "@isbatak/svelte-ui/select"
 
   const frameworks = createListCollection({ items: ["React", "Vue", "Solid", "Svelte", "Angular"] })

@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import { usePresenceContext } from "@ark-ui/svelte/presence"
+  import { usePresenceContext } from "@isbatak/ark-kit/svelte"
   import { useMenuStyles } from "./menu-styles"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: MenuBackdropProps = $props()
@@ -16,10 +16,10 @@
   const styles = useMenuStyles()
 </script>
 
-{#if !presence().unmounted}
+{#if presence && !presence.unmounted}
   <div
     bind:this={ref}
-    {...presence().getPresenceProps()}
+    {...presence.presenceProps}
     {...props}
     data-slot="backdrop"
     class={[!unstyled && styles().backdrop, className]}

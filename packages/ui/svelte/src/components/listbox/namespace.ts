@@ -20,7 +20,9 @@ export {
 export { default as ValueText, type ListboxValueTextProps as ValueTextProps } from "./listbox-value-text.svelte"
 export { default as Empty, type ListboxEmptyProps as EmptyProps } from "./listbox-empty.svelte"
 
-import { Listbox } from "@ark-ui/svelte/listbox"
-
-export const Context = Listbox.Context
-export const ItemContext = Listbox.ItemContext
+export {
+  ListboxContext as Context,
+  type ListboxContextProps as ContextProps,
+  ListboxItemContext as ItemContext,
+  type ListboxItemContextProps as ItemContextProps,
+} from "./listbox"

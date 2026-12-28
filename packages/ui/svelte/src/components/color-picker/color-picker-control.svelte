@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { ColorPicker } from "@ark-ui/svelte/color-picker"
+  import type { ComponentProps } from "svelte"
+  import { ColorPicker } from "./color-picker-parts"
 
-  export type ColorPickerControlProps = ColorPicker.ControlProps & { unstyled?: boolean | undefined }
+  export type ColorPickerControlProps = ComponentProps<typeof ColorPicker.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

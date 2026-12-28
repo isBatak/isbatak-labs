@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Combobox, useFilter, useListCollection } from "@isbatak/svelte-ui/combobox"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { css } from "styled-system/css"
 
   const frameworks = ["React", "Vue", "Solid", "Svelte", "Angular", "Preact", "Qwik", "Lit"]
@@ -10,7 +10,7 @@
 </script>
 
 <Combobox.Root
-  collection={list.collection()}
+  collection={list.collection}
   class={css({ maxW: "xs" })}
   onInputValueChange={(details) => list.filter(details.inputValue)}
 >
@@ -26,7 +26,7 @@
     <Combobox.Positioner>
       <Combobox.Content>
         <Combobox.Empty>No frameworks found</Combobox.Empty>
-        {#each list.collection().items as framework (framework)}
+        {#each list.collection.items as framework (framework)}
           <Combobox.Item item={framework}>
             <Combobox.ItemText>{framework}</Combobox.ItemText>
             <Combobox.ItemIndicator />

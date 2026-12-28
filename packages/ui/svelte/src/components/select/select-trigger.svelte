@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Select } from "@ark-ui/svelte/select"
+  import type { ComponentProps } from "svelte"
+  import { Select } from "./select-parts"
 
-  export type SelectTriggerProps = Select.TriggerProps & { unstyled?: boolean | undefined }
+  export type SelectTriggerProps = ComponentProps<typeof Select.Trigger> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

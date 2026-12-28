@@ -81,14 +81,12 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   can break that helper, `tests/svelte/compile.ts`, without breaking the kit.
 - In Svelte, Zag `next.7` passes styles as attachments, under symbol keys. Panda's prop splits only copy string keys, so
   a component spreads `{...attachments(props)}` next to the rest of a split. Every new split needs it.
-- `LocaleProvider` and `Frame` in `packages/ui/svelte` provide both Ark's context and the kit's. Drop Ark's in wave 4.
 - In a Svelte test, an array of several components makes TypeScript compare their types, which takes a minute. Put them
   in a `Record<string, unknown>`.
 - The toc's `multiple` is off by default in `next.7`. The `markEveryVisible` trait turns it on in every framework, so
   the toc marks each heading in view, as our docs say.
 - A Svelte wrapper binds every model prop, so the kit writes the new value back into it. In a checkbox group that would
   override the group, so `CheckboxRoot` passes no `checked` there.
-- In Svelte, Ark's select, combobox, date-picker and color-picker don't see our `Field` and `Fieldset` until wave 4.
 - Spreading typed props into a generic Svelte component such as `Stack` can hang the type check. Cast it first, as
   `DivStack` does in `skeleton-text.svelte`.
 - `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.
@@ -136,5 +134,7 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
       progress-circle.
 - [x] `packages/ui/svelte` 2: the rest of the uncoupled components.
 - [x] `packages/ui/svelte` 3: forms.
-- [ ] `packages/ui/svelte` 4: overlays and collections.
-- [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`.
+- [x] `packages/ui/svelte` 4: overlays and collections. `packages/ui/svelte` no longer imports Ark; its adapters still
+      do.
+- [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`. Until then, the direction switch in the
+      Svelte code preview sets Ark's locale, which our components no longer read.

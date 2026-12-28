@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Combobox } from "@ark-ui/svelte/combobox"
+  import type { ComponentProps } from "svelte"
+  import { Combobox } from "./combobox-parts"
 
-  export type ComboboxClearTriggerProps = Combobox.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type ComboboxClearTriggerProps = ComponentProps<typeof Combobox.ClearTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +15,12 @@
   const styles = useComboboxStyles()
 </script>
 
-<Combobox.ClearTrigger bind:ref aria-label="Clear comboboxion" {...props} data-slot="clearTrigger" class={[!unstyled && styles().clearTrigger, className]}>
+<Combobox.ClearTrigger
+  bind:ref
+  aria-label="Clear comboboxion"
+  {...props}
+  data-slot="clearTrigger"
+  class={[!unstyled && styles().clearTrigger, className]}
+>
   {#if children}{@render children()}{:else}<Icon name="close" />{/if}
 </Combobox.ClearTrigger>

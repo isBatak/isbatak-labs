@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Dialog } from "@ark-ui/svelte/dialog"
+  import type { ComponentProps } from "svelte"
+  import { Dialog } from "./dialog-parts"
 
-  export type DialogPositionerProps = Dialog.PositionerProps & { unstyled?: boolean | undefined }
+  export type DialogPositionerProps = ComponentProps<typeof Dialog.Positioner> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

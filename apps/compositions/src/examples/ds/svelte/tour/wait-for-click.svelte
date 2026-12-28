@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Portal } from "@ark-ui/svelte/portal"
   import { Button } from "@isbatak/svelte-ui/button"
+  import { Portal } from "@isbatak/svelte-ui/portal"
   import { HStack } from "@isbatak/svelte-ui/stack"
   import { Tour, useTour, waitForEvent } from "@isbatak/svelte-ui/tour"
 
@@ -33,7 +33,7 @@
 </script>
 
 <HStack gap="2">
-  <Button onclick={() => tour().start()}>Start tour</Button>
+  <Button onclick={() => tour.api.start()}>Start tour</Button>
   <Button id="tour-wait-save" variant="outline">Save</Button>
 </HStack>
 <Tour.Root {tour}>
@@ -52,7 +52,7 @@
           <Tour.ProgressText />
           <Tour.Actions>
             {#snippet children(actions)}
-              {#each actions() as action (action.label)}
+              {#each actions as action (action.label)}
                 <Tour.ActionTrigger {action}>
                   {#snippet asChild(props)}
                     <Button {...props()} size="xs">{action.label}</Button>
