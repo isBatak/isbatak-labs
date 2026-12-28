@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideCarouselStyles } from "./carousel-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), page = $bindable(), unstyled, class: className, ...props }: CarouselRootProps = $props()
   const [variantProps, localProps] = $derived(carousel.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideCarouselStyles(() => styles)
 </script>
 
-<Carousel.Root bind:ref bind:page {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Carousel.Root bind:ref bind:page {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

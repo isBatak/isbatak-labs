@@ -12,9 +12,10 @@
   import { stack } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: StackProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, stack.propKeys))
 </script>
 
-<Box bind:ref {...stack.raw(patternProps)} {...rest} />
+<Box bind:ref {...stack.raw(patternProps)} {...rest} {...attachments(props)} />

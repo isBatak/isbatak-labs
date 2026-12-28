@@ -10,11 +10,12 @@
   import { skeleton } from "@isbatak/panda-ds/recipes"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, children, ...props }: SkeletonProps = $props()
   const [variantProps, rest] = $derived(skeleton.splitVariantProps(props))
 </script>
 
-<Box bind:ref class={[!unstyled && skeleton(variantProps), className]} {...rest}>
+<Box bind:ref class={[!unstyled && skeleton(variantProps), className]} {...rest} {...attachments(props)}>
   {@render children?.()}
 </Box>

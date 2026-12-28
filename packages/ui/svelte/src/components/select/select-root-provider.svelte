@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends CollectionItem = CollectionItem">
   import { provideSelectAlignItemWithTrigger, provideSelectStyles } from "./select-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: SelectRootProviderProps<T> = $props()
   const [variantProps, localProps] = $derived(select.splitVariantProps(props))
@@ -16,4 +17,4 @@
   provideSelectAlignItemWithTrigger(() => false)
 </script>
 
-<Select.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Select.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

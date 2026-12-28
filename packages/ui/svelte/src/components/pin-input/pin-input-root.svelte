@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { providePinInputStyles } from "./pin-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: PinInputRootProps = $props()
   const [variantProps, localProps] = $derived(pinInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   providePinInputStyles(() => styles)
 </script>
 
-<PinInput.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<PinInput.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

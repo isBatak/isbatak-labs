@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideEditableStyles } from "./editable-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: EditableRootProps = $props()
   const [variantProps, localProps] = $derived(editable.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideEditableStyles(() => styles)
 </script>
 
-<Editable.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Editable.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

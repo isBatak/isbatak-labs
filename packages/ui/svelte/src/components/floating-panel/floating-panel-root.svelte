@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideFloatingPanelStyles } from "./floating-panel-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { open = $bindable(), position = $bindable(), size = $bindable(), ...props }: FloatingPanelRootProps = $props()
   const [variantProps, localProps] = $derived(floatingPanel.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideFloatingPanelStyles(() => styles)
 </script>
 
-<FloatingPanel.Root bind:open bind:position bind:size {...localProps} />
+<FloatingPanel.Root bind:open bind:position bind:size {...localProps} {...attachments(props)} />

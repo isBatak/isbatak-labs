@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideDatePickerStyles } from "./date-picker-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { unstyled, class: className, ...props }: DatePickerRootProviderProps = $props()
   const [variantProps, localProps] = $derived(datePicker.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideDatePickerStyles(() => styles)
 </script>
 
-<DatePicker.RootProvider {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<DatePicker.RootProvider {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

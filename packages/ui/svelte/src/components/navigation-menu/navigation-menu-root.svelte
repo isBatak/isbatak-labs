@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { provideNavigationMenuStyles } from "./navigation-menu-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(null),
@@ -25,6 +26,7 @@
   bind:ref
   bind:value
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

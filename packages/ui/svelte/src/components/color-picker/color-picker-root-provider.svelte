@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideColorPickerStyles } from "./color-picker-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ColorPickerRootProviderProps = $props()
   const [variantProps, localProps] = $derived(colorPicker.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideColorPickerStyles(() => styles)
 </script>
 
-<ColorPicker.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ColorPicker.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

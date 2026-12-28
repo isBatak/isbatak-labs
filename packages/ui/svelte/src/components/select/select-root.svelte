@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends CollectionItem = CollectionItem">
   import { provideSelectAlignItemWithTrigger, provideSelectStyles } from "./select-styles"
+  import { attachments } from "../../utils/attachments"
 
   const untrackedAnchorListeners = {
     ancestorScroll: true,
@@ -36,6 +37,7 @@
   {alignItemWithTrigger}
   positioning={{ sameWidth: true, ...positioning, ...(disableAnchorTracking && { listeners: untrackedAnchorListeners }) }}
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

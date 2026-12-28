@@ -12,9 +12,10 @@
   import { circle } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: CircleProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, circle.propKeys))
 </script>
 
-<Box bind:ref {...circle.raw(patternProps)} {...rest} />
+<Box bind:ref {...circle.raw(patternProps)} {...rest} {...attachments(props)} />

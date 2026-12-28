@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideMarqueeStyles } from "./marquee-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: MarqueeRootProviderProps = $props()
   const [variantProps, localProps] = $derived(marquee.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideMarqueeStyles(() => styles)
 </script>
 
-<Marquee.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Marquee.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

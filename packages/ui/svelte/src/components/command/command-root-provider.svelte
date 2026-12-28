@@ -11,6 +11,7 @@
 
 <script lang="ts">
   import { provideCommandContext, provideCommandStyles } from "./command-context"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(null),
@@ -42,6 +43,7 @@
 <Combobox.RootProvider
   bind:ref
   {...localProps}
+  {...attachments(props)}
   value={value.combobox}
   onkeydowncapture={(event) => {
     onkeydowncapture?.(event)

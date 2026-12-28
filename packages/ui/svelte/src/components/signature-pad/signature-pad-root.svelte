@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideSignaturePadStyles } from "./signature-pad-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), paths = $bindable(), unstyled, class: className, ...props }: SignaturePadRootProps = $props()
   const [variantProps, localProps] = $derived(signaturePad.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideSignaturePadStyles(() => styles)
 </script>
 
-<SignaturePad.Root bind:ref bind:paths {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<SignaturePad.Root bind:ref bind:paths {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

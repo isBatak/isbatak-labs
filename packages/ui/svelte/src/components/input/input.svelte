@@ -7,9 +7,10 @@
 
 <script lang="ts">
   import { input } from "@isbatak/panda-ds/recipes"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: InputProps = $props()
   const [variantProps, localProps] = $derived(input.splitVariantProps(props))
 </script>
 
-<Field.Input bind:ref bind:value {...localProps} class={[!unstyled && input(variantProps), className]} />
+<Field.Input bind:ref bind:value {...localProps} {...attachments(props)} class={[!unstyled && input(variantProps), className]} />

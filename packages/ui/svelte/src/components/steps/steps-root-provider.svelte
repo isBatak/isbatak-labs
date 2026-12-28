@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideStepsStyles } from "./steps-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: StepsRootProviderProps = $props()
   const [variantProps, localProps] = $derived(steps.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideStepsStyles(() => styles)
 </script>
 
-<Steps.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Steps.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

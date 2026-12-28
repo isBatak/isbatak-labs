@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { provideImageCropperStyles } from "./image-cropper-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ImageCropperRootProviderProps = $props()
   const [variantProps, localProps] = $derived(imageCropper.splitVariantProps(props))
@@ -15,4 +16,4 @@
   provideImageCropperStyles(() => styles)
 </script>
 
-<ImageCropper.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<ImageCropper.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { provideVirtualizerStyles } from "./virtualizer-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: WindowVirtualizerRootProps = $props()
   const [variantProps, localProps] = $derived(virtualizer.splitVariantProps(props))
@@ -15,4 +16,4 @@
   provideVirtualizerStyles(() => styles)
 </script>
 
-<WindowVirtualizer.Root bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<WindowVirtualizer.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

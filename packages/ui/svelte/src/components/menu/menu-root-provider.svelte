@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideMenuStyles } from "./menu-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ...props }: MenuRootProviderProps = $props()
   const [variantProps, localProps] = $derived(menu.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideMenuStyles(() => styles)
 </script>
 
-<Menu.RootProvider {...localProps} />
+<Menu.RootProvider {...localProps} {...attachments(props)} />

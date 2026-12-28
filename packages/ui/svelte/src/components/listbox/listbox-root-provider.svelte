@@ -7,6 +7,7 @@
 
 <script lang="ts" generics="T extends CollectionItem = CollectionItem">
   import { provideListboxStyles } from "./listbox-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { unstyled, class: className, ...props }: ListboxRootProviderProps<T> = $props()
   const [variantProps, localProps] = $derived(listbox.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideListboxStyles(() => styles)
 </script>
 
-<Listbox.RootProvider {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Listbox.RootProvider {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

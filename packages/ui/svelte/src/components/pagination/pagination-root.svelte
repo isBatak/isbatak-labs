@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { providePaginationStyles } from "./pagination-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), page = $bindable(), pageSize = $bindable(), unstyled, class: className, ...props }: PaginationRootProps = $props()
   const [variantProps, localProps] = $derived(pagination.splitVariantProps(props))
@@ -17,6 +18,7 @@
 <Pagination.Root
   bind:ref bind:page bind:pageSize
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

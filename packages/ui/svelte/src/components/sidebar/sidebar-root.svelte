@@ -13,12 +13,13 @@
 
   import { Box } from "../box"
   import { provideSidebarStyles } from "./sidebar-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: SidebarRootProps<T> = $props()
   const [variantProps, rest] = $derived(sidebar.splitVariantProps(props))
   const styles = $derived(sidebar(variantProps))
   provideSidebarStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="nav" bind:ref data-slot="root" {...boxProps} />

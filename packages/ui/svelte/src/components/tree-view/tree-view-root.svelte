@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends TreeNode = TreeNode">
   import { provideTreeViewStyles } from "./tree-view-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(null),
@@ -31,6 +32,7 @@
   bind:focusedValue
   bind:checkedValue
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

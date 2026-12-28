@@ -7,9 +7,10 @@
 
 <script lang="ts">
   import { inputAddon } from "@isbatak/panda-ds/recipes"
+  import { attachments } from "../../utils/attachments"
 
   let { unstyled, class: className, children, ...props }: InputAddonProps = $props()
   const [variantProps, localProps] = $derived(inputAddon.splitVariantProps(props))
 </script>
 
-<div {...localProps} class={[!unstyled && inputAddon(variantProps), className]}>{@render children?.()}</div>
+<div {...localProps} {...attachments(props)} class={[!unstyled && inputAddon(variantProps), className]}>{@render children?.()}</div>

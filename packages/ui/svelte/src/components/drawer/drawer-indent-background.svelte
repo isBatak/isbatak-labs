@@ -6,9 +6,11 @@
 </script>
 
 <script lang="ts">
+  import { attachments } from "../../utils/attachments"
+
   let { ref = $bindable(null), unstyled, class: className, ...props }: DrawerIndentBackgroundProps = $props()
   const [variantProps, localProps] = $derived(drawer.splitVariantProps(props))
   const styles = $derived(drawer(variantProps))
 </script>
 
-<Drawer.IndentBackground bind:ref {...localProps} data-slot="indentBackground" class={[!unstyled && styles.indentBackground, className]} />
+<Drawer.IndentBackground bind:ref {...localProps} {...attachments(props)} data-slot="indentBackground" class={[!unstyled && styles.indentBackground, className]} />

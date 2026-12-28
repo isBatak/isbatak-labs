@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideRadioCardStyles } from "./radio-card-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: RadioCardRootProps = $props()
   const [variantProps, localProps] = $derived(radioCard.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideRadioCardStyles(() => styles)
 </script>
 
-<RadioGroup.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<RadioGroup.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

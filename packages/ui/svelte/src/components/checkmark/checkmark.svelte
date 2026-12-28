@@ -12,6 +12,7 @@
 
 <script lang="ts">
   import { checkmark } from "@isbatak/panda-ds/recipes"
+  import { attachments } from "../../utils/attachments"
 
   let { checked, indeterminate, disabled, unstyled, class: className, ...props }: CheckmarkProps = $props()
   const [variantProps, localProps] = $derived(checkmark.splitVariantProps(props))
@@ -22,6 +23,7 @@
   data-state={indeterminate ? "indeterminate" : checked ? "checked" : "unchecked"}
   data-disabled={disabled ? "" : undefined}
   {...localProps}
+  {...attachments(props)}
   class={[!unstyled && checkmark(variantProps), className]}
 >
   {#if indeterminate}

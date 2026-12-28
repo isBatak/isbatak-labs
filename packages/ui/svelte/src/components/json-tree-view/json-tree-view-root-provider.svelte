@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { provideJsonTreeViewStyles } from "./json-tree-view-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { unstyled, class: className, ...props }: JsonTreeViewRootProviderProps = $props()
   const [variantProps, localProps] = $derived(jsonTreeView.splitVariantProps(props))
@@ -15,4 +16,4 @@
   provideJsonTreeViewStyles(() => styles)
 </script>
 
-<JsonTreeView.RootProvider {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<JsonTreeView.RootProvider {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

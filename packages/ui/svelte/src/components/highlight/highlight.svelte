@@ -8,9 +8,10 @@
 <script lang="ts">
   import { Highlight as ArkHighlight } from "@ark-ui/svelte/highlight"
   import { mark } from "@isbatak/panda-ds/recipes"
+  import { attachments } from "../../utils/attachments"
 
   let { unstyled, class: className, ...props }: HighlightProps = $props()
   const [variantProps, rest] = $derived(mark.splitVariantProps(props))
 </script>
 
-<ArkHighlight {...rest} class={[!unstyled && mark(variantProps), className]} />
+<ArkHighlight {...rest} {...attachments(props)} class={[!unstyled && mark(variantProps), className]} />

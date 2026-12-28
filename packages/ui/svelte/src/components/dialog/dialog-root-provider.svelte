@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideDialogStyles } from "./dialog-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { lazyMount = true, unmountOnExit = true, ...props }: DialogRootProviderProps = $props()
   const [variantProps, localProps] = $derived(dialog.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideDialogStyles(() => styles)
 </script>
 
-<Dialog.RootProvider {lazyMount} {unmountOnExit} {...localProps} />
+<Dialog.RootProvider {lazyMount} {unmountOnExit} {...localProps} {...attachments(props)} />

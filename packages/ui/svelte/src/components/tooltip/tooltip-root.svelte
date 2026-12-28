@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideTooltipStyles } from "./tooltip-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { open = $bindable(), ...props }: TooltipRootProps = $props()
   const [variantProps, localProps] = $derived(tooltip.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideTooltipStyles(() => styles)
 </script>
 
-<Tooltip.Root bind:open {...localProps} />
+<Tooltip.Root bind:open {...localProps} {...attachments(props)} />

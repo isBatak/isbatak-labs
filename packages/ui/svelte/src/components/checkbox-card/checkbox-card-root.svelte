@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideCheckboxCardStyles } from "./checkbox-card-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), checked = $bindable(), unstyled, class: className, ...props }: CheckboxCardRootProps = $props()
   const [variantProps, localProps] = $derived(checkboxCard.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideCheckboxCardStyles(() => styles)
 </script>
 
-<Checkbox.Root bind:ref bind:checked  {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Checkbox.Root bind:ref bind:checked  {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

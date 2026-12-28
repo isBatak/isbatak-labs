@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideFileUploadStyles } from "./file-upload-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: FileUploadRootProps = $props()
   const [variantProps, localProps] = $derived(fileUpload.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideFileUploadStyles(() => styles)
 </script>
 
-<FileUpload.Root bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<FileUpload.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

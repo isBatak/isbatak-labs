@@ -12,9 +12,10 @@
   import { hstack } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: HStackProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, hstack.propKeys))
 </script>
 
-<Box bind:ref {...hstack.raw(patternProps)} {...rest} />
+<Box bind:ref {...hstack.raw(patternProps)} {...rest} {...attachments(props)} />

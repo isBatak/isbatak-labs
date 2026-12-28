@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideTimerStyles } from "./timer-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: TimerRootProviderProps = $props()
   const [variantProps, localProps] = $derived(timer.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideTimerStyles(() => styles)
 </script>
 
-<Timer.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Timer.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

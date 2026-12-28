@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideTourStyles } from "./tour-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ...props }: TourRootProps = $props()
   const [variantProps, localProps] = $derived(tour.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideTourStyles(() => styles)
 </script>
 
-<Tour.Root {...localProps} />
+<Tour.Root {...localProps} {...attachments(props)} />

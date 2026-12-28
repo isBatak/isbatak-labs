@@ -12,10 +12,11 @@
   import { heading } from "@isbatak/panda-ds/recipes"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: HeadingProps<T> = $props()
   const [variantProps, rest] = $derived(heading.splitVariantProps(props))
-  const boxProps = $derived({ ...rest, class: [!unstyled && heading(variantProps), className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && heading(variantProps), className] } as Record<string, unknown>)
 </script>
 
 <Box as="h2" bind:ref {...boxProps} />

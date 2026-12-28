@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideDrawerStyles } from "./drawer-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { lazyMount = true, unmountOnExit = true, ...props }: DrawerRootProviderProps = $props()
   const [variantProps, localProps] = $derived(drawer.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideDrawerStyles(() => styles)
 </script>
 
-<Drawer.RootProvider {lazyMount} {unmountOnExit} {...localProps} />
+<Drawer.RootProvider {lazyMount} {unmountOnExit} {...localProps} {...attachments(props)} />

@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideImageCropperStyles } from "./image-cropper-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     ref = $bindable(null),
@@ -28,6 +29,7 @@
   bind:rotation
   bind:flip
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

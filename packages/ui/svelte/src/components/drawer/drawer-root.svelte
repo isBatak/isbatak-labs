@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideDrawerStyles } from "./drawer-styles"
+  import { attachments } from "../../utils/attachments"
 
   const swipeDirections = { start: "start", end: "end", top: "up", bottom: "down" } as const
 
@@ -18,4 +19,4 @@
   provideDrawerStyles(() => styles)
 </script>
 
-<Drawer.Root bind:open {lazyMount} {unmountOnExit} {swipeDirection} {...localProps} />
+<Drawer.Root bind:open {lazyMount} {unmountOnExit} {swipeDirection} {...localProps} {...attachments(props)} />

@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideAngleSliderStyles } from "./angle-slider-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: AngleSliderRootProps = $props()
   const [variantProps, localProps] = $derived(angleSlider.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideAngleSliderStyles(() => styles)
 </script>
 
-<AngleSlider.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<AngleSlider.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

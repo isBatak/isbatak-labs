@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideAccordionStyles } from "./accordion-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: AccordionRootProps = $props()
   const [variantProps, localProps] = $derived(accordion.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideAccordionStyles(() => styles)
 </script>
 
-<Accordion.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Accordion.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

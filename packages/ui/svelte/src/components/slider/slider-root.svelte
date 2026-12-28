@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideSliderStyles } from "./slider-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: SliderRootProps = $props()
   const [variantProps, localProps] = $derived(slider.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideSliderStyles(() => styles)
 </script>
 
-<Slider.Root bind:ref bind:value orientation={typeof variantProps.orientation === "string" ? variantProps.orientation : undefined} {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Slider.Root bind:ref bind:value orientation={typeof variantProps.orientation === "string" ? variantProps.orientation : undefined} {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

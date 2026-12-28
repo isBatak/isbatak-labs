@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideQrCodeStyles } from "./qr-code-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: QrCodeRootProviderProps = $props()
   const [variantProps, localProps] = $derived(qrCode.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideQrCodeStyles(() => styles)
 </script>
 
-<QrCode.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<QrCode.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

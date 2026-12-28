@@ -11,10 +11,11 @@
 <script lang="ts">
   import { kbd } from "@isbatak/panda-ds/recipes"
   import { hasKbdProps, useKbdProps } from "./kbd-props"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: KbdProps = $props()
   const contextProps = hasKbdProps() ? useKbdProps() : undefined
   const [variantProps, localProps] = $derived(kbd.splitVariantProps({ ...contextProps?.(), ...props }))
 </script>
 
-<kbd bind:this={ref} {...localProps} class={[!unstyled && kbd(variantProps), className]}>{@render children?.()}</kbd>
+<kbd bind:this={ref} {...localProps} {...attachments(props)} class={[!unstyled && kbd(variantProps), className]}>{@render children?.()}</kbd>

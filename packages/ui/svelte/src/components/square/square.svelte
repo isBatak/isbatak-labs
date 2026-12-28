@@ -12,9 +12,10 @@
   import { square } from "@isbatak/panda-ds/patterns"
 
   import { Box } from "../box"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), ...props }: SquareProps<T> = $props()
   const [patternProps, rest] = $derived(splitProps(props, square.propKeys))
 </script>
 
-<Box bind:ref {...square.raw(patternProps)} {...rest} />
+<Box bind:ref {...square.raw(patternProps)} {...rest} {...attachments(props)} />

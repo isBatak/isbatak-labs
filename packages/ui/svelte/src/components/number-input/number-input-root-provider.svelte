@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideNumberInputStyles } from "./number-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: NumberInputRootProviderProps = $props()
   const [variantProps, localProps] = $derived(numberInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideNumberInputStyles(() => styles)
 </script>
 
-<NumberInput.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<NumberInput.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

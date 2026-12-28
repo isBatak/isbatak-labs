@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideActionBarStyles } from "./action-bar-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     open = $bindable(),
@@ -30,4 +31,5 @@
   {autoFocus}
   {closeOnInteractOutside}
   {...localProps}
+  {...attachments(props)}
 />

@@ -12,6 +12,7 @@
   import { css } from "@isbatak/panda-ds/css"
   import { kbd } from "@isbatak/panda-ds/recipes"
   import { provideKbdProps } from "./kbd-props"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, children, ...props }: KbdGroupProps = $props()
   const [variantProps, localProps] = $derived(kbd.splitVariantProps(props))
@@ -21,6 +22,7 @@
 <kbd
   bind:this={ref}
   {...localProps}
+  {...attachments(props)}
   class={[!unstyled && css({ display: "inline-flex", alignItems: "center", gap: "1" }), className]}
 >
   {@render children?.()}

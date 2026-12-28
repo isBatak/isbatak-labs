@@ -13,12 +13,13 @@
 
   import { Box } from "../box"
   import { provideListStyles } from "./list-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: ListRootProps<T> = $props()
   const [variantProps, rest] = $derived(list.splitVariantProps(props))
   const styles = $derived(list(variantProps))
   provideListStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="ul" bind:ref role="list" {...boxProps} />

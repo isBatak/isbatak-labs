@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideMenubarStyles } from "./menubar-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: MenubarRootProviderProps = $props()
   const [variantProps, localProps] = $derived(menubar.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideMenubarStyles(() => styles)
 </script>
 
-<Menubar.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Menubar.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

@@ -32,6 +32,7 @@
 <script lang="ts">
   import { useToc } from "@ark-ui/svelte/toc"
   import { provideTocStyles } from "./toc-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: TocRootProps = $props()
   const providedId = $props.id()
@@ -47,6 +48,7 @@
   bind:ref
   value={api}
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends TreeNode = TreeNode">
   import { provideTreeViewStyles } from "./tree-view-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: TreeViewRootProviderProps<T> = $props()
   const [variantProps, localProps] = $derived(treeView.splitVariantProps(props))
@@ -15,4 +16,4 @@
   provideTreeViewStyles(() => styles)
 </script>
 
-<TreeView.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<TreeView.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

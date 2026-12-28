@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideSearchInputStyles } from "./search-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: SearchInputRootProps = $props()
   const [variantProps, localProps] = $derived(searchInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideSearchInputStyles(() => styles)
 </script>
 
-<SearchInput.Root bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<SearchInput.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

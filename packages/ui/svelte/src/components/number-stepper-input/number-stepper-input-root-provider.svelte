@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideNumberStepperInputStyles } from "./number-stepper-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: NumberStepperInputRootProviderProps = $props()
   const [variantProps, localProps] = $derived(numberStepperInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideNumberStepperInputStyles(() => styles)
 </script>
 
-<NumberInput.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<NumberInput.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

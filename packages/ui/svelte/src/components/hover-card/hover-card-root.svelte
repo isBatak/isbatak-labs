@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideHoverCardStyles } from "./hover-card-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { open = $bindable(), ...props }: HoverCardRootProps = $props()
   const [variantProps, localProps] = $derived(hoverCard.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideHoverCardStyles(() => styles)
 </script>
 
-<HoverCard.Root bind:open {...localProps} />
+<HoverCard.Root bind:open {...localProps} {...attachments(props)} />

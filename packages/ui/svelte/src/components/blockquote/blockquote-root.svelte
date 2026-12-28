@@ -13,12 +13,13 @@
 
   import { Box } from "../box"
   import { provideBlockquoteStyles } from "./blockquote-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: BlockquoteRootProps<T> = $props()
   const [variantProps, rest] = $derived(blockquote.splitVariantProps(props))
   const styles = $derived(blockquote(variantProps))
   provideBlockquoteStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="figure" bind:ref {...boxProps} />

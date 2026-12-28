@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideSwapStyles } from "./swap-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: SwapRootProps = $props()
   const [variantProps, localProps] = $derived(swap.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideSwapStyles(() => styles)
 </script>
 
-<Swap.Root bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Swap.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

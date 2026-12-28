@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideTagsInputStyles } from "./tags-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: TagsInputRootProviderProps = $props()
   const [variantProps, localProps] = $derived(tagsInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideTagsInputStyles(() => styles)
 </script>
 
-<TagsInput.RootProvider bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<TagsInput.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

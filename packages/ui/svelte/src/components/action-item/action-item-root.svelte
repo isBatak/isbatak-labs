@@ -14,12 +14,13 @@
 
   import { Box } from "../box"
   import { provideActionItemStyles } from "./action-item-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(), unstyled, class: className, ...props }: ActionItemRootProps<T> = $props()
   const [variantProps, rest] = $derived(actionItem.splitVariantProps(props))
   const styles = $derived(actionItem(variantProps))
   provideActionItemStyles(() => styles)
-  const boxProps = $derived({ ...rest, class: [!unstyled && styles.root, className] } as Record<string, unknown>)
+  const boxProps = $derived({ ...rest, ...attachments(props), class: [!unstyled && styles.root, className] } as Record<string, unknown>)
 </script>
 
 <Box as="div" bind:ref data-slot="root" {...boxProps} />

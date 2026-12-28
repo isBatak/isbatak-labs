@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { provideDateInputStyles } from "./date-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), value = $bindable(), unstyled, class: className, ...props }: DateInputRootProps = $props()
   const [variantProps, localProps] = $derived(dateInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   provideDateInputStyles(() => styles)
 </script>
 
-<DateInput.Root bind:ref bind:value {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<DateInput.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

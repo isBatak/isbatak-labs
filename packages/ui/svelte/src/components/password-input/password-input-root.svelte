@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { providePasswordInputStyles } from "./password-input-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), visible = $bindable(), unstyled, class: className, ...props }: PasswordInputRootProps = $props()
   const [variantProps, localProps] = $derived(passwordInput.splitVariantProps(props))
@@ -14,4 +15,4 @@
   providePasswordInputStyles(() => styles)
 </script>
 
-<PasswordInput.Root bind:ref bind:visible {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<PasswordInput.Root bind:ref bind:visible {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

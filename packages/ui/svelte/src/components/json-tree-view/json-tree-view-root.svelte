@@ -8,6 +8,7 @@
 
 <script lang="ts">
   import { provideJsonTreeViewStyles } from "./json-tree-view-styles"
+  import { attachments } from "../../utils/attachments"
 
   let {
     expandedValue = $bindable(),
@@ -29,6 +30,7 @@
   bind:focusedValue
   bind:checkedValue
   {...localProps}
+  {...attachments(props)}
   data-slot="root"
   class={[!unstyled && styles.root, className]}
 />

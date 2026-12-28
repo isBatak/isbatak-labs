@@ -8,6 +8,7 @@
 
 <script lang="ts" generics="T extends CollectionItem = CollectionItem">
   import { provideComboboxStyles } from "./combobox-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { ref = $bindable(null), unstyled, class: className, ...props }: ComboboxRootProps<T> = $props()
   const [variantProps, localProps] = $derived(combobox.splitVariantProps(props))
@@ -15,4 +16,4 @@
   provideComboboxStyles(() => styles)
 </script>
 
-<Combobox.Root bind:ref {...localProps} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Combobox.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />

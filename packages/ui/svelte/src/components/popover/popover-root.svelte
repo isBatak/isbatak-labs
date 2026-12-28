@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import { providePopoverStyles } from "./popover-styles"
+  import { attachments } from "../../utils/attachments"
 
   let { open = $bindable(), ...props }: PopoverRootProps = $props()
   const [variantProps, localProps] = $derived(popover.splitVariantProps(props))
@@ -14,4 +15,4 @@
   providePopoverStyles(() => styles)
 </script>
 
-<Popover.Root bind:open {...localProps} />
+<Popover.Root bind:open {...localProps} {...attachments(props)} />
