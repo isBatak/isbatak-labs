@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Checkbox } from "@ark-ui/svelte/checkbox"
+  import type { ComponentProps } from "svelte"
+  import { Checkbox } from "../checkbox/checkbox-parts"
 
-  export type CheckboxCardLabelProps = Checkbox.LabelProps & { unstyled?: boolean | undefined }
+  export type CheckboxCardLabelProps = ComponentProps<typeof Checkbox.Label> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

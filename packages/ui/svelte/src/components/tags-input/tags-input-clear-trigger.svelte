@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TagsInput } from "@ark-ui/svelte/tags-input"
+  import type { ComponentProps } from "svelte"
+  import { TagsInput } from "./tags-input-parts"
 
-  export type TagsInputClearTriggerProps = TagsInput.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type TagsInputClearTriggerProps = ComponentProps<typeof TagsInput.ClearTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTagsInputStyles()
 </script>
 
-<TagsInput.ClearTrigger bind:ref {...props} data-slot="clearTrigger" class={[!unstyled && styles().clearTrigger, className]} />
+<TagsInput.ClearTrigger
+  bind:ref
+  {...props}
+  data-slot="clearTrigger"
+  class={[!unstyled && styles().clearTrigger, className]}
+/>

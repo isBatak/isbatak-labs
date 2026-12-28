@@ -1,14 +1,27 @@
 <script module lang="ts">
-  import { NumberInput } from "@ark-ui/svelte/number-input"
+  import type { ComponentProps } from "svelte"
+  import { NumberInput } from "../number-input/number-input-parts"
 
-  export type NumberStepperInputIncrementTriggerProps = NumberInput.IncrementTriggerProps & { unstyled?: boolean | undefined }
+  export type NumberStepperInputIncrementTriggerProps = ComponentProps<typeof NumberInput.IncrementTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useNumberStepperInputStyles } from "./number-stepper-input-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, ...props }: NumberStepperInputIncrementTriggerProps = $props()
+  let {
+    ref = $bindable(null),
+    unstyled,
+    class: className,
+    ...props
+  }: NumberStepperInputIncrementTriggerProps = $props()
   const styles = useNumberStepperInputStyles()
 </script>
 
-<NumberInput.IncrementTrigger bind:ref {...props} data-slot="incrementTrigger" class={[!unstyled && styles().incrementTrigger, className]} />
+<NumberInput.IncrementTrigger
+  bind:ref
+  {...props}
+  data-slot="incrementTrigger"
+  class={[!unstyled && styles().incrementTrigger, className]}
+/>

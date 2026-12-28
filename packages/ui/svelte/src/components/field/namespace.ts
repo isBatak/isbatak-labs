@@ -7,4 +7,6 @@ export {
   type FieldRequiredIndicatorProps as RequiredIndicatorProps,
 } from "./field-required-indicator.svelte"
 export { default as OptionalText, type FieldOptionalTextProps as OptionalTextProps } from "./field-optional-text.svelte"
-export { FieldContext as Context } from "@ark-ui/svelte/field"
+
+export { FieldContext as Context } from "./field"
+export type { FieldContextProps as ContextProps } from "./field"

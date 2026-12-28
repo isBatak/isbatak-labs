@@ -4,8 +4,8 @@
 
 <AngleSlider.Root>
   <AngleSlider.Context>
-    {#snippet render(context)}
-      <AngleSlider.Label>{context().value} degrees</AngleSlider.Label>
+    {#snippet children(context)}
+      <AngleSlider.Label>{context.value} degrees</AngleSlider.Label>
     {/snippet}
   </AngleSlider.Context>
   <AngleSlider.Control>

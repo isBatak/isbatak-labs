@@ -38,4 +38,4 @@ export type {
   SliderContextProps as ContextProps,
 } from "./slider"
 
-export type { SliderValueChangeDetails as ValueChangeDetails } from "@ark-ui/svelte/slider"
+export type { ValueChangeDetails } from "@zag-js/slider"

@@ -11,4 +11,9 @@ export {
   default as Indicator,
   type CheckboxCardIndicatorProps as IndicatorProps,
 } from "./checkbox-card-indicator.svelte"
-export { CheckboxHiddenInput as HiddenInput, CheckboxContext as Context } from "@ark-ui/svelte/checkbox"
+
+export { CheckboxCardHiddenInput as HiddenInput, CheckboxCardContext as Context } from "./checkbox-card"
+export type {
+  CheckboxCardHiddenInputProps as HiddenInputProps,
+  CheckboxCardContextProps as ContextProps,
+} from "./checkbox-card"

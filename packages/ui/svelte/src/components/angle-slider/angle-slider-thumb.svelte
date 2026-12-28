@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { AngleSlider } from "@ark-ui/svelte/angle-slider"
+  import type { ComponentProps } from "svelte"
+  import { AngleSlider } from "./angle-slider-parts"
 
-  export type AngleSliderThumbProps = AngleSlider.ThumbProps & { unstyled?: boolean | undefined }
+  export type AngleSliderThumbProps = ComponentProps<typeof AngleSlider.Thumb> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

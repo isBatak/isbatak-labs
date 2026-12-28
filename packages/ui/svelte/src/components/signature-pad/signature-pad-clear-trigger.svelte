@@ -1,14 +1,23 @@
 <script module lang="ts">
-  import { SignaturePad } from "@ark-ui/svelte/signature-pad"
+  import type { ComponentProps } from "svelte"
+  import { SignaturePad } from "./signature-pad-parts"
 
-  export type SignaturePadClearTriggerProps = SignaturePad.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type SignaturePadClearTriggerProps = ComponentProps<typeof SignaturePad.ClearTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { Icon } from "../icon"
   import { useSignaturePadStyles } from "./signature-pad-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, children, ...props }: SignaturePadClearTriggerProps = $props()
+  let {
+    ref = $bindable(null),
+    unstyled,
+    class: className,
+    children,
+    ...props
+  }: SignaturePadClearTriggerProps = $props()
   const styles = useSignaturePadStyles()
 </script>
 

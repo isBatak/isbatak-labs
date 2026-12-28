@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { RadioGroup } from "@ark-ui/svelte/radio-group"
+  import type { ComponentProps } from "svelte"
+  import { RadioGroup } from "../radio-group/radio-group-parts.svelte"
 
-  export type RadioCardItemIndicatorProps = RadioGroup.ItemControlProps & { unstyled?: boolean | undefined }
+  export type RadioCardItemIndicatorProps = ComponentProps<typeof RadioGroup.ItemControl> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,7 +14,12 @@
   const styles = useRadioCardStyles()
 </script>
 
-<RadioGroup.ItemControl bind:ref {...props} data-slot="itemIndicator" class={[!unstyled && styles().itemIndicator, className]}>
+<RadioGroup.ItemControl
+  bind:ref
+  {...props}
+  data-slot="itemIndicator"
+  class={[!unstyled && styles().itemIndicator, className]}
+>
   {#if children}
     {@render children()}
   {:else}

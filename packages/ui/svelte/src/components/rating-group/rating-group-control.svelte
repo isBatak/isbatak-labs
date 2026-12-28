@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { RatingGroup } from "@ark-ui/svelte/rating-group"
+  import type { ComponentProps } from "svelte"
+  import { RatingGroup } from "./rating-group-parts"
 
-  export type RatingGroupControlProps = RatingGroup.ControlProps & { unstyled?: boolean | undefined }
+  export type RatingGroupControlProps = ComponentProps<typeof RatingGroup.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

@@ -41,7 +41,8 @@ export { default as FileText, type FileUploadFileTextProps as FileTextProps } fr
 export { default as Items, type FileUploadItemsProps as ItemsProps } from "./file-upload-items.svelte"
 export { default as List, type FileUploadListProps as ListProps } from "./file-upload-list.svelte"
 
-import { FileUpload } from "@ark-ui/svelte/file-upload"
-
-export const HiddenInput = FileUpload.HiddenInput
-export const Context = FileUpload.Context
+export { FileUploadHiddenInput as HiddenInput, FileUploadContext as Context } from "./file-upload"
+export type {
+  FileUploadHiddenInputProps as HiddenInputProps,
+  FileUploadContextProps as ContextProps,
+} from "./file-upload"

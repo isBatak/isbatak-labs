@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { PinInput } from "@ark-ui/svelte/pin-input"
+  import type { ComponentProps } from "svelte"
+  import { PinInput } from "./pin-input-parts"
 
-  export type PinInputLabelProps = PinInput.LabelProps & { unstyled?: boolean | undefined }
+  export type PinInputLabelProps = ComponentProps<typeof PinInput.Label> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

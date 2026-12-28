@@ -1,8 +1,9 @@
 <script module lang="ts">
-  import { AngleSlider } from "@ark-ui/svelte/angle-slider"
+  import type { ComponentProps } from "svelte"
+  import { AngleSlider } from "./angle-slider-parts"
   import { angleSlider, type AngleSliderVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type AngleSliderRootProviderProps = AngleSlider.RootProviderProps &
+  export type AngleSliderRootProviderProps = ComponentProps<typeof AngleSlider.RootProvider> &
     AngleSliderVariantProps & { unstyled?: boolean | undefined }
 </script>
 
@@ -16,4 +17,10 @@
   provideAngleSliderStyles(() => styles)
 </script>
 
-<AngleSlider.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<AngleSlider.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { FileUpload } from "@ark-ui/svelte/file-upload"
+  import type { ComponentProps } from "svelte"
+  import { FileUpload } from "./file-upload-parts"
   import { fileUpload, type FileUploadVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type FileUploadRootProviderProps = FileUpload.RootProviderProps & FileUploadVariantProps & { unstyled?: boolean | undefined }
+  export type FileUploadRootProviderProps = ComponentProps<typeof FileUpload.RootProvider> &
+    FileUploadVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideFileUploadStyles(() => styles)
 </script>
 
-<FileUpload.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<FileUpload.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

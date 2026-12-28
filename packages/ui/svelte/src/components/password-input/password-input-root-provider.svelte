@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { PasswordInput } from "@ark-ui/svelte/password-input"
+  import type { ComponentProps } from "svelte"
+  import { PasswordInput } from "./password-input-parts"
   import { passwordInput, type PasswordInputVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type PasswordInputRootProviderProps = PasswordInput.RootProviderProps & PasswordInputVariantProps & { unstyled?: boolean | undefined }
+  export type PasswordInputRootProviderProps = ComponentProps<typeof PasswordInput.RootProvider> &
+    PasswordInputVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   providePasswordInputStyles(() => styles)
 </script>
 
-<PasswordInput.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<PasswordInput.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

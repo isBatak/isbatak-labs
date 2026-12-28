@@ -5,7 +5,7 @@
 </script>
 
 <Box maxW="xs" w="full">
-  <NumberInput.Root defaultValue="45" formatOptions={{ style: "currency", currency: "EUR" }}>
+  <NumberInput.Root defaultValue={45} formatOptions={{ style: "currency", currency: "EUR" }}>
     <NumberInput.Control>
       <NumberInput.IncrementTrigger>
         <Icon name="chevron-up" />

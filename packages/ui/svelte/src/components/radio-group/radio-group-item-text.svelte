@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { RadioGroup } from "@ark-ui/svelte/radio-group"
+  import type { ComponentProps } from "svelte"
+  import { RadioGroup } from "./radio-group-parts.svelte"
 
-  export type RadioGroupItemTextProps = RadioGroup.ItemTextProps & { unstyled?: boolean | undefined }
+  export type RadioGroupItemTextProps = ComponentProps<typeof RadioGroup.ItemText> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

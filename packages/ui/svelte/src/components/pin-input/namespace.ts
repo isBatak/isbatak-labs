@@ -7,7 +7,5 @@ export { default as Label, type PinInputLabelProps as LabelProps } from "./pin-i
 export { default as Control, type PinInputControlProps as ControlProps } from "./pin-input-control.svelte"
 export { default as Input, type PinInputInputProps as InputProps } from "./pin-input-input.svelte"
 
-import { PinInput } from "@ark-ui/svelte/pin-input"
-
-export const HiddenInput = PinInput.HiddenInput
-export const Context = PinInput.Context
+export { PinInputHiddenInput as HiddenInput, PinInputContext as Context } from "./pin-input"
+export type { PinInputHiddenInputProps as HiddenInputProps, PinInputContextProps as ContextProps } from "./pin-input"

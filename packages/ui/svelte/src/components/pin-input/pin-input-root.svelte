@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { PinInput } from "@ark-ui/svelte/pin-input"
+  import type { ComponentProps } from "svelte"
+  import { PinInput } from "./pin-input-parts"
   import { pinInput, type PinInputVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type PinInputRootProps = PinInput.RootProps & PinInputVariantProps & { unstyled?: boolean | undefined }
+  export type PinInputRootProps = ComponentProps<typeof PinInput.Root> &
+    PinInputVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,11 @@
   providePinInputStyles(() => styles)
 </script>
 
-<PinInput.Root bind:ref bind:value {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<PinInput.Root
+  bind:ref
+  bind:value
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

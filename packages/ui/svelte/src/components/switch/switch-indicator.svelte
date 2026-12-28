@@ -9,14 +9,19 @@
 </script>
 
 <script lang="ts">
-  import { useSwitchContext } from "@ark-ui/svelte/switch"
+  import { Switch } from "./switch-parts"
   import { useSwitchStyles } from "./switch-styles"
 
   let { fallback, children, unstyled, class: className, ...props }: SwitchIndicatorProps = $props()
-  const api = useSwitchContext()
+  const switchScope = Switch.useContext()!
   const styles = useSwitchStyles()
 </script>
 
-<span data-checked={api().checked ? "" : undefined} {...props} data-slot="indicator" class={[!unstyled && styles().indicator, className]}>
-  {#if api().checked}{@render children?.()}{:else}{@render fallback?.()}{/if}
+<span
+  data-checked={switchScope.api.checked ? "" : undefined}
+  {...props}
+  data-slot="indicator"
+  class={[!unstyled && styles().indicator, className]}
+>
+  {#if switchScope.api.checked}{@render children?.()}{:else}{@render fallback?.()}{/if}
 </span>

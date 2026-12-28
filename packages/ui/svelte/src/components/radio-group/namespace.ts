@@ -11,8 +11,14 @@ export {
   type RadioGroupItemControlProps as ItemIndicatorProps,
 } from "./radio-group-item-control.svelte"
 export { default as Indicator, type RadioGroupIndicatorProps as IndicatorProps } from "./radio-group-indicator.svelte"
+
 export {
   RadioGroupItemHiddenInput as ItemHiddenInput,
   RadioGroupContext as Context,
   RadioGroupItemContext as ItemContext,
-} from "@ark-ui/svelte/radio-group"
+} from "./radio-group"
+export type {
+  RadioGroupItemHiddenInputProps as ItemHiddenInputProps,
+  RadioGroupContextProps as ContextProps,
+  RadioGroupItemContextProps as ItemContextProps,
+} from "./radio-group"

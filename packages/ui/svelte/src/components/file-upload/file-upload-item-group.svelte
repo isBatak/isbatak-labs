@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { FileUpload } from "@ark-ui/svelte/file-upload"
+  import type { ComponentProps } from "svelte"
+  import { FileUpload } from "./file-upload-parts"
 
-  export type FileUploadItemGroupProps = FileUpload.ItemGroupProps & { unstyled?: boolean | undefined }
+  export type FileUploadItemGroupProps = ComponentProps<typeof FileUpload.ItemGroup> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

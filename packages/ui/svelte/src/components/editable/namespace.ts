@@ -21,6 +21,5 @@ export {
   type EditableCancelTriggerProps as CancelTriggerProps,
 } from "./editable-cancel-trigger.svelte"
 
-import { Editable } from "@ark-ui/svelte/editable"
-
-export const Context = Editable.Context
+export { EditableHiddenInput as HiddenInput, EditableContext as Context } from "./editable"
+export type { EditableHiddenInputProps as HiddenInputProps, EditableContextProps as ContextProps } from "./editable"

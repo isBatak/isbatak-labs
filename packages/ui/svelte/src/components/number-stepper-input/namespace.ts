@@ -30,6 +30,11 @@ export {
   type NumberStepperInputInlineLabelProps as InlineLabelProps,
 } from "./number-stepper-input-inline-label.svelte"
 
-import { NumberInput } from "@ark-ui/svelte/number-input"
-
-export const Context = NumberInput.Context
+export {
+  NumberStepperInputHiddenInput as HiddenInput,
+  NumberStepperInputContext as Context,
+} from "./number-stepper-input"
+export type {
+  NumberStepperInputHiddenInputProps as HiddenInputProps,
+  NumberStepperInputContextProps as ContextProps,
+} from "./number-stepper-input"

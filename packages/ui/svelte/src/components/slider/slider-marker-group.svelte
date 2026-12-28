@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Slider } from "@ark-ui/svelte/slider"
+  import type { ComponentProps } from "svelte"
+  import { Slider } from "./slider-parts"
 
-  export type SliderMarkerGroupProps = Slider.MarkerGroupProps & { unstyled?: boolean | undefined }
+  export type SliderMarkerGroupProps = ComponentProps<typeof Slider.MarkerGroup> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +12,9 @@
   const styles = useSliderStyles()
 </script>
 
-<Slider.MarkerGroup bind:ref {...props} data-slot="markerGroup" class={[!unstyled && styles().markerGroup, className]} />
+<Slider.MarkerGroup
+  bind:ref
+  {...props}
+  data-slot="markerGroup"
+  class={[!unstyled && styles().markerGroup, className]}
+/>

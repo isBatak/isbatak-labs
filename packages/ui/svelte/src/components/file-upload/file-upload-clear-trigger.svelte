@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { FileUpload } from "@ark-ui/svelte/file-upload"
+  import type { ComponentProps } from "svelte"
+  import { FileUpload } from "./file-upload-parts"
 
-  export type FileUploadClearTriggerProps = FileUpload.ClearTriggerProps & { unstyled?: boolean | undefined }
+  export type FileUploadClearTriggerProps = ComponentProps<typeof FileUpload.ClearTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useFileUploadStyles()
 </script>
 
-<FileUpload.ClearTrigger bind:ref {...props} data-slot="clearTrigger" class={[!unstyled && styles().clearTrigger, className]} />
+<FileUpload.ClearTrigger
+  bind:ref
+  {...props}
+  data-slot="clearTrigger"
+  class={[!unstyled && styles().clearTrigger, className]}
+/>

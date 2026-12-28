@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { SegmentGroup } from "@ark-ui/svelte/segment-group"
+  import type { ComponentProps } from "svelte"
+  import { RadioGroup } from "../radio-group/radio-group-parts.svelte"
 
-  export type SegmentGroupItemTextProps = SegmentGroup.ItemTextProps & { unstyled?: boolean | undefined }
+  export type SegmentGroupItemTextProps = ComponentProps<typeof RadioGroup.ItemText> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,4 @@
   const styles = useSegmentGroupStyles()
 </script>
 
-<SegmentGroup.ItemText bind:ref {...props} data-slot="itemText" class={[!unstyled && styles().itemText, className]} />
+<RadioGroup.ItemText bind:ref {...props} data-slot="itemText" class={[!unstyled && styles().itemText, className]} />

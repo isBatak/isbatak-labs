@@ -13,8 +13,13 @@ export {
 export { default as Items, type RatingGroupItemsProps as ItemsProps } from "./rating-group-items.svelte"
 export type { RatingGroupIconProps as IconProps } from "./rating-group-item-indicator.svelte"
 
-import { RatingGroup } from "@ark-ui/svelte/rating-group"
-
-export const HiddenInput = RatingGroup.HiddenInput
-export const Context = RatingGroup.Context
-export const ItemContext = RatingGroup.ItemContext
+export {
+  RatingGroupHiddenInput as HiddenInput,
+  RatingGroupContext as Context,
+  RatingGroupItemContext as ItemContext,
+} from "./rating-group"
+export type {
+  RatingGroupHiddenInputProps as HiddenInputProps,
+  RatingGroupContextProps as ContextProps,
+  RatingGroupItemContextProps as ItemContextProps,
+} from "./rating-group"

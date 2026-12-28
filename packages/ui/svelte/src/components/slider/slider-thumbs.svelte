@@ -5,15 +5,15 @@
 </script>
 
 <script lang="ts">
-  import { Slider, useSliderContext } from "@ark-ui/svelte/slider"
+  import { Slider } from "./slider-parts"
 
   import SliderThumb from "./slider-thumb.svelte"
 
   let props: SliderThumbsProps = $props()
-  const slider = useSliderContext()
+  const slider = Slider.useContext()!
 </script>
 
-{#each slider().value as _, index (index)}
+{#each slider.api.value as _, index (index)}
   <SliderThumb {index} {...props}>
     <Slider.HiddenInput />
   </SliderThumb>

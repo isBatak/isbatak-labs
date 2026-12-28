@@ -2305,10 +2305,16 @@ importers:
       '@zag-js/anatomy':
         specifier: catalog:zag-next
         version: 2.0.0-next.7
+      '@zag-js/angle-slider':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/avatar':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/carousel':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/checkbox':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/clipboard':
@@ -2320,7 +2326,22 @@ importers:
       '@zag-js/collection':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/date-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/dom-query':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/editable':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/field':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/fieldset':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/file-upload':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/floating-panel':
@@ -2332,7 +2353,16 @@ importers:
       '@zag-js/marquee':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/number-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/pagination':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/password-input':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/pin-input':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/progress':
@@ -2341,7 +2371,19 @@ importers:
       '@zag-js/qr-code':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/radio-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/rating-group':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/scroll-area':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/signature-pad':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/slider':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/splitter':
@@ -2353,7 +2395,13 @@ importers:
       '@zag-js/svelte':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)(svelte@5.57.3)
+      '@zag-js/switch':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/tabs':
+        specifier: catalog:zag-next
+        version: 2.0.0-next.7(@internationalized/date@3.12.4)
+      '@zag-js/tags-input':
         specifier: catalog:zag-next
         version: 2.0.0-next.7(@internationalized/date@3.12.4)
       '@zag-js/timer':

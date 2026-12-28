@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { Fieldset } from "@ark-ui/svelte/fieldset"
+  import type { ComponentProps } from "svelte"
+  import { Fieldset } from "./fieldset-parts"
   import { type FieldsetVariantProps, fieldset } from "@isbatak/panda-ds/recipes"
 
-  export type FieldsetRootProps = Fieldset.RootProps & FieldsetVariantProps & { unstyled?: boolean | undefined }
+  export type FieldsetRootProps = ComponentProps<typeof Fieldset.Root> &
+    FieldsetVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideFieldsetStyles(() => styles)
 </script>
 
-<Fieldset.Root bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<Fieldset.Root
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

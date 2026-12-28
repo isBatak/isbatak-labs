@@ -4,7 +4,7 @@
   import { css } from "styled-system/css"
 </script>
 
-<FileUpload.Root maxFiles={5} class={css({ maxW: "md" })}>
+<FileUpload.Root multiple maxFiles={5} class={css({ maxW: "md" })}>
   <FileUpload.HiddenInput />
   <FileUpload.Dropzone class={css({ width: "full" })}>
     <Icon name="upload" size="lg" class={css({ color: "fg.muted" })} />

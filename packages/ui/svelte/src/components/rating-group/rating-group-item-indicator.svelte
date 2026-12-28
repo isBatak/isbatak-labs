@@ -12,14 +12,15 @@
 </script>
 
 <script lang="ts">
-  import { useRatingGroupItemContext } from "@ark-ui/svelte/rating-group"
+  import { RatingGroup } from "./rating-group-parts"
 
   import { Icon } from "../icon"
   import { useRatingGroupStyles } from "./rating-group-styles"
 
   let { ref = $bindable(null), unstyled, class: className, icon, ...props }: RatingGroupItemIndicatorProps = $props()
   const styles = useRatingGroupStyles()
-  const item = useRatingGroupItemContext()
+  const item = RatingGroup.useItemContext()
+  const half = $derived(item.current.fill > 0 && item.current.fill < 1)
 </script>
 
 {#snippet layer(attrs: RatingGroupIconProps)}
@@ -28,9 +29,9 @@
 
 <span
   bind:this={ref}
-  data-highlighted={item().highlighted ? "" : undefined}
-  data-checked={item().checked ? "" : undefined}
-  data-half={item().half ? "" : undefined}
+  data-highlighted={item.current.highlighted ? "" : undefined}
+  data-checked={item.current.checked ? "" : undefined}
+  data-half={half ? "" : undefined}
   {...props}
   data-slot="itemIndicator"
   class={[!unstyled && styles().itemIndicator, className]}

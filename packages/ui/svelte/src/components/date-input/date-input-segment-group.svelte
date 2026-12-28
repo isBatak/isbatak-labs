@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { DateInput } from "@ark-ui/svelte/date-input"
+  import type { ComponentProps } from "svelte"
+  import { DateInput } from "./date-input-parts"
 
-  export type DateInputSegmentGroupProps = DateInput.SegmentGroupProps & { unstyled?: boolean | undefined }
+  export type DateInputSegmentGroupProps = ComponentProps<typeof DateInput.SegmentGroup> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useDateInputStyles()
 </script>
 
-<DateInput.SegmentGroup bind:ref {...props} data-slot="segmentGroup" class={[!unstyled && styles().segmentGroup, className]} />
+<DateInput.SegmentGroup
+  bind:ref
+  {...props}
+  data-slot="segmentGroup"
+  class={[!unstyled && styles().segmentGroup, className]}
+/>

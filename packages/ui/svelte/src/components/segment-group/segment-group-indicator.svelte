@@ -1,7 +1,7 @@
 <script module lang="ts">
-  import { SegmentGroup } from "@ark-ui/svelte/segment-group"
+  import RadioIndicator, { type RadioIndicatorProps } from "../radio-group/radio-indicator.svelte"
 
-  export type SegmentGroupIndicatorProps = SegmentGroup.IndicatorProps & { unstyled?: boolean | undefined }
+  export type SegmentGroupIndicatorProps = RadioIndicatorProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -11,4 +11,4 @@
   const styles = useSegmentGroupStyles()
 </script>
 
-<SegmentGroup.Indicator bind:ref {...props} data-slot="indicator" class={[!unstyled && styles().indicator, className]} />
+<RadioIndicator bind:ref {...props} data-slot="indicator" class={[!unstyled && styles().indicator, className]} />

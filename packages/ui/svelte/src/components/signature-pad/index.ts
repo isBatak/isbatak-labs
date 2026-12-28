@@ -22,14 +22,12 @@ export type {
   SignaturePadContextProps,
 } from "./signature-pad"
 
-export { useSignaturePad, useSignaturePadContext } from "@ark-ui/svelte/signature-pad"
+export { useSignaturePad, useSignaturePadContext } from "./signature-pad"
+export type { UseSignaturePadProps, UseSignaturePadReturn } from "./signature-pad"
 export type {
-  UseSignaturePadProps,
-  UseSignaturePadReturn,
-  UseSignaturePadContext,
-  SignaturePadDrawDetails,
-  SignaturePadDrawEndDetails,
-  SignaturePadDrawingOptions,
-} from "@ark-ui/svelte/signature-pad"
+  DrawDetails as SignaturePadDrawDetails,
+  DrawEndDetails as SignaturePadDrawEndDetails,
+  DrawingOptions as SignaturePadDrawingOptions,
+} from "@zag-js/signature-pad"
 
 export * as SignaturePad from "./namespace"

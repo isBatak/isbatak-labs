@@ -86,6 +86,9 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
   in a `Record<string, unknown>`.
 - The toc's `multiple` is off by default in `next.7`. The `markEveryVisible` trait turns it on in every framework, so
   the toc marks each heading in view, as our docs say.
+- A Svelte wrapper binds every model prop, so the kit writes the new value back into it. In a checkbox group that would
+  override the group, so `CheckboxRoot` passes no `checked` there.
+- In Svelte, Ark's select, combobox, date-picker and color-picker don't see our `Field` and `Fieldset` until wave 4.
 - Spreading typed props into a generic Svelte component such as `Stack` can hang the type check. Cast it first, as
   `DivStack` does in `skeleton-text.svelte`.
 - `tests/svelte/dialog.html` is the server's markup, which the hydration test starts from. Update it with `vitest -u`.
@@ -132,5 +135,6 @@ call from `packages/ui/react`, or has an LLM do it with the ark-kit skill. This 
 - [x] `packages/ui/svelte` 1: `Ark` factory imports, locale, tabs, collapsible, toggle, toggle-group, avatar, progress,
       progress-circle.
 - [x] `packages/ui/svelte` 2: the rest of the uncoupled components.
-- [ ] `packages/ui/svelte` 3: forms. Then 4, overlays and collections.
+- [x] `packages/ui/svelte` 3: forms.
+- [ ] `packages/ui/svelte` 4: overlays and collections.
 - [ ] The Svelte adapters in `packages/ark/*`, then remove `@ark-ui/svelte`.

@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Slider } from "@ark-ui/svelte/slider"
+  import type { ComponentProps } from "svelte"
+  import { Slider } from "./slider-parts"
 
-  export type SliderControlProps = Slider.ControlProps & { unstyled?: boolean | undefined }
+  export type SliderControlProps = ComponentProps<typeof Slider.Control> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

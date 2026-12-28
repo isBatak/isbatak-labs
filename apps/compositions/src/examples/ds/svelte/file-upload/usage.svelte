@@ -5,7 +5,7 @@
   import { css } from "styled-system/css"
 </script>
 
-<FileUpload.Root maxFiles={5} class={css({ maxW: "sm" })}>
+<FileUpload.Root multiple maxFiles={5} class={css({ maxW: "sm" })}>
   <FileUpload.HiddenInput />
   <FileUpload.Trigger>
     {#snippet asChild(props)}

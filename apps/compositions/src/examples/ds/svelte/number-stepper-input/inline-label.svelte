@@ -5,7 +5,7 @@
 </script>
 
 <Box maxW="40" w="full">
-  <NumberStepperInput.Root defaultValue="0.01" step={0.01} min={0.01}>
+  <NumberStepperInput.Root defaultValue={0.01} step={0.01} min={0.01}>
     <NumberStepperInput.Label>Volume</NumberStepperInput.Label>
     <NumberStepperInput.Control>
       <NumberStepperInput.Input />

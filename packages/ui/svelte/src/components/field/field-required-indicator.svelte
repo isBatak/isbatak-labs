@@ -1,16 +1,39 @@
 <script module lang="ts">
-  import { Field } from "@ark-ui/svelte/field"
+  import type { ComponentProps, Snippet } from "svelte"
+  import { Field } from "./field-parts"
 
-  export type FieldRequiredIndicatorProps = Field.RequiredIndicatorProps & { unstyled?: boolean | undefined }
+  export type FieldRequiredIndicatorProps = Omit<ComponentProps<typeof Field.Indicator>, "type"> & {
+    /** Shown while the field is not required. */
+    fallback?: Snippet | undefined
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
   import { useFieldStyles } from "./field-styles"
 
-  let { ref = $bindable(null), unstyled, class: className, children, ...props }: FieldRequiredIndicatorProps = $props()
+  let {
+    ref = $bindable(null),
+    unstyled,
+    class: className,
+    children,
+    fallback,
+    ...props
+  }: FieldRequiredIndicatorProps = $props()
+  const field = Field.useContext()
   const styles = useFieldStyles()
 </script>
 
-<Field.RequiredIndicator bind:ref {...props} data-slot="requiredIndicator" class={[!unstyled && styles().requiredIndicator, className]}>
-  {#if children}{@render children()}{:else}*{/if}
-</Field.RequiredIndicator>
+{#if field?.api.required}
+  <Field.Indicator
+    bind:ref
+    {...props}
+    type="required"
+    data-slot="requiredIndicator"
+    class={[!unstyled && styles().requiredIndicator, className]}
+  >
+    {#if children}{@render children()}{:else}*{/if}
+  </Field.Indicator>
+{:else}
+  {@render fallback?.()}
+{/if}

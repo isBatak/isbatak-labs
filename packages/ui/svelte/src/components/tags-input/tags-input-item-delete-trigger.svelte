@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TagsInput } from "@ark-ui/svelte/tags-input"
+  import type { ComponentProps } from "svelte"
+  import { TagsInput } from "./tags-input-parts"
 
-  export type TagsInputItemDeleteTriggerProps = TagsInput.ItemDeleteTriggerProps & { unstyled?: boolean | undefined }
+  export type TagsInputItemDeleteTriggerProps = ComponentProps<typeof TagsInput.ItemRemoveTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTagsInputStyles()
 </script>
 
-<TagsInput.ItemDeleteTrigger bind:ref {...props} data-slot="itemDeleteTrigger" class={[!unstyled && styles().itemDeleteTrigger, className]} />
+<TagsInput.ItemRemoveTrigger
+  bind:ref
+  {...props}
+  data-slot="itemDeleteTrigger"
+  class={[!unstyled && styles().itemDeleteTrigger, className]}
+/>

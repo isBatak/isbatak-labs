@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { TagsInput } from "@ark-ui/svelte/tags-input"
+  import type { ComponentProps } from "svelte"
+  import { TagsInput } from "./tags-input-parts"
 
-  export type TagsInputItemPreviewProps = TagsInput.ItemPreviewProps & { unstyled?: boolean | undefined }
+  export type TagsInputItemPreviewProps = ComponentProps<typeof TagsInput.ItemPreview> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useTagsInputStyles()
 </script>
 
-<TagsInput.ItemPreview bind:ref {...props} data-slot="itemPreview" class={[!unstyled && styles().itemPreview, className]} />
+<TagsInput.ItemPreview
+  bind:ref
+  {...props}
+  data-slot="itemPreview"
+  class={[!unstyled && styles().itemPreview, className]}
+/>

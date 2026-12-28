@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { DateInput } from "@ark-ui/svelte/date-input"
+  import type { ComponentProps } from "svelte"
+  import { DateInput } from "./date-input-parts"
   import { dateInput, type DateInputVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type DateInputRootProviderProps = DateInput.RootProviderProps & DateInputVariantProps & { unstyled?: boolean | undefined }
+  export type DateInputRootProviderProps = ComponentProps<typeof DateInput.RootProvider> &
+    DateInputVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,9 @@
   provideDateInputStyles(() => styles)
 </script>
 
-<DateInput.RootProvider {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<DateInput.RootProvider
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

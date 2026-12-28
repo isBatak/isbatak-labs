@@ -1,4 +1,5 @@
-import { Slider } from "@ark-ui/svelte/slider"
+import type { ComponentProps } from "svelte"
+import { Slider } from "./slider-parts"
 
 export { default as SliderRoot, type SliderRootProps } from "./slider-root.svelte"
 export { default as SliderRootProvider, type SliderRootProviderProps } from "./slider-root-provider.svelte"
@@ -8,8 +9,6 @@ export { default as SliderControl, type SliderControlProps } from "./slider-cont
 export { default as SliderTrack, type SliderTrackProps } from "./slider-track.svelte"
 export { default as SliderRange, type SliderRangeProps } from "./slider-range.svelte"
 export { default as SliderThumb, type SliderThumbProps } from "./slider-thumb.svelte"
-export const SliderHiddenInput = Slider.HiddenInput
-export type SliderHiddenInputProps = Slider.HiddenInputProps
 export { default as SliderMarkerGroup, type SliderMarkerGroupProps } from "./slider-marker-group.svelte"
 export { default as SliderMarker, type SliderMarkerProps } from "./slider-marker.svelte"
 export { default as SliderMarkerIndicator, type SliderMarkerIndicatorProps } from "./slider-marker-indicator.svelte"
@@ -18,7 +17,16 @@ export {
   default as SliderDraggingIndicator,
   type SliderDraggingIndicatorProps,
 } from "./slider-dragging-indicator.svelte"
-export const SliderContext = Slider.Context
-export type SliderContextProps = Slider.ContextProps
 export { default as SliderThumbs, type SliderThumbsProps } from "./slider-thumbs.svelte"
 export { default as SliderMarks, type SliderMarksProps } from "./slider-marks.svelte"
+
+export const SliderHiddenInput = Slider.HiddenInput
+export type SliderHiddenInputProps = ComponentProps<typeof Slider.HiddenInput>
+
+export const SliderContext = Slider.Context
+export type SliderContextProps = ComponentProps<typeof Slider.Context>
+
+export const useSlider = Slider.useMachine
+export const useSliderContext = Slider.useContext
+export type UseSliderProps = Exclude<Parameters<typeof useSlider>[0], () => unknown>
+export type UseSliderReturn = ReturnType<typeof useSlider>

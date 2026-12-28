@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { PasswordInput } from "@ark-ui/svelte/password-input"
+  import type { ComponentProps } from "svelte"
+  import { PasswordInput } from "./password-input-parts"
 
-  export type PasswordInputControlProps = PasswordInput.ControlProps & { unstyled?: boolean | undefined }
+  export type PasswordInputControlProps = ComponentProps<typeof PasswordInput.Control> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">

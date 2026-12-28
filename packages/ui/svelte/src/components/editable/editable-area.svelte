@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Editable } from "@ark-ui/svelte/editable"
+  import type { ComponentProps } from "svelte"
+  import { Editable } from "./editable-parts.svelte"
 
-  export type EditableAreaProps = Editable.AreaProps & { unstyled?: boolean | undefined }
+  export type EditableAreaProps = ComponentProps<typeof Editable.Area> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

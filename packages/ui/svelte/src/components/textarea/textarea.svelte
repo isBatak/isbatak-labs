@@ -1,8 +1,8 @@
 <script module lang="ts">
-  import { Field } from "@ark-ui/svelte/field"
   import type { TextareaVariantProps } from "@isbatak/panda-ds/recipes"
+  import FieldTextarea, { type FieldTextareaProps } from "../field/field-textarea.svelte"
 
-  export type TextareaProps = Field.TextareaProps & TextareaVariantProps & { unstyled?: boolean | undefined }
+  export type TextareaProps = FieldTextareaProps & TextareaVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -13,4 +13,10 @@
   const [variantProps, localProps] = $derived(textarea.splitVariantProps(props))
 </script>
 
-<Field.Textarea bind:ref bind:value {...localProps} {...attachments(props)} class={[!unstyled && textarea(variantProps), className]} />
+<FieldTextarea
+  bind:ref
+  bind:value
+  {...localProps}
+  {...attachments(props)}
+  class={[!unstyled && textarea(variantProps), className]}
+/>

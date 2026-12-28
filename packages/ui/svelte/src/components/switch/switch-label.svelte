@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Switch } from "@ark-ui/svelte/switch"
+  import type { ComponentProps } from "svelte"
+  import { Switch } from "./switch-parts"
 
-  export type SwitchLabelProps = Switch.LabelProps & { unstyled?: boolean | undefined }
+  export type SwitchLabelProps = ComponentProps<typeof Switch.Label> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

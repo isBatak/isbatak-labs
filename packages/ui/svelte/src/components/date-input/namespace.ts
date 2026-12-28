@@ -12,8 +12,13 @@ export {
 export { default as Segment, type DateInputSegmentProps as SegmentProps } from "./date-input-segment.svelte"
 export { default as Segments, type DateInputSegmentsProps as SegmentsProps } from "./date-input-segments.svelte"
 
-import { DateInput } from "@ark-ui/svelte/date-input"
-
-export const HiddenInput = DateInput.HiddenInput
-export const Context = DateInput.Context
-export const SegmentContext = DateInput.SegmentContext
+export {
+  DateInputHiddenInput as HiddenInput,
+  DateInputContext as Context,
+  DateInputSegmentContext as SegmentContext,
+} from "./date-input"
+export type {
+  DateInputHiddenInputProps as HiddenInputProps,
+  DateInputContextProps as ContextProps,
+  DateInputSegmentContextProps as SegmentContextProps,
+} from "./date-input"

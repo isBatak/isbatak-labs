@@ -1,7 +1,9 @@
+export { useFileUpload, useFileUploadContext } from "./file-upload"
+export type { UseFileUploadProps, UseFileUploadReturn } from "./file-upload"
 export type {
-  FileUploadFileAcceptDetails,
-  FileUploadFileChangeDetails,
-  FileUploadFileRejectDetails,
-} from "@ark-ui/svelte/file-upload"
-export { useFileUpload, useFileUploadContext } from "@ark-ui/svelte/file-upload"
+  FileAcceptDetails as FileUploadFileAcceptDetails,
+  FileChangeDetails as FileUploadFileChangeDetails,
+  FileRejectDetails as FileUploadFileRejectDetails,
+} from "@zag-js/file-upload"
+
 export * as FileUpload from "./namespace"

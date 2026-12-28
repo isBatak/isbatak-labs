@@ -1,7 +1,8 @@
 <script module lang="ts">
-  import { Field } from "@ark-ui/svelte/field"
+  import type { ComponentProps } from "svelte"
+  import { Field } from "./field-parts"
 
-  export type FieldHelperTextProps = Field.HelperTextProps & { unstyled?: boolean | undefined }
+  export type FieldHelperTextProps = ComponentProps<typeof Field.HelperText> & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">

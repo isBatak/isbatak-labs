@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import { Editable } from "@ark-ui/svelte/editable"
+  import type { ComponentProps } from "svelte"
+  import { Editable } from "./editable-parts.svelte"
 
-  export type EditableSubmitTriggerProps = Editable.SubmitTriggerProps & { unstyled?: boolean | undefined }
+  export type EditableSubmitTriggerProps = ComponentProps<typeof Editable.SubmitTrigger> & {
+    unstyled?: boolean | undefined
+  }
 </script>
 
 <script lang="ts">
@@ -11,4 +14,9 @@
   const styles = useEditableStyles()
 </script>
 
-<Editable.SubmitTrigger bind:ref {...props} data-slot="submitTrigger" class={[!unstyled && styles().submitTrigger, className]} />
+<Editable.SubmitTrigger
+  bind:ref
+  {...props}
+  data-slot="submitTrigger"
+  class={[!unstyled && styles().submitTrigger, className]}
+/>

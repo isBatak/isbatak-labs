@@ -1,8 +1,10 @@
 <script module lang="ts">
-  import { NumberInput } from "@ark-ui/svelte/number-input"
+  import type { ComponentProps } from "svelte"
+  import { NumberInput } from "../number-input/number-input-parts"
   import { numberStepperInput, type NumberStepperInputVariantProps } from "@isbatak/panda-ds/recipes"
 
-  export type NumberStepperInputRootProviderProps = NumberInput.RootProviderProps & NumberStepperInputVariantProps & { unstyled?: boolean | undefined }
+  export type NumberStepperInputRootProviderProps = ComponentProps<typeof NumberInput.RootProvider> &
+    NumberStepperInputVariantProps & { unstyled?: boolean | undefined }
 </script>
 
 <script lang="ts">
@@ -15,4 +17,10 @@
   provideNumberStepperInputStyles(() => styles)
 </script>
 
-<NumberInput.RootProvider bind:ref {...localProps} {...attachments(props)} data-slot="root" class={[!unstyled && styles.root, className]} />
+<NumberInput.RootProvider
+  bind:ref
+  {...localProps}
+  {...attachments(props)}
+  data-slot="root"
+  class={[!unstyled && styles.root, className]}
+/>

@@ -9,7 +9,9 @@
 </script>
 
 <Stack gap="3" w="full" maxW="xs" alignItems="flex-start">
-  <Button variant="outline" size="sm" onclick={() => passwordInput().toggleVisible()}>{passwordInput().visible ? "Hide" : "Show"} password</Button>
+  <Button variant="outline" size="sm" onclick={() => passwordInput.api.toggleVisible()}>
+    {passwordInput.api.visible ? "Hide" : "Show"} password
+  </Button>
   <PasswordInput.RootProvider value={passwordInput}>
     <PasswordInput.Label>Password</PasswordInput.Label>
     <PasswordInput.Control>

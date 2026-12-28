@@ -7,4 +7,6 @@ export {
   default as ThumbIndicator,
   type SwitchThumbIndicatorProps as ThumbIndicatorProps,
 } from "./switch-thumb-indicator.svelte"
-export { SwitchHiddenInput as HiddenInput, SwitchContext as Context } from "@ark-ui/svelte/switch"
+
+export { SwitchHiddenInput as HiddenInput, SwitchContext as Context } from "./switch"
+export type { SwitchHiddenInputProps as HiddenInputProps, SwitchContextProps as ContextProps } from "./switch"
