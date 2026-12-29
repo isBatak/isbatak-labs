@@ -6,12 +6,12 @@ import { mount, settle, unmountAll } from "./mount"
 
 afterEach(unmountAll)
 
-it("takes the Intl options with a format prefix and follows them", async () => {
+it("takes the Intl options, with style as formatStyle and follows them", async () => {
   const [currency, setCurrency] = createSignal("USD")
   const { container } = mount(() => (
     <LocaleProvider locale="en-US">
       <p>
-        <Format.Number value={1234.5} formatStyle="currency" formatCurrency={currency()} />
+        <Format.Number value={1234.5} formatStyle="currency" currency={currency()} />
       </p>
       <p>
         <Format.RelativeTime value={new Date(Date.now() - 3 * 60 * 60 * 1000)} formatStyle="short" />

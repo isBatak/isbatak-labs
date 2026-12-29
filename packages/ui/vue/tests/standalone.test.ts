@@ -289,7 +289,7 @@ describe("helpers", () => {
 
   it("formats for the locale, with options in either case", () => {
     const container = mount(
-      `<LocaleProvider locale="de-DE"><FormatNumber :value="1234.5" :format-minimum-fraction-digits="2" /></LocaleProvider>`,
+      `<LocaleProvider locale="de-DE"><FormatNumber :value="1234.5" :minimum-fraction-digits="2" /></LocaleProvider>`,
       { LocaleProvider, FormatNumber: Format.Number },
     )
     expect(container.textContent).toBe("1.234,50")
@@ -298,13 +298,13 @@ describe("helpers", () => {
   it("takes a plain format-style, in the browser and as the root on the server", async () => {
     const date = new Date(Date.now() - 3 * 60 * 60 * 1000)
     const container = mount(
-      `<LocaleProvider locale="en-US"><p><FormatNumber :value="1234.5" formatStyle="currency" formatCurrency="USD" /></p>
+      `<LocaleProvider locale="en-US"><p><FormatNumber :value="1234.5" formatStyle="currency" currency="USD" /></p>
         <p><FormatRelativeTime :value="date" format-style="short" class="ignored" /></p></LocaleProvider>`,
       { LocaleProvider, FormatNumber: Format.Number, FormatRelativeTime: Format.RelativeTime },
       { date },
     )
     expect(texts(container, "p")).toEqual(["$1,234.50", "3 hr. ago"])
-    const Price = () => h(Format.Number, { value: 1234.5, formatStyle: "currency", formatCurrency: "USD" })
+    const Price = () => h(Format.Number, { value: 1234.5, formatStyle: "currency", currency: "USD" })
     expect(await renderToString(createSSRApp(Price))).toBe("$1,234.50")
   })
 

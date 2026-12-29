@@ -9,13 +9,13 @@ export function FormatDemo() {
         <Format.Number value={1234567.891} />
       </Text>
       <Text>
-        <Format.Number value={1234.5} formatStyle="currency" formatCurrency="USD" />
+        <Format.Number value={1234.5} formatStyle="currency" currency="USD" />
       </Text>
       <Text>
-        <Format.Number value={0.145} formatStyle="percent" formatMaximumFractionDigits={1} />
+        <Format.Number value={0.145} formatStyle="percent" maximumFractionDigits={1} />
       </Text>
       <Text>
-        <Format.Number value={1234567} formatNotation="compact" formatCompactDisplay="short" />
+        <Format.Number value={1234567} notation="compact" compactDisplay="short" />
       </Text>
     </VStack>
   )

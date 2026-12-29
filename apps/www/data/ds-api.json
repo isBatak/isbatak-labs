@@ -4773,6 +4773,10 @@
       {
         "name": "Format.Number",
         "props": {
+          "formatStyle": {
+            "type": "Intl.NumberFormatOptions[\"style\"] | undefined",
+            "description": "The `style` option of `Intl.NumberFormat`."
+          },
           "value": {
             "type": "number",
             "description": ""
@@ -4782,6 +4786,11 @@
       {
         "name": "Format.RelativeTime",
         "props": {
+          "formatStyle": {
+            "type": "Intl.RelativeTimeFormatOptions[\"style\"] | undefined",
+            "description": "The `style` option of `Intl.RelativeTimeFormat`.",
+            "defaultValue": "\"long\""
+          },
           "value": {
             "type": "Date",
             "description": ""
