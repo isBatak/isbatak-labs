@@ -8,17 +8,23 @@ import {
   type FormatTimeOptions,
 } from "@zag-js/utils/i18n"
 import { camelize, type Component, defineComponent } from "vue"
-import { type FormatOptionProps, toFormatOptions } from "./options"
 
 export interface FormatByteProps extends FormatBytesOptions {
   value: number
 }
 
-export interface FormatNumberProps extends FormatOptionProps<Intl.NumberFormatOptions> {
+export interface FormatNumberProps extends Omit<Intl.NumberFormatOptions, "style"> {
+  /** The `style` option of `Intl.NumberFormat`. */
+  formatStyle?: Intl.NumberFormatOptions["style"] | undefined
   value: number
 }
 
-export interface FormatRelativeTimeProps extends FormatOptionProps<Intl.RelativeTimeFormatOptions> {
+export interface FormatRelativeTimeProps extends Omit<Intl.RelativeTimeFormatOptions, "style"> {
+  /**
+   * The `style` option of `Intl.RelativeTimeFormat`.
+   * @default "long"
+   */
+  formatStyle?: Intl.RelativeTimeFormatOptions["style"] | undefined
   value: Date
 }
 
@@ -27,9 +33,9 @@ export interface FormatTimeProps extends FormatTimeOptions {
 }
 
 /** Renders `value` as text for the locale. The other props are the formatter's options, in either case. */
-function defineFormat<Value, Options>(
+function defineFormat<Props extends { value: unknown }>(
   name: string,
-  format: (value: Value, locale: string, options: Options) => string | null,
+  format: (value: Props["value"], locale: string, options: Omit<Props, "value">) => string | null,
 ) {
   return defineComponent({
     name,
@@ -39,20 +45,20 @@ function defineFormat<Value, Options>(
       const context = useLocaleContext()
       return () => {
         const options = Object.fromEntries(Object.entries(attrs).map(([key, value]) => [camelize(key), value]))
-        return format(props.value, context.value.locale, options as Options)
+        return format(props.value, context.value.locale, options as Omit<Props, "value">)
       }
     },
-  }) as unknown as Component<{ value: Value } & Options>
+  }) as unknown as Component<Props>
 }
 
-export const FormatByte = defineFormat<number, FormatBytesOptions>("FormatByte", formatBytes)
-export const FormatNumber = defineFormat<number, FormatOptionProps<Intl.NumberFormatOptions>>(
+export const FormatByte = defineFormat<FormatByteProps>("FormatByte", formatBytes)
+export const FormatNumber = defineFormat<FormatNumberProps>(
   "FormatNumber",
-  (value, locale, options) => formatNumber(value, locale, toFormatOptions<Intl.NumberFormatOptions>(options)),
+  (value, locale, { formatStyle, ...options }) => formatNumber(value, locale, { ...options, style: formatStyle }),
 )
-export const FormatRelativeTime = defineFormat<Date, FormatOptionProps<Intl.RelativeTimeFormatOptions>>(
+export const FormatRelativeTime = defineFormat<FormatRelativeTimeProps>(
   "FormatRelativeTime",
-  (value, locale, options) =>
-    formatRelativeTime(value, locale, toFormatOptions<Intl.RelativeTimeFormatOptions>(options)),
+  (value, locale, { formatStyle = "long", ...options }) =>
+    formatRelativeTime(value, locale, { ...options, style: formatStyle }),
 )
-export const FormatTime = defineFormat<string | Date, FormatTimeOptions>("FormatTime", formatTime)
+export const FormatTime = defineFormat<FormatTimeProps>("FormatTime", formatTime)

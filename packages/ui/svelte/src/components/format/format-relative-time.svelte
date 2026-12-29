@@ -1,7 +1,10 @@
 <script module lang="ts">
-  import type { FormatOptionProps } from "./options"
-
-  export interface FormatRelativeTimeProps extends FormatOptionProps<Intl.RelativeTimeFormatOptions> {
+  export interface FormatRelativeTimeProps extends Omit<Intl.RelativeTimeFormatOptions, "style"> {
+    /**
+     * The `style` option of `Intl.RelativeTimeFormat`.
+     * @default "long"
+     */
+    formatStyle?: Intl.RelativeTimeFormatOptions["style"] | undefined
     value: Date
   }
 </script>
@@ -9,10 +12,9 @@
 <script lang="ts">
   import { useLocaleContext } from "@isbatak/ark-kit/svelte"
   import { formatRelativeTime } from "@zag-js/utils/i18n"
-  import { toFormatOptions } from "./options"
 
-  let { value, ...options }: FormatRelativeTimeProps = $props()
+  let { value, formatStyle = "long", ...options }: FormatRelativeTimeProps = $props()
   const locale = useLocaleContext()
 </script>
 
-{formatRelativeTime(value, locale.locale, toFormatOptions<Intl.RelativeTimeFormatOptions>(options))}
+{formatRelativeTime(value, locale.locale, { ...options, style: formatStyle })}

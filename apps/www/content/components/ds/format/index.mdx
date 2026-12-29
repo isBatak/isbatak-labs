@@ -10,8 +10,8 @@ links:
 Format renders a value as plain text in the current locale, so it takes its text styles from the element around it. It
 reads the locale from `LocaleProvider`.
 
-`Format.Number` and `Format.RelativeTime` take the options of `Intl.NumberFormat` and `Intl.RelativeTimeFormat` with a
-`format` prefix: `style` is `formatStyle` and `currency` is `formatCurrency`.
+`Format.Number` and `Format.RelativeTime` take the options of `Intl.NumberFormat` and `Intl.RelativeTimeFormat` as
+props. Only `style` has another name, `formatStyle`, because `style` is CSS.
 
 ## Examples
 
@@ -23,7 +23,7 @@ Use `unitSystem` for `decimal` or `binary` sizes, `unit` for bits and `unitDispl
 
 ### Relative time
 
-Pass a `Date`. Use `formatNumeric="auto"` for phrases like "yesterday" and "now".
+Pass a `Date`. Use `numeric="auto"` for phrases like "yesterday" and "now".
 
 <Example id="format/relative-time" />
 
