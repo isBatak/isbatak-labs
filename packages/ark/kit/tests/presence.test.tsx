@@ -1,9 +1,14 @@
 import { act, Activity } from "react"
-import { createRoot } from "react-dom/client"
+import { type Root, createRoot } from "react-dom/client"
 import { afterEach, expect, test, vi } from "vitest"
 import { usePresence } from "../src/react"
 
-afterEach(() => {
+;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const roots: Root[] = []
+
+afterEach(async () => {
+  await act(async () => roots.splice(0).forEach((root) => root.unmount()))
   document.body.innerHTML = ""
 })
 
@@ -15,6 +20,7 @@ function Panel({ present }: { present: boolean }) {
 function setup() {
   const container = document.body.appendChild(document.createElement("div"))
   const root = createRoot(container)
+  roots.push(root)
   const render = (present: boolean, mode: "visible" | "hidden" = "visible") =>
     act(async () =>
       root.render(
@@ -35,7 +41,7 @@ test("still animates out after an Activity hides and shows it", async () => {
   panel().addEventListener("exitcomplete", onExitComplete)
   await render(false)
 
-  await vi.waitFor(() => expect(onExitComplete).toHaveBeenCalledOnce())
+  await act(() => vi.waitFor(() => expect(onExitComplete).toHaveBeenCalledOnce()))
 })
 
 test("is closed when it closed inside a hidden Activity", async () => {
