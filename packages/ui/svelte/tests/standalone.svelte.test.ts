@@ -303,13 +303,22 @@ describe("helpers", () => {
   it("formats for the locale and follows its value", async () => {
     const state = reactive({ value: 1234.5 })
     const container = mount(
-      `<LocaleProvider locale="de-DE"><Format.Number value={state.value} minimumFractionDigits={2} /></LocaleProvider>`,
+      `<LocaleProvider locale="de-DE"><Format.Number value={state.value} formatMinimumFractionDigits={2} /></LocaleProvider>`,
       { LocaleProvider, Format, state },
     )
     expect(container.textContent).toBe("1.234,50")
     state.value = 2
     await settle()
     expect(container.textContent).toBe("2,00")
+  })
+
+  it("takes the Intl options with a format prefix", () => {
+    const container = mount(
+      `<LocaleProvider locale="en-US"><p><Format.Number value={1234.5} formatStyle="currency" formatCurrency="USD" /></p>
+        <p><Format.RelativeTime value={date} formatStyle="short" /></p></LocaleProvider>`,
+      { LocaleProvider, Format, date: new Date(Date.now() - 3 * 60 * 60 * 1000) },
+    )
+    expect(texts(container, "p")).toEqual(["$1,234.50", "3 hr. ago"])
   })
 
   it("downloads unless its own click handler prevents it", async () => {

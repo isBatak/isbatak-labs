@@ -8,16 +8,17 @@ import {
   type FormatTimeOptions,
 } from "@zag-js/utils/i18n"
 import { camelize, type Component, defineComponent } from "vue"
+import { type FormatOptionProps, toFormatOptions } from "./options"
 
 export interface FormatByteProps extends FormatBytesOptions {
   value: number
 }
 
-export interface FormatNumberProps extends Intl.NumberFormatOptions {
+export interface FormatNumberProps extends FormatOptionProps<Intl.NumberFormatOptions> {
   value: number
 }
 
-export interface FormatRelativeTimeProps extends Intl.RelativeTimeFormatOptions {
+export interface FormatRelativeTimeProps extends FormatOptionProps<Intl.RelativeTimeFormatOptions> {
   value: Date
 }
 
@@ -45,9 +46,13 @@ function defineFormat<Value, Options>(
 }
 
 export const FormatByte = defineFormat<number, FormatBytesOptions>("FormatByte", formatBytes)
-export const FormatNumber = defineFormat<number, Intl.NumberFormatOptions>("FormatNumber", formatNumber)
-export const FormatRelativeTime = defineFormat<Date, Intl.RelativeTimeFormatOptions>(
+export const FormatNumber = defineFormat<number, FormatOptionProps<Intl.NumberFormatOptions>>(
+  "FormatNumber",
+  (value, locale, options) => formatNumber(value, locale, toFormatOptions<Intl.NumberFormatOptions>(options)),
+)
+export const FormatRelativeTime = defineFormat<Date, FormatOptionProps<Intl.RelativeTimeFormatOptions>>(
   "FormatRelativeTime",
-  formatRelativeTime,
+  (value, locale, options) =>
+    formatRelativeTime(value, locale, toFormatOptions<Intl.RelativeTimeFormatOptions>(options)),
 )
 export const FormatTime = defineFormat<string | Date, FormatTimeOptions>("FormatTime", formatTime)
