@@ -86,7 +86,12 @@ export const treeViewSlotRecipe = defineSlotRecipe({
       insetInlineStart: "calc(var(--tree-offset) + var(--tree-icon-size) * 0.5)",
       zIndex: "1",
     },
-    node: nodeRow,
+    node: {
+      ...nodeRow,
+      _icon: {
+        color: "fg.muted",
+      },
+    },
     nodeExpandTrigger: {
       display: "inline-flex",
       alignItems: "center",
@@ -179,6 +184,9 @@ export const treeViewSlotRecipe = defineSlotRecipe({
             layerStyle: "fill.solid",
             _active: { bg: "colorPalette.solid" },
             "& [data-tree-view-node-indicator]": {
+              color: "currentColor",
+            },
+            _icon: {
               color: "currentColor",
             },
           },
