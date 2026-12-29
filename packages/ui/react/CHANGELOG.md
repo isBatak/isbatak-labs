@@ -1,5 +1,12 @@
 # @isbatak/react-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- cd8287e: **Breaking:** the `style` prop of `Format.Number` and `Format.RelativeTime` is now `formatStyle`. In Vue,
+  `style` crashed because Vue treats it as CSS.
+
 ## 0.4.0
 
 ### Minor Changes

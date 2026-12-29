@@ -1,5 +1,17 @@
 # @isbatak/vue-ui
 
+## 0.6.0
+
+### Minor Changes
+
+- cd8287e: **Breaking:** the `style` prop of `Format.Number` and `Format.RelativeTime` is now `formatStyle`. In Vue,
+  `style` crashed because Vue treats it as CSS.
+
+### Patch Changes
+
+- 5ca3205: `use-grouping` on `Format.Number` and `with-seconds` on `Format.Time` now turn the option on when written
+  without a value. Before, they turned it off.
+
 ## 0.5.0
 
 ### Minor Changes

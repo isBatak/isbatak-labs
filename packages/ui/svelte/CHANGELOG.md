@@ -1,5 +1,12 @@
 # @isbatak/svelte-ui
 
+## 0.6.0
+
+### Minor Changes
+
+- cd8287e: **Breaking:** the `style` prop of `Format.Number` and `Format.RelativeTime` is now `formatStyle`. In Vue,
+  `style` crashed because Vue treats it as CSS.
+
 ## 0.5.0
 
 ### Minor Changes
