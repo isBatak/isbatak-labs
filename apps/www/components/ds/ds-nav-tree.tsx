@@ -129,7 +129,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
                         prefetch
                         aria-current={node.permalink === pathname ? "page" : undefined}
                       >
-                        <Icon name={node.icon} color="fg.muted" />
+                        <Icon name={node.icon} />
                         <TreeView.NodeText>{node.title}</TreeView.NodeText>
                       </Link>
                     </TreeView.Node>
