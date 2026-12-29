@@ -1,8 +1,7 @@
 import * as machine from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { createContext, useContext, useRef } from "react"
+import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef } from "react"
 import { supportedHideMode } from "./activity"
-import { useEvent } from "./use-event"
 
 export interface UsePresenceProps extends machine.Props {
   /** Mount on the first open. */
@@ -24,13 +23,21 @@ export function usePresence({
 }: UsePresenceProps = {}) {
   const hideMode = supportedHideMode(requestedHideMode)
   const wasPresent = useRef(false)
-  const service = useMachine(machine.machine, {
-    ...props,
-    onEnterComplete: useEvent(props.onEnterComplete),
-    onExitComplete: useEvent(props.onExitComplete),
-  })
+  const service = useMachine(machine.machine, props)
   const api = machine.connect(service, normalizeProps)
-  const ref = useEvent(api.setNode)
+  const node = useRef<HTMLElement | null>(null)
+  const { send } = service
+  const ref = useCallback(
+    (element: HTMLElement | null) => {
+      node.current = element
+      if (element) send({ type: "NODE.SET", node: element })
+    },
+    [send],
+  )
+  const restoreNode = useEffectEvent(() => api.setNode(node.current))
+  useEffect(() => {
+    queueMicrotask(() => restoreNode())
+  }, [])
   if (api.present) wasPresent.current = true
   return {
     ref,

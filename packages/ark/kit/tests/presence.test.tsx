@@ -1,0 +1,36 @@
+import { act, Activity } from "react"
+import { createRoot } from "react-dom/client"
+import { afterEach, expect, test, vi } from "vitest"
+import { usePresence } from "../src/react"
+
+afterEach(() => {
+  document.body.innerHTML = ""
+})
+
+function Panel({ present }: { present: boolean }) {
+  const presence = usePresence({ present })
+  return <div ref={presence.ref} {...presence.getPresenceProps()} />
+}
+
+test("still animates out after an Activity hides and shows it", async () => {
+  const container = document.body.appendChild(document.createElement("div"))
+  const root = createRoot(container)
+  const render = (present: boolean, mode: "visible" | "hidden" = "visible") =>
+    act(async () =>
+      root.render(
+        <Activity mode={mode}>
+          <Panel present={present} />
+        </Activity>,
+      ),
+    )
+
+  await render(true)
+  await render(true, "hidden")
+  await render(true)
+  const panel = container.firstElementChild!
+  const onExitComplete = vi.fn()
+  panel.addEventListener("exitcomplete", onExitComplete)
+  await render(false)
+
+  await vi.waitFor(() => expect(onExitComplete).toHaveBeenCalledOnce())
+})

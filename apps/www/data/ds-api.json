@@ -1441,18 +1441,6 @@
             "type": "string | undefined",
             "description": "The name for the form input"
           },
-          "readOnly": {
-            "type": "boolean | undefined",
-            "description": "Whether the color picker is read-only"
-          },
-          "required": {
-            "type": "boolean | undefined",
-            "description": "Whether the color picker is required"
-          },
-          "format": {
-            "type": "ColorFormat | undefined",
-            "description": "The controlled color format to use"
-          },
           "skipAnimationOnMount": {
             "type": "boolean | undefined",
             "description": "Skip the enter animation of content that is open on the first render."
@@ -1472,6 +1460,18 @@
           "immediate": {
             "type": "boolean | undefined",
             "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the color picker is read-only"
+          },
+          "required": {
+            "type": "boolean | undefined",
+            "description": "Whether the color picker is required"
+          },
+          "format": {
+            "type": "ColorFormat | undefined",
+            "description": "The controlled color format to use"
           },
           "open": {
             "type": "boolean | undefined",
@@ -2829,6 +2829,26 @@
             "type": "string | undefined",
             "description": "The `name` attribute of the input element."
           },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
           "max": {
             "type": "DateValue | undefined",
             "description": "The maximum date that can be selected."
@@ -2852,26 +2872,6 @@
           "format": {
             "type": "((date: DateValue, details: LocaleDetails) => string) | undefined",
             "description": "The format of the date to display in the input."
-          },
-          "skipAnimationOnMount": {
-            "type": "boolean | undefined",
-            "description": "Skip the enter animation of content that is open on the first render."
-          },
-          "present": {
-            "type": "boolean | undefined",
-            "description": "Whether the node is present (controlled by the user)"
-          },
-          "onExitComplete": {
-            "type": "VoidFunction | undefined",
-            "description": "Function called when the animation ends in the closed state"
-          },
-          "onEnterComplete": {
-            "type": "VoidFunction | undefined",
-            "description": "Function called when the animation ends in the open state"
-          },
-          "immediate": {
-            "type": "boolean | undefined",
-            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
           },
           "open": {
             "type": "boolean | undefined",

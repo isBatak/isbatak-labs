@@ -1,6 +1,6 @@
 import * as React from "react"
 
-/** React 19.0, 19.1 and `preact/compat` have no `Activity`, and importing it by name breaks their builds. */
+/** `preact/compat` has no `Activity`, and importing it by name breaks its build. */
 const Activity = { ...React }.Activity as typeof React.Activity | undefined
 
 type HideMode = "display-none" | "activity"
