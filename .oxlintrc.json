@@ -12,13 +12,21 @@
       }
     ],
     "@pandacss/no-invalid-token-paths": "error",
-    "@pandacss/no-invalid-nesting": "error"
+    "@pandacss/no-invalid-nesting": "error",
+    "@isbatak/panda/prefer-color-opacity-modifier": "error",
+    "@isbatak/panda/prefer-condition": "warn"
   },
   "env": {
     "builtin": true
   },
-  "jsPlugins": ["./oxlint-panda.mjs"],
+  "jsPlugins": ["./oxlint-panda.mjs", "./oxlint-isbatak.mjs"],
   "overrides": [
+    {
+      "files": ["packages/panda/ds/src/theme/conditions.ts"],
+      "rules": {
+        "@isbatak/panda/prefer-condition": "off"
+      }
+    },
     {
       "files": ["apps/promos/**"],
       "rules": {

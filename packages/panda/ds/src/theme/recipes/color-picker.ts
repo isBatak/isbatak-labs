@@ -75,7 +75,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
         opacity: "0.5",
       },
       "--focus-color": "colors.colorPalette.focusRing",
-      "&:focus-visible": {
+      _focusVisible: {
         borderColor: "var(--focus-color)",
         outline: "1px solid var(--focus-color)",
       },

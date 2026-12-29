@@ -59,7 +59,7 @@ export const stepsSlotRecipe = defineSlotRecipe({
       display: "flex",
       gap: "3",
       flex: "1 0 0",
-      "&:last-of-type": {
+      _lastOfType: {
         flex: "initial",
         "& [data-steps-separator]": {
           display: "none",

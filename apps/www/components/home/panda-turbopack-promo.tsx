@@ -22,7 +22,7 @@ const Point = styled("li", {
     gap: "2.5",
     textStyle: "sm",
     lineHeight: "1.6",
-    "& > svg": { flexShrink: "0", mt: "0.5", color: "fg.subtle" },
+    _icon: { flexShrink: "0", mt: "0.5", color: "fg.subtle" },
   },
 })
 

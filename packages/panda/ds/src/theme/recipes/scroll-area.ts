@@ -24,7 +24,7 @@ export const scrollAreaSlotRecipe = defineSlotRecipe({
       borderRadius: "inherit",
       WebkitOverflowScrolling: "touch",
       scrollbarWidth: "none",
-      "&::-webkit-scrollbar": {
+      _scrollbar: {
         display: "none",
       },
     },
@@ -55,7 +55,7 @@ export const scrollAreaSlotRecipe = defineSlotRecipe({
       _vertical: {
         width: "var(--scrollbar-size)",
         flexDirection: "column",
-        "&::before": {
+        _before: {
           width: "var(--scrollbar-click-area)",
           height: "100%",
           insetInlineStart: "calc(var(--scrollbar-margin) * -1)",
@@ -64,7 +64,7 @@ export const scrollAreaSlotRecipe = defineSlotRecipe({
       _horizontal: {
         height: "var(--scrollbar-size)",
         flexDirection: "row",
-        "&::before": {
+        _before: {
           height: "var(--scrollbar-click-area)",
           width: "100%",
           top: "calc(var(--scrollbar-margin) * -1)",

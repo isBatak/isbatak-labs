@@ -101,7 +101,7 @@ export function PartStylePanel(props: { studio: Studio }) {
   if (!part || !recipe) {
     return (
       <styled.div display="flex" flexDirection="column" alignItems="center" gap="1.5" textAlign="center" px="8" py="16">
-        <styled.span color="fg.muted" css={{ "& svg": { w: "5", h: "5" } }}>
+        <styled.span color="fg.muted" css={{ _icon: { w: "5", h: "5" } }}>
           <LayersIcon />
         </styled.span>
         <styled.span textStyle="sm" fontWeight="medium">

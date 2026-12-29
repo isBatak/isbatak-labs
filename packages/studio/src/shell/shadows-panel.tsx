@@ -93,7 +93,7 @@ const row = css({
   textAlign: "start",
   cursor: "button",
   _hover: { bg: "bg.muted" },
-  "&[data-selected]": { bg: "bg.emphasized" },
+  _selected: { bg: "bg.emphasized" },
 })
 
 function ShadowRow(props: {

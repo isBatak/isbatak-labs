@@ -43,7 +43,7 @@ export const statSlotRecipe = defineSlotRecipe({
       alignItems: "center",
       justifyContent: "center",
       marginEnd: 1,
-      "& :where(svg)": {
+      _icon: {
         w: "1em",
         h: "1em",
       },

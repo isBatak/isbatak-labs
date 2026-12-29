@@ -16,7 +16,7 @@ const segmentStyles = css({
   fontVariantNumeric: "tabular-nums",
   outline: "none",
   _focus: { bg: "colorPalette.solid", color: "colorPalette.contrast" },
-  "&[data-placeholder]": { color: "fg.muted" },
+  _placeholder: { color: "fg.muted" },
 })
 
 const controlStyles = css({

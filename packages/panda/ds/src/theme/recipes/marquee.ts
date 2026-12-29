@@ -43,10 +43,10 @@ export const marqueeSlotRecipe = defineSlotRecipe({
       "&[data-reverse]": {
         animationDirection: "reverse",
       },
-      "&[data-orientation='horizontal']": {
+      _horizontal: {
         flexDirection: "row",
       },
-      "&[data-orientation='vertical']": {
+      _vertical: {
         flexDirection: "column",
       },
     },

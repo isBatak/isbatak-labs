@@ -19,6 +19,8 @@ files.
 - `packages/panda/themes/analog`: a second design system on the `panda-ds` foundations.
 - `packages/panda/<name>`: slot recipe and preset per widget, plus the `concentric-preset` and `grain-preset` add-ons.
 - `packages/panda/turbopack`: Turbopack loader and Next.js config wrapper for Panda CSS v2.
+- `packages/panda/lint-plugin`: Panda CSS lint rules (`@isbatak/panda/*`) for oxlint and ESLint, loaded by the root
+  `.oxlintrc.json`.
 - `packages/ui/<framework>`: components styled with `panda-ds` for `react`, `vue`, `svelte`, `solid`, `preact`, `lit`.
 - `packages/ui/icons` (not `packages/icons`): Boring Icons plus extra icons as a typed SVG sprite, published as
   `@isbatak/icons`. Names are in `generated/icons.ts`; new icons go in `extra/` and `tags.json`.

@@ -62,7 +62,7 @@ export const codePreviewRecipe: SlotRecipeConfig = defineSlotRecipe({
       _hover: {
         color: "fg",
       },
-      "&[data-dragging]": {
+      _dragging: {
         color: "fg",
         bg: "bg.muted",
       },
@@ -88,7 +88,7 @@ export const codePreviewRecipe: SlotRecipeConfig = defineSlotRecipe({
       ...tool,
       flex: "1",
       borderStartWidth: "0",
-      "& svg": {
+      _icon: {
         transitionProperty: "transform",
         transitionDuration: "normal",
       },
@@ -123,14 +123,14 @@ export const codePreviewRecipe: SlotRecipeConfig = defineSlotRecipe({
     },
     dirTrigger: {
       ...tool,
-      "& svg": {
+      _icon: {
         transitionProperty: "transform",
         transitionDuration: "normal",
       },
-      "&[aria-pressed=true]": {
+      _pressed: {
         color: "fg",
         bg: "bg.muted",
-        "& svg": {
+        _icon: {
           transform: "scaleX(-1)",
         },
       },

@@ -43,7 +43,7 @@ export const tocSlotRecipe = defineSlotRecipe({
       borderRadius: "full",
       transitionDuration: "moderate",
       transitionTimingFunction: "ease-in-out",
-      "&[hidden]": {
+      _hidden: {
         display: "none",
       },
     },

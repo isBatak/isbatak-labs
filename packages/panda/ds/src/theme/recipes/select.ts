@@ -153,7 +153,7 @@ export const selectSlotRecipe = defineSlotRecipe({
       _icon: {
         boxSize: "3.5",
       },
-      "&[hidden]": {
+      _hidden: {
         display: "none",
       },
     },

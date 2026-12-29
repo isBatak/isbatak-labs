@@ -464,7 +464,7 @@ export const caliperRecipe: SlotRecipeConfig = defineSlotRecipe({
         clipPath:
           "polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--caliper-trim) var(--caliper-trim), var(--caliper-trim) calc(100% - var(--caliper-trim)), calc(100% - var(--caliper-trim)) calc(100% - var(--caliper-trim)), calc(100% - var(--caliper-trim)) var(--caliper-trim), var(--caliper-trim) var(--caliper-trim))",
       },
-      "& svg": {
+      _icon: {
         position: "absolute",
         inset: "0",
         w: "full",

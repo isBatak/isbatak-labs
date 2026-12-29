@@ -40,7 +40,7 @@ export const videoTranscriptRecipe: SlotRecipeConfig = defineSlotRecipe({
       transitionDuration: "fast",
       _hover: { bg: "bg.muted" },
       focusVisibleRing: "inside",
-      "&::before": {
+      _before: {
         content: "attr(data-time)",
         color: "fg.subtle",
         fontVariantNumeric: "tabular-nums",
@@ -65,7 +65,7 @@ export const videoTranscriptRecipe: SlotRecipeConfig = defineSlotRecipe({
       cursor: "pointer",
       boxShadow: "md",
       focusVisibleRing: "outside",
-      "&[hidden]": { display: "none" },
+      _hidden: { display: "none" },
     },
   } satisfies VideoTranscriptStyles["base"],
   variants: {

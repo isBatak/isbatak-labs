@@ -289,7 +289,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
         textUnderlineOffset: "3px",
         textDecorationThickness: "2px",
       },
-      "&[data-selected]": {
+      _selected: {
         bg: "colorPalette.solid",
         color: "colorPalette.contrast",
         _hover: {
@@ -299,7 +299,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           bg: "colorPalette.solid",
         },
       },
-      "&[data-in-range]": {
+      _inRange: {
         bg: "colorPalette.subtle",
         color: "colorPalette.fg",
         borderRadius: "0",
@@ -451,7 +451,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
     hideOutsideDays: {
       true: {
         tableCellTrigger: {
-          "&[data-outside-range]": {
+          _outOfRange: {
             visibility: "hidden",
           },
         },

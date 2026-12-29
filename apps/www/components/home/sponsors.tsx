@@ -40,7 +40,7 @@ export const Seat = styled("a", {
     transitionProperty: "border-color, background-color",
     transitionDuration: "moderate",
     _hover: { bg: "bg.muted" },
-    "&[data-open]": { bg: "transparent", borderStyle: "dashed", borderColor: "border" },
+    _open: { bg: "transparent", borderStyle: "dashed", borderColor: "border" },
     "&[data-open]:hover": { borderColor: "border.emphasized", bg: "bg.subtle" },
   },
 })

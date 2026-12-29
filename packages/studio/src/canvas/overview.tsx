@@ -339,7 +339,7 @@ function CatalogBlock() {
             placeItems="center"
             borderRadius="l3"
             bg="bg.muted"
-            css={{ "& svg": { w: "6", h: "6" } }}
+            css={{ _icon: { w: "6", h: "6" } }}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3" />
@@ -436,19 +436,19 @@ function PricingBlock() {
       <Card.Body>
         <Stack gap="2" textStyle="sm">
           <Row gap="2">
-            <styled.span color="green.600" css={{ "& svg": { w: "4", h: "4" } }}>
+            <styled.span color="green.600" css={{ _icon: { w: "4", h: "4" } }}>
               <CheckIcon />
             </styled.span>
             Unlimited themes
           </Row>
           <Row gap="2">
-            <styled.span color="green.600" css={{ "& svg": { w: "4", h: "4" } }}>
+            <styled.span color="green.600" css={{ _icon: { w: "4", h: "4" } }}>
               <CheckIcon />
             </styled.span>
             Export presets and CSS
           </Row>
           <Row gap="2">
-            <styled.span color="green.600" css={{ "& svg": { w: "4", h: "4" } }}>
+            <styled.span color="green.600" css={{ _icon: { w: "4", h: "4" } }}>
               <CheckIcon />
             </styled.span>
             Shared review links

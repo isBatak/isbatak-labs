@@ -103,7 +103,7 @@ export function ExamplePreview() {
       w="full"
       h="full"
       css={{
-        "&[data-fullscreen]": {
+        _fullscreen: {
           position: "fixed",
           inset: "3",
           zIndex: "overlay",
@@ -145,7 +145,7 @@ export function ExamplePreview() {
           overscrollBehavior="contain"
           px="6"
           py="16"
-          css={{ "&[hidden]": { display: "none" } }}
+          css={{ _hidden: { display: "none" } }}
         >
           {activeId && <ExampleView id={activeId} />}
         </styled.div>
