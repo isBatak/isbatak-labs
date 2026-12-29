@@ -367,6 +367,8 @@ export function HeaderNav({ prototypes, tools, blocks, size }: HeaderNavProps) {
   const [value, setValue] = useState("")
   const currentValue = getCurrentValue(pathname)
 
+  useLayoutEffect(() => () => setValue(""), [])
+
   return (
     <NavigationMenu.Root
       aria-label="Main"
