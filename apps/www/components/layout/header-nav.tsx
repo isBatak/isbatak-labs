@@ -53,7 +53,7 @@ const Pill = styled("span", {
     zIndex: "-1",
     pointerEvents: "none",
     borderRadius: "l2",
-    bg: "bg.muted",
+    bg: "gray.muted.alpha",
     opacity: "0",
     transitionProperty: "left, width, opacity",
     transitionDuration: "moderate",

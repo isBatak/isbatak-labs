@@ -52,6 +52,17 @@ const SearchInput = styled("input", {
   },
 })
 
+const CardGrid = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "4",
+    pb: "24",
+    "@container (min-width: 36rem)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+    "@container (min-width: 54rem)": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+  },
+})
+
 const FilterContext = createContext<{
   items: CatalogItem[]
   filter: Filter
@@ -128,61 +139,54 @@ export function ComponentCatalog({ items, label }: { items: CatalogItem[]; label
         <FilterButton filter="Data Display" />
       </styled.div>
 
-      <styled.div
-        display="grid"
-        gridTemplateColumns={{
-          base: "minmax(0, 1fr)",
-          sm: "repeat(2, minmax(0, 1fr))",
-          lg: "repeat(3, minmax(0, 1fr))",
-        }}
-        gap="4"
-        pb="24"
-      >
-        {visible.map((item) => (
-          <ComponentCard
-            key={item.permalink}
-            slug={item.slug}
-            href={item.permalink}
-            title={item.title}
-            description={item.description}
-            category={item.category}
-            prototype={item.prototype}
-            example={item.preview}
-          />
-        ))}
+      <styled.div containerType="inline-size">
+        <CardGrid>
+          {visible.map((item) => (
+            <ComponentCard
+              key={item.permalink}
+              slug={item.slug}
+              href={item.permalink}
+              title={item.title}
+              description={item.description}
+              category={item.category}
+              prototype={item.prototype}
+              example={item.preview}
+            />
+          ))}
 
-        <styled.a
-          href={REQUEST_URL}
-          target="_blank"
-          rel="noopener"
-          display="flex"
-          flexDirection="column"
-          alignItems="center"
-          justifyContent="center"
-          gap="3"
-          minH="80"
-          p="8"
-          borderRadius="l3"
-          borderWidth="1px"
-          borderStyle="dashed"
-          textAlign="center"
-          color="fg.muted"
-          transitionProperty="color, border-color"
-          transitionDuration="moderate"
-          _hover={{ color: "fg", borderColor: "border.emphasized" }}
-        >
-          <Icon name="plus" size="lg" />
-          <styled.span textStyle="sm" fontWeight="medium" color="fg">
-            {visible.length === 0
-              ? query
-                ? `No matches for “${query.trim()}”`
-                : "Nothing here yet"
-              : "Missing a component?"}
-          </styled.span>
-          <styled.span textStyle="sm" maxW="xs">
-            Suggest the next one on GitHub.
-          </styled.span>
-        </styled.a>
+          <styled.a
+            href={REQUEST_URL}
+            target="_blank"
+            rel="noopener"
+            display="flex"
+            flexDirection="column"
+            alignItems="center"
+            justifyContent="center"
+            gap="3"
+            minH="80"
+            p="8"
+            borderRadius="l3"
+            borderWidth="1px"
+            borderStyle="dashed"
+            textAlign="center"
+            color="fg.muted"
+            transitionProperty="color, border-color"
+            transitionDuration="moderate"
+            _hover={{ color: "fg", borderColor: "border.emphasized" }}
+          >
+            <Icon name="plus" size="lg" />
+            <styled.span textStyle="sm" fontWeight="medium" color="fg">
+              {visible.length === 0
+                ? query
+                  ? `No matches for “${query.trim()}”`
+                  : "Nothing here yet"
+                : "Missing a component?"}
+            </styled.span>
+            <styled.span textStyle="sm" maxW="xs">
+              Suggest the next one on GitHub.
+            </styled.span>
+          </styled.a>
+        </CardGrid>
       </styled.div>
     </FilterContext>
   )

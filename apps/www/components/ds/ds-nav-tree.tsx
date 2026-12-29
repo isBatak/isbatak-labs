@@ -88,6 +88,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
             <Icon name="search" />
           </SearchInput.Icon>
           <SearchInput.Input
+            bg="bg.panel"
             placeholder={`Filter ${label.toLowerCase()}`}
             aria-label={`Filter ${label.toLowerCase()}`}
           />
@@ -122,7 +123,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
                       <Count>{node.children?.length}</Count>
                     </TreeView.Node>
                   ) : (
-                    <TreeView.Node asChild>
+                    <TreeView.Node asChild _selected={{ bg: "gray.muted.alpha" }}>
                       <Link
                         href={node.permalink ?? "#"}
                         prefetch

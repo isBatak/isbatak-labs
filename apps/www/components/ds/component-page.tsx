@@ -48,7 +48,7 @@ export function ComponentPage({ component, framework }: ComponentPageProps) {
   }
 
   return (
-    <DsDocLayout section="components" toc={component.toc}>
+    <DsDocLayout toc={component.toc}>
       <Breadcrumb.Root>
         <Breadcrumb.List>
           <Breadcrumb.Item>

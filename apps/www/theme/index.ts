@@ -20,6 +20,9 @@ export const theme = {
     },
     semanticTokens: {
       colors: {
+        bg: {
+          shell: { value: { base: "{colors.gray.100}", _dark: "{colors.gray.950}" } },
+        },
         code: {
           keyword: { value: { base: "#C8381C", _dark: "#E6583E" } },
           string: { value: { base: "#15803D", _dark: "#1EB322" } },
