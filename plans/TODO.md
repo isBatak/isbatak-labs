@@ -60,12 +60,6 @@
           about 10 minutes, and crashed on ripple props passed to `Center`. Find the type that blows up.
    1. [ ] `api:generate` reorders `typeahead` in the listbox and tree-view entries of `ds-api.json` between runs. Sort
           keys in the generator.
-   1. [ ] Drop the Svelte `frame` port once Ark's Svelte Frame stops rendering into the replaced `about:blank` body.
-   1. [ ] json-tree-view: `indentGuide={false}` still draws guides in React and Svelte (Ark checks
-          `typeof === "boolean"`). Patch the wrapper or report upstream.
-   1. [ ] Menu submenus: Vue logs "Maximum recursive updates exceeded in <menu-content>"; hovering `Menu.TriggerItem`
-          doesn't open the submenu in Svelte and Solid. Reproduces on the `DS/Menu` Submenu story.
-   1. [ ] Vue `Format.Number` doesn't declare `style`, `currency` or `maximumFractionDigits` as props (upstream Ark).
    1. [ ] Visual check of the components committed without a Storybook run: card `interactive`, data-list separators,
           stat, table sticky columns, grid-table, qr-code, marquee, progress striped/animated, progress-circle
           indeterminate and `round`.
@@ -82,3 +76,7 @@
           demo
    1. [ ] Changeset for `@isbatak/panda-concentric-preset`: `concentricSquircle` now applies to everything inside the
           element, not only the element itself
+1. [ ] ark-kit follow-ups
+   1. [ ] Drop the `codegen:prepare` plugin in `packages/ui/solid` once
+          [panda#4201](https://github.com/chakra-ui/panda/issues/4201) is fixed.
+   1. [ ] Web components kit: portals, and the field, submenu and collapsible traits. No UI package uses the kit yet.

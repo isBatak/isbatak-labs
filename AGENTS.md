@@ -8,6 +8,8 @@
   finish, run `pnpm test` once for the whole suite.
 - Adding or changing a design-system component (recipe, framework component, demo, docs page): read
   `docs/ds-component.md` for where each file lives.
+- Changing `packages/ark/kit`, building a component on a Zag machine or upgrading Zag: read `docs/ark-kit.md` for the
+  traps in each framework.
 
 ## Styling
 
