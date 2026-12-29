@@ -29,22 +29,58 @@ const viewportClass = css({
   "--height": "var(--viewport-height)",
   w: "full",
   transform: "none",
-  bg: "bg",
+  bg: "currentBg",
   borderWidth: "0",
   borderBottomWidth: "1px",
   borderRadius: "none",
-  boxShadow: "lg",
+  boxShadow: "0 {spacing.4} {spacing.6} calc({spacing.3} * -1) {colors.black/20}",
+  transitionDuration: "slower",
   _open: {
     animationName: "expand-height, fade-in",
-    animationDuration: "moderate",
+    animationDuration: "slow",
     animationTimingFunction: "ease-in-smooth",
   },
   _closed: {
     animationName: "collapse-height, fade-out",
-    animationDuration: "normal",
+    animationDuration: "moderate",
     animationTimingFunction: "ease-in-smooth",
   },
   _motionReduce: { animationName: "fade-in" },
+})
+
+const contentClass = css({
+  _open: {
+    animationName: "fade-in",
+    animationDuration: "slow",
+    animationTimingFunction: "ease-out",
+  },
+  _closed: {
+    animationName: "fade-out",
+    animationDuration: "fast",
+    animationTimingFunction: "ease-out",
+  },
+})
+
+const PanelLinks = styled("div", {
+  base: {
+    "--slide-from-left-distance": "spacing.12",
+    "--slide-from-right-distance": "spacing.12",
+    "--slide-to-left-distance": "spacing.12",
+    "--slide-to-right-distance": "spacing.12",
+    flex: "1",
+    minW: "0",
+    display: "flex",
+    flexDirection: "column",
+    gap: "3",
+    animationDuration: "slower",
+    animationTimingFunction: "ease-in-smooth",
+    animationFillMode: "both",
+    "[data-slot=content][data-state=open][data-activation-direction=right] &": { animationName: "slide-from-right" },
+    "[data-slot=content][data-state=open][data-activation-direction=left] &": { animationName: "slide-from-left" },
+    "[data-slot=content][data-state=closed][data-activation-direction=right] &": { animationName: "slide-to-left" },
+    "[data-slot=content][data-state=closed][data-activation-direction=left] &": { animationName: "slide-to-right" },
+    _motionReduce: { animationName: "none!" },
+  },
 })
 
 const Pill = styled("span", {
@@ -56,7 +92,7 @@ const Pill = styled("span", {
     bg: "gray.muted.alpha",
     opacity: "0",
     transitionProperty: "left, width, opacity",
-    transitionDuration: "moderate",
+    transitionDuration: "slow",
     transitionTimingFunction: "ease-in-smooth",
     _open: { opacity: "1" },
     "&[data-instant]": { transitionProperty: "opacity" },
@@ -201,9 +237,9 @@ const ContentLink = styled(ark.a, {
     outline: "none",
     transitionProperty: "background",
     transitionDuration: "fast",
-    _hover: { bg: "bg.muted" },
-    _focusVisible: { bg: "bg.muted" },
-    _currentPage: { bg: "bg.muted" },
+    _hover: { bg: "gray.subtle.alpha" },
+    _focusVisible: { bg: "gray.subtle.alpha" },
+    _currentPage: { bg: "gray.subtle.alpha" },
   },
 })
 
@@ -243,10 +279,10 @@ function FooterAction({ href, label, current }: { href: string; label: string; c
 function Panel({ size, footer, children }: { size: LayoutSize | undefined; footer?: ReactNode; children: ReactNode }) {
   return (
     <LayoutContainer size={size} display="flex" gap="8" py="6" ps={{ base: "5", md: "10" }} pe={{ base: "3", md: "8" }}>
-      <styled.div flex="1" minW="0" display="flex" flexDirection="column" gap="3">
+      <PanelLinks>
         <LinkGrid>{children}</LinkGrid>
         {footer}
-      </styled.div>
+      </PanelLinks>
       <SponsorCard />
     </LayoutContainer>
   )
@@ -312,7 +348,7 @@ function Section({
           {/* <Icon name="chevron-down" /> */}
         </Link>
       </NavigationMenu.Trigger>
-      <NavigationMenu.Content w="full" p="0" px="2">
+      <NavigationMenu.Content className={contentClass} w="full" p="0" px="2">
         {children}
       </NavigationMenu.Content>
     </NavigationMenu.Item>
