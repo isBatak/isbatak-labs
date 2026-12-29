@@ -32,10 +32,14 @@ export interface FormatTimeProps extends FormatTimeOptions {
   value: string | Date
 }
 
-/** Renders `value` as text for the locale. The other props are the formatter's options, in either case. */
+/**
+ * Renders `value` as text for the locale. The other props are the formatter's options, in either case. The `flags` are
+ * on when they have no value, like `use-grouping`.
+ */
 function defineFormat<Props extends { value: unknown }>(
   name: string,
   format: (value: Props["value"], locale: string, options: Omit<Props, "value">) => string | null,
+  flags: (keyof Props)[] = [],
 ) {
   return defineComponent({
     name,
@@ -44,7 +48,12 @@ function defineFormat<Props extends { value: unknown }>(
     setup(props, { attrs }) {
       const context = useLocaleContext()
       return () => {
-        const options = Object.fromEntries(Object.entries(attrs).map(([key, value]) => [camelize(key), value]))
+        const options = Object.fromEntries(
+          Object.entries(attrs).map(([key, value]) => {
+            const option = camelize(key)
+            return [option, value === "" && flags.includes(option as keyof Props) ? true : value]
+          }),
+        )
         return format(props.value, context.value.locale, options as Omit<Props, "value">)
       }
     },
@@ -55,10 +64,11 @@ export const FormatByte = defineFormat<FormatByteProps>("FormatByte", formatByte
 export const FormatNumber = defineFormat<FormatNumberProps>(
   "FormatNumber",
   (value, locale, { formatStyle, ...options }) => formatNumber(value, locale, { ...options, style: formatStyle }),
+  ["useGrouping"],
 )
 export const FormatRelativeTime = defineFormat<FormatRelativeTimeProps>(
   "FormatRelativeTime",
   (value, locale, { formatStyle = "long", ...options }) =>
     formatRelativeTime(value, locale, { ...options, style: formatStyle }),
 )
-export const FormatTime = defineFormat<FormatTimeProps>("FormatTime", formatTime)
+export const FormatTime = defineFormat<FormatTimeProps>("FormatTime", formatTime, ["withSeconds"])

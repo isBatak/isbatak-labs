@@ -308,6 +308,20 @@ describe("helpers", () => {
     expect(await renderToString(createSSRApp(Price))).toBe("$1,234.50")
   })
 
+  it("turns on a format option written without a value", () => {
+    const container = mount(
+      `<LocaleProvider locale="en-US">
+        <p><FormatNumber :value="2000" use-grouping /></p>
+        <p><FormatNumber :value="2000" useGrouping /></p>
+        <p><FormatNumber :value="2000" :use-grouping="false" /></p>
+        <p><FormatTime value="14:30:15" with-seconds /></p>
+        <p><FormatTime value="14:30:15" :with-seconds="false" /></p>
+      </LocaleProvider>`,
+      { LocaleProvider, FormatNumber: Format.Number, FormatTime: Format.Time },
+    )
+    expect(texts(container, "p")).toEqual(["2,000", "2,000", "2000", "14:30:15", "14:30"])
+  })
+
   it("downloads unless its own click handler prevents it", async () => {
     const createObjectURL = vi.fn(() => "blob:x")
     Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
