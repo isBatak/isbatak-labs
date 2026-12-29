@@ -68,6 +68,37 @@ export function TreeViewVariantsDemo() {
           />
         </TreeView.Tree>
       </TreeView.Root>
+      <TreeView.Root
+        collection={collection}
+        maxW="sm"
+        defaultExpandedValue={["src"]}
+        defaultSelectedValue={["src/app.tsx"]}
+        variant="raised"
+      >
+        <TreeView.Label>variant=raised</TreeView.Label>
+        <TreeView.Tree>
+          <TreeView.Nodes<Node>
+            indentGuide={() => <TreeView.IndentGuide />}
+            render={({ node, nodeState }) => (
+              <Show
+                when={nodeState().isBranch}
+                fallback={
+                  <TreeView.Node>
+                    <Icon name="file" />
+                    <TreeView.NodeText>{node.name}</TreeView.NodeText>
+                  </TreeView.Node>
+                }
+              >
+                <TreeView.Node>
+                  <TreeView.NodeIndicator />
+                  <Icon name="folder" />
+                  <TreeView.NodeText>{node.name}</TreeView.NodeText>
+                </TreeView.Node>
+              </Show>
+            )}
+          />
+        </TreeView.Tree>
+      </TreeView.Root>
     </Stack>
   )
 }

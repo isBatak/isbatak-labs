@@ -130,7 +130,7 @@ export const segmentVariants = {
         base: "colors.bg.panel",
         _dark: "colors.colorPalette.emphasized",
       },
-      "--segment-indicator-shadow": "shadows.raised",
+      "--segment-indicator-shadow": "shadows.xs",
     }),
     list: defineStyles({
       "--segment-radius": "radii.l3",

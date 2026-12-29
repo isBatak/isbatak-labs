@@ -104,6 +104,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
         ) : (
           <TreeView.Root
             collection={collection}
+            variant="raised"
             selectedValue={[pathname]}
             expandedValue={term ? branchIds(visible) : expanded}
             onExpandedChange={(details) => {
@@ -123,7 +124,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
                       <Count>{node.children?.length}</Count>
                     </TreeView.Node>
                   ) : (
-                    <TreeView.Node asChild _selected={{ bg: "gray.muted.alpha" }}>
+                    <TreeView.Node asChild>
                       <Link
                         href={node.permalink ?? "#"}
                         prefetch

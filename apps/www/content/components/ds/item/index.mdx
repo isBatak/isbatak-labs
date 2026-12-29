@@ -1,0 +1,76 @@
+---
+title: Item
+description: A row with media, a title, a description and actions, for lists, settings and navigation.
+category: Navigation
+icon: pointer
+links:
+  source: packages/ui/react/src/components/item
+  recipe: packages/panda/ds/src/theme/recipes/item.ts
+---
+
+An item lays out an icon, avatar or image, one or two lines of text, and something at the end, such as a chevron, a
+count or a button. Rendered as an `a` or `button` it reacts to hover and press. Rendered as a `div`, the default, it's
+static, so you can put a switch or a button inside it.
+
+For a nav link, set `aria-current="page"` on the link to the current page. For other lists, mark the current item with
+`data-current` or `aria-selected="true"`. Both get the look set by `variant`.
+
+## Examples
+
+### Variants
+
+`variant` sets the look of the current item. `subtle`, the default, tints it, `solid` fills it, and `raised` lifts it
+off a tinted background with a white fill and a small shadow. Tree view and sidebar have the same `raised` look.
+
+<Example id="item/variants" />
+
+### Surfaces
+
+`surface` sets the look of an item at rest: `plain`, the default, has no background, `subtle` has a faint one, and
+`outline` has a border.
+
+<Example id="item/surfaces" />
+
+### Sizes
+
+<Example id="item/sizes" />
+
+### Media
+
+Put an icon, an avatar or an image in `Item.Media`. Icons get their size from the item.
+
+<Example id="item/media" />
+
+### Actions
+
+Put controls in `Item.Actions` and keep the item a `div`, so only the controls react to clicks.
+
+<Example id="item/actions" />
+
+### Group
+
+`Item.Group` stacks items and passes `size`, `variant` and `surface` to them. Set `gap` to space them out, or put a
+[Separator](/ds/components/separator) between them.
+
+<Example id="item/group" />
+
+### Header and footer
+
+`Item.Header` and `Item.Footer` take a full row above and below the content.
+
+<Example id="item/header-footer" />
+
+### Disabled
+
+Set `data-disabled` and `aria-disabled` on the item to dim it and block pointer events. Leave out the link's `href` so
+the keyboard can't reach it either.
+
+<Example id="item/disabled" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />

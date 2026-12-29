@@ -5,6 +5,7 @@ import SidebarSizesDemo from "@isbatak/compositions/ds/vue/sidebar/sizes"
 import SidebarSubtleDemo from "@isbatak/compositions/ds/vue/sidebar/subtle"
 import SidebarCompactDemo from "@isbatak/compositions/ds/vue/sidebar/compact"
 import SidebarIndicatorDemo from "@isbatak/compositions/ds/vue/sidebar/indicator"
+import SidebarRaisedDemo from "@isbatak/compositions/ds/vue/sidebar/raised"
 
 const meta = {
   title: "DS/Sidebar",
@@ -32,4 +33,8 @@ export const Compact: Story = {
 
 export const Indicator: Story = {
   render: () => ({ setup: () => () => h(SidebarIndicatorDemo) }),
+}
+
+export const Raised: Story = {
+  render: () => ({ setup: () => () => h(SidebarRaisedDemo) }),
 }

@@ -106,5 +106,32 @@ const collection = createTreeCollection<Node>({
         </TreeView.Nodes>
       </TreeView.Tree>
     </TreeView.Root>
+    <TreeView.Root
+      :collection="collection"
+      maxW="sm"
+      :defaultExpandedValue="['src']"
+      :defaultSelectedValue="['src/app.tsx']"
+      variant="raised"
+    >
+      <TreeView.Label>variant=raised</TreeView.Label>
+      <TreeView.Tree>
+        <TreeView.Nodes>
+          <template #indentGuide>
+            <TreeView.IndentGuide />
+          </template>
+          <template #default="{ node, nodeState }">
+            <TreeView.Node v-if="nodeState.isBranch">
+              <TreeView.NodeIndicator />
+              <Icon name="folder" />
+              <TreeView.NodeText>{{ node.name }}</TreeView.NodeText>
+            </TreeView.Node>
+            <TreeView.Node v-else>
+              <Icon name="file" />
+              <TreeView.NodeText>{{ node.name }}</TreeView.NodeText>
+            </TreeView.Node>
+          </template>
+        </TreeView.Nodes>
+      </TreeView.Tree>
+    </TreeView.Root>
   </Stack>
 </template>

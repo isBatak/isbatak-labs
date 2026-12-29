@@ -4,6 +4,7 @@ import { SidebarSizesDemo } from "@isbatak/compositions/ds/solid/sidebar/sizes"
 import { SidebarSubtleDemo } from "@isbatak/compositions/ds/solid/sidebar/subtle"
 import { SidebarCompactDemo } from "@isbatak/compositions/ds/solid/sidebar/compact"
 import { SidebarIndicatorDemo } from "@isbatak/compositions/ds/solid/sidebar/indicator"
+import { SidebarRaisedDemo } from "@isbatak/compositions/ds/solid/sidebar/raised"
 
 const meta = {
   title: "DS/Sidebar",
@@ -31,4 +32,8 @@ export const Compact: Story = {
 
 export const Indicator: Story = {
   render: () => <SidebarIndicatorDemo />,
+}
+
+export const Raised: Story = {
+  render: () => <SidebarRaisedDemo />,
 }

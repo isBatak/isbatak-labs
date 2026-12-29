@@ -1,6 +1,5 @@
 import { accordionSlotRecipe } from "./accordion"
 import { actionBarSlotRecipe } from "./action-bar"
-import { actionItemSlotRecipe } from "./action-item"
 import { alertSlotRecipe } from "./alert"
 import { angleSliderSlotRecipe } from "./angle-slider"
 import { avatarSlotRecipe } from "./avatar"
@@ -43,6 +42,7 @@ import { imageCropperSlotRecipe } from "./image-cropper"
 import { iconRecipe } from "./icon"
 import { imageRecipe } from "./image"
 import { frameRecipe } from "./frame"
+import { itemSlotRecipe } from "./item"
 import { jsonTreeViewSlotRecipe } from "./json-tree-view"
 import { inputRecipe } from "./input"
 import { inputAddonRecipe } from "./input-addon"
@@ -138,7 +138,6 @@ export const recipes = {
 export const slotRecipes = {
   accordion: accordionSlotRecipe,
   actionBar: actionBarSlotRecipe,
-  actionItem: actionItemSlotRecipe,
   angleSlider: angleSliderSlotRecipe,
   alert: alertSlotRecipe,
   avatar: avatarSlotRecipe,
@@ -163,6 +162,7 @@ export const slotRecipes = {
   fileUpload: fileUploadSlotRecipe,
   hoverCard: hoverCardSlotRecipe,
   imageCropper: imageCropperSlotRecipe,
+  item: itemSlotRecipe,
   jsonTreeView: jsonTreeViewSlotRecipe,
   list: listSlotRecipe,
   listbox: listboxSlotRecipe,

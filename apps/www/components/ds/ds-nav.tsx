@@ -1,5 +1,6 @@
 "use client"
 
+import { Item } from "@isbatak/react-ui/item"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { styled } from "styled-system/jsx"
@@ -8,26 +9,6 @@ import { Icon } from "../ui/icon"
 import type { DsNavNode, DsSection } from "./ds-nav-data"
 import { DsNavTree } from "./ds-nav-tree"
 import { sectionLabels, sectionOf } from "./ds-sections"
-
-const SectionLink = styled(Link, {
-  base: {
-    display: "flex",
-    alignItems: "center",
-    gap: "2",
-    h: "8",
-    px: "3",
-    borderRadius: "l2",
-    textStyle: "sm",
-    fontWeight: "medium",
-    color: "fg",
-    transitionProperty: "background",
-    transitionDuration: "fast",
-    focusVisibleRing: "inside",
-    _icon: { color: "fg.muted" },
-    _hover: { bg: "gray.subtle.alpha" },
-    _currentPage: { bg: "gray.muted.alpha" },
-  },
-})
 
 export type DsNavSections = Record<DsSection, DsNavNode[]>
 
@@ -38,20 +19,40 @@ export function DsNav({ sections }: { sections: DsNavSections }) {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="6" h="full" minH="0">
-      <styled.nav aria-label="Design system" display="flex" flexDirection="column" gap="0.5">
-        <SectionLink href="/ds/components" aria-current={current("/ds/components")}>
-          <Icon name="components" />
-          Components
-        </SectionLink>
-        <SectionLink href="/ds/styles" aria-current={current("/ds/styles")}>
-          <Icon name="color-picker" />
-          Styles
-        </SectionLink>
-        <SectionLink href="/ds/icons" aria-current={current("/ds/icons")}>
-          <Icon name="star" />
-          Icons
-        </SectionLink>
-      </styled.nav>
+      <Item.Group asChild size="sm" variant="raised" gap="0.5">
+        <nav aria-label="Design system">
+          <Item.Root asChild>
+            <Link href="/ds/components" aria-current={current("/ds/components")}>
+              <Item.Media>
+                <Icon name="components" />
+              </Item.Media>
+              <Item.Content>
+                <Item.Title>Components</Item.Title>
+              </Item.Content>
+            </Link>
+          </Item.Root>
+          <Item.Root asChild>
+            <Link href="/ds/styles" aria-current={current("/ds/styles")}>
+              <Item.Media>
+                <Icon name="color-picker" />
+              </Item.Media>
+              <Item.Content>
+                <Item.Title>Styles</Item.Title>
+              </Item.Content>
+            </Link>
+          </Item.Root>
+          <Item.Root asChild>
+            <Link href="/ds/icons" aria-current={current("/ds/icons")}>
+              <Item.Media>
+                <Icon name="star" />
+              </Item.Media>
+              <Item.Content>
+                <Item.Title>Icons</Item.Title>
+              </Item.Content>
+            </Link>
+          </Item.Root>
+        </nav>
+      </Item.Group>
       <styled.nav aria-label={sectionLabels[section]} flex="1" minH="0">
         <DsNavTree key={section} nodes={sections[section]} label={sectionLabels[section]} />
       </styled.nav>

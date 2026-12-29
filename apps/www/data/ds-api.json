@@ -274,15 +274,6 @@
       }
     }
   },
-  "action-item": {
-    "parts": [],
-    "variants": {
-      "variant": {
-        "values": ["subtle", "plain"],
-        "defaultValue": "subtle"
-      }
-    }
-  },
   "alert": {
     "parts": [],
     "variants": {
@@ -5551,6 +5542,49 @@
     ],
     "variants": {}
   },
+  "item": {
+    "parts": [
+      {
+        "name": "Item.Group",
+        "props": {
+          "direction": {
+            "type": "SystemProperties[\"flexDirection\"]",
+            "description": ""
+          },
+          "gap": {
+            "type": "SystemProperties[\"gap\"]",
+            "description": ""
+          },
+          "wrap": {
+            "type": "SystemProperties[\"flexWrap\"]",
+            "description": ""
+          },
+          "justify": {
+            "type": "SystemProperties[\"justifyContent\"]",
+            "description": ""
+          },
+          "align": {
+            "type": "SystemProperties[\"alignItems\"]",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "size": {
+        "values": ["sm", "md", "lg"],
+        "defaultValue": "md"
+      },
+      "variant": {
+        "values": ["subtle", "solid", "raised"],
+        "defaultValue": "subtle"
+      },
+      "surface": {
+        "values": ["plain", "subtle", "outline"],
+        "defaultValue": "plain"
+      }
+    }
+  },
   "json-tree-view": {
     "parts": [
       {
@@ -9317,6 +9351,10 @@
         "values": ["plain", "subtle"],
         "defaultValue": "plain"
       },
+      "itemVariant": {
+        "values": ["indicator", "raised"],
+        "defaultValue": "indicator"
+      },
       "indicatorPlacement": {
         "values": ["start", "end"],
         "defaultValue": "start"
@@ -11794,7 +11832,7 @@
         "defaultValue": "md"
       },
       "variant": {
-        "values": ["subtle", "solid"],
+        "values": ["subtle", "solid", "raised"],
         "defaultValue": "subtle"
       },
       "animateContent": {

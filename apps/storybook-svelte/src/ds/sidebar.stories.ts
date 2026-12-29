@@ -4,6 +4,7 @@ import SidebarSizesDemo from "@isbatak/compositions/ds/svelte/sidebar/sizes"
 import SidebarSubtleDemo from "@isbatak/compositions/ds/svelte/sidebar/subtle"
 import SidebarCompactDemo from "@isbatak/compositions/ds/svelte/sidebar/compact"
 import SidebarIndicatorDemo from "@isbatak/compositions/ds/svelte/sidebar/indicator"
+import SidebarRaisedDemo from "@isbatak/compositions/ds/svelte/sidebar/raised"
 
 const meta = {
   title: "DS/Sidebar",
@@ -29,4 +30,8 @@ export const Compact: StoryObj<typeof SidebarCompactDemo> = {
 
 export const Indicator: StoryObj<typeof SidebarIndicatorDemo> = {
   render: () => ({ Component: SidebarIndicatorDemo }),
+}
+
+export const Raised: StoryObj<typeof SidebarRaisedDemo> = {
+  render: () => ({ Component: SidebarRaisedDemo }),
 }

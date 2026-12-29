@@ -1,7 +1,7 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import { ActionItem } from "@isbatak/react-ui/action-item"
+import { Item } from "@isbatak/react-ui/item"
 import { NavigationMenu } from "@isbatak/react-ui/navigation-menu"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -264,14 +264,16 @@ function SponsorCard() {
 function FooterAction({ href, label, current }: { href: string; label: string; current: boolean }) {
   return (
     <NavigationMenu.Link unstyled asChild current={current}>
-      <ActionItem.Root asChild mt="auto">
+      <Item.Root asChild surface="subtle" mt="auto">
         <Link href={href}>
-          <ActionItem.Label textStyle="sm">{label}</ActionItem.Label>
-          <ActionItem.EndElement>
+          <Item.Content>
+            <Item.Title textStyle="sm">{label}</Item.Title>
+          </Item.Content>
+          <Item.Actions>
             <Icon name="arrow-right" />
-          </ActionItem.EndElement>
+          </Item.Actions>
         </Link>
-      </ActionItem.Root>
+      </Item.Root>
     </NavigationMenu.Link>
   )
 }

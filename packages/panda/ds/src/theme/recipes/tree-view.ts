@@ -192,6 +192,16 @@ export const treeViewSlotRecipe = defineSlotRecipe({
           },
         },
       },
+      raised: {
+        node: {
+          _selected: {
+            layerStyle: "fill.raised",
+            _icon: {
+              color: "currentColor",
+            },
+          },
+        },
+      },
     },
     animateContent: {
       true: {
