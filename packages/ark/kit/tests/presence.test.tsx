@@ -12,7 +12,7 @@ function Panel({ present }: { present: boolean }) {
   return <div ref={presence.ref} {...presence.getPresenceProps()} />
 }
 
-test("still animates out after an Activity hides and shows it", async () => {
+function setup() {
   const container = document.body.appendChild(document.createElement("div"))
   const root = createRoot(container)
   const render = (present: boolean, mode: "visible" | "hidden" = "visible") =>
@@ -23,14 +23,37 @@ test("still animates out after an Activity hides and shows it", async () => {
         </Activity>,
       ),
     )
+  return { render, panel: () => container.firstElementChild as HTMLElement }
+}
 
+test("still animates out after an Activity hides and shows it", async () => {
+  const { render, panel } = setup()
   await render(true)
   await render(true, "hidden")
   await render(true)
-  const panel = container.firstElementChild!
   const onExitComplete = vi.fn()
-  panel.addEventListener("exitcomplete", onExitComplete)
+  panel().addEventListener("exitcomplete", onExitComplete)
   await render(false)
 
   await vi.waitFor(() => expect(onExitComplete).toHaveBeenCalledOnce())
+})
+
+test("is closed when it closed inside a hidden Activity", async () => {
+  const { render, panel } = setup()
+  await render(true)
+  await render(true, "hidden")
+  await render(false, "hidden")
+  await render(false)
+
+  expect(panel().hidden).toBe(true)
+})
+
+test("is open when it opened inside a hidden Activity", async () => {
+  const { render, panel } = setup()
+  await render(false)
+  await render(false, "hidden")
+  await render(true, "hidden")
+  await render(true)
+
+  expect(panel().hidden).toBe(false)
 })

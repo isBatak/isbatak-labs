@@ -1,6 +1,6 @@
 import * as machine from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/react"
-import { createContext, useCallback, useContext, useEffect, useEffectEvent, useRef } from "react"
+import { createContext, useCallback, useContext, useEffectEvent, useLayoutEffect, useRef } from "react"
 import { supportedHideMode } from "./activity"
 
 export interface UsePresenceProps extends machine.Props {
@@ -34,9 +34,12 @@ export function usePresence({
     },
     [send],
   )
-  const restoreNode = useEffectEvent(() => api.setNode(node.current))
-  useEffect(() => {
-    queueMicrotask(() => restoreNode())
+  const restore = useEffectEvent(() => {
+    api.setNode(node.current)
+    if (api.present && !props.present) api.unmount()
+  })
+  useLayoutEffect(() => {
+    queueMicrotask(() => restore())
   }, [])
   if (api.present) wasPresent.current = true
   return {
