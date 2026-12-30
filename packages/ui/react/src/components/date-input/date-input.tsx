@@ -31,7 +31,9 @@ const DateInput = createParts(
   [locale, environment, field()],
 )
 
-const { withProvider, withContext } = createSlotRecipeContext(dateInput)
+const { withProvider, withContext, PropsProvider } = createSlotRecipeContext(dateInput)
+
+export const DateInputPropsProvider = PropsProvider
 
 export const DateInputRoot = withProvider(DateInput.Root, "root")
 export type DateInputRootProps = ComponentProps<typeof DateInputRoot>

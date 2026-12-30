@@ -1,0 +1,69 @@
+---
+title: Scroll picker
+description: A scrolling column that selects the option in its middle.
+category: Forms
+icon: sort
+links:
+  source: packages/ui/react/src/components/scroll-picker
+  recipe: packages/panda/ds/src/theme/recipes/scroll-picker.ts
+  zag: https://v2.zagjs.com/components/scroll-picker
+---
+
+Built on Zag's Scroll Picker. People scroll, drag, click or use the arrow keys, and the option that stops in the middle
+is the value. It suits short, ordered lists like months, hours or sizes. For a time, use
+[Time input](/ds/components/time-input).
+
+`ScrollPicker.Viewport` renders the collection's items when it has no children. `ScrollPicker.HiddenInput` sends the
+value with a form.
+
+## Examples
+
+### Sizes
+
+Set `size` to `sm`, `md` or `lg`. The default is `md`. It also sets `itemHeight`, which you can pass yourself in pixels.
+
+<Example id="scroll-picker/sizes" />
+
+### Variants
+
+Set `variant` to `subtle`, `outline` or `plain` to change how the middle row is marked. The default is `subtle`.
+
+<Example id="scroll-picker/variants" />
+
+### Columns
+
+Put several pickers side by side for a value with more than one part.
+
+<Example id="scroll-picker/columns" />
+
+### Visible count
+
+Set `visibleCount` to an odd number to change how many options show at once. The default is 5.
+
+<Example id="scroll-picker/visible-count" />
+
+### Controlled
+
+Pass `value` and `onValueChange` to own the value. The picker scrolls to a new value.
+
+<Example id="scroll-picker/controlled" />
+
+### Disabled
+
+Set `disabled` to disable the picker.
+
+<Example id="scroll-picker/disabled" />
+
+### Disabled item
+
+Pass `isItemDisabled` to the collection. The picker doesn't stop on a disabled option.
+
+<Example id="scroll-picker/disabled-item" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />

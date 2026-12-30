@@ -1,25 +1,118 @@
 import { DatePicker, DatePickerTableBase, DatePickerValueTextBase, useDatePickerContext } from "./date-picker-parts"
 import { ark } from "@isbatak/ark-kit/solid"
 import type { ComponentProps } from "@solidjs/web"
-import { For, omit } from "solid-js"
+import { For, omit, Show } from "solid-js"
 import { createSlotRecipeContext } from "@isbatak/solid-ui/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"
 
+import {
+  DateInputControl,
+  DateInputHiddenInput,
+  DateInputPropsProvider,
+  DateInputRoot,
+  type DateInputRootProps,
+  DateInputSegmentGroup,
+  DateInputSegments,
+} from "../date-input/date-input"
 import { Icon } from "../icon"
+import { createTypedValue } from "./typed-value"
 
 const { withProvider, withContext } = createSlotRecipeContext(datePicker)
 
-export const DatePickerRoot = withProvider(DatePicker.Root, "root")
-export type DatePickerRootProps = ComponentProps<typeof DatePickerRoot>
+const dateInputVariants = (props: Pick<DatePickerRootProps, "size" | "variant">) => ({
+  get size() {
+    return props.size
+  },
+  get variant() {
+    return props.variant
+  },
+})
 
-export const DatePickerRootProvider = withProvider(DatePicker.RootProvider, "root")
-export type DatePickerRootProviderProps = ComponentProps<typeof DatePickerRootProvider>
+const StyledDatePickerRoot = withProvider(DatePicker.Root, "root")
+export type DatePickerRootProps = ComponentProps<typeof StyledDatePickerRoot>
+
+export function DatePickerRoot(props: DatePickerRootProps) {
+  const rest = omit(props, "children")
+  return (
+    <StyledDatePickerRoot {...rest}>
+      <DateInputPropsProvider value={dateInputVariants(props)}>{props.children}</DateInputPropsProvider>
+    </StyledDatePickerRoot>
+  )
+}
+
+const StyledDatePickerRootProvider = withProvider(DatePicker.RootProvider, "root")
+export type DatePickerRootProviderProps = ComponentProps<typeof StyledDatePickerRootProvider>
+
+export function DatePickerRootProvider(props: DatePickerRootProviderProps) {
+  const rest = omit(props, "children")
+  return (
+    <StyledDatePickerRootProvider {...rest}>
+      <DateInputPropsProvider value={dateInputVariants(props)}>{props.children}</DateInputPropsProvider>
+    </StyledDatePickerRootProvider>
+  )
+}
 
 export const DatePickerLabel = withContext(DatePicker.Label, "label")
 export type DatePickerLabelProps = ComponentProps<typeof DatePickerLabel>
 
 export const DatePickerControl = withContext(DatePicker.Control, "control")
 export type DatePickerControlProps = ComponentProps<typeof DatePickerControl>
+
+function PickerDateInput(props: DateInputRootProps) {
+  const { api, service } = DatePicker.useContext()!
+  const toValue = createTypedValue()
+  const isRange = () => service.prop("selectionMode") === "range"
+  const rest = omit(props, "children")
+  return (
+    <DateInputRoot
+      locale={service.prop("locale")}
+      timeZone={service.prop("timeZone")}
+      min={service.prop("min")}
+      max={service.prop("max")}
+      unavailable={service.prop("unavailable")}
+      name={service.prop("name")}
+      disabled={api().getInputProps().disabled}
+      readOnly={service.prop("readOnly")}
+      invalid={service.prop("invalid")}
+      required={service.prop("required")}
+      selectionMode={isRange() ? "range" : "single"}
+      ids={{
+        label: () => api().getLabelProps().id!,
+        hiddenInput: (index) => api().getInputProps({ index }).id!,
+      }}
+      value={api().value}
+      onValueChange={(details) => {
+        const value = toValue(details.value)
+        if (value?.length) api().setValue(value)
+        else if (value) api().clearValue({ focus: false })
+      }}
+      {...rest}
+    >
+      {props.children ?? (
+        <>
+          <DateInputControl>
+            <DateInputSegmentGroup index={0}>
+              <DateInputSegments />
+            </DateInputSegmentGroup>
+            <Show when={isRange()}>
+              <DateInputSegmentGroup index={1}>
+                <DateInputSegments />
+              </DateInputSegmentGroup>
+            </Show>
+          </DateInputControl>
+          <DateInputHiddenInput index={0} />
+          <Show when={isRange()}>
+            <DateInputHiddenInput index={1} />
+          </Show>
+        </>
+      )}
+    </DateInputRoot>
+  )
+}
+
+/** A `DateInput` that edits the picker's value, with a segment group for each end of a range. */
+export const DatePickerDateInput = withContext(PickerDateInput, "dateInput")
+export type DatePickerDateInputProps = ComponentProps<typeof DatePickerDateInput>
 
 export const DatePickerInput = withContext(DatePicker.Input, "input")
 export type DatePickerInputProps = ComponentProps<typeof DatePickerInput>

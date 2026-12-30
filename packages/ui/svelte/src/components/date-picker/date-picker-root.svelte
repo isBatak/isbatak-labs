@@ -9,7 +9,7 @@
 
 <script lang="ts">
   import { attachments } from "../../utils/attachments"
-  import { provideDatePickerStyles } from "./date-picker-styles"
+  import { provideDateInputVariants, provideDatePickerStyles } from "./date-picker-styles"
 
   let {
     ref = $bindable(null),
@@ -24,6 +24,7 @@
   const [variantProps, localProps] = $derived(datePicker.splitVariantProps(props))
   const styles = $derived(datePicker(variantProps))
   provideDatePickerStyles(() => styles)
+  provideDateInputVariants(() => variantProps)
 </script>
 
 <DatePicker.Root

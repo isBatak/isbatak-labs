@@ -1,0 +1,30 @@
+<script lang="ts">
+  import { createListCollection, GridList } from "@isbatak/svelte-ui/grid-list"
+  import { css } from "styled-system/css"
+
+  const files = createListCollection({ items: ["Q3 report.pdf", "Budget.xlsx", "Cover art.png"] })
+</script>
+
+<GridList.Root collection={files} selectionMode="multiple" defaultValue={["Budget.xlsx"]} class={css({ maxW: "sm" })}>
+  <GridList.Label>Files</GridList.Label>
+  <GridList.Content>
+    <GridList.Item item="Q3 report.pdf">
+      <GridList.Cell>
+        <GridList.ItemCheckbox />
+        <GridList.ItemText>Q3 report.pdf</GridList.ItemText>
+      </GridList.Cell>
+    </GridList.Item>
+    <GridList.Item item="Budget.xlsx">
+      <GridList.Cell>
+        <GridList.ItemCheckbox />
+        <GridList.ItemText>Budget.xlsx</GridList.ItemText>
+      </GridList.Cell>
+    </GridList.Item>
+    <GridList.Item item="Cover art.png">
+      <GridList.Cell>
+        <GridList.ItemCheckbox />
+        <GridList.ItemText>Cover art.png</GridList.ItemText>
+      </GridList.Cell>
+    </GridList.Item>
+  </GridList.Content>
+</GridList.Root>

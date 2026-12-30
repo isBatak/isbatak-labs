@@ -1,0 +1,42 @@
+---
+title: Number flow
+description: A number whose digits roll to the new value when it changes.
+category: Data Display
+icon: arrow-right
+links:
+  source: packages/ui/react/src/components/number-flow
+  recipe: packages/panda/ds/src/theme/recipes/number-flow.ts
+  zag: https://v2.zagjs.com/components/number-flow
+---
+
+Built on Zag's Number Flow. Pass a `value` and change it: `NumberFlow.Root` renders the digits and rolls them. The
+number takes the size, weight and color of the text around it, so style it with text props. Screen readers get the plain
+number, and the digits don't roll for people who ask for less motion.
+
+To change how a part looks, give the root your own children: `NumberFlow.Context` has the `segments`, and
+`NumberFlow.Digit`, `NumberFlow.DigitTrack`, `NumberFlow.DigitCell` and `NumberFlow.Symbol` render them.
+
+## Examples
+
+### Format
+
+Pass `formatOptions` to format the number with `Intl.NumberFormat`, as a currency, a percentage or a short form.
+
+<Example id="number-flow/format" />
+
+### Prefix and suffix
+
+Use `prefix` and `suffix` for text around the number. It doesn't roll.
+
+<Example id="number-flow/prefix-suffix" />
+
+### Spin mode
+
+Set `spinMode="continuous"` to roll every digit through the values in between, like a counter. With `auto` each digit
+takes its own shortest way.
+
+<Example id="number-flow/spin-mode" />
+
+## API
+
+<Api />

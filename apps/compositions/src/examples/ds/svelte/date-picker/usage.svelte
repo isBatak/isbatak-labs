@@ -7,7 +7,7 @@
 <DatePicker.Root class={css({ maxW: "xs" })}>
   <DatePicker.Label>Date</DatePicker.Label>
   <DatePicker.Control>
-    <DatePicker.Input />
+    <DatePicker.DateInput />
     <DatePicker.IndicatorGroup>
       <DatePicker.Trigger />
     </DatePicker.IndicatorGroup>

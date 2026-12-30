@@ -27,6 +27,7 @@ trustPolicyExclude:
   - tsrs@7.1.0-beta.tsrs5
 
 catalog:
+  "@internationalized/date": 3.12.4
   "@pandacss/compiler": 2.8.0
   "@pandacss/compiler-shared": 2.8.0
   "@pandacss/dev": 2.8.0
@@ -39,6 +40,7 @@ catalog:
   "@pandacss/vite": 2.8.0
   "@zag-js/accordion": 2.0.0-next.9
   "@zag-js/angle-slider": 2.0.0-next.9
+  "@zag-js/autocomplete": 2.0.0-next.9
   "@zag-js/avatar": 2.0.0-next.9
   "@zag-js/carousel": 2.0.0-next.9
   "@zag-js/checkbox": 2.0.0-next.9
@@ -58,6 +60,7 @@ catalog:
   "@zag-js/fieldset": 2.0.0-next.9
   "@zag-js/file-upload": 2.0.0-next.9
   "@zag-js/floating-panel": 2.0.0-next.9
+  "@zag-js/gridlist": 2.0.0-next.9
   "@zag-js/hotkeys": 2.0.0-next.9
   "@zag-js/hover-card": 2.0.0-next.9
   "@zag-js/image-cropper": 2.0.0-next.9
@@ -65,7 +68,9 @@ catalog:
   "@zag-js/marquee": 2.0.0-next.9
   "@zag-js/menu": 2.0.0-next.9
   "@zag-js/menubar": 2.0.0-next.9
+  "@zag-js/meter": 2.0.0-next.9
   "@zag-js/navigation-menu": 2.0.0-next.9
+  "@zag-js/number-flow": 2.0.0-next.9
   "@zag-js/number-input": 2.0.0-next.9
   "@zag-js/pagination": 2.0.0-next.9
   "@zag-js/password-input": 2.0.0-next.9
@@ -76,10 +81,12 @@ catalog:
   "@zag-js/presence": 2.0.0-next.9
   "@zag-js/progress": 2.0.0-next.9
   "@zag-js/qr-code": 2.0.0-next.9
+  "@zag-js/query-input": 2.0.0-next.9
   "@zag-js/radio-group": 2.0.0-next.9
   "@zag-js/rating-group": 2.0.0-next.9
   "@zag-js/react": 2.0.0-next.9
   "@zag-js/scroll-area": 2.0.0-next.9
+  "@zag-js/scroll-picker": 2.0.0-next.9
   "@zag-js/select": 2.0.0-next.9
   "@zag-js/signature-pad": 2.0.0-next.9
   "@zag-js/slider": 2.0.0-next.9
@@ -95,6 +102,7 @@ catalog:
   "@zag-js/toc": 2.0.0-next.9
   "@zag-js/toggle": 2.0.0-next.9
   "@zag-js/toggle-group": 2.0.0-next.9
+  "@zag-js/toolbar": 2.0.0-next.9
   "@zag-js/tooltip": 2.0.0-next.9
   "@zag-js/tour": 2.0.0-next.9
   "@zag-js/tree-view": 2.0.0-next.9

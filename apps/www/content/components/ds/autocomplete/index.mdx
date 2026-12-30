@@ -1,0 +1,81 @@
+---
+title: Autocomplete
+description: A text input that suggests ways to finish what people type and accepts any text.
+category: Forms
+icon: search
+links:
+  source: packages/ui/react/src/components/autocomplete
+  recipe: packages/panda/ds/src/theme/recipes/autocomplete.ts
+  zag: https://v2.zagjs.com/components/autocomplete
+---
+
+Built on Zag's Autocomplete. The value is the text in the input, so people can pick a suggestion or keep what they
+typed. When the value has to be one of the options, use [Combobox](/ds/components/combobox).
+
+The component doesn't filter. Keep the text in state, filter your items with it and pass the result to
+`createListCollection`. `useFilter` gives you `contains`, `startsWith` and `endsWith`, which follow the locale and can
+ignore case and accents. `Autocomplete.Empty` shows its text only when no item matches.
+
+`Autocomplete.Input` sends the text with a form when the root has a `name`. `Autocomplete.ClearTrigger` draws a cross
+and `Autocomplete.Trigger` a chevron when they have no children, and the input leaves room for whichever is there.
+
+## Examples
+
+### Sizes
+
+Set `size` to `xs`, `sm`, `md` or `lg`. The default is `md`.
+
+<Example id="autocomplete/sizes" />
+
+### Variants
+
+Set `variant` to `outline`, `subtle`, `plain` or `flushed`. The default is `outline`. These match the `input` recipe.
+
+<Example id="autocomplete/variants" />
+
+### Inline completion
+
+Set `mode` to `both` to filter the list and also complete the text in the input. The completed part stays selected until
+people press Enter, Arrow Right or End. Filter with `startsWith` so the first suggestion continues the text. Use
+`inline` when the list should keep every item, and `none` for a list without completion.
+
+<Example id="autocomplete/inline-completion" />
+
+### Auto highlight
+
+Set `autoHighlight` to highlight the first suggestion as people type, so Enter picks it right away.
+
+<Example id="autocomplete/auto-highlight" />
+
+### Option group
+
+Pass `groupBy` to `createListCollection` and render `collection.group()`, each group in `Autocomplete.ItemGroup` with an
+`Autocomplete.ItemGroupLabel`. This one also has an `Autocomplete.Trigger` that opens the list.
+
+<Example id="autocomplete/option-group" />
+
+### Open on click
+
+The list opens when people type or press the arrow keys. Set `openOnClick` to also open it when they click the input.
+
+<Example id="autocomplete/open-on-click" />
+
+### Invalid
+
+Set `invalid` to give the input the error border.
+
+<Example id="autocomplete/invalid" />
+
+### Disabled
+
+Set `disabled` to disable the input. To disable single items, pass `isItemDisabled` to the collection.
+
+<Example id="autocomplete/disabled" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />
