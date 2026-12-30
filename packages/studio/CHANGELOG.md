@@ -1,5 +1,24 @@
 # @isbatak/panda-studio
 
+## 0.0.8
+
+### Patch Changes
+
+- e763e6e: Recipes use Panda conditions such as `_hidden`, `_selected` and `_icon` instead of raw selectors, so their
+  states also match the other attributes those conditions cover, like `data-hidden`.
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+  - @isbatak/panda-ds@1.3.1
+  - @isbatak/react-ui@0.6.0
+
 ## 0.0.7
 
 ### Patch Changes

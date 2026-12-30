@@ -1,5 +1,18 @@
 # @isbatak/ark-masonry
 
+## 0.5.0
+
+### Minor Changes
+
+- e763e6e: **Breaking:** the React packages now need React 19.2 or later.
+
+### Patch Changes
+
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+  - @isbatak/ark-kit@0.4.0
+
 ## 0.4.1
 
 ### Patch Changes

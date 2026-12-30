@@ -1,5 +1,12 @@
 # @isbatak/panda-wheel-picker
 
+## 0.2.2
+
+### Patch Changes
+
+- e763e6e: Recipes use Panda conditions such as `_hidden`, `_selected` and `_icon` instead of raw selectors, so their
+  states also match the other attributes those conditions cover, like `data-hidden`.
+
 ## 0.2.1
 
 ### Patch Changes

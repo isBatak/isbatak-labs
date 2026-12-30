@@ -1,5 +1,19 @@
 # @isbatak/ark-kit
 
+## 0.4.0
+
+### Minor Changes
+
+- e763e6e: **Breaking:** the React packages now need React 19.2 or later.
+
+### Patch Changes
+
+- e763e6e: React parts with presence keep working after React re-runs their effects, as Strict Mode and `<Activity>` do.
+  Before, they disappeared without their exit animation, and one that closed inside a hidden `<Activity>` was still
+  showing when it came back.
+- e763e6e: Vue parts read `focusOnHover`, `focusableWhenDisabled`, `showEmpty` and `submitOnSelect` as booleans, so you
+  can write them without a value in a template.
+
 ## 0.3.0
 
 ### Minor Changes

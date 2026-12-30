@@ -1,5 +1,32 @@
 # @isbatak/svelte-ui
 
+## 0.6.1
+
+### Patch Changes
+
+- e763e6e: `Item` replaces `ActionItem`. Its parts are `Root`, `Media`, `Content`, `Title`, `Description`, `Actions` and
+  `Group`, which passes `size`, `variant` and `surface` to the items inside it.
+- e763e6e: New components: `Autocomplete`, `QueryInput`, `GridList`, `Meter`, `NumberFlow`, `ScrollPicker` and
+  `Toolbar`, built on the machines Zag v2 adds, and `TimeInput`, a segmented time field with a dropdown of scrolling
+  columns.
+
+  `DatePicker.DateInput` puts a date input inside a date picker. It shares the picker's value, limits and states, and
+  shows a start and an end field for a range. `DatePicker.Input` still works.
+
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+- Updated dependencies [e763e6e]
+  - @isbatak/panda-ds@1.3.1
+  - @isbatak/ark-kit@0.4.0
+  - @isbatak/ark-search-input@0.3.0
+
 ## 0.6.0
 
 ### Minor Changes
