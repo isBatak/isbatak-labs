@@ -1,0 +1,63 @@
+---
+title: Query input
+description: A search field for filters like is:open, with highlighted syntax and suggestions.
+category: Forms
+icon: filter
+links:
+  source: packages/ui/react/src/components/query-input
+  recipe: packages/panda/ds/src/theme/recipes/query-input.ts
+  zag: https://v2.zagjs.com/components/query-input
+---
+
+Built on Zag's Query Input. People type filters and free text in one field, the field colors each part, and a list
+suggests filters and values at the caret.
+
+Describe your filters with `createQueryGrammar`. A filter can be `text`, `enum`, `number`, `date` or `boolean`. The
+grammar then does the work: pass its `tokenize` and `applySuggestion` to the root, fill the collection from
+`getSuggestions` in `onSuggestionRequest`, and read the query with `parse`.
+
+`QueryInput.Highlight` renders the colored text under the input. Give it your own `QueryInput.Token`s to change how the
+parts look. `QueryInput.ClearTrigger` draws a cross when it has no children. When nothing is highlighted in the list,
+Enter submits the query and calls `onSubmit`.
+
+## Examples
+
+### Sizes
+
+Set `size` to `xs`, `sm`, `md` or `lg`. The default is `md`.
+
+<Example id="query-input/sizes" />
+
+### Variants
+
+Set `variant` to `outline`, `subtle`, `plain` or `flushed`. The default is `outline`. These match the `input` recipe.
+
+<Example id="query-input/variants" />
+
+### Filter a list
+
+`grammar.parse` returns the filters with their operator and values, and the free text as `terms`. Try `comments:>3`,
+`comments:1..5` or `-author:degas`.
+
+<Example id="query-input/filter-list" />
+
+### Validation
+
+`grammar.validate` returns the problems in a query, such as an unknown filter or a value an `enum` doesn't have. The
+wrong part gets a wavy underline on its own.
+
+<Example id="query-input/validation" />
+
+### Disabled
+
+Set `disabled` to disable the field.
+
+<Example id="query-input/disabled" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />

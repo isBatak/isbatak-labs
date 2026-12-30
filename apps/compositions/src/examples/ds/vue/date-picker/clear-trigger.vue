@@ -6,7 +6,7 @@ import { DatePicker, parseDate } from "@isbatak/vue-ui/date-picker"
   <DatePicker.Root :defaultValue="[parseDate('2026-11-08')]" maxW="xs">
     <DatePicker.Label>Date</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.ClearTrigger />
         <DatePicker.Trigger />

@@ -3,6 +3,12 @@ import { defineSlotRecipe } from "@pandacss/dev"
 import { inputVariants } from "./shared/input"
 import { fieldLabel } from "./shared/label"
 
+const dateInputIndicatorSpace = {
+  "& [data-date-input-segment-group]:last-of-type": {
+    pe: "var(--datepicker-input-pe)",
+  },
+} as const
+
 export const datePickerSlotRecipe = defineSlotRecipe({
   className: "date-picker",
   description: "Date input with a calendar popover",
@@ -10,6 +16,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
     "clearTrigger",
     "content",
     "control",
+    "dateInput",
     "input",
     "label",
     "monthSelect",
@@ -68,6 +75,21 @@ export const datePickerSlotRecipe = defineSlotRecipe({
       },
       "&:has([data-date-picker-trigger]):has([data-date-picker-clear-trigger]:not([hidden]))": {
         "--datepicker-input-pe": "calc(var(--datepicker-indicators-offset) + token(sizes.12) + token(spacing.2))",
+      },
+    },
+    dateInput: {
+      flex: "1",
+      minWidth: "0",
+      _disabled: {
+        opacity: "1",
+      },
+      "& [data-date-input-control]": {
+        gap: "2",
+      },
+      "& [data-date-input-segment-group]": {
+        minWidth: "0",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
       },
     },
     input: {
@@ -396,6 +418,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           "--datepicker-input-px": "sizes.2",
           "--datepicker-indicators-offset": "sizes.2",
         },
+        dateInput: dateInputIndicatorSpace,
         view: {
           "--table-cell-size": "sizes.8",
           "--datepicker-nav-trigger-size": "sizes.7",
@@ -408,6 +431,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           "--datepicker-input-px": "sizes.2.5",
           "--datepicker-indicators-offset": "sizes.2.5",
         },
+        dateInput: dateInputIndicatorSpace,
         view: {
           "--table-cell-size": "sizes.9",
           "--datepicker-nav-trigger-size": "sizes.8",
@@ -419,6 +443,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           "--datepicker-input-height": "sizes.10",
           "--datepicker-input-px": "sizes.3",
         },
+        dateInput: dateInputIndicatorSpace,
         view: {
           "--table-cell-size": "sizes.10",
           "--datepicker-nav-trigger-size": "sizes.8",
@@ -430,6 +455,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           "--datepicker-input-height": "sizes.11",
           "--datepicker-input-px": "sizes.4",
         },
+        dateInput: dateInputIndicatorSpace,
         view: {
           "--table-cell-size": "sizes.10",
           "--datepicker-nav-trigger-size": "sizes.9",
@@ -441,6 +467,7 @@ export const datePickerSlotRecipe = defineSlotRecipe({
           "--datepicker-input-height": "sizes.12",
           "--datepicker-input-px": "sizes.4.5",
         },
+        dateInput: dateInputIndicatorSpace,
         view: {
           "--table-cell-size": "sizes.10",
           "--datepicker-nav-trigger-size": "sizes.9",

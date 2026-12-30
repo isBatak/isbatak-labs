@@ -1,8 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { nextTick, ref } from "vue"
 import { AngleSlider } from "../src/components/angle-slider"
+import { Autocomplete, createListCollection } from "../src/components/autocomplete"
 import { Checkbox } from "../src/components/checkbox"
 import { DateInput, parseDate } from "../src/components/date-input"
+import { DatePicker } from "../src/components/date-picker"
 import { Editable } from "../src/components/editable"
 import { Field } from "../src/components/field"
 import { Fieldset } from "../src/components/fieldset"
@@ -12,23 +14,35 @@ import { NativeSelect } from "../src/components/native-select"
 import { NumberInput } from "../src/components/number-input"
 import { PasswordInput } from "../src/components/password-input"
 import { PinInput } from "../src/components/pin-input"
+import { QueryInput } from "../src/components/query-input"
 import { RadioGroup } from "../src/components/radio-group"
 import { RatingGroup } from "../src/components/rating-group"
+import { ScrollPicker } from "../src/components/scroll-picker"
 import { SearchInput, useSearchInput } from "../src/components/search-input"
 import { SignaturePad } from "../src/components/signature-pad"
 import { Slider } from "../src/components/slider"
 import { Switch } from "../src/components/switch"
 import { TagsInput } from "../src/components/tags-input"
 import { Textarea } from "../src/components/textarea"
+import { TimeInput } from "../src/components/time-input"
 import { click, mount as render, settle, stubResizeObserver, unmountAll } from "./mount"
 
-beforeAll(stubResizeObserver)
+beforeAll(() => {
+  stubResizeObserver()
+  Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
+    this.scrollTop = typeof options === "object" ? (options.top ?? 0) : 0
+    this.dispatchEvent(new Event("scroll"))
+    this.dispatchEvent(new Event("scrollend"))
+  }
+})
 afterEach(unmountAll)
 
 const components = {
   AngleSlider,
+  Autocomplete,
   Checkbox,
   DateInput,
+  DatePicker,
   Editable,
   Field,
   Fieldset,
@@ -38,14 +52,17 @@ const components = {
   NumberInput,
   PasswordInput,
   PinInput,
+  QueryInput,
   RadioGroup,
   RatingGroup,
+  ScrollPicker,
   SearchInput,
   SignaturePad,
   Slider,
   Switch,
   TagsInput,
   Textarea,
+  TimeInput,
 }
 
 async function mount(template: string, state?: Record<string, unknown>) {
@@ -84,8 +101,14 @@ const controls = `
   </EditableRoot>
   <SignaturePadRoot name="signature" :default-paths="['M0 0']"><SignaturePadHiddenInput value="signed" /></SignaturePadRoot>
   <DateInputRoot name="date" :default-value="[date]"><DateInputHiddenInput /></DateInputRoot>
+  <DatePickerRoot name="picked" :default-value="[date]"><DatePickerDateInput /></DatePickerRoot>
+  <AutocompleteRoot name="autocomplete" :collection="frameworks" default-value="rea"><AutocompleteInput /></AutocompleteRoot>
+  <QueryInputRoot name="query" :collection="frameworks" default-value="is:open"><QueryInputInput /></QueryInputRoot>
+  <ScrollPickerRoot name="scroll" :collection="frameworks" default-value="vue"><ScrollPickerHiddenInput /></ScrollPickerRoot>
+  <TimeInputRoot name="time" default-value="17:45"><TimeInputHiddenInput /></TimeInputRoot>
 `
 const date = parseDate("2026-01-02")
+const frameworks = createListCollection({ items: ["react", "vue"] })
 
 const entriesOf = (container: HTMLElement) => {
   const data = new FormData(container.querySelector("form")!)
@@ -94,7 +117,7 @@ const entriesOf = (container: HTMLElement) => {
 
 describe("forms", () => {
   it("submits every control under its name", async () => {
-    const container = await mount(`<form>${controls}</form>`, { date })
+    const container = await mount(`<form>${controls}</form>`, { date, frameworks })
     expect(entriesOf(container)).toEqual({
       input: ["a"],
       textarea: ["b"],
@@ -112,11 +135,19 @@ describe("forms", () => {
       editable: ["text"],
       signature: ["signed"],
       date: ["1/2/2026"],
+      picked: ["1/2/2026"],
+      autocomplete: ["rea"],
+      query: ["is:open"],
+      scroll: ["vue"],
+      time: ["17:45"],
     })
   })
 
   it("submits nothing from a disabled fieldset", async () => {
-    const container = await mount(`<form><FieldsetRoot disabled>${controls}</FieldsetRoot></form>`, { date })
+    const container = await mount(`<form><FieldsetRoot disabled>${controls}</FieldsetRoot></form>`, {
+      date,
+      frameworks,
+    })
     expect(entriesOf(container)).toEqual({})
     expect(container.querySelector("[data-switch-root]")?.hasAttribute("data-disabled")).toBe(true)
     expect(container.querySelector("[data-editable-root]")?.hasAttribute("data-disabled")).toBe(true)
@@ -337,5 +368,98 @@ describe("search input", () => {
     expect(button.textContent).toBe("tabs")
     await click(button)
     expect([button.textContent, container.querySelector("input")!.value]).toEqual(["menu", "menu"])
+  })
+})
+
+async function typeInto(segment: HTMLElement, text: string) {
+  segment.focus()
+  for (const data of text) {
+    const event = new InputEvent("beforeinput", { data, inputType: "insertText", bubbles: true, cancelable: true })
+    document.activeElement!.dispatchEvent(event)
+    await settle()
+  }
+}
+
+const segmentsOf = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[role=spinbutton]")]
+
+const partsOf = (part: string) => [...document.querySelectorAll<HTMLElement>(`[data-${part}]`)]
+
+describe("time input", () => {
+  it("reports the typed time and submits it", async () => {
+    const onValueChange = vi.fn()
+    const container = await mount(
+      `
+      <form><TimeInputRoot name="time" locale="en-US" @value-change="onValueChange">
+        <TimeInputControl><TimeInputSegmentGroup><TimeInputSegments /></TimeInputSegmentGroup></TimeInputControl>
+        <TimeInputHiddenInput />
+      </TimeInputRoot></form>
+    `,
+      { onValueChange },
+    )
+    expect(entriesOf(container)).toEqual({ time: [""] })
+    await typeInto(segmentsOf(container)[0]!, "0745p")
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "19:45" })
+    expect(entriesOf(container)).toEqual({ time: ["19:45"] })
+  })
+
+  it("sets the time from the dropdown's columns", async () => {
+    const onValueChange = vi.fn()
+    await mount(
+      `
+      <TimeInputRoot default-value="09:30" min="09:00" max="17:00" :hour-cycle="24" @value-change="onValueChange">
+        <TimeInputControl><TimeInputTrigger /></TimeInputControl>
+        <TimeInputPositioner><TimeInputContent><TimeInputColumns :minute-step="15" /></TimeInputContent></TimeInputPositioner>
+      </TimeInputRoot>
+    `,
+      { onValueChange },
+    )
+    expect(partsOf("scroll-picker-viewport")).toHaveLength(0)
+    await click(partsOf("time-input-trigger")[0]!)
+    const [hours, minutes] = partsOf("scroll-picker-viewport")
+    expect(minutes!.textContent!.replace(/\s/g, "")).toBe("00153045")
+    expect(hours!.querySelectorAll("[data-scroll-picker-item]:not([data-disabled])")).toHaveLength(9)
+    await click(minutes!.querySelectorAll<HTMLElement>("[data-scroll-picker-item]")[3]!)
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "09:45" })
+  })
+})
+
+describe("scroll picker", () => {
+  it("keeps the point of the press that focuses it, so a mouse drag starts there", async () => {
+    const errors = vi.fn((event: Event) => event.preventDefault())
+    window.addEventListener("error", errors)
+    await mount(
+      `<ScrollPickerRoot :collection='frameworks'><ScrollPickerControl><ScrollPickerViewport /></ScrollPickerControl></ScrollPickerRoot>`,
+      { frameworks },
+    )
+    const viewport = partsOf("scroll-picker-viewport")[0]!
+    const pointer = (type: string, clientY: number) =>
+      new MouseEvent(type, { clientY, buttons: 1, bubbles: true, cancelable: true })
+    viewport.dispatchEvent(Object.assign(pointer("pointerdown", 80), { pointerType: "mouse", pointerId: 1 }))
+    await settle()
+    expect(document.activeElement).toBe(viewport)
+    document.dispatchEvent(Object.assign(pointer("pointermove", 40), { pointerType: "mouse", pointerId: 1 }))
+    await settle()
+    expect(viewport.scrollTop).toBe(40)
+    document.dispatchEvent(Object.assign(pointer("pointerup", 40), { pointerType: "mouse", pointerId: 1 }))
+    await settle()
+    expect(errors).not.toHaveBeenCalled()
+    window.removeEventListener("error", errors)
+  })
+})
+
+describe("date picker input", () => {
+  it("fills the range in either order", async () => {
+    const onValueChange = vi.fn()
+    const container = await mount(
+      `
+      <DatePickerRoot selection-mode="range" locale="en-US" @value-change="onValueChange"><DatePickerDateInput /></DatePickerRoot>
+    `,
+      { onValueChange },
+    )
+    const segments = segmentsOf(container)
+    expect(segments).toHaveLength(6)
+    await typeInto(segments[3]!, "01202027")
+    await typeInto(segments[0]!, "01052027")
+    expect(onValueChange.mock.lastCall![0].value.map(String)).toEqual(["2027-01-05", "2027-01-20"])
   })
 })

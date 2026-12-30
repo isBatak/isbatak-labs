@@ -2,6 +2,7 @@ import { accordionSlotRecipe } from "./accordion"
 import { actionBarSlotRecipe } from "./action-bar"
 import { alertSlotRecipe } from "./alert"
 import { angleSliderSlotRecipe } from "./angle-slider"
+import { autocompleteSlotRecipe } from "./autocomplete"
 import { avatarSlotRecipe } from "./avatar"
 import { badgeRecipe } from "./badge"
 import { beaconRecipe } from "./beacon"
@@ -42,6 +43,7 @@ import { imageCropperSlotRecipe } from "./image-cropper"
 import { iconRecipe } from "./icon"
 import { imageRecipe } from "./image"
 import { frameRecipe } from "./frame"
+import { gridListSlotRecipe } from "./grid-list"
 import { itemSlotRecipe } from "./item"
 import { jsonTreeViewSlotRecipe } from "./json-tree-view"
 import { inputRecipe } from "./input"
@@ -55,8 +57,10 @@ import { markRecipe } from "./mark"
 import { marqueeSlotRecipe } from "./marquee"
 import { menuSlotRecipe } from "./menu"
 import { menubarSlotRecipe } from "./menubar"
+import { meterSlotRecipe } from "./meter"
 import { nativeSelectSlotRecipe } from "./native-select"
 import { navigationMenuSlotRecipe } from "./navigation-menu"
+import { numberFlowSlotRecipe } from "./number-flow"
 import { numberInputSlotRecipe } from "./number-input"
 import { numberStepperInputSlotRecipe } from "./number-stepper-input"
 import { paginationSlotRecipe } from "./pagination"
@@ -66,12 +70,14 @@ import { popoverSlotRecipe } from "./popover"
 import { progressSlotRecipe } from "./progress"
 import { progressCircleSlotRecipe } from "./progress-circle"
 import { qrCodeSlotRecipe } from "./qr-code"
+import { queryInputSlotRecipe } from "./query-input"
 import { radioCardSlotRecipe } from "./radio-card"
 import { radioGroupSlotRecipe } from "./radio-group"
 import { radiomarkRecipe } from "./radiomark"
 import { ratingGroupSlotRecipe } from "./rating-group"
 import { rippleRecipe } from "./ripple"
 import { scrollAreaSlotRecipe } from "./scroll-area"
+import { scrollPickerSlotRecipe } from "./scroll-picker"
 import { searchInputSlotRecipe } from "./search-input"
 import { segmentGroupSlotRecipe } from "./segment-group"
 import { selectSlotRecipe } from "./select"
@@ -95,9 +101,11 @@ import { tagSlotRecipe } from "./tag"
 import { tagsInputSlotRecipe } from "./tags-input"
 import { textareaRecipe } from "./textarea"
 import { timelineSlotRecipe } from "./timeline"
+import { timeInputSlotRecipe } from "./time-input"
 import { timerSlotRecipe } from "./timer"
 import { toastSlotRecipe } from "./toast"
 import { tocSlotRecipe } from "./toc"
+import { toolbarSlotRecipe } from "./toolbar"
 import { toggleGroupSlotRecipe } from "./toggle-group"
 import { toneSlotRecipe } from "./tone"
 import { tooltipSlotRecipe } from "./tooltip"
@@ -140,6 +148,7 @@ export const slotRecipes = {
   actionBar: actionBarSlotRecipe,
   angleSlider: angleSliderSlotRecipe,
   alert: alertSlotRecipe,
+  autocomplete: autocompleteSlotRecipe,
   avatar: avatarSlotRecipe,
   blockquote: blockquoteSlotRecipe,
   bottomNavBar: bottomNavBarSlotRecipe,
@@ -168,8 +177,10 @@ export const slotRecipes = {
   listbox: listboxSlotRecipe,
   menu: menuSlotRecipe,
   menubar: menubarSlotRecipe,
+  meter: meterSlotRecipe,
   nativeSelect: nativeSelectSlotRecipe,
   navigationMenu: navigationMenuSlotRecipe,
+  numberFlow: numberFlowSlotRecipe,
   numberInput: numberInputSlotRecipe,
   numberStepperInput: numberStepperInputSlotRecipe,
   pagination: paginationSlotRecipe,
@@ -182,6 +193,7 @@ export const slotRecipes = {
   radioGroup: radioGroupSlotRecipe,
   ratingGroup: ratingGroupSlotRecipe,
   scrollArea: scrollAreaSlotRecipe,
+  scrollPicker: scrollPickerSlotRecipe,
   searchInput: searchInputSlotRecipe,
   segmentGroup: segmentGroupSlotRecipe,
   select: selectSlotRecipe,
@@ -201,17 +213,21 @@ export const slotRecipes = {
   timer: timerSlotRecipe,
   toast: toastSlotRecipe,
   toc: tocSlotRecipe,
+  toolbar: toolbarSlotRecipe,
   tone: toneSlotRecipe,
   toggleGroup: toggleGroupSlotRecipe,
   tooltip: tooltipSlotRecipe,
   tour: tourSlotRecipe,
   status: statusSlotRecipe,
   timeline: timelineSlotRecipe,
+  timeInput: timeInputSlotRecipe,
   colorPicker: colorPickerSlotRecipe,
   qrCode: qrCodeSlotRecipe,
+  queryInput: queryInputSlotRecipe,
   treeView: treeViewSlotRecipe,
   marquee: marqueeSlotRecipe,
   floatingPanel: floatingPanelSlotRecipe,
+  gridList: gridListSlotRecipe,
   gridTable: gridTableSlotRecipe,
   swap: swapSlotRecipe,
   virtualizer: virtualizerSlotRecipe,

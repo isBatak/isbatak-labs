@@ -1,0 +1,90 @@
+---
+title: Time input
+description: Type a time one part at a time, or scroll to it in a dropdown.
+category: Forms
+icon: clock
+links:
+  source: packages/ui/react/src/components/time-input
+  recipe: packages/panda/ds/src/theme/recipes/time-input.ts
+---
+
+Works like [Date input](/ds/components/date-input) for a time: each part is its own segment, and focus moves on when a
+part is complete. The dropdown holds a [Scroll picker](/ds/components/scroll-picker) for each part. The value is a
+string like `17:45`, or `17:45:30` with seconds, and an empty string when there is no time. `TimeInput.HiddenInput`
+sends the same string with a form, like a native time input.
+
+`TimeInput.Content` renders the columns when it has no children. `TimeInput.Trigger` draws a clock and
+`TimeInput.ClearTrigger` a cross, and the clear button only shows when there is a time. In the dropdown, Arrow Up and
+Arrow Down change the value, Arrow Left and Arrow Right move between the columns, and Enter closes it. Leave out the
+trigger and the positioner for a field without a dropdown.
+
+## Examples
+
+### Sizes
+
+Set `size` to `2xs`, `xs`, `sm`, `md`, `lg`, `xl` or `2xl`. The default is `md`. These match the `date-input` recipe.
+
+<Example id="time-input/sizes" />
+
+### Variants
+
+Set `variant` to `outline`, `subtle`, `plain` or `flushed`. The default is `outline`. These match the `input` recipe.
+
+<Example id="time-input/variants" />
+
+### Seconds
+
+Set `granularity="second"` to add seconds, or `hour` to only ask for the hour.
+
+<Example id="time-input/seconds" />
+
+### Hour cycle
+
+Set `hourCycle` to `12` or `24`. Without it, the `locale` decides. The value always uses 24 hours.
+
+<Example id="time-input/hour-cycle" />
+
+### Locale
+
+Set `locale` to change the order of the parts and the text for AM and PM.
+
+<Example id="time-input/locale" />
+
+### Minute step
+
+Pass `minuteStep` to `TimeInput.Columns` to show fewer minutes in the dropdown. `secondStep` does the same for seconds.
+People can still type any minute.
+
+<Example id="time-input/minute-step" />
+
+### Min and max
+
+Set `min` and `max` to limit the time. Times outside the range are disabled in the dropdown.
+
+<Example id="time-input/min-max" />
+
+### Controlled
+
+Pass `value` and `onValueChange` to own the time.
+
+<Example id="time-input/controlled" />
+
+### Invalid
+
+Set `invalid` to give the field the error border.
+
+<Example id="time-input/invalid" />
+
+### Disabled
+
+Set `disabled` to disable the field and its buttons.
+
+<Example id="time-input/disabled" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />

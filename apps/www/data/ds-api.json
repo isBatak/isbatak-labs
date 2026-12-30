@@ -425,6 +425,315 @@
     ],
     "variants": {}
   },
+  "autocomplete": {
+    "parts": [
+      {
+        "name": "Autocomplete.Root",
+        "props": {
+          "hideMode": {
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>` where React has it."
+          },
+          "lazyMount": {
+            "type": "boolean | undefined",
+            "description": "Mount on the first open."
+          },
+          "unmountOnExit": {
+            "type": "boolean | undefined",
+            "description": "Unmount once the exit animation ends."
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form the input belongs to"
+          },
+          "defaultValue": {
+            "type": "string | undefined",
+            "description": "The initial text of the input. Use when you don't need to control it.",
+            "defaultValue": "\"\""
+          },
+          "autoFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the input on mount"
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "onSelect": {
+            "type": "((details: SelectionDetails) => void) | undefined",
+            "description": "Called when a suggestion is chosen"
+          },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The current locale. Based on the BCP 47 definition.",
+            "defaultValue": "\"en-US\""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements. Useful for composition."
+          },
+          "value": {
+            "type": "string | undefined",
+            "description": "The controlled text of the input"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
+          "onValueChange": {
+            "type": "((details: ValueChangeDetails) => void) | undefined",
+            "description": "Called when the text changes"
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The `name` of the input, so a form submits the text"
+          },
+          "loading": {
+            "type": "boolean | undefined",
+            "description": "Whether the suggestions are loading"
+          },
+          "placeholder": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
+          "required": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
+          "mode": {
+            "type": "AutocompleteMode | undefined",
+            "description": "How suggestions relate to the text",
+            "defaultValue": "\"list\""
+          },
+          "open": {
+            "type": "boolean | undefined",
+            "description": "The controlled open state"
+          },
+          "dismissable": {
+            "type": "Dismissable | undefined",
+            "description": "Whether the user can dismiss it with Escape, Android's Back, an outside press or focus, or a swipe. A function is asked on each\nattempt with its `reason` and `target`; return `false` to keep it open, like when there are unsaved changes.",
+            "defaultValue": "true"
+          },
+          "positioning": {
+            "type": "PositioningOptions | undefined",
+            "description": "The positioning options of the suggestions"
+          },
+          "translations": {
+            "type": "IntlTranslations | undefined",
+            "description": "The localized strings"
+          },
+          "onOpenChange": {
+            "type": "((details: OpenChangeDetails) => void) | undefined",
+            "description": "Called when the suggestions open or close"
+          },
+          "defaultOpen": {
+            "type": "boolean | undefined",
+            "description": "The initial open state. Use when you don't need to control it."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": ""
+          },
+          "collection": {
+            "type": "ListCollection<T> | undefined",
+            "description": "The suggestions"
+          },
+          "openOnClick": {
+            "type": "boolean | undefined",
+            "description": "Whether to open on click of the input",
+            "defaultValue": "false"
+          },
+          "openOnChange": {
+            "type": "boolean | ((details: ValueChangeDetails) => boolean) | undefined",
+            "description": "Whether to open when the text changes",
+            "defaultValue": "true"
+          },
+          "openOnKeyPress": {
+            "type": "boolean | undefined",
+            "description": "Whether to open on arrow key press",
+            "defaultValue": "true"
+          },
+          "loopFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether keyboard navigation loops",
+            "defaultValue": "true"
+          },
+          "highlightOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
+            "defaultValue": "true"
+          },
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items Page Up / Page Down moves the highlight by",
+            "defaultValue": "10"
+          },
+          "autoHighlight": {
+            "type": "boolean | undefined",
+            "description": "Whether to highlight the first suggestion as the user types",
+            "defaultValue": "false"
+          },
+          "highlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The controlled highlighted suggestion"
+          },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial highlighted suggestion"
+          },
+          "onHighlightChange": {
+            "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
+            "description": "Called when the highlighted suggestion changes, by pointer, keyboard or code, and when it\nfollows typing, opening or closing (then `reason` is undefined)"
+          },
+          "submitOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether choosing a suggestion submits the input's form, as a search box does",
+            "defaultValue": "false"
+          },
+          "scrollToIndexFn": {
+            "type": "((details: ScrollToIndexDetails) => void) | undefined",
+            "description": "Function to scroll to a specific index"
+          },
+          "navigate": {
+            "type": "((details: NavigateDetails) => void) | null | undefined",
+            "description": "Function to navigate when a link suggestion is chosen"
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Autocomplete.RootProvider",
+        "props": {
+          "hideMode": {
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>` where React has it."
+          },
+          "lazyMount": {
+            "type": "boolean | undefined",
+            "description": "Mount on the first open."
+          },
+          "unmountOnExit": {
+            "type": "boolean | undefined",
+            "description": "Unmount once the exit animation ends."
+          },
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          }
+        }
+      },
+      {
+        "name": "Autocomplete.ItemGroup",
+        "props": {
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Autocomplete.Item",
+        "props": {
+          "item": {
+            "type": "CollectionItem",
+            "description": "The item to render"
+          },
+          "persistFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether leaving the item keeps it highlighted"
+          }
+        }
+      },
+      {
+        "name": "Autocomplete.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Autocomplete.ItemContext",
+        "props": {
+          "children": {
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["outline", "subtle", "plain", "flushed"],
+        "defaultValue": "outline"
+      },
+      "size": {
+        "values": ["xs", "sm", "md", "lg"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "avatar": {
     "parts": [
       {
@@ -1222,14 +1531,14 @@
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
-          "onStatusChange": {
-            "type": "((details: CopyStatusDetails) => void) | undefined",
-            "description": "The function to be called when the copied status changes, or copying fails"
-          },
           "timeout": {
             "type": "number | undefined",
             "description": "The timeout for the copy operation",
             "defaultValue": "3000"
+          },
+          "onStatusChange": {
+            "type": "((details: CopyStatusDetails) => void) | undefined",
+            "description": "The function to be called when the copied status changes, or copying fails"
           }
         }
       },
@@ -1955,14 +2264,14 @@
             "type": "boolean | undefined",
             "description": "Whether the combobox is invalid"
           },
-          "closeOnSelect": {
-            "type": "boolean | undefined",
-            "description": "Whether to close the combobox when an item is selected."
+          "collection": {
+            "type": "ListCollection<T> | undefined",
+            "description": "The collection of items"
           },
-          "pageSize": {
-            "type": "number | undefined",
-            "description": "Number of items Page Up / Page Down moves the highlight by",
-            "defaultValue": "10"
+          "openOnClick": {
+            "type": "boolean | undefined",
+            "description": "Whether to open the combobox popup on initial click on the input",
+            "defaultValue": "false"
           },
           "openOnChange": {
             "type": "boolean | ((details: InputValueChangeDetails) => boolean) | undefined",
@@ -1984,19 +2293,44 @@
             "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
             "defaultValue": "true"
           },
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items Page Up / Page Down moves the highlight by",
+            "defaultValue": "10"
+          },
+          "autoHighlight": {
+            "type": "boolean | undefined",
+            "description": "Whether to highlight the first item as the user types",
+            "defaultValue": "false"
+          },
+          "highlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The controlled highlighted value of the combobox"
+          },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial highlighted value of the combobox when rendered.\nUse when you don't need to control the highlighted value of the combobox."
+          },
+          "onHighlightChange": {
+            "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
+            "description": "Function called when an item is highlighted using the pointer\nor keyboard navigation."
+          },
+          "scrollToIndexFn": {
+            "type": "((details: ScrollToIndexDetails) => void) | undefined",
+            "description": "Function to scroll to a specific index"
+          },
+          "navigate": {
+            "type": "((details: NavigateDetails) => void) | null | undefined",
+            "description": "Function to navigate to the selected item"
+          },
+          "closeOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether to close the combobox when an item is selected."
+          },
           "popupType": {
             "type": "\"listbox\" | \"dialog\" | undefined",
             "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger, the\n`role` of the content element, the trigger's keyboard handling, and the\nlabel's click target.\n- `\"listbox\"` (default): input-driven combobox; popup is a passive listbox.\n- `\"dialog\"`: popover-style combobox; popup is announced as a dialog,\n  trigger is keyboard-active, label-click focuses the trigger.",
             "defaultValue": "\"listbox\""
-          },
-          "openOnClick": {
-            "type": "boolean | undefined",
-            "description": "Whether to open the combobox popup on initial click on the input",
-            "defaultValue": "false"
-          },
-          "collection": {
-            "type": "ListCollection<T> | undefined",
-            "description": "The collection of items"
           },
           "selectionBehavior": {
             "type": "\"clear\" | \"replace\" | \"preserve\" | undefined",
@@ -2012,19 +2346,6 @@
             "type": "string | undefined",
             "description": "The controlled value of the combobox's input"
           },
-          "defaultHighlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The initial highlighted value of the combobox when rendered.\nUse when you don't need to control the highlighted value of the combobox."
-          },
-          "highlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The controlled highlighted value of the combobox"
-          },
-          "autoHighlight": {
-            "type": "boolean | undefined",
-            "description": "Whether to highlight the first item as the user types",
-            "defaultValue": "false"
-          },
           "allowCustomValue": {
             "type": "boolean | undefined",
             "description": "Whether to allow typing custom values in the input"
@@ -2033,10 +2354,6 @@
             "type": "((details: InputValueChangeDetails) => void) | undefined",
             "description": "Function called when the input's value changes"
           },
-          "onHighlightChange": {
-            "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
-            "description": "Function called when an item is highlighted using the pointer\nor keyboard navigation."
-          },
           "onCreate": {
             "type": "((details: CreateDetails) => string | void | PromiseLike<string | void>) | undefined",
             "description": "Function called when the create option is chosen. Return the new item's value, or a\nPromise of it, to select it."
@@ -2044,14 +2361,6 @@
           "maxSelected": {
             "type": "number | undefined",
             "description": "With `multiple`, the most items that can be selected.\nOnce reached, the other items are disabled until one is deselected."
-          },
-          "scrollToIndexFn": {
-            "type": "((details: ScrollToIndexDetails) => void) | undefined",
-            "description": "Function to scroll to a specific index"
-          },
-          "navigate": {
-            "type": "((details: NavigateDetails) => void) | null | undefined",
-            "description": "Function to navigate to the selected item"
           },
           "id": {
             "type": "string | undefined",
@@ -2199,26 +2508,13 @@
             "type": "ElementIds | undefined",
             "description": "The ids of the elements in the combobox. Useful for composition."
           },
-          "defaultInputValue": {
-            "type": "string | undefined",
-            "description": "The initial value of the combobox's input when rendered.\nUse when you don't need to control the value of the combobox's input.",
-            "defaultValue": "\"\""
-          },
-          "inputValue": {
-            "type": "string | undefined",
-            "description": "The controlled value of the combobox's input"
-          },
-          "defaultHighlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The initial highlighted value of the combobox when rendered.\nUse when you don't need to control the highlighted value of the combobox."
-          },
           "highlightedValue": {
             "type": "string | null | undefined",
             "description": "The controlled highlighted value of the combobox"
           },
-          "onInputValueChange": {
-            "type": "((details: InputValueChangeDetails) => void) | undefined",
-            "description": "Function called when the input's value changes"
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial highlighted value of the combobox when rendered.\nUse when you don't need to control the highlighted value of the combobox."
           },
           "onHighlightChange": {
             "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
@@ -2231,6 +2527,19 @@
           "navigate": {
             "type": "((details: NavigateDetails) => void) | null | undefined",
             "description": "Function to navigate to the selected item"
+          },
+          "defaultInputValue": {
+            "type": "string | undefined",
+            "description": "The initial value of the combobox's input when rendered.\nUse when you don't need to control the value of the combobox's input.",
+            "defaultValue": "\"\""
+          },
+          "inputValue": {
+            "type": "string | undefined",
+            "description": "The controlled value of the combobox's input"
+          },
+          "onInputValueChange": {
+            "type": "((details: InputValueChangeDetails) => void) | undefined",
+            "description": "Function called when the input's value changes"
           }
         }
       },
@@ -2917,15 +3226,15 @@
             "type": "boolean | undefined",
             "description": "Whether the date picker is invalid. Defaults to whether the value holds a date\nthat `unavailable` refuses."
           },
-          "closeOnSelect": {
-            "type": "boolean | undefined",
-            "description": "Whether the calendar should close after the date selection is complete.\nThis is ignored when the selection mode is `multiple`.",
-            "defaultValue": "true"
-          },
           "openOnClick": {
             "type": "boolean | undefined",
             "description": "Whether to open the calendar when the input is clicked.",
             "defaultValue": "false"
+          },
+          "closeOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether the calendar should close after the date selection is complete.\nThis is ignored when the selection mode is `multiple`.",
+            "defaultValue": "true"
           },
           "createCalendar": {
             "type": "((identifier: CalendarIdentifier) => Calendar) | undefined",
@@ -3054,6 +3363,158 @@
           "index": {
             "type": "number | undefined",
             "description": ""
+          }
+        }
+      },
+      {
+        "name": "DatePicker.DateInput",
+        "props": {
+          "form": {
+            "type": "string | undefined",
+            "description": "The `form` attribute of the hidden input element."
+          },
+          "defaultValue": {
+            "type": "DateValue[] | undefined",
+            "description": "The initial selected date(s) when rendered.\nUse when you don't need to control the selected date(s)."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": "The unique identifier of the component."
+          },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The locale (BCP 47 language tag) to use when formatting the date.",
+            "defaultValue": "\"en-US\""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the date input. Useful for composition."
+          },
+          "value": {
+            "type": "DateValue[] | undefined",
+            "description": "The controlled selected date(s)."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is disabled."
+          },
+          "onValueChange": {
+            "type": "((details: ValueChangeDetails) => void) | undefined",
+            "description": "Function called when the value changes."
+          },
+          "onFocusChange": {
+            "type": "((details: FocusChangeDetails) => void) | undefined",
+            "description": "A function called when the date input gains or loses focus."
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The `name` attribute of the input element."
+          },
+          "max": {
+            "type": "DateValue | undefined",
+            "description": "The maximum date that can be selected."
+          },
+          "min": {
+            "type": "DateValue | undefined",
+            "description": "The minimum date that can be selected."
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is read-only."
+          },
+          "required": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is required"
+          },
+          "format": {
+            "type": "((date: DateValue, details: FormatDateDetails) => string) | undefined",
+            "description": "The format function for converting a DateValue to a string."
+          },
+          "translations": {
+            "type": "IntlTranslations | undefined",
+            "description": "The localized messages to use."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is invalid"
+          },
+          "createCalendar": {
+            "type": "((identifier: CalendarIdentifier) => Calendar) | undefined",
+            "description": "A function that creates a calendar object for a given calendar identifier.\nUse this to support non-Gregorian calendars (e.g., Persian, Islamic, Buddhist)."
+          },
+          "timeZone": {
+            "type": "string | undefined",
+            "description": "The time zone `valueAsDate` uses, and the one that says what day today is when a\nsegment is first stepped. Defaults to the browser's."
+          },
+          "unavailable": {
+            "type": "DateMatchers | undefined",
+            "description": "The dates that can't be entered: a date, a `{ start, end }` span, `{ weekday: [0, 6] }`\n(0 is Sunday), a function, or a list of these. A matching date marks the input invalid."
+          },
+          "placeholderValue": {
+            "type": "DateValue | undefined",
+            "description": "The controlled placeholder date."
+          },
+          "defaultPlaceholderValue": {
+            "type": "DateValue | undefined",
+            "description": "The initial placeholder date when rendered."
+          },
+          "onPlaceholderChange": {
+            "type": "((details: PlaceholderChangeDetails) => void) | undefined",
+            "description": "A function called when the placeholder value changes."
+          },
+          "selectionMode": {
+            "type": "SelectionMode | undefined",
+            "description": "The selection mode of the date input.\n- `single` - only one date can be entered\n- `range` - a range of dates can be entered (start and end)",
+            "defaultValue": "\"single\""
+          },
+          "hourCycle": {
+            "type": "HourCycle | undefined",
+            "description": "Whether to use 12-hour or 24-hour time format.\nBy default, this is determined by the locale."
+          },
+          "hideTimeZone": {
+            "type": "boolean | undefined",
+            "description": "Whether to hide the time zone segment when the value is a `ZonedDateTime`.\nHas no effect for values without a time zone.",
+            "defaultValue": "false"
+          },
+          "granularity": {
+            "type": "DateGranularity | undefined",
+            "description": "Determines the smallest unit that is displayed in the date input.",
+            "defaultValue": "\"day\""
+          },
+          "maxGranularity": {
+            "type": "MaxGranularity | undefined",
+            "description": "Determines the largest unit that is displayed in the date input.\nTo create a time-only input, set this to `\"hour\"` and set `granularity`\nto `\"hour\"`, `\"minute\"`, or `\"second\"`.",
+            "defaultValue": "\"year\""
+          },
+          "shouldForceLeadingZeros": {
+            "type": "boolean | undefined",
+            "description": "Whether to always show leading zeros in month, day, and hour fields.\nWhen false, formatting follows the locale default (e.g. \"1\" instead of \"01\").",
+            "defaultValue": "false"
+          },
+          "formatter": {
+            "type": "DateFormatter | undefined",
+            "description": "The date formatter to use."
+          },
+          "allSegments": {
+            "type": "Segments | undefined",
+            "description": "The computed segments map for the formatter."
           }
         }
       },
@@ -4943,6 +5404,191 @@
     ],
     "variants": {}
   },
+  "grid-list": {
+    "parts": [
+      {
+        "name": "GridList.Root",
+        "props": {
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "defaultValue": {
+            "type": "string[] | undefined",
+            "description": "The initial selected keys when the gridlist is first rendered.\nUse when you don't need to control the selection state.",
+            "defaultValue": "[]"
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the gridlist. Useful for composition."
+          },
+          "value": {
+            "type": "string[] | undefined",
+            "description": "The controlled keys of the selected items"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the gridlist is disabled"
+          },
+          "onValueChange": {
+            "type": "((details: ValueChangeDetails<T>) => void) | undefined",
+            "description": "Callback fired when the selection changes"
+          },
+          "onFocusChange": {
+            "type": "((details: FocusChangeDetails<T>) => void) | undefined",
+            "description": "Callback fired when the focused item changes"
+          },
+          "focusedValue": {
+            "type": "string | null | undefined",
+            "description": "The controlled key of the focused item"
+          },
+          "collection": {
+            "type": "ListCollection<T> | GridCollection<T>",
+            "description": "The item collection.\n\nPass a `gridCollection({ items, columnCount })` to render the rows in a 2D\ngrid layout. Arrow Left/Right then move between columns on the same row, and\nArrow Up/Down jump by `columnCount` rows. Controls inside a tile are reached\nwith Tab, since the arrow keys move between tiles."
+          },
+          "loopFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether to loop the keyboard navigation through the items",
+            "defaultValue": "false"
+          },
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items to skip when the user presses Page Up / Page Down.\n\nPer the WAI-ARIA grid pattern, this is \"an author-determined number of items\".\nPick a value that matches your visible viewport (or whatever feels right for\nyour design: Finder uses one viewport, Outlook uses ~10, etc.).",
+            "defaultValue": "10"
+          },
+          "scrollToIndexFn": {
+            "type": "((details: ScrollToIndexDetails) => void) | undefined",
+            "description": "Function called to scroll an item at a given index into view.\nUsed to integrate with virtualization libraries (e.g."
+          },
+          "selectionMode": {
+            "type": "SelectionMode | undefined",
+            "description": "How items are selected.\n\n- `none`: Nothing is selected. A click or Enter opens the item.\n- `single`: A click selects one item.\n- `multiple`: Each item has a checkbox, and a click toggles it.\n- `extended`: A click replaces the selection and Ctrl/Shift extend it. The arrow keys\n  move the selection with focus.",
+            "defaultValue": "\"single\""
+          },
+          "defaultFocusedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial focused key when the gridlist is first rendered.\nUse when you don't need to control the focused state."
+          },
+          "disallowSelectAll": {
+            "type": "boolean | undefined",
+            "description": "Whether to disallow selecting all items when `meta+a` is pressed"
+          },
+          "deselectable": {
+            "type": "boolean | undefined",
+            "description": "Whether the selection can be emptied: clicking the selected item, Escape and\n`clearValue()` deselect. Set `false` to always keep one item selected.",
+            "defaultValue": "true"
+          },
+          "onAction": {
+            "type": "((details: ActionDetails<T>) => void) | undefined",
+            "description": "Handler called when an item is opened: with Enter or a double-click, or a click\nwhen `selectionMode` is `none`.\nNot called for items with an `href`: `onNavigate` fires instead."
+          },
+          "onNavigate": {
+            "type": "((details: NavigateDetails) => void) | undefined",
+            "description": "Handler called when an item with an `href` is activated.\nCall `details.preventDefault()` to cancel the navigation."
+          },
+          "typeahead": {
+            "type": "boolean | undefined",
+            "description": "Whether typeahead is enabled for the gridlist",
+            "defaultValue": "true"
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "GridList.RootProvider",
+        "props": {
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "GridList.ItemGroup",
+        "props": {
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "GridList.Item",
+        "props": {
+          "rel": {
+            "type": "string | undefined",
+            "description": "The link rel (when `href` is set)"
+          },
+          "item": {
+            "type": "T",
+            "description": "The collection item"
+          },
+          "href": {
+            "type": "string | undefined",
+            "description": "A URL the item links to. When present, activating the item triggers navigation."
+          },
+          "target": {
+            "type": "string | undefined",
+            "description": "The link target (when `href` is set)"
+          },
+          "focusOnHover": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the item on hover"
+          }
+        }
+      },
+      {
+        "name": "GridList.Cell",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": "The index of the cell within the item",
+            "defaultValue": "0"
+          }
+        }
+      },
+      {
+        "name": "GridList.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "GridList.ItemContext",
+        "props": {
+          "children": {
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["subtle", "solid", "plain"],
+        "defaultValue": "subtle"
+      },
+      "size": {
+        "values": ["sm", "md", "lg"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "grid-table": {
     "parts": [
       {
@@ -5635,13 +6281,13 @@
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
-          "onCheckedChange": {
-            "type": "((details: CheckedChangeDetails) => void) | undefined",
-            "description": "Called when the checked value changes"
-          },
           "scrollToIndexFn": {
             "type": "((details: ScrollToIndexDetails<T>) => void) | undefined",
             "description": "Function to scroll to a specific index.\nUseful for virtualized tree views."
+          },
+          "onCheckedChange": {
+            "type": "((details: CheckedChangeDetails) => void) | undefined",
+            "description": "Called when the checked value changes"
           },
           "selectionMode": {
             "type": "\"single\" | \"multiple\" | undefined",
@@ -5652,14 +6298,14 @@
             "type": "string | null | undefined",
             "description": "The initial focused node value when rendered.\nUse when you don't need to control the focused node value."
           },
-          "expandOnClick": {
-            "type": "boolean | undefined",
-            "description": "Whether clicking on a branch should open it or not",
-            "defaultValue": "true"
-          },
           "typeahead": {
             "type": "boolean | undefined",
             "description": "Whether the tree supports typeahead search",
+            "defaultValue": "true"
+          },
+          "expandOnClick": {
+            "type": "boolean | undefined",
+            "description": "Whether clicking on a branch should open it or not",
             "defaultValue": "true"
           },
           "defaultExpandedValue": {
@@ -5884,10 +6530,9 @@
             "description": "The orientation of the listbox.",
             "defaultValue": "\"vertical\""
           },
-          "pageSize": {
-            "type": "number | undefined",
-            "description": "Number of items Page Up / Page Down moves the highlight by",
-            "defaultValue": "10"
+          "collection": {
+            "type": "ListCollection<T> | GridCollection<T>",
+            "description": "The item collection"
           },
           "loopFocus": {
             "type": "boolean | undefined",
@@ -5899,17 +6544,18 @@
             "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
             "defaultValue": "true"
           },
-          "collection": {
-            "type": "ListCollection<T> | GridCollection<T>",
-            "description": "The item collection"
-          },
-          "defaultHighlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the listbox."
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items Page Up / Page Down moves the highlight by",
+            "defaultValue": "10"
           },
           "highlightedValue": {
             "type": "string | null | undefined",
             "description": "The controlled key of the highlighted item"
+          },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the listbox."
           },
           "onHighlightChange": {
             "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
@@ -5924,21 +6570,21 @@
             "description": "How multiple selection should behave in the listbox.\n\n- `single`: The user can select a single item.\n- `multiple`: The user can select multiple items without using modifier keys.\n- `extended`: The user can select multiple items by using modifier keys.",
             "defaultValue": "\"single\""
           },
-          "typeahead": {
-            "type": "boolean | undefined",
-            "description": "Whether to enable typeahead on the listbox"
-          },
           "disallowSelectAll": {
             "type": "boolean | undefined",
             "description": "Whether to disallow selecting all items when `meta+a` is pressed"
           },
-          "selectOnHighlight": {
-            "type": "boolean | undefined",
-            "description": "Whether to select the item when it is highlighted"
-          },
           "deselectable": {
             "type": "boolean | undefined",
             "description": "Whether the selection can be cleared: clicking the selected item in single mode deselects it,\nand Escape clears the selection"
+          },
+          "typeahead": {
+            "type": "boolean | undefined",
+            "description": "Whether to enable typeahead on the listbox"
+          },
+          "selectOnHighlight": {
+            "type": "boolean | undefined",
+            "description": "Whether to select the item when it is highlighted"
           },
           "virtualFocus": {
             "type": "boolean | undefined",
@@ -6133,6 +6779,11 @@
             "type": "IntlTranslations | undefined",
             "description": "The localized messages to use."
           },
+          "delay": {
+            "type": "number | undefined",
+            "description": "The delay before the animation starts (in seconds).",
+            "defaultValue": "0"
+          },
           "defaultPlaying": {
             "type": "boolean | undefined",
             "description": "Whether the marquee is playing by default.",
@@ -6145,11 +6796,6 @@
           "onPlayingChange": {
             "type": "((details: PlayingChangeDetails) => void) | undefined",
             "description": "Function called when the marquee starts or stops playing."
-          },
-          "delay": {
-            "type": "number | undefined",
-            "description": "The delay before the animation starts (in seconds).",
-            "defaultValue": "0"
           },
           "side": {
             "type": "Side | undefined",
@@ -6295,15 +6941,9 @@
             "type": "Array<() => Element | null> | undefined",
             "description": "Elements that keep pointer events and don't trigger a dismiss."
           },
-          "closeOnSelect": {
-            "type": "boolean | undefined",
-            "description": "Whether to close the menu when an option is selected",
-            "defaultValue": "true"
-          },
-          "pageSize": {
-            "type": "number | undefined",
-            "description": "Number of items Page Up / Page Down moves the highlight by",
-            "defaultValue": "10"
+          "collection": {
+            "type": "ListCollection<any> | undefined",
+            "description": "The menu's items, in order. Set it when the items are virtualized, so the keyboard\nand typeahead can reach items that aren't rendered."
           },
           "loopFocus": {
             "type": "boolean | undefined",
@@ -6315,27 +6955,23 @@
             "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
             "defaultValue": "true"
           },
-          "popupType": {
-            "type": "\"menu\" | \"dialog\" | undefined",
-            "description": "The type of popup the trigger opens.\n- `\"menu\"`: the content is the menu and manages keyboard focus across its items.\n- `\"dialog\"`: the content is a dialog holding the menu list, for widgets that keep focus such as a filter input.",
-            "defaultValue": "\"menu\""
-          },
-          "collection": {
-            "type": "ListCollection<any> | undefined",
-            "description": "The menu's items, in order. Set it when the items are virtualized, so the keyboard\nand typeahead can reach items that aren't rendered."
-          },
-          "defaultHighlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
-          },
-          "highlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The controlled highlighted value of the menu item."
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items Page Up / Page Down moves the highlight by",
+            "defaultValue": "10"
           },
           "autoHighlight": {
             "type": "boolean | \"always\" | undefined",
             "description": "Whether a filter input highlights the first item when its query changes.\n- `true`: highlight it while the query is not empty\n- `\"always\"`: highlight it even when the query is empty, and keep a highlight when the pointer leaves",
             "defaultValue": "false"
+          },
+          "highlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The controlled highlighted value of the menu item."
+          },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial highlighted value of the menu item when rendered.\nUse when you don't need to control the highlighted value of the menu item."
           },
           "onHighlightChange": {
             "type": "((details: HighlightChangeDetails) => void) | undefined",
@@ -6348,6 +6984,16 @@
           "navigate": {
             "type": "((details: NavigateDetails) => void) | null | undefined",
             "description": "Function to navigate to the selected item if it's an anchor element"
+          },
+          "closeOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether to close the menu when an option is selected",
+            "defaultValue": "true"
+          },
+          "popupType": {
+            "type": "\"menu\" | \"dialog\" | undefined",
+            "description": "The type of popup the trigger opens.\n- `\"menu\"`: the content is the menu and manages keyboard focus across its items.\n- `\"dialog\"`: the content is a dialog holding the menu list, for widgets that keep focus such as a filter input.",
+            "defaultValue": "\"menu\""
           },
           "typeahead": {
             "type": "boolean | undefined",
@@ -6688,6 +7334,113 @@
       }
     }
   },
+  "meter": {
+    "parts": [
+      {
+        "name": "Meter.Root",
+        "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": "The unique identifier of the component."
+          },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The locale to use for formatting the value."
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the meter. Useful when the label lives outside\nthe machine and you need to control `aria-labelledby`."
+          },
+          "value": {
+            "type": "number | undefined",
+            "description": "The value of the meter. Values outside `min` and `max` are clamped.",
+            "defaultValue": "min"
+          },
+          "orientation": {
+            "type": "\"horizontal\" | \"vertical\" | undefined",
+            "description": "The orientation of the element.",
+            "defaultValue": "\"horizontal\""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "max": {
+            "type": "number | undefined",
+            "description": "The maximum allowed value of the meter.",
+            "defaultValue": "100"
+          },
+          "min": {
+            "type": "number | undefined",
+            "description": "The minimum allowed value of the meter.",
+            "defaultValue": "0"
+          },
+          "translations": {
+            "type": "IntlTranslations | undefined",
+            "description": "The localized messages to use."
+          },
+          "high": {
+            "type": "number | undefined",
+            "description": "The lower numeric bound of the high end of the measured range.\nDefaults to `max`."
+          },
+          "low": {
+            "type": "number | undefined",
+            "description": "The upper numeric bound of the low end of the measured range.\nDefaults to `min`."
+          },
+          "optimum": {
+            "type": "number | undefined",
+            "description": "The optimal numeric value. Combined with `low` and `high`, this decides\nwhich region is preferred (HTML `<meter>` algorithm).\nDefaults to the midpoint of `min` and `max`."
+          },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The options to use for formatting the value.",
+            "defaultValue": "{ style: \"percent\" }"
+          }
+        }
+      },
+      {
+        "name": "Meter.RootProvider",
+        "props": {
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Meter.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["outline", "subtle"],
+        "defaultValue": "outline"
+      },
+      "shape": {
+        "values": ["square", "rounded", "full"],
+        "defaultValue": "rounded"
+      },
+      "size": {
+        "values": ["xs", "sm", "md", "lg", "xl"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "native-select": {
     "parts": [
       {
@@ -6870,6 +7623,145 @@
     ],
     "variants": {}
   },
+  "number-flow": {
+    "parts": [
+      {
+        "name": "NumberFlow.Root",
+        "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": "The unique identifier of the component."
+          },
+          "prefix": {
+            "type": "string | undefined",
+            "description": "Text before the number. It doesn't spin."
+          },
+          "aria-live": {
+            "type": "AriaLive | undefined",
+            "description": "How screen readers announce the new value once it settles.",
+            "defaultValue": "\"off\""
+          },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The current locale. Based on the BCP 47 definition.",
+            "defaultValue": "\"en-US\""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements. Useful for composition."
+          },
+          "value": {
+            "type": "number | undefined",
+            "description": "The number to show. Pass a new one to roll to it.",
+            "defaultValue": "0"
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The `Intl.NumberFormat` options."
+          },
+          "spinMode": {
+            "type": "SpinMode | undefined",
+            "description": "How each digit travels to its new value.\n- `auto`: every digit rolls the way the value moved\n- `shorter`: each digit takes its own shortest path\n- `increasing` / `decreasing`: every digit always rolls up or down, like a countdown clock\n- `continuous`: digits spin through every value in between",
+            "defaultValue": "\"auto\""
+          },
+          "spinTiming": {
+            "type": "SpinTimingOptions | undefined",
+            "description": "The timing of the digit spin. `stagger` delays each digit after the one to its left.\nUnset fields keep the default spring easing.",
+            "defaultValue": "{ duration: \"900ms\", stagger: \"0ms\" }"
+          },
+          "transformTiming": {
+            "type": "TimingOptions | undefined",
+            "description": "The timing of the width change when digits are added or removed.\nUnset fields keep the default spring easing.",
+            "defaultValue": "{ duration: \"900ms\" }"
+          },
+          "suffix": {
+            "type": "string | undefined",
+            "description": "Text after the number. It doesn't spin."
+          },
+          "onSpinStart": {
+            "type": "((details: SpinDetails) => void) | undefined",
+            "description": "Called when the digits start spinning to a new value."
+          },
+          "onSpinEnd": {
+            "type": "((details: SpinDetails) => void) | undefined",
+            "description": "Called when every digit has settled."
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.RootProvider",
+        "props": {
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.Symbol",
+        "props": {
+          "segment": {
+            "type": "SymbolSegment",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.Digit",
+        "props": {
+          "segment": {
+            "type": "DigitSegment",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.DigitTrack",
+        "props": {
+          "segment": {
+            "type": "DigitSegment",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.DigitCell",
+        "props": {
+          "cell": {
+            "type": "DigitCell",
+            "description": ""
+          },
+          "segment": {
+            "type": "DigitSegment",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "NumberFlow.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {}
+  },
   "number-input": {
     "parts": [
       {
@@ -6971,6 +7863,10 @@
             "type": "boolean | undefined",
             "description": "Whether the number input value is invalid."
           },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The options to pass to the `Intl.NumberFormat` constructor"
+          },
           "focusInputOnChange": {
             "type": "boolean | undefined",
             "description": "Whether to focus input when the value changes",
@@ -7014,10 +7910,6 @@
           "allowMouseWheel": {
             "type": "boolean | undefined",
             "description": "Whether to allow mouse wheel to change the value"
-          },
-          "formatOptions": {
-            "type": "Intl.NumberFormatOptions | undefined",
-            "description": "The options to pass to the `Intl.NumberFormat` constructor"
           },
           "onValueInvalid": {
             "type": "((details: ValueInvalidDetails) => void) | undefined",
@@ -7164,6 +8056,10 @@
             "type": "boolean | undefined",
             "description": "Whether the number input value is invalid."
           },
+          "formatOptions": {
+            "type": "Intl.NumberFormatOptions | undefined",
+            "description": "The options to pass to the `Intl.NumberFormat` constructor"
+          },
           "focusInputOnChange": {
             "type": "boolean | undefined",
             "description": "Whether to focus input when the value changes",
@@ -7207,10 +8103,6 @@
           "allowMouseWheel": {
             "type": "boolean | undefined",
             "description": "Whether to allow mouse wheel to change the value"
-          },
-          "formatOptions": {
-            "type": "Intl.NumberFormatOptions | undefined",
-            "description": "The options to pass to the `Intl.NumberFormat` constructor"
           },
           "onValueInvalid": {
             "type": "((details: ValueInvalidDetails) => void) | undefined",
@@ -7299,6 +8191,10 @@
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "The controlled number of data items per page"
+          },
           "defaultPage": {
             "type": "number | undefined",
             "description": "The initial active page when rendered.\nUse when you don't need to control the active page of the pagination.",
@@ -7311,10 +8207,6 @@
           "onPageChange": {
             "type": "((details: PageChangeDetails) => void) | undefined",
             "description": "Called when the page number is changed"
-          },
-          "pageSize": {
-            "type": "number | undefined",
-            "description": "The controlled number of data items per page"
           },
           "defaultPageSize": {
             "type": "number | undefined",
@@ -8206,6 +9098,288 @@
       }
     }
   },
+  "query-input": {
+    "parts": [
+      {
+        "name": "QueryInput.Root",
+        "props": {
+          "hideMode": {
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>` where React has it."
+          },
+          "lazyMount": {
+            "type": "boolean | undefined",
+            "description": "Mount on the first open."
+          },
+          "unmountOnExit": {
+            "type": "boolean | undefined",
+            "description": "Unmount once the exit animation ends."
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          },
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form the input belongs to"
+          },
+          "defaultValue": {
+            "type": "string | undefined",
+            "description": "The text of the query when rendered. Use when you don't need to control it.",
+            "defaultValue": "\"\""
+          },
+          "autoFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether to focus the input when rendered"
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "onSubmit": {
+            "type": "((details: SubmitDetails) => void) | undefined",
+            "description": "Called when Enter is pressed with no suggestion highlighted"
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements. Useful for composition."
+          },
+          "value": {
+            "type": "string | undefined",
+            "description": "The controlled text of the query"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the input is disabled"
+          },
+          "onValueChange": {
+            "type": "((details: ValueChangeDetails) => void) | undefined",
+            "description": "Called when the text changes"
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The name of the input, submitted with its form"
+          },
+          "loading": {
+            "type": "boolean | undefined",
+            "description": "Whether suggestions are loading. Keeps the popup open while the list is empty."
+          },
+          "placeholder": {
+            "type": "string | undefined",
+            "description": "The placeholder of the input"
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the input is read-only"
+          },
+          "required": {
+            "type": "boolean | undefined",
+            "description": "Whether the input is required"
+          },
+          "open": {
+            "type": "boolean | undefined",
+            "description": "The controlled open state of the suggestions"
+          },
+          "positioning": {
+            "type": "PositioningOptions | undefined",
+            "description": "How the suggestion popup is placed"
+          },
+          "translations": {
+            "type": "IntlTranslations | undefined",
+            "description": "The text announced for parts without visible text"
+          },
+          "onOpenChange": {
+            "type": "((details: OpenChangeDetails) => void) | undefined",
+            "description": "Called when the suggestion popup opens or closes"
+          },
+          "defaultOpen": {
+            "type": "boolean | undefined",
+            "description": "Whether the suggestions are open on first render"
+          },
+          "inline": {
+            "type": "boolean | undefined",
+            "description": "Whether the suggestions render in place: always open, not positioned or dismissable"
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the query is invalid. Tokens marked `invalid` also make it invalid,\nexcept the one being typed."
+          },
+          "collection": {
+            "type": "ListCollection<T> | undefined",
+            "description": "The suggestions to show for the caret's position"
+          },
+          "loopFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether the arrow keys wrap from the last suggestion to the first",
+            "defaultValue": "true"
+          },
+          "highlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The controlled highlighted suggestion"
+          },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The highlighted suggestion when rendered"
+          },
+          "onHighlightChange": {
+            "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
+            "description": "Called when the highlighted suggestion changes"
+          },
+          "tokenize": {
+            "type": "Tokenizer | undefined",
+            "description": "Splits the text into tokens for highlighting and context.",
+            "defaultValue": "splits on whitespace"
+          },
+          "onSuggestionRequest": {
+            "type": "((context: SuggestionContext) => void) | undefined",
+            "description": "Called on focus, and when the text or caret moves while focused.\nUpdate `collection` with the suggestions for this context."
+          },
+          "showEmpty": {
+            "type": "boolean | undefined",
+            "description": "Whether to keep the popup open with no suggestions, to show the `empty` part.\nSet it when a search came back empty, such as values fetched for `author:`."
+          },
+          "applySuggestion": {
+            "type": "((details: ApplySuggestionDetails<T>) => ApplySuggestionResult) | undefined",
+            "description": "Returns the text and caret after a suggestion is picked.",
+            "defaultValue": "replaces the active token, or inserts at the caret"
+          },
+          "onSuggestionSelect": {
+            "type": "((details: SuggestionSelectDetails<T>) => void) | undefined",
+            "description": "Called after a suggestion is picked"
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "QueryInput.RootProvider",
+        "props": {
+          "hideMode": {
+            "type": "\"display-none\" | \"activity\" | undefined",
+            "description": "How mounted content hides: with the `hidden` attribute, or with React's `<Activity>` where React has it."
+          },
+          "lazyMount": {
+            "type": "boolean | undefined",
+            "description": "Mount on the first open."
+          },
+          "unmountOnExit": {
+            "type": "boolean | undefined",
+            "description": "Unmount once the exit animation ends."
+          },
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          },
+          "skipAnimationOnMount": {
+            "type": "boolean | undefined",
+            "description": "Skip the enter animation of content that is open on the first render."
+          },
+          "present": {
+            "type": "boolean | undefined",
+            "description": "Whether the node is present (controlled by the user)"
+          },
+          "onExitComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the closed state"
+          },
+          "onEnterComplete": {
+            "type": "VoidFunction | undefined",
+            "description": "Function called when the animation ends in the open state"
+          },
+          "immediate": {
+            "type": "boolean | undefined",
+            "description": "Whether to synchronize the present change immediately or defer it to the next frame"
+          }
+        }
+      },
+      {
+        "name": "QueryInput.Token",
+        "props": {
+          "token": {
+            "type": "Token",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "QueryInput.ItemGroup",
+        "props": {
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "QueryInput.Item",
+        "props": {
+          "item": {
+            "type": "T",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "QueryInput.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "QueryInput.ItemContext",
+        "props": {
+          "children": {
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["outline", "subtle", "plain", "flushed"],
+        "defaultValue": "outline"
+      },
+      "size": {
+        "values": ["xs", "sm", "md", "lg"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "quote": {
     "parts": [],
     "variants": {}
@@ -8768,6 +9942,136 @@
       }
     }
   },
+  "scroll-picker": {
+    "parts": [
+      {
+        "name": "ScrollPicker.Root",
+        "props": {
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form the hidden input belongs to"
+          },
+          "defaultValue": {
+            "type": "string | null | undefined",
+            "description": "The initial value of the scroll picker when rendered.\nUse when you don't need to control the value.\nDefaults to the first enabled item."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "aria-label": {
+            "type": "string | undefined",
+            "description": "The accessible name of the picker, when there's no label part"
+          },
+          "aria-labelledby": {
+            "type": "string | undefined",
+            "description": "The id of the element that labels the picker, when it's outside the scroll picker"
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the scroll picker. Useful for composition."
+          },
+          "value": {
+            "type": "string | null | undefined",
+            "description": "The controlled value of the scroll picker"
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is disabled"
+          },
+          "onValueChange": {
+            "type": "((details: ValueChangeDetails<T>) => void) | undefined",
+            "description": "Function called when the value changes"
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The name of the hidden input, for form submission"
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is read-only"
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is invalid"
+          },
+          "collection": {
+            "type": "ListCollection<T>",
+            "description": "The items to pick from"
+          },
+          "itemHeight": {
+            "type": "number | undefined",
+            "description": "The height of each item, in pixels. Scrolling snaps to it.",
+            "defaultValue": "36"
+          },
+          "visibleCount": {
+            "type": "number | undefined",
+            "description": "How many items show at once. Keep it odd so one item sits in the middle.",
+            "defaultValue": "5"
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "ScrollPicker.RootProvider",
+        "props": {
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "ScrollPicker.Item",
+        "props": {
+          "item": {
+            "type": "T",
+            "description": "The collection item to render"
+          }
+        }
+      },
+      {
+        "name": "ScrollPicker.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "ScrollPicker.ItemContext",
+        "props": {
+          "children": {
+            "type": "(state: PartStateOf<ApiOf<M>, K>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["subtle", "outline", "plain"],
+        "defaultValue": "subtle"
+      },
+      "size": {
+        "values": ["sm", "md", "lg"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "search-input": {
     "parts": [
       {
@@ -9141,15 +10445,9 @@
             "type": "boolean | undefined",
             "description": "Whether the select is invalid"
           },
-          "closeOnSelect": {
-            "type": "boolean | undefined",
-            "description": "Whether the select should close after an item is selected",
-            "defaultValue": "true"
-          },
-          "pageSize": {
-            "type": "number | undefined",
-            "description": "Number of items Page Up / Page Down moves the highlight by",
-            "defaultValue": "10"
+          "collection": {
+            "type": "ListCollection<T>",
+            "description": "The item collection"
           },
           "loopFocus": {
             "type": "boolean | undefined",
@@ -9161,34 +10459,40 @@
             "description": "Whether moving the pointer over an item highlights it. Turn it off to style `:hover` apart from\n`[data-highlighted]`, which then only follows the keyboard.",
             "defaultValue": "true"
           },
-          "popupType": {
-            "type": "\"listbox\" | \"dialog\" | undefined",
-            "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and\nthe `role` of the content element.\n- `\"listbox\"` (default): content is a passthrough wrapper; the list bears `role=\"listbox\"`.\n- `\"dialog\"`: content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.",
-            "defaultValue": "\"listbox\""
-          },
-          "collection": {
-            "type": "ListCollection<T>",
-            "description": "The item collection"
-          },
-          "defaultHighlightedValue": {
-            "type": "string | null | undefined",
-            "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the select."
+          "pageSize": {
+            "type": "number | undefined",
+            "description": "Number of items Page Up / Page Down moves the highlight by",
+            "defaultValue": "10"
           },
           "highlightedValue": {
             "type": "string | null | undefined",
             "description": "The controlled key of the highlighted item"
           },
+          "defaultHighlightedValue": {
+            "type": "string | null | undefined",
+            "description": "The initial value of the highlighted item when opened.\nUse when you don't need to control the highlighted value of the select."
+          },
           "onHighlightChange": {
             "type": "((details: HighlightChangeDetails<T>) => void) | undefined",
             "description": "The callback fired when the highlighted item changes."
           },
-          "maxSelected": {
-            "type": "number | undefined",
-            "description": "With `multiple`, the most items that can be selected.\nOnce reached, the other items are disabled until one is deselected."
-          },
           "scrollToIndexFn": {
             "type": "((details: ScrollToIndexDetails) => void) | undefined",
             "description": "Function to scroll to a specific index"
+          },
+          "closeOnSelect": {
+            "type": "boolean | undefined",
+            "description": "Whether the select should close after an item is selected",
+            "defaultValue": "true"
+          },
+          "popupType": {
+            "type": "\"listbox\" | \"dialog\" | undefined",
+            "description": "The ARIA pattern of the popup. Drives `aria-haspopup` on the trigger and\nthe `role` of the content element.\n- `\"listbox\"` (default): content is a passthrough wrapper; the list bears `role=\"listbox\"`.\n- `\"dialog\"`: content is announced as a dialog; useful when composing search inputs, tabs, or other widgets inside the popup.",
+            "defaultValue": "\"listbox\""
+          },
+          "maxSelected": {
+            "type": "number | undefined",
+            "description": "With `multiple`, the most items that can be selected.\nOnce reached, the other items are disabled until one is deselected."
           },
           "deselectable": {
             "type": "boolean | undefined",
@@ -10817,6 +12121,10 @@
             "type": "boolean | undefined",
             "description": "Whether the tags input is invalid"
           },
+          "onHighlightChange": {
+            "type": "((details: HighlightChangeDetails) => void) | undefined",
+            "description": "Callback fired when a tag is highlighted by pointer or keyboard navigation"
+          },
           "defaultInputValue": {
             "type": "string | undefined",
             "description": "The initial tag input value when rendered.\nUse when you don't need to control the tag input value."
@@ -10828,10 +12136,6 @@
           "onInputValueChange": {
             "type": "((details: InputValueChangeDetails) => void) | undefined",
             "description": "Callback fired when the input value is updated"
-          },
-          "onHighlightChange": {
-            "type": "((details: HighlightChangeDetails) => void) | undefined",
-            "description": "Callback fired when a tag is highlighted by pointer or keyboard navigation"
           },
           "validate": {
             "type": "((details: ValidateArgs) => boolean) | undefined",
@@ -10959,6 +12263,303 @@
     "variants": {
       "size": {
         "values": ["xs", "sm", "md", "lg", "xl"],
+        "defaultValue": "md"
+      },
+      "variant": {
+        "values": ["outline", "subtle", "plain", "flushed"],
+        "defaultValue": "outline"
+      }
+    }
+  },
+  "time-input": {
+    "parts": [
+      {
+        "name": "TimeInput.Root",
+        "props": {
+          "form": {
+            "type": "string | undefined",
+            "description": "The `form` attribute of the hidden input element."
+          },
+          "defaultValue": {
+            "type": "string | undefined",
+            "description": "The time at first, when you don't control it."
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": "The unique identifier of the component."
+          },
+          "locale": {
+            "type": "string | undefined",
+            "description": "The locale (BCP 47 language tag) to use when formatting the date.",
+            "defaultValue": "\"en-US\""
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the date input. Useful for composition."
+          },
+          "value": {
+            "type": "string | undefined",
+            "description": "The time as `HH:mm`, or `HH:mm:ss` with `granularity=\"second\"`. Empty while no time is set."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is disabled."
+          },
+          "onValueChange": {
+            "type": "((details: TimeInputValueChangeDetails) => void) | undefined",
+            "description": "Called when the time changes."
+          },
+          "onFocusChange": {
+            "type": "((details: FocusChangeDetails) => void) | undefined",
+            "description": "A function called when the date input gains or loses focus."
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The `name` attribute of the input element."
+          },
+          "max": {
+            "type": "string | undefined",
+            "description": "The latest time that can be picked, such as `17:30`."
+          },
+          "min": {
+            "type": "string | undefined",
+            "description": "The earliest time that can be picked, such as `09:00`."
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is read-only."
+          },
+          "required": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is required"
+          },
+          "open": {
+            "type": "boolean | undefined",
+            "description": "Whether the dropdown is open."
+          },
+          "positioning": {
+            "type": "popover.PositioningOptions | undefined",
+            "description": "Where the dropdown opens."
+          },
+          "translations": {
+            "type": "IntlTranslations | undefined",
+            "description": "The localized messages to use."
+          },
+          "onOpenChange": {
+            "type": "((details: popover.OpenChangeDetails) => void) | undefined",
+            "description": "Called when the dropdown opens or closes."
+          },
+          "defaultOpen": {
+            "type": "boolean | undefined",
+            "description": "Whether the dropdown is open at first."
+          },
+          "field": {
+            "type": "FieldContext | undefined",
+            "description": "The surrounding field's label, descriptions and state. Pass the field's api."
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the date input is invalid"
+          },
+          "hourCycle": {
+            "type": "HourCycle | undefined",
+            "description": "Whether to use 12-hour or 24-hour time format.\nBy default, this is determined by the locale."
+          },
+          "granularity": {
+            "type": "TimeGranularity | undefined",
+            "description": "The smallest unit people can edit.",
+            "defaultValue": "\"minute\""
+          },
+          "shouldForceLeadingZeros": {
+            "type": "boolean | undefined",
+            "description": "Whether to always show leading zeros in month, day, and hour fields.\nWhen false, formatting follows the locale default (e.g. \"1\" instead of \"01\").",
+            "defaultValue": "false"
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Label",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.SegmentGroup",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Segment",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          },
+          "segment": {
+            "type": "DateSegment",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Segments",
+        "props": {
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.SegmentContext",
+        "props": {
+          "children": {
+            "type": "(segment: DateSegment) => ReactNode",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Trigger",
+        "props": {
+          "value": {
+            "type": "string | undefined",
+            "description": "The value that identifies this specific trigger"
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Columns",
+        "props": {
+          "minuteStep": {
+            "type": "number | undefined",
+            "description": "The gap between two minutes, such as `15` for quarter hours."
+          },
+          "secondStep": {
+            "type": "number | undefined",
+            "description": "The gap between two seconds."
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Column",
+        "props": {
+          "form": {
+            "type": "string | undefined",
+            "description": "The id of the form the hidden input belongs to"
+          },
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "aria-label": {
+            "type": "string | undefined",
+            "description": "The accessible name of the picker, when there's no label part"
+          },
+          "aria-labelledby": {
+            "type": "string | undefined",
+            "description": "The id of the element that labels the picker, when it's outside the scroll picker"
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the scroll picker. Useful for composition."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is disabled"
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "name": {
+            "type": "string | undefined",
+            "description": "The name of the hidden input, for form submission"
+          },
+          "readOnly": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is read-only"
+          },
+          "step": {
+            "type": "number | undefined",
+            "description": "The gap between two options, such as `15` for quarter hours.",
+            "defaultValue": "1"
+          },
+          "invalid": {
+            "type": "boolean | undefined",
+            "description": "Whether the scroll picker is invalid"
+          },
+          "unit": {
+            "type": "TimeUnit",
+            "description": "The part of the time that the column sets."
+          },
+          "itemHeight": {
+            "type": "number | undefined",
+            "description": "The height of each item, in pixels. Scrolling snaps to it.",
+            "defaultValue": "36"
+          },
+          "visibleCount": {
+            "type": "number | undefined",
+            "description": "How many items show at once. Keep it odd so one item sits in the middle.",
+            "defaultValue": "5"
+          }
+        }
+      },
+      {
+        "name": "TimeInput.HiddenInput",
+        "props": {
+          "name": {
+            "type": "string | undefined",
+            "description": ""
+          },
+          "index": {
+            "type": "number | undefined",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "TimeInput.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "size": {
+        "values": ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"],
         "defaultValue": "md"
       },
       "variant": {
@@ -11380,6 +12981,136 @@
       }
     }
   },
+  "toolbar": {
+    "parts": [
+      {
+        "name": "Toolbar.Root",
+        "props": {
+          "dir": {
+            "type": "\"ltr\" | \"rtl\" | undefined",
+            "description": "The document's text/writing direction.",
+            "defaultValue": "\"ltr\""
+          },
+          "id": {
+            "type": "string | undefined",
+            "description": "The unique identifier of the component."
+          },
+          "getRootNode": {
+            "type": "(() => ShadowRoot | Document | Node) | undefined",
+            "description": "A root node to correctly resolve document in custom environments. E.x.: Iframes, Electron."
+          },
+          "ids": {
+            "type": "ElementIds | undefined",
+            "description": "The ids of the elements in the toolbar. Useful for composition."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the toolbar is disabled. This cascades into every item's\neffective `disabled` state, but never affects `getLinkProps`."
+          },
+          "orientation": {
+            "type": "Orientation | undefined",
+            "description": "The orientation of the toolbar.",
+            "defaultValue": "\"horizontal\""
+          },
+          "controller": {
+            "type": "PartsController<ApiOf<M>> | undefined",
+            "description": "The value of `createController`, to call the api from outside."
+          },
+          "loopFocus": {
+            "type": "boolean | undefined",
+            "description": "Whether to loop focus inside the toolbar when navigating with the keyboard.",
+            "defaultValue": "true"
+          }
+        }
+      },
+      {
+        "name": "Toolbar.RootProvider",
+        "props": {
+          "value": {
+            "type": "ScopeOf<M>",
+            "description": ""
+          }
+        }
+      },
+      {
+        "name": "Toolbar.Group",
+        "props": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the group."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the group is disabled. This is a purely visual/ARIA concern:\nit does not automatically cascade into the disabled state of items\nrendered inside it. Thread it into each item's own `disabled` prop, e.g.\n`api.getItemProps({ value, disabled: groupDisabled || itemDisabled })`."
+          }
+        }
+      },
+      {
+        "name": "Toolbar.Item",
+        "props": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled."
+          },
+          "focusableWhenDisabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item remains focusable (and reachable via arrow keys) while disabled.\nKeeping disabled controls in the roving tabindex sequence makes them discoverable.",
+            "defaultValue": "true"
+          }
+        }
+      },
+      {
+        "name": "Toolbar.Link",
+        "props": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the link."
+          }
+        }
+      },
+      {
+        "name": "Toolbar.Input",
+        "props": {
+          "value": {
+            "type": "string",
+            "description": "The unique value of the item."
+          },
+          "disabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item is disabled."
+          },
+          "focusableWhenDisabled": {
+            "type": "boolean | undefined",
+            "description": "Whether the item remains focusable (and reachable via arrow keys) while disabled.\nKeeping disabled controls in the roving tabindex sequence makes them discoverable.",
+            "defaultValue": "true"
+          }
+        }
+      },
+      {
+        "name": "Toolbar.Context",
+        "props": {
+          "children": {
+            "type": "(api: ApiOf<M>) => ReactNode",
+            "description": ""
+          }
+        }
+      }
+    ],
+    "variants": {
+      "variant": {
+        "values": ["outline", "subtle", "plain"],
+        "defaultValue": "outline"
+      },
+      "size": {
+        "values": ["xs", "sm", "md", "lg"],
+        "defaultValue": "md"
+      }
+    }
+  },
   "tooltip": {
     "parts": [
       {
@@ -11645,10 +13376,6 @@
             "type": "IntlTranslations | undefined",
             "description": "Specifies the localized strings that identifies the accessibility elements and their states"
           },
-          "onCheckedChange": {
-            "type": "((details: CheckedChangeDetails) => void) | undefined",
-            "description": "Called when the checked value changes"
-          },
           "collection": {
             "type": "TreeCollection<T> | undefined",
             "description": "The indexed tree snapshot. Create a new collection when the tree structure changes."
@@ -11656,6 +13383,10 @@
           "scrollToIndexFn": {
             "type": "((details: ScrollToIndexDetails<T>) => void) | undefined",
             "description": "Function to scroll to a specific index.\nUseful for virtualized tree views."
+          },
+          "onCheckedChange": {
+            "type": "((details: CheckedChangeDetails) => void) | undefined",
+            "description": "Called when the checked value changes"
           },
           "selectionMode": {
             "type": "\"single\" | \"multiple\" | undefined",
@@ -11666,14 +13397,14 @@
             "type": "string | null | undefined",
             "description": "The initial focused node value when rendered.\nUse when you don't need to control the focused node value."
           },
-          "expandOnClick": {
-            "type": "boolean | undefined",
-            "description": "Whether clicking on a branch should open it or not",
-            "defaultValue": "true"
-          },
           "typeahead": {
             "type": "boolean | undefined",
             "description": "Whether the tree supports typeahead search",
+            "defaultValue": "true"
+          },
+          "expandOnClick": {
+            "type": "boolean | undefined",
+            "description": "Whether clicking on a branch should open it or not",
             "defaultValue": "true"
           },
           "defaultExpandedValue": {

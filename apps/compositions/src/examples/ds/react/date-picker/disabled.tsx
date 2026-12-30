@@ -6,7 +6,7 @@ export function DatePickerDisabledDemo() {
     <DatePicker.Root disabled defaultValue={[parseDate("2026-11-08")]} maxW="xs">
       <DatePicker.Label>Date</DatePicker.Label>
       <DatePicker.Control>
-        <DatePicker.Input />
+        <DatePicker.DateInput />
         <DatePicker.IndicatorGroup>
           <DatePicker.Trigger />
         </DatePicker.IndicatorGroup>

@@ -1,0 +1,72 @@
+---
+title: Meter
+description: A bar that shows a measurement in a known range, such as disk usage.
+category: Feedback
+icon: chart-pie
+links:
+  source: packages/ui/react/src/components/meter
+  recipe: packages/panda/ds/src/theme/recipes/meter.ts
+  zag: https://v2.zagjs.com/components/meter
+---
+
+Built on Zag's Meter. Use it for a level that goes up and down, like storage, battery or a score. For a task that
+finishes, use [Progress](/ds/components/progress).
+
+`Meter.ValueText` shows the value when it has no children.
+
+## Examples
+
+### Sizes
+
+Use `size` to change the height of the track: `xs`, `sm`, `md`, `lg` or `xl`.
+
+<Example id="meter/sizes" />
+
+### Variants
+
+Use `variant` to change the visual style: `outline` or `subtle`.
+
+<Example id="meter/variants" />
+
+### Shapes
+
+Use `shape` to change the corner radius: `square`, `rounded` or `full`.
+
+<Example id="meter/shapes" />
+
+### Thresholds
+
+Set `low`, `high` and `optimum` to say which part of the range is good. The bar turns orange one region away from the
+best one and red two regions away. Set `colorPalette` for the good color, here `green`.
+
+<Example id="meter/thresholds" />
+
+### Format
+
+Pass `formatOptions` to format the value with `Intl.NumberFormat`. The default is a percentage of the range.
+
+<Example id="meter/format" />
+
+### Value text
+
+Pass `translations.value` to write the text yourself. Screen readers announce the same text.
+
+<Example id="meter/value-text" />
+
+### Vertical
+
+Set `orientation="vertical"` to fill the bar from the bottom up. Give the root a height to change its length.
+
+<Example id="meter/vertical" />
+
+## Recipe
+
+<RecipeVariants />
+
+| Variable            | Description                          |
+| ------------------- | ------------------------------------ |
+| `--meter-thickness` | The track's thickness, set by `size` |
+
+## API
+
+<Api />

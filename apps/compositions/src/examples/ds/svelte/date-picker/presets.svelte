@@ -8,8 +8,7 @@
 <DatePicker.Root selectionMode="range" class={css({ maxW: "sm" })}>
   <DatePicker.Label>Report period</DatePicker.Label>
   <DatePicker.Control>
-    <DatePicker.Input index={0} />
-    <DatePicker.Input index={1} />
+    <DatePicker.DateInput />
     <DatePicker.IndicatorGroup>
       <DatePicker.Trigger />
     </DatePicker.IndicatorGroup>

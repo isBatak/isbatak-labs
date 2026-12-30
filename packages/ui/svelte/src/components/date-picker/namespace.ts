@@ -5,6 +5,7 @@ export {
 } from "./date-picker-root-provider.svelte"
 export { default as Label, type DatePickerLabelProps as LabelProps } from "./date-picker-label.svelte"
 export { default as Control, type DatePickerControlProps as ControlProps } from "./date-picker-control.svelte"
+export { default as DateInput, type DatePickerDateInputProps as DateInputProps } from "./date-picker-date-input.svelte"
 export { default as Input, type DatePickerInputProps as InputProps } from "./date-picker-input.svelte"
 export {
   default as IndicatorGroup,
