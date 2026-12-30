@@ -128,7 +128,7 @@ export const segmentVariants = {
       "--segment-indicator-fg": "colors.fg",
       "--segment-indicator-bg": {
         base: "colors.bg.panel",
-        _dark: "colors.colorPalette.emphasized",
+        _dark: "colors.gray.muted.alpha",
       },
       "--segment-indicator-shadow": "shadows.xs",
     }),

@@ -36,7 +36,7 @@ export const layerStyles = defineLayerStyles({
         color: "fg",
         boxShadow: "xs",
         _dark: {
-          background: "bg.emphasized",
+          background: "gray.muted.alpha",
         },
       },
     },
