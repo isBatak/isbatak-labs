@@ -4,6 +4,9 @@ export const globalCss = defineGlobalStyles({
   html: {
     colorPalette: "gray",
   },
+  "html:has([data-shell])": {
+    bg: "bg.shell",
+  },
   ".button--variant_solid": {
     colorPalette: "orange",
   },

@@ -16,7 +16,7 @@ export default function DesignSystemLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <styled.div bg="bg.shell">
+    <styled.div data-shell bg="bg.shell">
       <SiteHeader size="full" shell />
       <DsMobileBar sections={sections} />
       <styled.div display="grid" gridTemplateColumns={{ base: "minmax(0, 1fr)", lg: "{sizes.60} minmax(0, 1fr)" }}>

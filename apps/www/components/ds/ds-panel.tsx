@@ -4,15 +4,17 @@ import { styled } from "styled-system/jsx"
 import { BottomBlur } from "../layout/bottom-blur"
 import { SiteFooter } from "../layout/site-footer"
 
+const panelHeight = {
+  base: "calc(100dvh - {sizes.header} - {sizes.subnav} - {spacing.2})",
+  lg: "calc(100dvh - {sizes.header} - {spacing.2})",
+}
+
 const Panel = styled("div", {
   base: {
     display: "flex",
     flexDirection: "column",
     minW: "0",
-    minH: {
-      base: "calc(100dvh - {sizes.header} - {sizes.subnav} - {spacing.2})",
-      lg: "calc(100dvh - {sizes.header} - {spacing.2})",
-    },
+    minH: panelHeight,
     ms: { base: "2", lg: "0" },
     me: "2",
     mb: "2",
@@ -20,15 +22,26 @@ const Panel = styled("div", {
   },
 })
 
-const Frame = styled("div", {
+const Overlay = styled("div", {
   base: {
-    position: "fixed",
+    position: "sticky",
     top: { base: "calc({sizes.header} + {sizes.subnav})", lg: "{sizes.header}" },
-    bottom: "2",
-    insetStart: { base: "2", lg: "60" },
-    insetEnd: "2",
+    flexShrink: "0",
+    h: panelHeight,
+    mb: {
+      base: "calc({sizes.header} + {sizes.subnav} + {spacing.2} - 100dvh)",
+      lg: "calc({sizes.header} + {spacing.2} - 100dvh)",
+    },
     zIndex: "docked",
     pointerEvents: "none",
+  },
+})
+
+const Frame = styled("div", {
+  base: {
+    position: "absolute",
+    inset: "0",
+    zIndex: "docked",
     borderWidth: "1px",
     borderRadius: "2xl",
     boxShadow: "0 0 0 {spacing.16} {colors.bg.shell}",
@@ -39,12 +52,14 @@ const Frame = styled("div", {
 export function DsPanel({ children }: { children: ReactNode }) {
   return (
     <Panel>
+      <Overlay aria-hidden>
+        <BottomBlur panel />
+        <Frame />
+      </Overlay>
       <styled.main flex="1" minW="0" isolation="isolate">
         {children}
       </styled.main>
       <SiteFooter size="wide" />
-      <BottomBlur panel />
-      <Frame aria-hidden />
     </Panel>
   )
 }

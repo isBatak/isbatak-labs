@@ -27,7 +27,7 @@ export const BottomBlur = styled(
         true: { right: { lg: "[50%]" } },
       },
       panel: {
-        true: { insetStart: { base: "2", lg: "60" }, insetEnd: "2", bottom: "2" },
+        true: { position: "absolute" },
       },
     },
   },
