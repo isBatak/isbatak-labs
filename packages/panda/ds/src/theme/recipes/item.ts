@@ -28,9 +28,6 @@ export const itemSlotRecipe = defineSlotRecipe({
         _hover: {
           bg: "var(--item-hover-bg)",
         },
-        _active: {
-          bg: "colorPalette.emphasized.alpha",
-        },
       },
       _disabled: {
         layerStyle: "disabled",
@@ -93,7 +90,6 @@ export const itemSlotRecipe = defineSlotRecipe({
         root: whenCurrent({
           bg: "colorPalette.muted.alpha",
           color: "colorPalette.fg",
-          _active: { bg: "colorPalette.emphasized.alpha" },
           "--item-media-color": "currentColor",
         }),
       },
