@@ -199,6 +199,9 @@ export const buttonRecipe = defineRecipe({
         _hover: {
           bg: "colorPalette.solid/90",
         },
+        _active: {
+          bg: "colorPalette.solid/80",
+        },
         _expanded: {
           bg: "colorPalette.solid/90",
         },
@@ -209,6 +212,9 @@ export const buttonRecipe = defineRecipe({
         borderColor: "transparent",
         _hover: {
           bg: "colorPalette.muted",
+        },
+        _active: {
+          bg: "colorPalette.emphasized",
         },
         _expanded: {
           bg: "colorPalette.muted",
@@ -221,6 +227,9 @@ export const buttonRecipe = defineRecipe({
         shadowColor: "colorPalette.muted",
         _hover: {
           bg: "colorPalette.muted",
+        },
+        _active: {
+          bg: "colorPalette.emphasized",
         },
         _expanded: {
           bg: "colorPalette.muted",

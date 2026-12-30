@@ -19,13 +19,14 @@ export const itemSlotRecipe = defineSlotRecipe({
       transitionProperty: "background, box-shadow",
       transitionDuration: "fast",
       focusVisibleRing: "inside",
+      "--item-hover-bg": "colors.colorPalette.subtle.alpha",
       "--item-media-color": "colors.fg.muted",
       "--item-muted-color": "colors.fg.muted",
       "&:is(a, button, [role=button])": {
         cursor: "button",
         userSelect: "none",
         _hover: {
-          bg: "colorPalette.muted.alpha",
+          bg: "var(--item-hover-bg)",
         },
         _active: {
           bg: "colorPalette.emphasized.alpha",
@@ -90,8 +91,9 @@ export const itemSlotRecipe = defineSlotRecipe({
     variant: {
       subtle: {
         root: whenCurrent({
-          layerStyle: "fill.subtle",
-          bg: "colorPalette.subtle.alpha",
+          bg: "colorPalette.muted.alpha",
+          color: "colorPalette.fg",
+          _active: { bg: "colorPalette.emphasized.alpha" },
           "--item-media-color": "currentColor",
         }),
       },
@@ -114,7 +116,10 @@ export const itemSlotRecipe = defineSlotRecipe({
         root: { "--item-bg": "transparent" },
       },
       subtle: {
-        root: { "--item-bg": "colors.colorPalette.subtle.alpha" },
+        root: {
+          "--item-bg": "colors.colorPalette.subtle.alpha",
+          "--item-hover-bg": "colors.colorPalette.muted.alpha",
+        },
       },
       outline: {
         root: {

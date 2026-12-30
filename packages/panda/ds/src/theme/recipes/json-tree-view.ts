@@ -39,13 +39,13 @@ export const jsonTreeViewSlotRecipe = defineSlotRecipe({
         focusRingColor: "border.emphasized",
         focusRingWidth: "2px",
         "&:hover, &:focus-visible": {
-          bg: "colorPalette.muted.alpha",
+          bg: "colorPalette.subtle.alpha",
         },
         _active: {
           bg: "colorPalette.emphasized.alpha",
         },
         _selected: {
-          bg: "colorPalette.subtle",
+          bg: "colorPalette.muted.alpha",
         },
         "&:not([data-branch])": {
           ps: "calc(var(--tree-offset) + var(--tree-icon-size) + var(--tree-gap))",

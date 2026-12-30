@@ -19,7 +19,7 @@ const nodeRow = {
   focusRingColor: "border.emphasized",
   focusRingWidth: "2px",
   "&:hover, &:focus-visible": {
-    bg: "colorPalette.muted.alpha",
+    bg: "colorPalette.subtle.alpha",
   },
   _active: {
     bg: "colorPalette.emphasized.alpha",
@@ -172,9 +172,9 @@ export const treeViewSlotRecipe = defineSlotRecipe({
       subtle: {
         node: {
           _selected: {
-            bg: "colorPalette.subtle",
+            bg: "colorPalette.muted.alpha",
             color: "colorPalette.fg",
-            _active: { bg: "colorPalette.subtle" },
+            _active: { bg: "colorPalette.emphasized.alpha" },
           },
         },
       },

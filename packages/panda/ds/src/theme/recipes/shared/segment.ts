@@ -244,8 +244,17 @@ export const segmentVariants = {
       height: "var(--segment-height)",
       minW: "var(--segment-height)",
       borderRadius: "var(--segment-radius)",
+      transitionProperty: "color, background-color",
       "&:is([aria-selected=true], [data-selected], [data-state=checked])": {
         color: "var(--segment-indicator-fg)",
+      },
+      "&:not([aria-selected=true], [data-selected], [data-state=checked])": {
+        _hover: {
+          bg: "colorPalette.subtle.alpha",
+        },
+        _active: {
+          bg: "colorPalette.muted.alpha",
+        },
       },
     }),
   },
