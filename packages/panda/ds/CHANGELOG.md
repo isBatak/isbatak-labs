@@ -1,5 +1,44 @@
 # @isbatak/panda-ds
 
+## 1.3.1
+
+### Patch Changes
+
+- e763e6e: The sidebar's indicator bar shows on the current nav item; the item used to clip it. The selected pill in
+  `enclosed` tabs and segment groups gets its small shadow, which pointed at a token that doesn't exist.
+
+  In dark mode that pill is now a light tint of the track behind it instead of the palette's `emphasized` color. Gray
+  looks almost the same; colored palettes get a softer pill.
+
+- e763e6e: The new `item` recipe replaces `actionItem`. It lays out media, a title, a description and actions. `variant`
+  sets the look of the current item (`subtle`, `solid` or `raised`) and `surface` the look at rest (`plain`, `subtle` or
+  `outline`).
+
+  To move over, use `surface="subtle"` for the old default look and `surface="plain"` for the old `plain` variant.
+  Rename the slots `startElement` to `media`, `label` to `content` with a `title` inside, and `endElement` and
+  `controlElement` to `actions`. An item only reacts to hover when it's an `a`, a `button` or has `role="button"`.
+
+- e763e6e: Pressed colors show again. `_hover` came after `_active` in the CSS and covered it, so `outline` and `ghost`
+  buttons, list options and nav items looked the same pressed as hovered.
+
+  Selected rows in tree view and JSON tree view use a transparent tint that is stronger than hover, so they show on any
+  background in light and dark mode. Pressing a row no longer changes its color. `solid`, `subtle` and `surface` buttons
+  get a pressed color too.
+
+  In tree view and JSON tree view, the selected color fades out of the old row and into the new one.
+
+- e763e6e: Tree view has a `raised` variant and sidebar an `itemVariant="raised"` option, which show the current item
+  with a white fill and a small shadow, for navigation on a tinted background. Both use the new `fill.raised` layer
+  style. The defaults look the same as before.
+- e763e6e: Recipes use Panda conditions such as `_hidden`, `_selected` and `_icon` instead of raw selectors, so their
+  states also match the other attributes those conditions cover, like `data-hidden`.
+- e763e6e: Icons in a tree view node are muted by default, and follow the text color when the node is selected in the
+  `solid` variant. A `color` on the icon still wins.
+- e763e6e: Eight new recipes: `autocomplete`, `queryInput`, `gridList`, `meter`, `numberFlow`, `scrollPicker`, `toolbar`
+  and `timeInput`.
+
+  `datePicker` has a `dateInput` slot, so a segmented date input can take the place of its text input.
+
 ## 1.3.0
 
 ### Minor Changes

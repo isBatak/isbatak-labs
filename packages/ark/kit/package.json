@@ -1,6 +1,6 @@
 {
   "name": "@isbatak/ark-kit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Build your own headless React, Solid, Vue, Svelte and web components from Zag machines, a connect or your own hook",
   "keywords": [
     "ark",

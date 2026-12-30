@@ -1,6 +1,6 @@
 {
   "name": "@isbatak/panda-lint-plugin",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Panda CSS lint rules that run in both oxlint and ESLint",
   "keywords": [
     "panda",

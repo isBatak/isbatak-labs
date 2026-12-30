@@ -1,5 +1,14 @@
 # @isbatak/panda-code-preview
 
+## 0.1.4
+
+### Patch Changes
+
+- e763e6e: Recipes use Panda conditions such as `_hidden`, `_selected` and `_icon` instead of raw selectors, so their
+  states also match the other attributes those conditions cover, like `data-hidden`.
+- Updated dependencies [e763e6e]
+  - @isbatak/ark-code-preview@0.3.0
+
 ## 0.1.3
 
 ### Patch Changes
