@@ -3,7 +3,7 @@
 The `caliper` Panda CSS slot recipe and a preset that adds it. It styles the [`@isbatak/ark-caliper`](../../ark/caliper)
 parts, which draw dimension lines, hatching and outlines over live UI.
 
-Docs and demos: https://isbatak.dev/tools/caliper
+Docs and demos: https://labs.isbatak.dev/tools/caliper
 
 ## Installation
 
