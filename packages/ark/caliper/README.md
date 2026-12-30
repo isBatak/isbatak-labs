@@ -4,7 +4,7 @@ Headless React parts for Caliper, which draws dimension lines, hatching and outl
 `data-caliper-*` attributes and positions, add no styles, and take a `render` prop.
 
 For styles, bind them to the [`@isbatak/panda-caliper`](../../panda/caliper) recipe. Docs:
-https://isbatak.dev/tools/caliper
+https://labs.isbatak.dev/tools/caliper
 
 ## Installation
 
