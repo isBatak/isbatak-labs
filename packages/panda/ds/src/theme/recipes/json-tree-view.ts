@@ -35,17 +35,16 @@ export const jsonTreeViewSlotRecipe = defineSlotRecipe({
         "--tree-offset": "calc(var(--tree-padding-inline) + var(--tree-indentation-offset))",
         ps: "var(--tree-offset)",
         pe: "var(--tree-padding-inline)",
+        transitionProperty: "background-color, color, box-shadow",
+        transitionDuration: "fast",
         focusVisibleRing: "inside",
         focusRingColor: "border.emphasized",
         focusRingWidth: "2px",
         "&:hover, &:focus-visible": {
-          bg: "colorPalette.muted.alpha",
-        },
-        _active: {
-          bg: "colorPalette.emphasized.alpha",
+          bg: "colorPalette.subtle.alpha",
         },
         _selected: {
-          bg: "colorPalette.subtle",
+          bg: "colorPalette.muted.alpha",
         },
         "&:not([data-branch])": {
           ps: "calc(var(--tree-offset) + var(--tree-icon-size) + var(--tree-gap))",

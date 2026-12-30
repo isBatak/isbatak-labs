@@ -100,4 +100,28 @@
       </TreeView.Nodes>
     </TreeView.Tree>
   </TreeView.Root>
+  <TreeView.Root {collection} class={css({ maxW: "sm" })} defaultExpandedValue={["src"]} defaultSelectedValue={["src/app.tsx"]} variant="raised">
+    <TreeView.Label>variant=raised</TreeView.Label>
+    <TreeView.Tree>
+      <TreeView.Nodes>
+        {#snippet indentGuide()}
+          <TreeView.IndentGuide />
+        {/snippet}
+        {#snippet render({ node, nodeState })}
+          {#if nodeState.isBranch}
+            <TreeView.Node>
+              <TreeView.NodeIndicator />
+              <Icon name="folder" />
+              <TreeView.NodeText>{node.name}</TreeView.NodeText>
+            </TreeView.Node>
+          {:else}
+            <TreeView.Node>
+              <Icon name="file" />
+              <TreeView.NodeText>{node.name}</TreeView.NodeText>
+            </TreeView.Node>
+          {/if}
+        {/snippet}
+      </TreeView.Nodes>
+    </TreeView.Tree>
+  </TreeView.Root>
 </Stack>

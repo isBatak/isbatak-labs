@@ -25,9 +25,9 @@ const Aside = styled("aside", {
   base: {
     display: { base: "none", xl: "block" },
     position: "sticky",
-    top: "calc({sizes.header} + {sizes.subnav})",
+    top: "{sizes.header}",
     alignSelf: "start",
-    maxH: "calc(100dvh - {sizes.header} - {sizes.subnav})",
+    maxH: "calc(100dvh - {sizes.header} - {spacing.2})",
     overflowY: "auto",
     py: { base: "10", md: "16" },
   },

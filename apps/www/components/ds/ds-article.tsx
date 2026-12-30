@@ -11,7 +11,6 @@ import { Icon } from "../ui/icon"
 import { Prose } from "../ui/prose"
 import { DsDocLayout } from "./ds-doc-layout"
 import { DsExample } from "./ds-example"
-import type { DsSection } from "./ds-nav-data"
 import type { TocEntry } from "./ds-toc"
 import { Formula, Term } from "./formula"
 
@@ -34,7 +33,6 @@ const mdxComponents: MDXComponents = {
 }
 
 interface DsArticleProps {
-  section: DsSection
   crumb: { label: string; href: string }
   title: string
   description: string
@@ -44,9 +42,9 @@ interface DsArticleProps {
   components?: MDXComponents
 }
 
-export function DsArticle({ section, crumb, title, description, source, toc, code, components }: DsArticleProps) {
+export function DsArticle({ crumb, title, description, source, toc, code, components }: DsArticleProps) {
   return (
-    <DsDocLayout section={section} toc={toc}>
+    <DsDocLayout toc={toc}>
       <styled.nav aria-label="Breadcrumb" display="flex" alignItems="center" gap="2" textStyle="sm">
         <BreadcrumbLink href={crumb.href}>{crumb.label}</BreadcrumbLink>
         <Icon name="chevron-right" color="fg.subtle" />

@@ -1,0 +1,77 @@
+---
+title: Toolbar
+description: A row of buttons, links and fields that share one tab stop.
+category: Buttons
+icon: tool
+links:
+  source: packages/ui/react/src/components/toolbar
+  recipe: packages/panda/ds/src/theme/recipes/toolbar.ts
+  zag: https://v2.zagjs.com/components/toolbar
+---
+
+Built on Zag's Toolbar. Tab moves into the toolbar once, and the arrow keys move between its controls. Give the root an
+`aria-label`, every icon button its own, and every control a unique `value`.
+
+For a bar that floats over the page while things are selected, use [Action bar](/ds/components/action-bar).
+
+## Examples
+
+### Sizes
+
+Set `size` to `xs`, `sm`, `md` or `lg`. The default is `md`.
+
+<Example id="toolbar/sizes" />
+
+### Variants
+
+Set `variant` to `outline`, `subtle` or `plain`. The default is `outline`.
+
+<Example id="toolbar/variants" />
+
+### With toggle group
+
+Pass the toolbar's context to `ToggleGroup.Root` as `toolbar`, and wrap each `ToggleGroup.Item` in a `Toolbar.Item` with
+`asChild`. Set `unstyled` on the toggle group's parts so the buttons take the toolbar's look.
+
+<Example id="toolbar/with-toggle-group" />
+
+### With menu
+
+Render a `Toolbar.Item` as the `Menu.Trigger`. Arrow Down opens the menu, and the side arrows keep moving through the
+toolbar.
+
+<Example id="toolbar/with-menu" />
+
+### With input
+
+Use `Toolbar.Input` for a text field. The arrow keys move the caret and leave the field at the ends of its text.
+
+<Example id="toolbar/with-input" />
+
+### Vertical
+
+Set `orientation="vertical"` to stack the controls. The up and down arrows then move between them.
+
+<Example id="toolbar/vertical" />
+
+### Disabled
+
+Set `disabled` on an item to skip it. Add `focusableWhenDisabled` to keep it reachable, for example when a tooltip
+explains why it's off.
+
+<Example id="toolbar/disabled" />
+
+## Recipe
+
+<RecipeVariants />
+
+| Variable              | Description                               |
+| --------------------- | ----------------------------------------- |
+| `--toolbar-item-size` | The height of the controls, set by `size` |
+| `--toolbar-icon-size` | The size of the icons, set by `size`      |
+| `--toolbar-padding`   | The space around the controls             |
+| `--toolbar-radius`    | The corner radius of the controls         |
+
+## API
+
+<Api />

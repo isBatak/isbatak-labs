@@ -31,7 +31,7 @@ export default function StylesPage() {
   const items = styles.toSorted((a, b) => a.order - b.order || a.title.localeCompare(b.title))
 
   return (
-    <DsDocLayout section="styles" toc={[]}>
+    <DsDocLayout toc={[]}>
       <Eyebrow>Design system</Eyebrow>
       <styled.h1 mt="4" textStyle={{ base: "4xl", md: "5xl" }} fontWeight="semibold" letterSpacing="tight">
         Styles

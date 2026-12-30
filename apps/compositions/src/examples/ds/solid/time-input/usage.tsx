@@ -1,0 +1,25 @@
+import { TimeInput } from "@isbatak/solid-ui/time-input"
+import { Portal } from "@solidjs/web"
+
+export function TimeInputDemo() {
+  return (
+    <TimeInput.Root maxW="xs">
+      <TimeInput.Label>Time</TimeInput.Label>
+      <TimeInput.Control>
+        <TimeInput.SegmentGroup>
+          <TimeInput.Segments />
+        </TimeInput.SegmentGroup>
+        <TimeInput.IndicatorGroup>
+          <TimeInput.ClearTrigger />
+          <TimeInput.Trigger />
+        </TimeInput.IndicatorGroup>
+      </TimeInput.Control>
+      <Portal>
+        <TimeInput.Positioner>
+          <TimeInput.Content />
+        </TimeInput.Positioner>
+      </Portal>
+      <TimeInput.HiddenInput />
+    </TimeInput.Root>
+  )
+}

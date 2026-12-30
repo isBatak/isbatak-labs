@@ -26,7 +26,7 @@ export const hint = defineSlotRecipe({
       outline: "0",
       transitionProperty: "text-decoration-color",
       transitionDuration: "moderate",
-      "&::before": {
+      _before: {
         content: '""',
         position: "absolute",
         zIndex: "-1",
@@ -53,7 +53,7 @@ export const hint = defineSlotRecipe({
         outlineOffset: "1px",
       },
       _motionReduce: {
-        "&::before": { transitionDuration: "0s" },
+        _before: { transitionDuration: "0s" },
       },
     },
     icon: {

@@ -88,6 +88,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
             <Icon name="search" />
           </SearchInput.Icon>
           <SearchInput.Input
+            bg="bg.panel"
             placeholder={`Filter ${label.toLowerCase()}`}
             aria-label={`Filter ${label.toLowerCase()}`}
           />
@@ -103,6 +104,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
         ) : (
           <TreeView.Root
             collection={collection}
+            variant="raised"
             selectedValue={[pathname]}
             expandedValue={term ? branchIds(visible) : expanded}
             onExpandedChange={(details) => {
@@ -128,7 +130,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
                         prefetch
                         aria-current={node.permalink === pathname ? "page" : undefined}
                       >
-                        <Icon name={node.icon} color="fg.muted" />
+                        <Icon name={node.icon} />
                         <TreeView.NodeText>{node.title}</TreeView.NodeText>
                       </Link>
                     </TreeView.Node>

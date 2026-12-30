@@ -9,7 +9,11 @@ export const conditions = defineConditions({
         "&:is(:hover, [data-hover]):not(:disabled, [data-disabled])": "@slot",
       },
     },
-    active: "&:is(:active, [data-active]):not(:disabled, [data-disabled], [data-state=open])",
+    active: {
+      "@media all": {
+        "&:is(:active, [data-active]):not(:disabled, [data-disabled], [data-state=open])": "@slot",
+      },
+    },
     groupHover: ".group:is(:hover, [data-hover]):not(:disabled, [data-disabled]) &",
     groupActive: ".group:is(:active, [data-active]):not(:disabled, [data-disabled]) &",
     peerHover: ".peer:is(:hover, [data-hover]):not(:disabled, [data-disabled]) ~ &",

@@ -1,26 +1,105 @@
 "use client"
 
 import { ark } from "@isbatak/ark-kit/react/factory"
-import type { ComponentProps } from "react"
+import { type ComponentProps, useState } from "react"
 import { createSlotRecipeContext } from "@isbatak/panda-ds/jsx"
 import { datePicker } from "@isbatak/panda-ds/recipes"
 
+import {
+  DateInputControl,
+  DateInputHiddenInput,
+  DateInputPropsProvider,
+  DateInputRoot,
+  type DateInputRootProps,
+  DateInputSegmentGroup,
+  DateInputSegments,
+} from "../date-input/date-input"
 import { Icon } from "../icon/icon"
 import { DatePicker, DatePickerTableBase, DatePickerValueTextBase, useDatePickerContext } from "./date-picker-parts"
+import { createTypedValue } from "./typed-value"
 
 const { withProvider, withContext } = createSlotRecipeContext(datePicker)
 
-export const DatePickerRoot = withProvider(DatePicker.Root, "root")
-export type DatePickerRootProps = ComponentProps<typeof DatePickerRoot>
+const StyledDatePickerRoot = withProvider(DatePicker.Root, "root")
+export type DatePickerRootProps = ComponentProps<typeof StyledDatePickerRoot>
 
-export const DatePickerRootProvider = withProvider(DatePicker.RootProvider, "root")
-export type DatePickerRootProviderProps = ComponentProps<typeof DatePickerRootProvider>
+export function DatePickerRoot({ children, ...props }: DatePickerRootProps) {
+  return (
+    <StyledDatePickerRoot {...props}>
+      <DateInputPropsProvider value={{ size: props.size, variant: props.variant }}>{children}</DateInputPropsProvider>
+    </StyledDatePickerRoot>
+  )
+}
+
+const StyledDatePickerRootProvider = withProvider(DatePicker.RootProvider, "root")
+export type DatePickerRootProviderProps = ComponentProps<typeof StyledDatePickerRootProvider>
+
+export function DatePickerRootProvider({ children, ...props }: DatePickerRootProviderProps) {
+  return (
+    <StyledDatePickerRootProvider {...props}>
+      <DateInputPropsProvider value={{ size: props.size, variant: props.variant }}>{children}</DateInputPropsProvider>
+    </StyledDatePickerRootProvider>
+  )
+}
 
 export const DatePickerLabel = withContext(DatePicker.Label, "label")
 export type DatePickerLabelProps = ComponentProps<typeof DatePickerLabel>
 
 export const DatePickerControl = withContext(DatePicker.Control, "control")
 export type DatePickerControlProps = ComponentProps<typeof DatePickerControl>
+
+function PickerDateInput({ children, ...props }: DateInputRootProps) {
+  const { api, service } = DatePicker.useContext()!
+  const [toValue] = useState(createTypedValue)
+  const isRange = service.prop("selectionMode") === "range"
+  return (
+    <DateInputRoot
+      locale={service.prop("locale")}
+      timeZone={service.prop("timeZone")}
+      min={service.prop("min")}
+      max={service.prop("max")}
+      unavailable={service.prop("unavailable")}
+      name={service.prop("name")}
+      disabled={api.getInputProps().disabled}
+      readOnly={service.prop("readOnly")}
+      invalid={service.prop("invalid")}
+      required={service.prop("required")}
+      selectionMode={isRange ? "range" : "single"}
+      ids={{
+        label: () => api.getLabelProps().id!,
+        hiddenInput: (index) => api.getInputProps({ index }).id!,
+      }}
+      value={api.value}
+      onValueChange={(details) => {
+        const value = toValue(details.value)
+        if (value?.length) api.setValue(value)
+        else if (value) api.clearValue({ focus: false })
+      }}
+      {...props}
+    >
+      {children ?? (
+        <>
+          <DateInputControl>
+            <DateInputSegmentGroup index={0}>
+              <DateInputSegments />
+            </DateInputSegmentGroup>
+            {isRange && (
+              <DateInputSegmentGroup index={1}>
+                <DateInputSegments />
+              </DateInputSegmentGroup>
+            )}
+          </DateInputControl>
+          <DateInputHiddenInput index={0} />
+          {isRange && <DateInputHiddenInput index={1} />}
+        </>
+      )}
+    </DateInputRoot>
+  )
+}
+
+/** A `DateInput` that edits the picker's value, with a segment group for each end of a range. */
+export const DatePickerDateInput = withContext(PickerDateInput, "dateInput")
+export type DatePickerDateInputProps = ComponentProps<typeof DatePickerDateInput>
 
 export const DatePickerInput = withContext(DatePicker.Input, "input")
 export type DatePickerInputProps = ComponentProps<typeof DatePickerInput>

@@ -2,6 +2,7 @@ import { act, type ReactNode, StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { beforeAll, describe, expect, it, vi } from "vitest"
 import { AngleSlider } from "../src/components/angle-slider"
+import { Autocomplete } from "../src/components/autocomplete"
 import { Checkbox } from "../src/components/checkbox"
 import { ColorPicker, parseColor } from "../src/components/color-picker"
 import { Combobox, createListCollection } from "../src/components/combobox"
@@ -13,13 +14,16 @@ import { Input } from "../src/components/input"
 import { NumberInput } from "../src/components/number-input"
 import { PasswordInput } from "../src/components/password-input"
 import { PinInput } from "../src/components/pin-input"
+import { QueryInput } from "../src/components/query-input"
 import { RadioGroup } from "../src/components/radio-group"
 import { RatingGroup } from "../src/components/rating-group"
+import { ScrollPicker } from "../src/components/scroll-picker"
 import { Select } from "../src/components/select"
 import { Slider } from "../src/components/slider"
 import { Switch } from "../src/components/switch"
 import { TagsInput } from "../src/components/tags-input"
 import { Textarea } from "../src/components/textarea"
+import { TimeInput } from "../src/components/time-input"
 
 beforeAll(() => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
@@ -27,6 +31,11 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
+  }
+  Element.prototype.scrollTo = function (this: Element, options?: ScrollToOptions | number) {
+    this.scrollTop = typeof options === "object" ? (options.top ?? 0) : 0
+    this.dispatchEvent(new Event("scroll"))
+    this.dispatchEvent(new Event("scrollend"))
   }
 })
 
@@ -97,6 +106,21 @@ const controls = (
     <DatePicker.Root name="date" defaultValue={[parseDate("2026-01-02")]}>
       <DatePicker.Input />
     </DatePicker.Root>
+    <DatePicker.Root name="picked" defaultValue={[parseDate("2026-01-02")]}>
+      <DatePicker.DateInput />
+    </DatePicker.Root>
+    <Autocomplete.Root name="autocomplete" collection={frameworks} defaultValue="rea">
+      <Autocomplete.Input />
+    </Autocomplete.Root>
+    <QueryInput.Root name="query" collection={frameworks} defaultValue="is:open">
+      <QueryInput.Input />
+    </QueryInput.Root>
+    <ScrollPicker.Root name="scroll" collection={frameworks} defaultValue="vue">
+      <ScrollPicker.HiddenInput />
+    </ScrollPicker.Root>
+    <TimeInput.Root name="time" defaultValue="17:45">
+      <TimeInput.HiddenInput />
+    </TimeInput.Root>
     <ColorPicker.Root name="color" defaultValue={parseColor("#ff0000")}>
       <ColorPicker.HiddenInput />
     </ColorPicker.Root>
@@ -128,6 +152,11 @@ describe("forms", () => {
       select: ["vue"],
       combobox: ["react"],
       date: ["01/02/2026"],
+      picked: ["1/2/2026"],
+      autocomplete: ["rea"],
+      query: ["is:open"],
+      scroll: ["vue"],
+      time: ["17:45"],
       color: ["rgba(255, 0, 0, 1)"],
     })
   })
@@ -183,5 +212,84 @@ describe("checkbox group", () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["one"])
     expect(onCheckedChange).toHaveBeenCalledTimes(1)
     expect([one!.checked, one!.disabled, two!.disabled]).toEqual([true, false, true])
+  })
+})
+
+async function typeInto(segment: HTMLElement, text: string) {
+  act(() => segment.focus())
+  for (const data of text) {
+    const event = Object.assign(
+      new KeyboardEvent("keypress", { which: data.charCodeAt(0), bubbles: true, cancelable: true }),
+      { data },
+    )
+    act(() => void document.activeElement!.dispatchEvent(event))
+    await settle()
+  }
+}
+
+const segmentsOf = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("[role=spinbutton]")]
+
+const partsOf = (part: string) => [...document.querySelectorAll<HTMLElement>(`[data-${part}]`)]
+
+describe("time input", () => {
+  it("reports the typed time and submits it", async () => {
+    const onValueChange = vi.fn()
+    const container = await mount(
+      <form>
+        <TimeInput.Root name="time" locale="en-US" onValueChange={onValueChange}>
+          <TimeInput.Control>
+            <TimeInput.SegmentGroup>
+              <TimeInput.Segments />
+            </TimeInput.SegmentGroup>
+          </TimeInput.Control>
+          <TimeInput.HiddenInput />
+        </TimeInput.Root>
+      </form>,
+    )
+    expect(entriesOf(container)).toEqual({ time: [""] })
+    await typeInto(segmentsOf(container)[0]!, "0745p")
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "19:45" })
+    expect(entriesOf(container)).toEqual({ time: ["19:45"] })
+  })
+
+  it("sets the time from the dropdown's columns", async () => {
+    const onValueChange = vi.fn()
+    await mount(
+      <TimeInput.Root defaultValue="09:30" min="09:00" max="17:00" hourCycle={24} onValueChange={onValueChange}>
+        <TimeInput.Control>
+          <TimeInput.Trigger />
+        </TimeInput.Control>
+        <TimeInput.Positioner>
+          <TimeInput.Content>
+            <TimeInput.Columns minuteStep={15} />
+          </TimeInput.Content>
+        </TimeInput.Positioner>
+      </TimeInput.Root>,
+    )
+    expect(partsOf("scroll-picker-viewport")).toHaveLength(0)
+    act(() => partsOf("time-input-trigger")[0]!.click())
+    await settle()
+    const [hours, minutes] = partsOf("scroll-picker-viewport")
+    expect(minutes!.textContent).toBe("00153045")
+    expect(hours!.querySelectorAll("[data-scroll-picker-item]:not([data-disabled])")).toHaveLength(9)
+    act(() => minutes!.querySelectorAll<HTMLElement>("[data-scroll-picker-item]")[3]!.click())
+    await settle()
+    expect(onValueChange).toHaveBeenLastCalledWith({ value: "09:45" })
+  })
+})
+
+describe("date picker input", () => {
+  it("fills the range in either order", async () => {
+    const onValueChange = vi.fn()
+    const container = await mount(
+      <DatePicker.Root selectionMode="range" locale="en-US" onValueChange={onValueChange}>
+        <DatePicker.DateInput />
+      </DatePicker.Root>,
+    )
+    const segments = segmentsOf(container)
+    expect(segments).toHaveLength(6)
+    await typeInto(segments[3]!, "01202027")
+    await typeInto(segments[0]!, "01052027")
+    expect(onValueChange.mock.lastCall![0].value.map(String)).toEqual(["2027-01-05", "2027-01-20"])
   })
 })

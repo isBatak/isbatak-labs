@@ -85,7 +85,7 @@ const tokensMd = [
   "## Text styles\n",
   ...describedList(theme.textStyles),
   "\n## Layer styles\n",
-  ...describedList(theme.layerStyles),
+  ...tokenList(theme.layerStyles, []),
   `\n## Cursors\n\n${codeList(theme.tokens.cursor)}\n`,
 ].join("\n")
 

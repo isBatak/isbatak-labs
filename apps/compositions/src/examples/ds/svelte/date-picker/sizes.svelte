@@ -8,7 +8,7 @@
   <DatePicker.Root size="xs">
     <DatePicker.Label>size xs</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.Trigger />
       </DatePicker.IndicatorGroup>
@@ -35,7 +35,7 @@
   <DatePicker.Root size="sm">
     <DatePicker.Label>size sm</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.Trigger />
       </DatePicker.IndicatorGroup>
@@ -62,7 +62,7 @@
   <DatePicker.Root size="md">
     <DatePicker.Label>size md</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.Trigger />
       </DatePicker.IndicatorGroup>
@@ -89,7 +89,7 @@
   <DatePicker.Root size="lg">
     <DatePicker.Label>size lg</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.Trigger />
       </DatePicker.IndicatorGroup>

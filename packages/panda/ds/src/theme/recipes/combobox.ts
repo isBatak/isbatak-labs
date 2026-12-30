@@ -123,7 +123,7 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       _icon: {
         boxSize: "3.5",
       },
-      "&[hidden]": {
+      _hidden: {
         display: "none",
       },
     },
@@ -222,7 +222,7 @@ export const comboboxSlotRecipe = defineSlotRecipe({
       py: "2",
       textAlign: "center",
       color: "fg.muted",
-      "&:empty": {
+      _empty: {
         py: "0",
       },
     },

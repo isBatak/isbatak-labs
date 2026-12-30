@@ -11,13 +11,13 @@ const zagBooleans = new Set(
     "collapsible copied countdown current defaultChecked defaultOpen defaultPlaying defaultPressed defaultVisible " +
     "deselectable directory dirty disableClick disableClickTrigger disableHoverTrigger disablePointerLeaveClose " +
     "disabled disallowSelectAll dismissable draggable editable excavate expandOnClick fixOnBlur fixedCropArea " +
-    "fixedWeeks focusInputOnChange focusable gamut hiddenUntilFound hideTimeZone highlightOnHover " +
-    "ignorePasswordManagers immediate inline interactive invalid keyboardNavigation lazyMount linear loading " +
-    "lockAspectRatio loop loopFocus mask match modal multiple open openOnChange openOnClick openOnKeyPress otp overlap " +
-    "pauseOnInteraction pauseOnPageIdle persistFocus persistRect playing present pressed preventDragOnScroll " +
-    "preventInteraction previewOnHover readOnly required resizable respectAlpha reverse rovingFocus " +
-    "selectOnHighlight shouldForceLeadingZeros showWeekNumbers skipAnimationOnMount snapOnStep " +
-    "snapToSequentialPoints spinOnPress touched typeahead unmountOnExit virtualFocus visible"
+    "fixedWeeks focusInputOnChange focusOnHover focusable focusableWhenDisabled gamut hiddenUntilFound hideTimeZone " +
+    "highlightOnHover ignorePasswordManagers immediate inline interactive invalid keyboardNavigation lazyMount linear " +
+    "loading lockAspectRatio loop loopFocus mask match modal multiple open openOnChange openOnClick openOnKeyPress " +
+    "otp overlap pauseOnInteraction pauseOnPageIdle persistFocus persistRect playing present pressed " +
+    "preventDragOnScroll preventInteraction previewOnHover readOnly required resizable respectAlpha reverse " +
+    "rovingFocus selectOnHighlight shouldForceLeadingZeros showEmpty showWeekNumbers skipAnimationOnMount snapOnStep " +
+    "snapToSequentialPoints spinOnPress submitOnSelect touched typeahead unmountOnExit virtualFocus visible"
   ).split(" "),
 )
 

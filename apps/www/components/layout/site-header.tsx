@@ -51,16 +51,17 @@ const blockEntries: NavEntry[] = blocks
 
 export interface SiteHeaderProps {
   size?: LayoutContainerVariant["size"]
+  shell?: boolean
 }
 
-export function SiteHeader({ size }: SiteHeaderProps) {
+export function SiteHeader({ size, shell }: SiteHeaderProps) {
   return (
     <styled.nav
       aria-label="Site"
       position="sticky"
       top="0"
       zIndex="banner"
-      bg="bg"
+      bg={shell ? "bg.shell" : "bg"}
       px="2"
       maxW="100vw"
       overflowX="clip"

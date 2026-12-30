@@ -9,14 +9,18 @@ links:
   zag: https://zagjs.com/components/date-picker
 ---
 
-Built on Zag's Date Picker. People can type into the input or open the calendar, and switch from days to months to years
-with the header. Values are `DateValue` objects from `@internationalized/date`: create one with
+Built on Zag's Date Picker. People can type the date one part at a time or open the calendar, and switch from days to
+months to years with the header. Values are `DateValue` objects from `@internationalized/date`: create one with
 `parseDate("2026-11-08")`.
 
 `DatePicker.Header` renders the previous and next buttons around the button that switches views. `DatePicker.DayTable`,
 `DatePicker.MonthTable` and `DatePicker.YearTable` render the calendar for each view. Use the table parts on their own
 to customize the cells. `DatePicker.Trigger`, `DatePicker.ClearTrigger` and the previous and next buttons draw their
 icons when they have no children, and the input leaves room for them.
+
+`DatePicker.DateInput` is a [Date input](/ds/components/date-input) that shares the picker's value, limits, locale and
+states. It renders its own segments and hidden inputs, so it needs no children. For a plain text input, use
+`DatePicker.Input` instead.
 
 To block dates, pass `unavailable`.
 
@@ -36,7 +40,7 @@ Set `variant` to `outline`, `subtle`, `plain` or `flushed`. The default is `outl
 
 ### Range
 
-Set `selectionMode="range"` and render two inputs, with `index={0}` for the start and `index={1}` for the end. The
+Set `selectionMode="range"`. `DatePicker.DateInput` then shows a field for the start and one for the end, and the
 calendar highlights the days between them.
 
 <Example id="date-picker/range" />

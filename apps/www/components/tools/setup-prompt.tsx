@@ -18,9 +18,9 @@ const Summary = styled("summary", {
     textStyle: "xs",
     color: "fg.muted",
     _hover: { color: "fg" },
-    "&::-webkit-details-marker": { display: "none" },
-    "& svg": { transitionProperty: "transform", transitionDuration: "fast" },
-    "[open] > &": { "& svg": { transform: "rotate(180deg)" } },
+    _marker: { display: "none" },
+    _icon: { transitionProperty: "transform", transitionDuration: "fast" },
+    "[open] > &": { _icon: { transform: "rotate(180deg)" } },
   },
 })
 

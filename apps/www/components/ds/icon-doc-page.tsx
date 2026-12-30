@@ -7,7 +7,6 @@ import { IconGallery } from "./icon-gallery"
 export function IconDocPage({ doc }: { doc: IconDoc }) {
   return (
     <DsArticle
-      section="icons"
       crumb={{ label: "Icons", href: "/ds/icons" }}
       title={doc.title}
       description={doc.description}

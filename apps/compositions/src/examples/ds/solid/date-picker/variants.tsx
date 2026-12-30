@@ -8,7 +8,7 @@ export function DatePickerVariantsDemo() {
       <DatePicker.Root variant="outline">
         <DatePicker.Label>variant outline</DatePicker.Label>
         <DatePicker.Control>
-          <DatePicker.Input />
+          <DatePicker.DateInput />
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger />
           </DatePicker.IndicatorGroup>
@@ -35,7 +35,7 @@ export function DatePickerVariantsDemo() {
       <DatePicker.Root variant="subtle">
         <DatePicker.Label>variant subtle</DatePicker.Label>
         <DatePicker.Control>
-          <DatePicker.Input />
+          <DatePicker.DateInput />
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger />
           </DatePicker.IndicatorGroup>
@@ -62,7 +62,7 @@ export function DatePickerVariantsDemo() {
       <DatePicker.Root variant="plain">
         <DatePicker.Label>variant plain</DatePicker.Label>
         <DatePicker.Control>
-          <DatePicker.Input />
+          <DatePicker.DateInput />
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger />
           </DatePicker.IndicatorGroup>
@@ -89,7 +89,7 @@ export function DatePickerVariantsDemo() {
       <DatePicker.Root variant="flushed">
         <DatePicker.Label>variant flushed</DatePicker.Label>
         <DatePicker.Control>
-          <DatePicker.Input />
+          <DatePicker.DateInput />
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger />
           </DatePicker.IndicatorGroup>

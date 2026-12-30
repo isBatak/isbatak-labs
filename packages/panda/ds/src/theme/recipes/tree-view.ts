@@ -15,14 +15,13 @@ const nodeRow = {
   ps: "var(--tree-offset)",
   pe: "var(--tree-padding-inline)",
   py: "var(--tree-padding-block)",
+  transitionProperty: "background-color, color, box-shadow",
+  transitionDuration: "fast",
   focusVisibleRing: "inside",
   focusRingColor: "border.emphasized",
   focusRingWidth: "2px",
   "&:hover, &:focus-visible": {
-    bg: "colorPalette.muted.alpha",
-  },
-  _active: {
-    bg: "colorPalette.emphasized.alpha",
+    bg: "colorPalette.subtle.alpha",
   },
   _disabled: {
     layerStyle: "disabled",
@@ -86,7 +85,12 @@ export const treeViewSlotRecipe = defineSlotRecipe({
       insetInlineStart: "calc(var(--tree-offset) + var(--tree-icon-size) * 0.5)",
       zIndex: "1",
     },
-    node: nodeRow,
+    node: {
+      ...nodeRow,
+      _icon: {
+        color: "fg.muted",
+      },
+    },
     nodeExpandTrigger: {
       display: "inline-flex",
       alignItems: "center",
@@ -167,9 +171,8 @@ export const treeViewSlotRecipe = defineSlotRecipe({
       subtle: {
         node: {
           _selected: {
-            bg: "colorPalette.subtle",
+            bg: "colorPalette.muted.alpha",
             color: "colorPalette.fg",
-            _active: { bg: "colorPalette.subtle" },
           },
         },
       },
@@ -177,8 +180,20 @@ export const treeViewSlotRecipe = defineSlotRecipe({
         node: {
           _selected: {
             layerStyle: "fill.solid",
-            _active: { bg: "colorPalette.solid" },
             "& [data-tree-view-node-indicator]": {
+              color: "currentColor",
+            },
+            _icon: {
+              color: "currentColor",
+            },
+          },
+        },
+      },
+      raised: {
+        node: {
+          _selected: {
+            layerStyle: "fill.raised",
+            _icon: {
               color: "currentColor",
             },
           },

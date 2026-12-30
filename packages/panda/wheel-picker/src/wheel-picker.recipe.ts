@@ -26,7 +26,7 @@ export const wheelPickerRecipe: SlotRecipeConfig = defineSlotRecipe({
       cursor: "grab",
       perspective: "400px",
       maskImage: "linear-gradient(to bottom, transparent 0%, black 35%, black 65%, transparent 100%)",
-      "&::-webkit-scrollbar": { display: "none" },
+      _scrollbar: { display: "none" },
       _disabled: { cursor: "not-allowed" },
     },
     item: {
@@ -59,15 +59,15 @@ export const wheelPickerRecipe: SlotRecipeConfig = defineSlotRecipe({
     variant: {
       subtle: {
         highlight: { bg: "bg.muted" },
-        item: { "&[data-selected]": { color: "fg" } },
+        item: { _selected: { color: "fg" } },
       },
       outline: {
         highlight: { borderWidth: "1px", borderColor: "border" },
-        item: { "&[data-selected]": { color: "fg" } },
+        item: { _selected: { color: "fg" } },
       },
       solid: {
         highlight: { bg: "colorPalette.solid" },
-        item: { "&[data-selected]": { color: "colorPalette.contrast" } },
+        item: { _selected: { color: "colorPalette.contrast" } },
       },
     },
     size: {

@@ -180,7 +180,7 @@ export const commandSlotRecipe = defineSlotRecipe({
       px: "4",
       textAlign: "center",
       color: "fg.muted",
-      "&:empty": {
+      _empty: {
         display: "none",
       },
     },

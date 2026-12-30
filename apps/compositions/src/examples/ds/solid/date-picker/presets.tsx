@@ -7,8 +7,7 @@ export function DatePickerPresetsDemo() {
     <DatePicker.Root selectionMode="range" maxW="sm">
       <DatePicker.Label>Report period</DatePicker.Label>
       <DatePicker.Control>
-        <DatePicker.Input index={0} />
-        <DatePicker.Input index={1} />
+        <DatePicker.DateInput />
         <DatePicker.IndicatorGroup>
           <DatePicker.Trigger />
         </DatePicker.IndicatorGroup>

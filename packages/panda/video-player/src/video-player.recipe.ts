@@ -47,7 +47,7 @@ const trigger = {
   transitionDuration: "fast",
   _hover: { opacity: "1", bg: "rgb(255 255 255 / 0.18)" },
   focusVisibleRing: "inside",
-  "&[hidden]": { display: "none" },
+  _hidden: { display: "none" },
 } as const
 
 const slider = {
@@ -105,7 +105,7 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
       borderRadius: "3xl",
       bg: "black",
       boxShadow: "xl",
-      "&:fullscreen": { borderRadius: "0", aspectRatio: "auto" },
+      _fullscreen: { borderRadius: "0", aspectRatio: "auto" },
     },
     video: {
       position: "absolute",
@@ -128,7 +128,7 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
       color: "white",
       pointerEvents: "none",
       backdropFilter: "blur(6px)",
-      "&::before": icon(icons.pause),
+      _before: icon(icons.pause),
       "&[data-state=paused]": { opacity: "1" },
       "&[data-state=paused]::before": icon(icons.play),
       "&[data-state=playing]": {
@@ -154,7 +154,7 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
     },
     playTrigger: {
       ...trigger,
-      "&::before": icon(icons.play),
+      _before: icon(icons.play),
       "&[data-state=playing]::before": icon(icons.pause),
     },
     seekGroup: {
@@ -189,7 +189,7 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
       textStyle: "sm",
       textAlign: "center",
       pointerEvents: "none",
-      "&[hidden]": { display: "none" },
+      _hidden: { display: "none" },
     },
     previewVideo: {
       display: "block",
@@ -207,11 +207,11 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
     },
     skipBackTrigger: {
       ...trigger,
-      "&::before": icon(icons.skipBack),
+      _before: icon(icons.skipBack),
     },
     skipForwardTrigger: {
       ...trigger,
-      "&::before": icon(icons.skipForward),
+      _before: icon(icons.skipForward),
     },
     muteTrigger: {
       ...trigger,
@@ -228,11 +228,11 @@ export const videoPlayerRecipe: SlotRecipeConfig = defineSlotRecipe({
     volumeThumb: sliderThumb,
     pipTrigger: {
       ...trigger,
-      "&::before": icon(icons.pip),
+      _before: icon(icons.pip),
     },
     loopTrigger: {
       ...trigger,
-      "&::before": icon(icons.loop),
+      _before: icon(icons.loop),
       "&[data-state=off]": { opacity: "0.6" },
       "&[data-state=on]": { opacity: "1", color: "var(--accent)" },
     },

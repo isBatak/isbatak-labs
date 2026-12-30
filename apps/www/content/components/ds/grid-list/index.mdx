@@ -1,0 +1,79 @@
+---
+title: Grid list
+description: A list of rows people can select or open, where each row can hold its own buttons.
+category: Collections
+icon: check-square
+links:
+  source: packages/ui/react/src/components/grid-list
+  recipe: packages/panda/ds/src/theme/recipes/grid-list.ts
+  zag: https://v2.zagjs.com/components/gridlist
+---
+
+Built on Zag's Grid List. Use it when rows have buttons, links or fields inside: Arrow Right moves into the row's
+controls and Arrow Left moves back out. For rows that are only text, use [Listbox](/ds/components/listbox).
+
+Create the collection with `createListCollection`, or `useListCollection` when you filter it. Put each row's content in
+a `GridList.Cell`. `GridList.ItemCheckbox` only shows when `selectionMode` is `multiple`, and draws a check when it has
+no children. `GridList.Empty` shows its text when the collection has no items.
+
+## Examples
+
+### Sizes
+
+Set `size` to `sm`, `md` or `lg`. The default is `md`.
+
+<Example id="grid-list/sizes" />
+
+### Variants
+
+Set `variant` to `subtle`, `solid` or `plain`. The default is `subtle`.
+
+<Example id="grid-list/variants" />
+
+### Actions
+
+Set `selectionMode="none"` for rows that open instead of being selected, and handle it in `onAction`. The buttons in a
+row don't trigger it. When a focused row is removed, focus moves to the next one.
+
+<Example id="grid-list/actions" />
+
+### Extended selection
+
+Set `selectionMode="extended"` to select like a file manager: a click selects one row, Ctrl or Cmd adds one and Shift
+selects a range. A double click or Enter calls `onAction`.
+
+<Example id="grid-list/extended" />
+
+### Groups
+
+Wrap rows in `GridList.ItemGroup` with a `GridList.ItemGroupLabel`.
+
+<Example id="grid-list/groups" />
+
+### Grid layout
+
+Create the collection with `createGridCollection` and a `columnCount` to lay the items out in columns. The arrow keys
+then move in both directions.
+
+<Example id="grid-list/grid-layout" />
+
+### Links
+
+Render the item as an `a` with `asChild`, and pass `href` to both. Use `onNavigate` with `details.preventDefault()` to
+hand the URL to your router.
+
+<Example id="grid-list/links" />
+
+### Disabled item
+
+Pass `isItemDisabled` to the collection. People can't focus or select a disabled row.
+
+<Example id="grid-list/disabled-item" />
+
+## Recipe
+
+<RecipeVariants />
+
+## API
+
+<Api />

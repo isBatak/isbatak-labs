@@ -11,7 +11,7 @@ export function DatePickerControlledDemo() {
       <DatePicker.Root value={value} onValueChange={(details) => setValue(details.value)}>
         <DatePicker.Label>Date</DatePicker.Label>
         <DatePicker.Control>
-          <DatePicker.Input />
+          <DatePicker.DateInput />
           <DatePicker.IndicatorGroup>
             <DatePicker.Trigger />
           </DatePicker.IndicatorGroup>

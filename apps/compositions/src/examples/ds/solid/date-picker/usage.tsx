@@ -6,7 +6,7 @@ export function DatePickerDemo() {
     <DatePicker.Root maxW="xs">
       <DatePicker.Label>Date</DatePicker.Label>
       <DatePicker.Control>
-        <DatePicker.Input />
+        <DatePicker.DateInput />
         <DatePicker.IndicatorGroup>
           <DatePicker.Trigger />
         </DatePicker.IndicatorGroup>

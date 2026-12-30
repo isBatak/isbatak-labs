@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
       { source: "/ds", destination: "/ds/components", permanent: false },
       { source: "/components/ds", destination: "/ds/components", permanent: true },
       { source: "/components/ds/:slug", destination: "/ds/components/:slug", permanent: true },
+      { source: "/ds/components/action-item", destination: "/ds/components/item", permanent: true },
+      {
+        source: "/ds/components/:framework/action-item",
+        destination: "/ds/components/:framework/item",
+        permanent: true,
+      },
       { source: "/components/prototypes", destination: "/components", permanent: true },
       { source: "/docs/components/:slug", destination: "/components/prototypes/:slug", permanent: true },
       { source: "/docs/:path*", destination: "/components", permanent: true },

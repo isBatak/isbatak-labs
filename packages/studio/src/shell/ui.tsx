@@ -121,7 +121,7 @@ const iconButton = css({
   cursor: "button",
   _hover: { bg: "bg.muted", color: "fg" },
   _disabled: { opacity: "0.4", cursor: "not-allowed", _hover: { bg: "transparent" } },
-  "& svg": { w: "4", h: "4" },
+  _icon: { w: "4", h: "4" },
 })
 
 export function IconButton(props: ComponentProps<"button"> & { label: string }) {
@@ -219,7 +219,7 @@ export function Toggle<T extends string>(props: {
   )
 }
 
-const toggleItem = css({ "& svg": { w: "3.5", h: "3.5" } })
+const toggleItem = css({ _icon: { w: "3.5", h: "3.5" } })
 
 export function ToggleItem(props: { value: string; children: ReactNode }) {
   return (
@@ -264,8 +264,8 @@ const resizeHandle = css({
   touchAction: "none",
   _after: { content: '""', position: "absolute", bg: "transparent", transition: "background 0.15s" },
   _hover: { _after: { bg: "blue.500" } },
-  "&[data-dragging]": { _after: { bg: "blue.500" } },
-  "&[data-orientation=vertical]": {
+  _dragging: { _after: { bg: "blue.500" } },
+  _vertical: {
     top: "0",
     bottom: "0",
     right: "-1",
@@ -273,7 +273,7 @@ const resizeHandle = css({
     cursor: "col-resize",
     _after: { inset: "0", mx: "auto", w: "0.5" },
   },
-  "&[data-orientation=horizontal]": {
+  _horizontal: {
     left: "0",
     right: "0",
     top: "-1",

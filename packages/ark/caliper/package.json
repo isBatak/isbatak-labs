@@ -57,7 +57,7 @@
   },
   "peerDependencies": {
     "@zag-js/react": ">=2.0.0-next.9",
-    "react": ">=19.0.0"
+    "react": ">=19.2.0"
   },
   "devDependencies": {
     "@types/react": "catalog:",

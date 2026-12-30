@@ -11,7 +11,7 @@
   <DatePicker.Root bind:value>
     <DatePicker.Label>Date</DatePicker.Label>
     <DatePicker.Control>
-      <DatePicker.Input />
+      <DatePicker.DateInput />
       <DatePicker.IndicatorGroup>
         <DatePicker.Trigger />
       </DatePicker.IndicatorGroup>

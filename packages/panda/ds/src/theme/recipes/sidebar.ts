@@ -71,6 +71,7 @@ export const sidebarSlotRecipe = defineSlotRecipe({
       ...itemText,
       display: "inline-flex",
       bg: "transparent",
+      overflow: "visible",
       textDecoration: "none",
       _hover: {
         bg: "colorPalette.muted.alpha",
@@ -224,6 +225,30 @@ export const sidebarSlotRecipe = defineSlotRecipe({
         },
       },
     },
+    itemVariant: {
+      indicator: {},
+      raised: {
+        navItem: {
+          _currentPage: {
+            layerStyle: "fill.raised",
+            _before: {
+              display: "none",
+            },
+          },
+        },
+        menuItem: {
+          _currentPage: {
+            layerStyle: "fill.raised",
+          },
+          _current: {
+            layerStyle: "fill.raised",
+          },
+          _selected: {
+            layerStyle: "fill.raised",
+          },
+        },
+      },
+    },
     indicatorPlacement: {
       start: {
         root: {
@@ -303,6 +328,7 @@ export const sidebarSlotRecipe = defineSlotRecipe({
   defaultVariants: {
     size: "md",
     variant: "plain",
+    itemVariant: "indicator",
     indicatorPlacement: "start",
     compact: false,
   },

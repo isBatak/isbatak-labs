@@ -12,7 +12,7 @@ const value = ref([parseDate("2026-11-08")])
     <DatePicker.Root v-model="value">
       <DatePicker.Label>Date</DatePicker.Label>
       <DatePicker.Control>
-        <DatePicker.Input />
+        <DatePicker.DateInput />
         <DatePicker.IndicatorGroup>
           <DatePicker.Trigger />
         </DatePicker.IndicatorGroup>

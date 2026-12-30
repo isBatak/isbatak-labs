@@ -25,7 +25,7 @@ const navItem = css({
   textAlign: "start",
   _hover: { bg: "bg.muted" },
   _selected: { bg: "bg.emphasized", fontWeight: "medium" },
-  "& svg": { w: "3.5", h: "3.5", color: "fg.muted", flexShrink: "0" },
+  _icon: { w: "3.5", h: "3.5", color: "fg.muted", flexShrink: "0" },
 })
 
 const heading = css({ textStyle: "xs", fontWeight: "semibold", px: "2", pt: "4", pb: "1.5" })
@@ -87,7 +87,7 @@ export function Sidebar(props: { studio: Studio; width: number; onResize: (width
             bg="bg.muted"
             borderRadius="md"
             color="fg.muted"
-            css={{ "& svg": { w: "3.5", h: "3.5" } }}
+            css={{ _icon: { w: "3.5", h: "3.5" } }}
           >
             <SearchIcon />
             <styled.input
@@ -180,7 +180,7 @@ function ComponentLayers(props: { studio: Studio }) {
       </div>
       {state.layers.length === 0 ? (
         <styled.div display="flex" flexDirection="column" alignItems="center" gap="1" textAlign="center" px="6" py="6">
-          <styled.span color="fg.muted" css={{ "& svg": { w: "4", h: "4" } }}>
+          <styled.span color="fg.muted" css={{ _icon: { w: "4", h: "4" } }}>
             <LayersIcon />
           </styled.span>
           <styled.span textStyle="xs" fontWeight="medium">
@@ -236,7 +236,7 @@ const layerRow = css({
   whiteSpace: "nowrap",
   _hover: { bg: "bg.muted" },
   _selected: { bg: "bg.emphasized", fontWeight: "medium" },
-  "& svg": { w: "3.5", h: "3.5", color: "fg.muted", flexShrink: "0" },
+  _icon: { w: "3.5", h: "3.5", color: "fg.muted", flexShrink: "0" },
 })
 
 const chevron = css({
@@ -249,7 +249,7 @@ const chevron = css({
   borderRadius: "sm",
   color: "fg.muted",
   _hover: { bg: "bg.emphasized" },
-  "& svg": { w: "3", h: "3", transition: "rotate 0.15s" },
+  _icon: { w: "3", h: "3", transition: "rotate 0.15s" },
   "&[data-collapsed] svg": { rotate: "-90deg" },
 })
 
