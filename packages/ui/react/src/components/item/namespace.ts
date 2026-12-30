@@ -6,8 +6,6 @@ export {
   ItemTitle as Title,
   ItemDescription as Description,
   ItemActions as Actions,
-  ItemHeader as Header,
-  ItemFooter as Footer,
   ItemGroup as Group,
 } from "./item"
 
@@ -18,7 +16,5 @@ export type {
   ItemTitleProps as TitleProps,
   ItemDescriptionProps as DescriptionProps,
   ItemActionsProps as ActionsProps,
-  ItemHeaderProps as HeaderProps,
-  ItemFooterProps as FooterProps,
   ItemGroupProps as GroupProps,
 } from "./item"

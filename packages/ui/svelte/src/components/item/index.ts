@@ -1,14 +1,4 @@
-export {
-  ItemRoot,
-  ItemMedia,
-  ItemContent,
-  ItemTitle,
-  ItemDescription,
-  ItemActions,
-  ItemHeader,
-  ItemFooter,
-  ItemGroup,
-} from "./item"
+export { ItemRoot, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemGroup } from "./item"
 
 export type {
   ItemRootProps,
@@ -17,8 +7,6 @@ export type {
   ItemTitleProps,
   ItemDescriptionProps,
   ItemActionsProps,
-  ItemHeaderProps,
-  ItemFooterProps,
   ItemGroupProps,
 } from "./item"
 

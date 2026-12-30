@@ -6,7 +6,6 @@ import { ItemSizesDemo } from "@isbatak/compositions/ds/react/item/sizes"
 import { ItemMediaDemo } from "@isbatak/compositions/ds/react/item/media"
 import { ItemActionsDemo } from "@isbatak/compositions/ds/react/item/actions"
 import { ItemGroupDemo } from "@isbatak/compositions/ds/react/item/group"
-import { ItemHeaderFooterDemo } from "@isbatak/compositions/ds/react/item/header-footer"
 import { ItemDisabledDemo } from "@isbatak/compositions/ds/react/item/disabled"
 
 const meta = {
@@ -43,10 +42,6 @@ export const Actions: Story = {
 
 export const Group: Story = {
   render: () => <ItemGroupDemo />,
-}
-
-export const HeaderFooter: Story = {
-  render: () => <ItemHeaderFooterDemo />,
 }
 
 export const Disabled: Story = {

@@ -4,6 +4,4 @@ export { default as ItemContent, type ItemContentProps } from "./item-content.sv
 export { default as ItemTitle, type ItemTitleProps } from "./item-title.svelte"
 export { default as ItemDescription, type ItemDescriptionProps } from "./item-description.svelte"
 export { default as ItemActions, type ItemActionsProps } from "./item-actions.svelte"
-export { default as ItemHeader, type ItemHeaderProps } from "./item-header.svelte"
-export { default as ItemFooter, type ItemFooterProps } from "./item-footer.svelte"
 export { default as ItemGroup, type ItemGroupProps } from "./item-group.svelte"

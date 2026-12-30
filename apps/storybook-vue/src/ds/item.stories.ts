@@ -7,7 +7,6 @@ import ItemSizesDemo from "@isbatak/compositions/ds/vue/item/sizes"
 import ItemMediaDemo from "@isbatak/compositions/ds/vue/item/media"
 import ItemActionsDemo from "@isbatak/compositions/ds/vue/item/actions"
 import ItemGroupDemo from "@isbatak/compositions/ds/vue/item/group"
-import ItemHeaderFooterDemo from "@isbatak/compositions/ds/vue/item/header-footer"
 import ItemDisabledDemo from "@isbatak/compositions/ds/vue/item/disabled"
 
 const meta = {
@@ -44,10 +43,6 @@ export const Actions: Story = {
 
 export const Group: Story = {
   render: () => ({ setup: () => () => h(ItemGroupDemo) }),
-}
-
-export const HeaderFooter: Story = {
-  render: () => ({ setup: () => () => h(ItemHeaderFooterDemo) }),
 }
 
 export const Disabled: Story = {

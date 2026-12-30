@@ -6,7 +6,6 @@ import ItemSizesDemo from "@isbatak/compositions/ds/svelte/item/sizes"
 import ItemMediaDemo from "@isbatak/compositions/ds/svelte/item/media"
 import ItemActionsDemo from "@isbatak/compositions/ds/svelte/item/actions"
 import ItemGroupDemo from "@isbatak/compositions/ds/svelte/item/group"
-import ItemHeaderFooterDemo from "@isbatak/compositions/ds/svelte/item/header-footer"
 import ItemDisabledDemo from "@isbatak/compositions/ds/svelte/item/disabled"
 
 const meta = {
@@ -41,10 +40,6 @@ export const Actions: StoryObj<typeof ItemActionsDemo> = {
 
 export const Group: StoryObj<typeof ItemGroupDemo> = {
   render: () => ({ Component: ItemGroupDemo }),
-}
-
-export const HeaderFooter: StoryObj<typeof ItemHeaderFooterDemo> = {
-  render: () => ({ Component: ItemHeaderFooterDemo }),
 }
 
 export const Disabled: StoryObj<typeof ItemDisabledDemo> = {

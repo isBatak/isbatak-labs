@@ -29,12 +29,6 @@ export type ItemDescriptionProps = ComponentProps<typeof ItemDescription>
 export const ItemActions = withContext(ark.span, "actions")
 export type ItemActionsProps = ComponentProps<typeof ItemActions>
 
-export const ItemHeader = withContext(ark.div, "header")
-export type ItemHeaderProps = ComponentProps<typeof ItemHeader>
-
-export const ItemFooter = withContext(ark.div, "footer")
-export type ItemFooterProps = ComponentProps<typeof ItemFooter>
-
 export interface ItemGroupProps extends Omit<StackProps, "separator">, ItemVariantProps {}
 
 export function ItemGroup(props: ItemGroupProps) {

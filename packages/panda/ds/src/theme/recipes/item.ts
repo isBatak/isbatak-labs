@@ -7,11 +7,10 @@ export const itemSlotRecipe = defineSlotRecipe({
   jsx: ["Item", /^Item\./, "ItemGroup"],
   description:
     "Row with media, a title, a description and actions, for settings, lists and nav links. Render it as a link or button to make it interactive; variant sets the look of the current item and surface the look at rest",
-  slots: ["root", "media", "content", "title", "description", "actions", "header", "footer"],
+  slots: ["root", "media", "content", "title", "description", "actions"],
   base: {
     root: {
       display: "flex",
-      flexWrap: "wrap",
       alignItems: "center",
       w: "full",
       bg: "var(--item-bg)",
@@ -63,20 +62,6 @@ export const itemSlotRecipe = defineSlotRecipe({
       gap: "2",
       color: "var(--item-muted-color)",
     },
-    header: {
-      flexBasis: "full",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "2",
-    },
-    footer: {
-      flexBasis: "full",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      gap: "2",
-    },
   },
   variants: {
     size: {
@@ -106,6 +91,7 @@ export const itemSlotRecipe = defineSlotRecipe({
       subtle: {
         root: whenCurrent({
           layerStyle: "fill.subtle",
+          bg: "colorPalette.subtle.alpha",
           "--item-media-color": "currentColor",
         }),
       },
@@ -128,7 +114,7 @@ export const itemSlotRecipe = defineSlotRecipe({
         root: { "--item-bg": "transparent" },
       },
       subtle: {
-        root: { "--item-bg": "colors.colorPalette.subtle" },
+        root: { "--item-bg": "colors.colorPalette.subtle.alpha" },
       },
       outline: {
         root: {
