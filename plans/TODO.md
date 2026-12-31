@@ -29,26 +29,18 @@
 1. studio
    1. simplify, remove all unnecessary clutter
    1. implement theme and tokens explorer similar to figma but with panda css support
-1. [x] Blog page in apps/www, with posts illustrated by spec figures (dashed guides, measured widths, hatched padding,
-       value pills) like the menu sizing figure. Figures use Caliper (`@isbatak/panda-caliper`, see `plans/caliper.md`).
-   1. [x] Optical alignment for button icons
+1. [ ] Blog posts illustrated by spec figures (dashed guides, measured widths, hatched padding, value pills) drawn with
+       Caliper (`@isbatak/panda-caliper`, see `plans/caliper.md`)
    1. [ ] StartIcon and EndIcon: why icons are slots rather than children, spacing and sizing against the label
    1. [ ] Concentric radius: inner radius = outer radius − padding, and how `concentric-preset` does it
    1. [ ] Grain Panda plugin: what `grain-preset` adds, how to put grain on surface layers
    1. [ ] Menu sizing rules: min width for short labels, fit-content with 16px trailing space, max width then truncate
           (https://www.kevdu.co/reads/sizing-dropdown-menus)
 1. [ ] Heading https://github.com/chakra-ui/chakra-ui/discussions/10937
-1. [ ] Raise the https://is-agentic.com/scan/isbatak.dev score (50/100 on 2026-11-07)
-   1. [ ] Markdown content negotiation: answer `Accept: text/markdown` with a Markdown body,
-          `Content-Type:     text/markdown` and `Vary: Accept`, including a Markdown 404 body that links to the docs,
-          sitemap and llms.txt
-   1. [ ] Put more of the homepage and inner page text in the raw HTML (homepage content ratio is 4.5%, target 5%), with
-          one H1 and sequential headings
-   1. [ ] `/sitemap.xml` with every indexable URL and lastmod dates
-   1. [ ] Homepage metadata: canonical link, `og:image`, `og:type`
-   1. [ ] Homepage JSON-LD (Organization or SoftwareApplication) with name, description, url, contactPoint
-   1. [ ] Link `/docs` and the GitHub org from the homepage; name the product clearly in the homepage title and headings
-   1. [ ] llms.txt with a "when to use this" section naming concrete use cases
+1. [ ] Raise the https://is-agentic.com/scan/isbatak.dev score (50/100 on 2026-11-07, before the move to
+       labs.isbatak.dev). Sitemap, robots.txt, llms.txt, Markdown pages, share metadata and JSON-LD are in.
+   1. [ ] Put more of the homepage text in the raw HTML (homepage content ratio is 4.5%, target 5%)
+   1. [ ] Link the GitHub org from the homepage
    1. [ ] `/about`, `/contact` and `/privacy` pages, 500+ characters each
    1. [ ] The OpenAPI, public API, JSON error and function-calling checks assume an HTTP API. Skip them unless the site
           gets one.

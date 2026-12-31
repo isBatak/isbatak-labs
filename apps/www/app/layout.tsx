@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import type { ReactNode } from "react"
 
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "../components/docs/site-url"
 import { Providers } from "../components/providers"
 import { defaultSiteRadius } from "../components/radius-preference"
 import { preloadIconSprite } from "../components/ui/icon"
@@ -14,9 +15,9 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" })
 export const ensureStatic = "navigation"
 
 export const metadata: Metadata = {
-  title: "isbatak zag",
-  description:
-    "Headless UI components for React, Vue, Svelte, Solid, Preact, Lit and vanilla JS, driven by one framework-agnostic state machine each",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_TITLE, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -3,6 +3,7 @@ import { Suspense } from "react"
 
 import { getPost, publishedPosts } from "../../../../components/blog/post-meta"
 import { PostPageSkeleton } from "../../../../components/blog/post-page"
+import { pageMetadata } from "../../../../components/docs/page-metadata"
 import { SITE_URL } from "../../../../components/docs/site-url"
 import { PostDetails } from "./post-details"
 
@@ -17,28 +18,22 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PostRouteProps): Promise<Metadata> {
   const post = getPost((await params).slug)
   if (!post) return {}
-  const description = post.metaDescription ?? post.description
-  const poster = post.poster && { url: `${SITE_URL}${post.poster}`, width: 1920, height: 1440, alt: post.title }
-  return {
+  const metadata = pageMetadata({
+    path: post.permalink,
     title: post.title,
-    description,
-    alternates: { canonical: `${SITE_URL}${post.permalink}` },
+    description: post.metaDescription ?? post.description,
+    image: post.poster ? { url: `${SITE_URL}${post.poster}`, width: 1920, height: 1440, alt: post.title } : undefined,
+  })
+  return {
+    ...metadata,
     openGraph: {
+      ...metadata.openGraph,
       type: "article",
-      url: `${SITE_URL}${post.permalink}`,
-      title: post.title,
-      description,
       publishedTime: post.date,
-      images: poster ? [poster] : undefined,
+      modifiedTime: post.updated,
       videos: post.video
         ? [{ url: `${SITE_URL}${post.video}`, type: "video/mp4", width: 1920, height: 1440 }]
         : undefined,
-    },
-    twitter: {
-      card: poster ? "summary_large_image" : "summary",
-      title: post.title,
-      description,
-      images: poster ? [poster.url] : undefined,
     },
   }
 }

@@ -5,7 +5,7 @@ import { Suspense } from "react"
 import { blocks } from "#site/content"
 import { getBlock } from "../../../../components/blocks/block-meta"
 import { BlockPage, BlockPageSkeleton } from "../../../../components/blocks/block-page"
-import { SITE_URL } from "../../../../components/docs/site-url"
+import { pageMetadata } from "../../../../components/docs/page-metadata"
 
 interface BlockRouteProps {
   params: Promise<{ slug: string }>
@@ -18,13 +18,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: BlockRouteProps): Promise<Metadata> {
   const block = getBlock((await params).slug)
   if (!block) return {}
-  const description = block.metaDescription ?? block.description
-  return {
+  return pageMetadata({
+    path: block.permalink,
     title: `${block.title} block`,
-    description,
-    alternates: { canonical: `${SITE_URL}${block.permalink}` },
-    openGraph: { type: "website", url: `${SITE_URL}${block.permalink}`, title: block.title, description },
-  }
+    description: block.metaDescription ?? block.description,
+  })
 }
 
 async function BlockDetails({ params }: BlockRouteProps) {

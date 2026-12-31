@@ -1,5 +1,27 @@
+import { execFileSync } from "node:child_process"
 import rehypeSlug from "rehype-slug"
 import { defineCollection, defineConfig, s } from "velite"
+
+const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim()
+
+function readContentDates() {
+  const dates = new Map<string, string>()
+  try {
+    if (git("rev-parse", "--is-shallow-repository") === "true") return dates
+    let date = ""
+    for (const line of git("log", "--format=date:%cI", "--name-only", "--relative", "--", "content").split("\n")) {
+      if (line.startsWith("date:")) date = line.slice("date:".length)
+      else if (line && !dates.has(line)) dates.set(line, date)
+    }
+  } catch {
+    return dates
+  }
+  return dates
+}
+
+const contentDates = readContentDates()
+
+const updatedAt = (path: string) => contentDates.get(`content/${path}/index.mdx`)
 
 const category = s.enum([
   "Layout",
@@ -39,11 +61,12 @@ const components = defineCollection({
       }),
       path: s.path(),
       toc: s.toc(),
+      raw: s.raw(),
       code: s.mdx(),
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^components\/ds\//, "")
-      return { ...data, slug, permalink: `/ds/components/${slug}` }
+      return { ...data, slug, updated: updatedAt(path), permalink: `/ds/components/${slug}` }
     }),
 })
 
@@ -75,7 +98,7 @@ const prototypes = defineCollection({
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^components\/prototypes\//, "")
-      return { ...data, slug, permalink: `/components/prototypes/${slug}` }
+      return { ...data, slug, updated: updatedAt(path), permalink: `/components/prototypes/${slug}` }
     }),
 })
 
@@ -95,11 +118,12 @@ const styles = defineCollection({
       }),
       path: s.path(),
       toc: s.toc(),
+      raw: s.raw(),
       code: s.mdx(),
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^styles\//, "")
-      return { ...data, slug, permalink: `/ds/styles/${slug}` }
+      return { ...data, slug, updated: updatedAt(path), permalink: `/ds/styles/${slug}` }
     }),
 })
 
@@ -114,11 +138,37 @@ const icons = defineCollection({
       icon,
       path: s.path(),
       toc: s.toc(),
+      raw: s.raw(),
       code: s.mdx(),
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^icons\//, "")
-      return { ...data, slug, permalink: slug === "overview" ? "/ds/icons" : `/ds/icons/${slug}` }
+      return {
+        ...data,
+        slug,
+        updated: updatedAt(path),
+        permalink: slug === "overview" ? "/ds/icons" : `/ds/icons/${slug}`,
+      }
+    }),
+})
+
+const guides = defineCollection({
+  name: "Guide",
+  pattern: "guides/*/index.mdx",
+  schema: s
+    .object({
+      title: s.string().max(99),
+      metaTitle: s.string().max(99),
+      description: s.string().max(999),
+      metaDescription: s.string().max(160),
+      permalink: s.string(),
+      path: s.path(),
+      raw: s.raw(),
+      code: s.mdx(),
+    })
+    .transform(({ path, ...data }) => {
+      const slug = path.replace(/^guides\//, "")
+      return { ...data, slug, updated: updatedAt(path) }
     }),
 })
 
@@ -157,7 +207,13 @@ const tools = defineCollection({
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^tools\//, "")
-      return { ...data, slug, external: Boolean(data.href), permalink: data.href ?? `/tools/${slug}` }
+      return {
+        ...data,
+        slug,
+        updated: updatedAt(path),
+        external: Boolean(data.href),
+        permalink: data.href ?? `/tools/${slug}`,
+      }
     }),
 })
 
@@ -176,11 +232,12 @@ const posts = defineCollection({
       path: s.path(),
       toc: s.toc(),
       metadata: s.metadata(),
+      raw: s.raw(),
       code: s.mdx(),
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^blog\//, "")
-      return { ...data, slug, permalink: `/blog/${slug}` }
+      return { ...data, slug, updated: updatedAt(path), permalink: `/blog/${slug}` }
     }),
 })
 
@@ -204,11 +261,12 @@ const blocks = defineCollection({
       path: s.path(),
       toc: s.toc(),
       metadata: s.metadata(),
+      raw: s.raw(),
       code: s.mdx(),
     })
     .transform(({ path, ...data }) => {
       const slug = path.replace(/^blocks\//, "")
-      return { ...data, slug, permalink: `/blocks/${slug}` }
+      return { ...data, slug, updated: updatedAt(path), permalink: `/blocks/${slug}` }
     }),
 })
 
@@ -221,7 +279,7 @@ export default defineConfig({
     name: "[name]-[hash:6].[ext]",
     clean: true,
   },
-  collections: { blocks, components, icons, posts, prototypes, styles, tools },
+  collections: { blocks, components, guides, icons, posts, prototypes, styles, tools },
   mdx: {
     rehypePlugins: [rehypeSlug],
   },

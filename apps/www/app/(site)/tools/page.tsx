@@ -1,14 +1,12 @@
 import { tools } from "#site/content"
-import type { Metadata } from "next"
 import { styled } from "styled-system/jsx"
 
+import { pageMetadata } from "../../../components/docs/page-metadata"
+import { getSection } from "../../../components/docs/site-pages"
 import { Eyebrow, Section } from "../../../components/home/section"
 import { ToolCard } from "../../../components/tools/tool-card"
 
-export const metadata: Metadata = {
-  title: "Tools",
-  description: "Developer tools built alongside the components: command-line helpers and bundler plugins.",
-}
+export const metadata = pageMetadata(getSection("/tools"))
 
 export default function ToolsPage() {
   const items = tools.toSorted((a, b) => a.order - b.order)

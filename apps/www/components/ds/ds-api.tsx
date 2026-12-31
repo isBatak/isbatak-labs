@@ -1,20 +1,8 @@
 import { styled } from "styled-system/jsx"
 
-import dsApi from "../../data/ds-api.json"
 import { type ApiMember, MembersTable } from "../docs/api-table"
+import { apiOf } from "./ds-api-data"
 import type { DsFrameworkId } from "./ds-framework"
-
-interface DsPart {
-  name: string
-  props: Record<string, ApiMember>
-}
-
-interface DsComponentApi {
-  parts: DsPart[]
-  variants: Record<string, { values: string[]; defaultValue?: string }>
-}
-
-const apiOf = (slug: string) => (dsApi as unknown as Record<string, DsComponentApi | undefined>)[slug]
 
 const kebabCase = (name: string) => name.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
 

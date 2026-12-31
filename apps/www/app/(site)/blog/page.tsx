@@ -1,14 +1,12 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { styled } from "styled-system/jsx"
 
 import { formatPostDate, publishedPosts } from "../../../components/blog/post-meta"
+import { pageMetadata } from "../../../components/docs/page-metadata"
+import { getSection } from "../../../components/docs/site-pages"
 import { Eyebrow, Section } from "../../../components/home/section"
 
-export const metadata: Metadata = {
-  title: "Blog",
-  description: "Notes on the details behind the components: spacing, sizing and alignment, measured and drawn.",
-}
+export const metadata = pageMetadata(getSection("/blog"))
 
 const PostLink = styled(Link, {
   base: {

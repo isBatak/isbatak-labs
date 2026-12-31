@@ -1,30 +1,30 @@
-import { prototypes } from "#site/content"
+import { blocks, components, guides, icons, prototypes, styles, tools } from "#site/content"
 import manifest from "@isbatak/compositions/manifest.json"
 
 import api from "../../data/api.json"
-import { formatType } from "./api-table"
+import { blockPrompt, blockRegistryUrl } from "../blocks/block-meta"
+import { publishedPosts } from "../blog/post-meta"
+import { demoSource } from "../ds/demo-source"
+import { apiOf } from "../ds/ds-api-data"
+import { type DsFrameworkId, dsComponentPath, dsFrameworkIds } from "../ds/ds-framework"
 import type { ExampleSettings } from "../examples/controls"
 import { exampleSnippet } from "../examples/snippet"
+import { REPO_URL } from "../layout/site-links"
+import { type ApiMember, formatType } from "./api-table"
 import { componentMeta, componentOf } from "./component-meta"
 import type { ExampleFiles } from "./framework-code"
+import { llmsText, pageLink } from "./llms"
 import { registryUrl } from "./registry"
+import { siteSections } from "./site-pages"
 import { SITE_URL } from "./site-url"
 import type { ApiId, FrameworkId, StylingId } from "./variant"
 
 type Attributes = Record<string, string>
 
-interface ApiMember {
-  type: string
-  description: string
-  defaultValue?: string
-}
-
-export const markdownPath = (permalink: string) => `${permalink}.md`
-
 const fence = (lang: string, code: string) => `\`\`\`${lang}\n${code}\n\`\`\``
 
 const parseAttributes = (source: string): Attributes =>
-  Object.fromEntries(Array.from(source.matchAll(/(\w+)="([^"]*)"/g), ([, key = "", value = ""]) => [key, value]))
+  Object.fromEntries(Array.from(source.matchAll(/(\w+)(?:="([^"]*)")?/g), ([, key = "", value = ""]) => [key, value]))
 
 type ApiExamples = Partial<Record<FrameworkId, Record<StylingId, ExampleFiles>>>
 
@@ -95,33 +95,54 @@ const exampleCode = ({ id = "" }: Attributes) =>
 
 const escapeCell = (value: string) => value.replaceAll("|", "\\|").replaceAll("\n", " ")
 
-const apiTable = ({ name = "", kind = "" }: Attributes) => {
-  const members = Object.entries(
-    (api[name as keyof typeof api]?.[kind as "context" | "api"] ?? {}) as Record<string, ApiMember>,
-  )
-  return [
-    `| ${kind === "context" ? "Prop" : "Property"} | Type | Default | Description |`,
+const membersTable = (label: string, members: Record<string, ApiMember>) =>
+  [
+    `| ${label} | Type | Default | Description |`,
     "| --- | --- | --- | --- |",
-    ...members.map(
+    ...Object.entries(members).map(
       ([key, member]) =>
         `| \`${key}\` | \`${escapeCell(formatType(member.type))}\` | ${member.defaultValue ? `\`${escapeCell(member.defaultValue)}\`` : "—"} | ${escapeCell(member.description)} |`,
     ),
   ].join("\n")
-}
 
-const renderers: Record<string, (attributes: Attributes) => string> = {
+const apiTable = ({ name = "", kind = "" }: Attributes) =>
+  membersTable(
+    kind === "context" ? "Prop" : "Property",
+    api[name as keyof typeof api]?.[kind as "context" | "api"] ?? {},
+  )
+
+const packageInstall = (attributes: Attributes) =>
+  fence("sh", `pnpm add ${"dev" in attributes ? "-D " : ""}${attributes.name}`)
+
+type Renderer = (attributes: Attributes) => string | Promise<string>
+type Renderers = Record<string, Renderer>
+
+const sharedRenderers: Renderers = {
   ApiTable: apiTable,
+  CodeFile: ({ name }) => `**${name}**`,
+  Editor: ({ name }) => `- **${name}**: `,
   ExampleCode: exampleCode,
+  FaqItem: ({ question }) => `### ${question}`,
   FrameworkInstall: frameworkInstall,
   Installation: installation,
+  PackageInstall: packageInstall,
+  Tab: ({ label }) => `#### ${label}`,
 }
 
-const renderProse = (prose: string) =>
-  prose
-    .replace(/<\/?([A-Z]\w*)([^>]*?)\/?>/g, (_, tag: string, attributes: string) =>
-      renderers[tag] ? renderers[tag](parseAttributes(attributes)) : "",
+async function renderProse(prose: string, renderers: Renderers) {
+  const tags = [...prose.matchAll(/<(\/?)([A-Z]\w*)([^>]*?)\/?>/g)]
+  const rendered = await Promise.all(
+    tags.map(([, closing, tag = "", attributes = ""]) =>
+      closing ? "" : (renderers[tag]?.(parseAttributes(attributes)) ?? ""),
+    ),
+  )
+  return tags
+    .reduceRight(
+      (text, match, index) => text.slice(0, match.index) + rendered[index] + text.slice(match.index + match[0].length),
+      prose,
     )
     .replaceAll("](/", `](${SITE_URL}/`)
+}
 
 const parseSettings = (attributes: string): ExampleSettings => {
   const source = attributes.match(/settings=\{(\{[\s\S]*?\})\}/)?.[1]
@@ -142,27 +163,144 @@ const exampleSnippets = (attributes: string) => {
 
 const renderExamples = (raw: string) =>
   raw.replace(
-    /<Example\b([^>]*)>([\s\S]*?)<\/Example>/g,
+    /<Example\b([^>]*[^>/])>([\s\S]*?)<\/Example>/g,
     (_, attributes: string, body: string) => `${body.trim()}\n\n${exampleSnippets(attributes)}\n`,
   )
 
-const renderBody = (raw: string) =>
-  renderExamples(raw)
-    .split(/(^```[\s\S]*?^```)/m)
-    .map((part, index) => (index % 2 === 1 ? part : renderProse(part)))
-    .join("")
+const literals = /(^[ \t]*```[\s\S]*?^[ \t]*```|`[^`\n]+`)/m
 
-const toMarkdown = (title: string, description: string | undefined, raw: string) =>
-  `${[`# ${title}`, description, renderBody(raw)]
+async function renderBody(raw: string, renderers: Renderers) {
+  const parts = renderExamples(raw.replaceAll(/^export const \w+ =\s*"[^"]*"\n/gm, "")).split(literals)
+  const rendered = await Promise.all(
+    parts.map((part, index) => (index % 2 === 1 ? part : renderProse(part, renderers))),
+  )
+  return rendered.join("")
+}
+
+interface MarkdownDoc {
+  title: string
+  description?: string | undefined
+  raw: string
+}
+
+async function toMarkdown({ title, description, raw }: MarkdownDoc, renderers: Renderers = {}) {
+  const body = await renderBody(raw, { ...sharedRenderers, ...renderers })
+  return `${[`# ${title}`, description, body]
     .filter(Boolean)
     .join("\n\n")
-    .replace(/\n{3,}/g, "\n\n")
+    .replaceAll(/\n{3,}/g, "\n\n")
     .trim()}\n`
-
-export const markdownParams = () => prototypes.map((doc) => ({ slug: [doc.slug] }))
-
-export function getMarkdown([slug, ...rest]: string[]) {
-  const component = prototypes.find((doc) => doc.slug === slug)
-  if (!component || rest.length > 0) return undefined
-  return toMarkdown(component.title, component.description, component.raw)
 }
+
+const frameworkLabel = (id: DsFrameworkId) => manifest.frameworks.find((framework) => framework.id === id)?.label
+
+const dsExample =
+  (framework: DsFrameworkId): Renderer =>
+  async ({ id = "" }) => {
+    const demo = manifest.ds.find((entry) => entry.id === id)
+    if (!demo) return fence("tsx", (await demoSource(id)).trimEnd())
+    const file = (demo.frameworks as Partial<Record<DsFrameworkId, { lang: string; code: string }>>)[framework]
+    return file ? fence(file.lang, file.code.trimEnd()) : `Not available for ${frameworkLabel(framework)} yet.`
+  }
+
+const dsApiTables = (slug: string, framework: DsFrameworkId) =>
+  [
+    "Every part also accepts `asChild` and `render`.",
+    framework === "vue" &&
+      "In Vue, callbacks are emits (`onValueChange` is `@value-change`), and controlled values bind with `v-model`.",
+    ...(apiOf(slug)?.parts ?? [])
+      .filter((part) => framework === "react" || !part.name.endsWith("Context"))
+      .map((part) => `### ${part.name}\n\n${membersTable("Prop", part.props)}`),
+  ]
+    .filter(Boolean)
+    .join("\n\n")
+
+const recipeVariants = (slug: string) =>
+  [
+    "| Variant | Values | Default |",
+    "| --- | --- | --- |",
+    ...Object.entries(apiOf(slug)?.variants ?? {}).map(
+      ([name, { values, defaultValue }]) =>
+        `| \`${name}\` | ${values.map((value) => `\`${value}\``).join(", ")} | ${defaultValue ? `\`${defaultValue}\`` : "—"} |`,
+    ),
+  ].join("\n")
+
+const repoLink = (label: string, path: string | undefined) => path && `[${label}](${REPO_URL}/tree/main/${path})`
+
+const withLinks = (raw: string, links: (string | undefined)[]) => `${links.filter(Boolean).join(" · ")}\n\n${raw}`
+
+const componentMarkdown = (component: (typeof components)[number], framework: DsFrameworkId) => {
+  const { slug, hero, links, raw } = component
+  const usage = hero && manifest.ds.some((demo) => demo.id === slug) ? `## Usage\n\n<Example id="${slug}" />\n\n` : ""
+  return toMarkdown(
+    {
+      ...component,
+      title: `${component.title} (${frameworkLabel(framework)})`,
+      raw: withLinks(`${usage}${raw}`, [
+        repoLink("Source", links.source.replace("packages/ui/react/", `packages/ui/${framework}/`)),
+        repoLink("Recipe", links.recipe),
+        links.zag && `[Zag docs](${links.zag})`,
+      ]),
+    },
+    {
+      Api: () => dsApiTables(slug, framework),
+      Example: dsExample(framework),
+      RecipeVariants: () => recipeVariants(slug),
+    },
+  )
+}
+
+const blockMarkdown = (block: (typeof blocks)[number]) =>
+  toMarkdown(block, {
+    BlockInstallation: async () =>
+      [
+        fence("sh", `pnpm dlx shadcn@latest add ${blockRegistryUrl(block)}`),
+        "Prompt for a coding agent:",
+        fence("text", await blockPrompt(block)),
+      ].join("\n\n"),
+  })
+
+const pages = new Map<string, () => Promise<string>>([
+  ["/", async () => llmsText()],
+  ...siteSections.map(({ path, title, description, pages: children }) => {
+    const raw = children.map(pageLink).join("\n")
+    return [path, () => toMarkdown({ title, description, raw })] as const
+  }),
+  ...guides.map((doc) => [doc.permalink, () => toMarkdown(doc)] as const),
+  ...components.flatMap((component) => [
+    [component.permalink, () => componentMarkdown(component, "react")] as const,
+    ...dsFrameworkIds.map(
+      (framework) =>
+        [dsComponentPath(framework, component.slug), () => componentMarkdown(component, framework)] as const,
+    ),
+  ]),
+  ...styles.map(
+    (doc) =>
+      [
+        doc.permalink,
+        () =>
+          toMarkdown(
+            { ...doc, raw: withLinks(doc.raw, [repoLink("Source", doc.links.source)]) },
+            { Example: dsExample("react") },
+          ),
+      ] as const,
+  ),
+  ...icons.map((doc) => [doc.permalink, () => toMarkdown(doc, { Example: dsExample("react") })] as const),
+  ...prototypes.map((doc) => [doc.permalink, () => toMarkdown(doc)] as const),
+  ...blocks.map((block) => [block.permalink, () => blockMarkdown(block)] as const),
+  ...tools.filter((tool) => !tool.external).map((tool) => [tool.permalink, () => toMarkdown(tool)] as const),
+  ...publishedPosts().map((post) => [post.permalink, () => toMarkdown(post)] as const),
+])
+
+export const markdownPaths = () => [...pages.keys()]
+
+export const getMarkdown = (path: string) => pages.get(path)?.()
+
+export const notFoundMarkdown = () => `# Page not found
+
+There is no page at this address. Try one of these:
+
+${siteSections.map(pageLink).join("\n")}
+- [All pages, for agents](${SITE_URL}/llms.txt)
+- [Sitemap](${SITE_URL}/sitemap.xml)
+`

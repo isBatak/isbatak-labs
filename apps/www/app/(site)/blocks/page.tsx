@@ -1,16 +1,13 @@
-import type { Metadata } from "next"
 import Link from "next/link"
 import { styled } from "styled-system/jsx"
 
 import { sortedBlocks } from "../../../components/blocks/block-meta"
+import { pageMetadata } from "../../../components/docs/page-metadata"
+import { getSection } from "../../../components/docs/site-pages"
 import { Eyebrow, Section } from "../../../components/home/section"
 import { Icon, type IconName } from "../../../components/ui/icon"
 
-export const metadata: Metadata = {
-  title: "Blocks",
-  description:
-    "Compositions to copy into your app and make your own, from an app shell with folder tabs to time pickers.",
-}
+export const metadata = pageMetadata(getSection("/blocks"))
 
 const Card = styled(
   Link,

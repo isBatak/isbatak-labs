@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 
 import { ComponentPage } from "../../../../../../components/ds/component-page"
 import { dsFrameworkIds, isDsFramework } from "../../../../../../components/ds/ds-framework"
-import { SITE_URL } from "../../../../../../components/docs/site-url"
+import { pageMetadata } from "../../../../../../components/docs/page-metadata"
 
 interface ComponentRouteProps {
   params: Promise<{ framework: string; slug: string }>
@@ -23,11 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ComponentRouteProps): Promise<Metadata> {
   const component = getComponent((await params).slug)
   if (!component) return {}
-  return {
-    title: component.title,
-    description: component.description,
-    alternates: { canonical: `${SITE_URL}${component.permalink}` },
-  }
+  return pageMetadata({ path: component.permalink, title: component.title, description: component.description })
 }
 
 export default async function ComponentRoute({ params }: ComponentRouteProps) {

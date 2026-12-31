@@ -2,7 +2,7 @@ import { styles } from "#site/content"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { SITE_URL } from "../../../../../components/docs/site-url"
+import { pageMetadata } from "../../../../../components/docs/page-metadata"
 import { StylePage } from "../../../../../components/ds/style-page"
 
 interface StyleRouteProps {
@@ -22,11 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: StyleRouteProps): Promise<Metadata> {
   const style = getStyle((await params).slug)
   if (!style) return {}
-  return {
-    title: style.title,
-    description: style.description,
-    alternates: { canonical: `${SITE_URL}${style.permalink}` },
-  }
+  return pageMetadata({ path: style.permalink, title: style.title, description: style.description })
 }
 
 export default async function StyleRoute({ params }: StyleRouteProps) {

@@ -2,7 +2,7 @@ import { icons } from "#site/content"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { SITE_URL } from "../../../../../components/docs/site-url"
+import { pageMetadata } from "../../../../../components/docs/page-metadata"
 import { IconDocPage } from "../../../../../components/ds/icon-doc-page"
 
 interface IconDocRouteProps {
@@ -22,11 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: IconDocRouteProps): Promise<Metadata> {
   const doc = getDoc((await params).slug)
   if (!doc) return {}
-  return {
-    title: `${doc.title} · Icons`,
-    description: doc.description,
-    alternates: { canonical: `${SITE_URL}${doc.permalink}` },
-  }
+  return pageMetadata({ path: doc.permalink, title: `${doc.title} · Icons`, description: doc.description })
 }
 
 export default async function IconDocRoute({ params }: IconDocRouteProps) {

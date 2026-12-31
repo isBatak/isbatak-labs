@@ -1,18 +1,16 @@
 import { Button } from "@isbatak/react-ui/button"
-import type { Metadata } from "next"
 import Link from "next/link"
 import { styled } from "styled-system/jsx"
 
 import { componentItems } from "../../../../components/catalog/catalog-items"
 import { ComponentCatalog } from "../../../../components/catalog/component-catalog"
+import { pageMetadata } from "../../../../components/docs/page-metadata"
+import { getSection } from "../../../../components/docs/site-pages"
 import { Eyebrow, Section } from "../../../../components/home/section"
 import { LayoutContainer } from "../../../../components/layout/layout-container"
 import { Icon } from "../../../../components/ui/icon"
 
-export const metadata: Metadata = {
-  title: "Design system components",
-  description: "Components built on Zag and styled with the Panda design system, for React, Vue, Solid and Svelte.",
-}
+export const metadata = pageMetadata(getSection("/ds/components"))
 
 export default function DesignSystemComponentsPage() {
   return (

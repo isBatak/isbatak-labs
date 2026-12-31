@@ -1,0 +1,77 @@
+---
+title: Installation
+metaTitle: Design system installation
+description:
+  The design system is a Panda CSS preset with tokens, recipes and slot recipes. The components are Zag state machines
+  wired to those recipes, copied into your project so you own the code.
+metaDescription: Install @isbatak/panda-ds, point Panda CSS at it and add the components you need.
+permalink: /ds/installation
+---
+
+## Install the packages
+
+Add the design system and ark-kit, which turns a Zag machine into React parts. Panda CSS is a dev dependency.
+
+<PackageInstall name="@isbatak/panda-ds @isbatak/ark-kit @zag-js/react@next" />
+
+<PackageInstall name="@pandacss/dev" dev />
+
+## Configure Panda
+
+Point `designSystem` at the package in `panda.config.ts`. Set `colorPalette` on `html` to pick the accent every
+component uses.
+
+<CodeFile name="panda.config.ts">
+
+```ts
+import { defineConfig } from "@pandacss/dev"
+
+export default defineConfig({
+  designSystem: "@isbatak/panda-ds",
+  preflight: true,
+  jsxFramework: "react",
+  include: ["./src/**/*.{ts,tsx}"],
+  globalCss: {
+    extend: {
+      html: { colorPalette: "orange" },
+    },
+  },
+})
+```
+
+</CodeFile>
+
+## Add components
+
+Copy the components you need from
+[packages/ui/react](https://github.com/isBatak/isbatak-labs/tree/main/packages/ui/react/src/components) into your
+project. Each one imports its recipe from `@isbatak/panda-ds/recipes`, so it picks up your theme with no extra setup.
+Install the `@zag-js` packages it imports with the `@next` tag, so they match `@zag-js/react`.
+
+Vue, Solid 2 and Svelte versions live next to it under `packages/ui`. They use ark-kit too, with `@zag-js/vue@next`,
+`@zag-js/solid@next` or `@zag-js/svelte@next` in place of `@zag-js/react@next`.
+
+<CodeFile name="save.tsx">
+
+```tsx
+import { Button } from "./components/ui/button"
+
+export function Save() {
+  return <Button variant="solid">Save changes</Button>
+}
+```
+
+</CodeFile>
+
+## Choose a radius
+
+Corners follow a radius preset: `none`, `xs`, `sm`, `md`, `lg`, `xl` or `2xl`. Set it with `data-radius` on any element,
+and everything inside follows. Without it, components use `sm`.
+
+<CodeFile name="layout">
+
+```html
+<html data-radius="md"></html>
+```
+
+</CodeFile>
