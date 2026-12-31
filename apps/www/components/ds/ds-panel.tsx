@@ -20,10 +20,11 @@ const Panel = styled("div", {
     me: "2",
     mb: "2",
     bg: "bg",
+    isolation: "isolate",
   },
 })
 
-const Overlay = styled("div", {
+const StickyLayer = styled("div", {
   base: {
     position: "sticky",
     top: { base: "calc({sizes.header} + {sizes.subnav})", lg: "{sizes.header}" },
@@ -33,7 +34,6 @@ const Overlay = styled("div", {
       base: "calc({sizes.header} + {sizes.subnav} + {spacing.2} - 100dvh)",
       lg: "calc({sizes.header} + {spacing.2} - 100dvh)",
     },
-    zIndex: "docked",
     pointerEvents: "none",
   },
 })
@@ -54,10 +54,11 @@ export function DsPanel({ children }: { children: ReactNode }) {
   return (
     <Panel>
       <ToolbarCover />
-      <Overlay aria-hidden>
+      <StickyLayer aria-hidden zIndex="-1" bg="bg" borderRadius="2xl" />
+      <StickyLayer aria-hidden zIndex="docked">
         <BottomBlur panel />
         <Frame />
-      </Overlay>
+      </StickyLayer>
       <styled.main flex="1" minW="0" isolation="isolate">
         {children}
       </styled.main>
