@@ -1,5 +1,4 @@
 import type { Block } from "#site/content"
-import { Tabs } from "@isbatak/react-ui/tabs"
 
 import { CodeBlock, CodeBody } from "../code/code-block"
 import { CodeTabs } from "../code/code-tabs"
@@ -78,22 +77,19 @@ export async function BlockInstallation({ block }: { block: Block }) {
   return (
     <>
       <PromptCard prompt={prompt} />
-      <InstallMethodTabs>
-        <Tabs.List>
-          <Tabs.Trigger value="cli">shadcn CLI</Tabs.Trigger>
-          <Tabs.Trigger value="manual">Manual</Tabs.Trigger>
-          <Tabs.Indicator />
-        </Tabs.List>
-        <Tabs.Content value="cli">
-          <CodeBlock lang="sh" code={`pnpm dlx shadcn@latest add ${blockRegistryUrl(block)}`} />
-          <p>
-            This installs the packages and adds the block to <code>{blockTarget("")}</code>.
-          </p>
-          <PresetSetup block={block} />
-          <UiComponents names={ui} />
-          <StyledSystemNote uses={styledSystem} />
-        </Tabs.Content>
-        <Tabs.Content value="manual">
+      <InstallMethodTabs
+        cli={
+          <>
+            <CodeBlock lang="sh" code={`pnpm dlx shadcn@latest add ${blockRegistryUrl(block)}`} />
+            <p>
+              This installs the packages and adds the block to <code>{blockTarget("")}</code>.
+            </p>
+            <PresetSetup block={block} />
+            <UiComponents names={ui} />
+            <StyledSystemNote uses={styledSystem} />
+          </>
+        }
+        manual={
           <ol>
             <li>
               Install the packages:
@@ -111,18 +107,17 @@ export async function BlockInstallation({ block }: { block: Block }) {
             )}
             <li>
               Copy these files into <code>{blockTarget("")}</code>:
-              <CodeTabs files={files}>
-                {files.map((file) => (
-                  <Tabs.Content key={file.name} value={file.name} p="0">
-                    <CodeBody code={file.code} lang="tsx" scrollable />
-                  </Tabs.Content>
-                ))}
-              </CodeTabs>
+              <CodeTabs
+                files={files.map((file) => ({
+                  ...file,
+                  body: <CodeBody code={file.code} lang="tsx" scrollable />,
+                }))}
+              />
               <StyledSystemNote uses={styledSystem} />
             </li>
           </ol>
-        </Tabs.Content>
-      </InstallMethodTabs>
+        }
+      />
     </>
   )
 }

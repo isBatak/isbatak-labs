@@ -2,7 +2,6 @@ import { Box } from "@isbatak/react-ui/box"
 import { Flex } from "@isbatak/react-ui/flex"
 import { EndIcon, Icon, StartIcon } from "@isbatak/react-ui/icon"
 import { Kbd } from "@isbatak/react-ui/kbd"
-import { SegmentGroup } from "@isbatak/react-ui/segment-group"
 import { Span } from "@isbatak/react-ui/span"
 import type { ReactNode } from "react"
 import { useCurrentFrame, useVideoConfig } from "remotion"
@@ -143,22 +142,28 @@ export function KbdScene() {
         </Caliper.Root>
       </Box>
 
-      <Picker label="Balance" first="box" second="ink" change={T.change}>
-        <SegmentGroup.Item value="box" h="auto" py="2" flexDirection="column" gap="0.5">
-          <SegmentGroup.ItemText>Box</SegmentGroup.ItemText>
-          <Span color="fg.muted" fontWeight="normal">
-            Pad the box
-          </Span>
-          <SegmentGroup.ItemHiddenInput />
-        </SegmentGroup.Item>
-        <SegmentGroup.Item value="ink" h="auto" py="2" flexDirection="column" gap="0.5">
-          <SegmentGroup.ItemText>Ink</SegmentGroup.ItemText>
-          <Span color="fg.muted" fontWeight="normal">
-            Pad the ink
-          </Span>
-          <SegmentGroup.ItemHiddenInput />
-        </SegmentGroup.Item>
-      </Picker>
+      <Picker
+        label="Balance"
+        first={{
+          value: "box",
+          label: "Box",
+          hint: (
+            <Span color="fg.muted" fontWeight="normal">
+              Pad the box
+            </Span>
+          ),
+        }}
+        second={{
+          value: "ink",
+          label: "Ink",
+          hint: (
+            <Span color="fg.muted" fontWeight="normal">
+              Pad the ink
+            </Span>
+          ),
+        }}
+        change={T.change}
+      />
     </>
   )
 }

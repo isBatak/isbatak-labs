@@ -29,13 +29,12 @@ export async function BlockExample({ files: names, children }: { files: string[]
         <Preview>{children}</Preview>
       </Tabs.Content>
       <Tabs.Content value="code" p="0">
-        <CodeTabs files={files}>
-          {files.map((file) => (
-            <Tabs.Content key={file.name} value={file.name} p="0">
-              <CodeBody code={file.code} lang="tsx" scrollable />
-            </Tabs.Content>
-          ))}
-        </CodeTabs>
+        <CodeTabs
+          files={files.map((file) => ({
+            ...file,
+            body: <CodeBody code={file.code} lang="tsx" scrollable />,
+          }))}
+        />
       </Tabs.Content>
     </Tabs.Root>
   )

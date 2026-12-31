@@ -25,6 +25,8 @@ files.
 - `packages/ui/icons` (not `packages/icons`): Boring Icons plus extra icons as a typed SVG sprite, published as
   `@isbatak/icons`. Names are in `generated/icons.ts`; new icons go in `extra/` and `tags.json`.
 - `packages/studio`: Panda Studio, a visual editor for `panda-ds` projects.
+- `packages/tools/lint-rules`: lint rules for this repo only (`@isbatak/<rule>`), loaded from source by the root
+  `.oxlintrc.json`. `parts-with-root` keeps a compound component's parts in the same file as its `Root`.
 - `packages/tools/sourcery`: hold a hotkey, click an element, jump to the code that rendered it.
 
 A widget with its own machine spans three packages under one name: Caliper is `zag/caliper` (machine, anatomy, parts),

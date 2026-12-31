@@ -48,9 +48,10 @@ const fileIcon = (name: string) =>
 interface CodeFile {
   name: string
   code: string
+  body: ReactNode
 }
 
-export function CodeTabs({ files, children }: { files: CodeFile[]; children: ReactNode }) {
+export function CodeTabs({ files }: { files: CodeFile[] }) {
   const surface = useContext(CodeSurfaceContext)
 
   return (
@@ -75,7 +76,11 @@ export function CodeTabs({ files, children }: { files: CodeFile[]; children: Rea
         </Tabs.List>
         <TabsCopyButton files={Object.fromEntries(files.map((file) => [file.name, file.code]))} />
       </CodeTabsHeader>
-      {children}
+      {files.map((file) => (
+        <Tabs.Content key={file.name} value={file.name} p="0">
+          {file.body}
+        </Tabs.Content>
+      ))}
     </Tabs.Root>
   )
 }

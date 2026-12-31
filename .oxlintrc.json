@@ -14,12 +14,13 @@
     "@pandacss/no-invalid-token-paths": "error",
     "@pandacss/no-invalid-nesting": "error",
     "@isbatak/panda/prefer-color-opacity-modifier": "error",
-    "@isbatak/panda/prefer-condition": "warn"
+    "@isbatak/panda/prefer-condition": "warn",
+    "@isbatak/parts-with-root": ["error", { "rootless": ["Format", "Checkbox.Group"] }]
   },
   "env": {
     "builtin": true
   },
-  "jsPlugins": ["./oxlint-panda.mjs", "./oxlint-isbatak.mjs"],
+  "jsPlugins": ["./oxlint-panda.mjs", "./oxlint-isbatak.mjs", "./packages/tools/lint-rules/src/index.ts"],
   "overrides": [
     {
       "files": ["packages/panda/ds/src/theme/conditions.ts"],

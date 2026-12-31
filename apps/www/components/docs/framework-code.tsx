@@ -1,5 +1,4 @@
 import manifest from "@isbatak/compositions/manifest.json"
-import { Tabs } from "@isbatak/react-ui/tabs"
 import type { ReactNode } from "react"
 import { styled } from "styled-system/jsx"
 
@@ -151,19 +150,7 @@ export function Installation({ docsUrl, ...props }: VariantProps & { docsUrl: st
           prompt={installPrompt({ ...props, example, docsUrl, frameworkLabel: frameworkLabel(props.framework) })}
         />
       )}
-      <InstallMethodTabs>
-        <Tabs.List>
-          <Tabs.Trigger value="cli">shadcn CLI</Tabs.Trigger>
-          <Tabs.Trigger value="manual">Manual</Tabs.Trigger>
-          <Tabs.Indicator />
-        </Tabs.List>
-        <Tabs.Content value="cli">
-          <CliInstall {...props} />
-        </Tabs.Content>
-        <Tabs.Content value="manual">
-          <ManualInstall {...props} />
-        </Tabs.Content>
-      </InstallMethodTabs>
+      <InstallMethodTabs cli={<CliInstall {...props} />} manual={<ManualInstall {...props} />} />
     </>
   )
 }
@@ -175,13 +162,13 @@ export function ExampleSource({ scrollable, ...props }: VariantProps & { scrolla
   const { id, framework, styling, api } = props
 
   return (
-    <CodeTabs key={`${id}-${framework}-${styling}-${api}`} files={example.files}>
-      {example.files.map((file) => (
-        <Tabs.Content key={file.name} value={file.name} p="0">
-          <CodeBody code={file.code} lang={file.lang} scrollable={scrollable} />
-        </Tabs.Content>
-      ))}
-    </CodeTabs>
+    <CodeTabs
+      key={`${id}-${framework}-${styling}-${api}`}
+      files={example.files.map((file) => ({
+        ...file,
+        body: <CodeBody code={file.code} lang={file.lang} scrollable={scrollable} />,
+      }))}
+    />
   )
 }
 
