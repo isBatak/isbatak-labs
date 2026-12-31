@@ -58,7 +58,8 @@ export function DsMobileBar({ sections }: { sections: DsNavSections }) {
       display={{ base: "flex", lg: "none" }}
       alignItems="center"
       gap="2"
-      position="sticky"
+      position="fixed"
+      insetX="0"
       top="{sizes.header}"
       zIndex="sticky"
       h="subnav"

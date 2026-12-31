@@ -16,7 +16,7 @@ export default function DesignSystemLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <styled.div data-shell bg="bg.shell" overflowY="clip">
+    <styled.div data-shell bg="bg.shell" pt={{ base: "calc({sizes.header} + {sizes.subnav})", lg: "0" }}>
       <SiteHeader size="full" shell />
       <DsMobileBar sections={sections} />
       <styled.div display="grid" gridTemplateColumns={{ base: "minmax(0, 1fr)", lg: "{sizes.60} minmax(0, 1fr)" }}>

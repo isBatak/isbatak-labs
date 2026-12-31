@@ -58,7 +58,8 @@ export function SiteHeader({ size, shell }: SiteHeaderProps) {
   return (
     <styled.nav
       aria-label="Site"
-      position="sticky"
+      position={shell ? { base: "fixed", lg: "sticky" } : "sticky"}
+      insetX={shell ? { base: "0", lg: "auto" } : undefined}
       top="0"
       zIndex="banner"
       bg={shell ? "bg.shell" : "bg"}
