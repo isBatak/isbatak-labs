@@ -1,11 +1,11 @@
 "use client"
 
 import { Drawer } from "@isbatak/react-ui/drawer"
+import { Portal } from "@isbatak/react-ui/portal"
 import { Button, CloseButton } from "@isbatak/react-ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Portal } from "@isbatak/react-ui/portal"
 import { styled } from "styled-system/jsx"
 
 import { Icon } from "../ui/icon"
@@ -49,14 +49,21 @@ export function MobileNav() {
       </Drawer.Trigger>
       <Portal>
         <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content>
+        <Drawer.Positioner p="2">
+          <Drawer.Content rounded="2xl">
             <Drawer.Grabber>
               <Drawer.GrabberIndicator />
             </Drawer.Grabber>
-            <Drawer.Header>
-              <Drawer.CloseTrigger asChild>
-                <CloseButton size="xs" aria-label="Close navigation menu">
+            <Drawer.Header pt="0">
+              <Drawer.Title>Menu</Drawer.Title>
+              <Drawer.CloseTrigger asChild position="static">
+                <CloseButton
+                  variant="subtle"
+                  size="xs"
+                  bg="colorPalette.muted.alpha"
+                  _hover={{ bg: "colorPalette.emphasized.alpha" }}
+                  aria-label="Close navigation"
+                >
                   <Icon size="sm" name="close" />
                 </CloseButton>
               </Drawer.CloseTrigger>

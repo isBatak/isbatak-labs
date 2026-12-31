@@ -40,6 +40,17 @@ export const theme = {
       "scroll-blur-out": {
         to: { opacity: "0", backdropFilter: "blur(0)" },
       },
+      "toolbar-cover-hide": {
+        "from, to": { visibility: "hidden" },
+      },
+      "panel-clip-start": {
+        from: { clipPath: "inset(0 0 calc(100% - var(--panel-height)) 0)" },
+        to: { clipPath: "inset(0 0 calc(100% - var(--panel-height) - 150px) 0)" },
+      },
+      "panel-clip-end": {
+        from: { clipPath: "inset(0 0 150px 0)" },
+        to: { clipPath: "inset(0)" },
+      },
       "fly-from-center": {
         from: { translate: "0 0", scale: "0.4", opacity: "0" },
       },

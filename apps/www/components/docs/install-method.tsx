@@ -18,7 +18,7 @@ export function useInstallMethod() {
   return { installMethod, setInstallMethod }
 }
 
-export function InstallMethodTabs({ children }: { children: ReactNode }) {
+export function InstallMethodTabs({ cli, manual }: Record<InstallMethodId, ReactNode>) {
   const { installMethod, setInstallMethod } = useInstallMethod()
 
   return (
@@ -29,7 +29,13 @@ export function InstallMethodTabs({ children }: { children: ReactNode }) {
       value={installMethod}
       onValueChange={(details) => setInstallMethod(details.value as InstallMethodId)}
     >
-      {children}
+      <Tabs.List>
+        <Tabs.Trigger value="cli">shadcn CLI</Tabs.Trigger>
+        <Tabs.Trigger value="manual">Manual</Tabs.Trigger>
+        <Tabs.Indicator />
+      </Tabs.List>
+      <Tabs.Content value="cli">{cli}</Tabs.Content>
+      <Tabs.Content value="manual">{manual}</Tabs.Content>
     </Tabs.Root>
   )
 }

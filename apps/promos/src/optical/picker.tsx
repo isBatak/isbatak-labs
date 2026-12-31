@@ -6,12 +6,17 @@ import { continueRender, delayRender, useCurrentFrame, useVideoConfig } from "re
 import { ease, mix, tween } from "../sourcery/lib/motion"
 import { LAYOUT, shapeOf } from "./theme"
 
+interface PickerOption {
+  value: string
+  label: string
+  hint: ReactNode
+}
+
 interface PickerProps {
   label: string
-  first: string
-  second: string
+  first: PickerOption
+  second: PickerOption
   change: number
-  children: ReactNode
 }
 
 interface Slot {
@@ -23,7 +28,7 @@ function slotOf(node: Element | undefined): Slot | null {
   return node instanceof HTMLElement ? { left: node.offsetLeft, width: node.offsetWidth } : null
 }
 
-export function Picker({ label, first, second, change, children }: PickerProps) {
+export function Picker({ label, first, second, change }: PickerProps) {
   const frame = useCurrentFrame()
   const { width, height, durationInFrames } = useVideoConfig()
   const [slots, setSlots] = useState<[Slot, Slot] | null>(null)
@@ -68,7 +73,7 @@ export function Picker({ label, first, second, change, children }: PickerProps) 
           orientation="horizontal"
           fitted
           w="80"
-          value={slide >= 0.5 ? second : first}
+          value={slide >= 0.5 ? second.value : first.value}
           aria-label={label}
         >
           <SegmentGroup.Indicator
@@ -81,7 +86,16 @@ export function Picker({ label, first, second, change, children }: PickerProps) 
                 : undefined
             }
           />
-          {children}
+          <SegmentGroup.Item value={first.value} h="auto" py="2" flexDirection="column" gap="0.5">
+            <SegmentGroup.ItemText>{first.label}</SegmentGroup.ItemText>
+            {first.hint}
+            <SegmentGroup.ItemHiddenInput />
+          </SegmentGroup.Item>
+          <SegmentGroup.Item value={second.value} h="auto" py="2" flexDirection="column" gap="0.5">
+            <SegmentGroup.ItemText>{second.label}</SegmentGroup.ItemText>
+            {second.hint}
+            <SegmentGroup.ItemHiddenInput />
+          </SegmentGroup.Item>
         </SegmentGroup.Root>
       </div>
     </Box>

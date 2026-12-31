@@ -1,0 +1,24 @@
+{
+  "name": "@isbatak/lint-rules",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lint rules for this repo, loaded from source by the root oxlint config",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "1.95.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxlint": "1.95.0",
+    "vitest": "catalog:"
+  }
+}

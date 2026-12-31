@@ -3,7 +3,6 @@ import type { IconName } from "@isbatak/icons"
 import { Box } from "@isbatak/react-ui/box"
 import { Button } from "@isbatak/react-ui/button"
 import { Icon, StartIcon } from "@isbatak/react-ui/icon"
-import { SegmentGroup } from "@isbatak/react-ui/segment-group"
 import { Span } from "@isbatak/react-ui/span"
 import { VStack } from "@isbatak/react-ui/stack"
 import { useCurrentFrame, useVideoConfig } from "remotion"
@@ -126,24 +125,30 @@ export function StackedScene() {
         </Caliper.Root>
       </Box>
 
-      <Picker label="Pull" first="ink" second="fixed" change={T.change}>
-        <SegmentGroup.Item value="ink" h="auto" py="2" flexDirection="column" gap="0.5">
-          <SegmentGroup.ItemText>To the ink</SegmentGroup.ItemText>
-          <Span display="inline-flex" alignItems="center" gap="1" color="fg.muted" fontWeight="normal">
-            <Icon name="close" color="fg.error" />
-            Labels drift
-          </Span>
-          <SegmentGroup.ItemHiddenInput />
-        </SegmentGroup.Item>
-        <SegmentGroup.Item value="fixed" h="auto" py="2" flexDirection="column" gap="0.5">
-          <SegmentGroup.ItemText>Fixed pull</SegmentGroup.ItemText>
-          <Span display="inline-flex" alignItems="center" gap="1" color="fg.muted" fontWeight="normal">
-            <Icon name="check" color="fg.success" />
-            Labels line up
-          </Span>
-          <SegmentGroup.ItemHiddenInput />
-        </SegmentGroup.Item>
-      </Picker>
+      <Picker
+        label="Pull"
+        first={{
+          value: "ink",
+          label: "To the ink",
+          hint: (
+            <Span display="inline-flex" alignItems="center" gap="1" color="fg.muted" fontWeight="normal">
+              <Icon name="close" color="fg.error" />
+              Labels drift
+            </Span>
+          ),
+        }}
+        second={{
+          value: "fixed",
+          label: "Fixed pull",
+          hint: (
+            <Span display="inline-flex" alignItems="center" gap="1" color="fg.muted" fontWeight="normal">
+              <Icon name="check" color="fg.success" />
+              Labels line up
+            </Span>
+          ),
+        }}
+        change={T.change}
+      />
     </>
   )
 }

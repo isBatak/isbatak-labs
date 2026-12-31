@@ -1,4 +1,3 @@
-import { Tabs } from "@isbatak/react-ui/tabs"
 import { Children, isValidElement, type ReactNode } from "react"
 
 import { CodeBody } from "../code/code-block"
@@ -32,13 +31,5 @@ export function CodeFiles({ children }: { children: ReactNode }) {
     .filter(isValidElement<CodeFileProps>)
     .map((file) => ({ name: file.props.name, ...readCode(file.props.children) }))
 
-  return (
-    <CodeTabs files={files}>
-      {files.map((file) => (
-        <Tabs.Content key={file.name} value={file.name} p="0">
-          <CodeBody code={file.code} lang={file.lang} />
-        </Tabs.Content>
-      ))}
-    </CodeTabs>
-  )
+  return <CodeTabs files={files.map((file) => ({ ...file, body: <CodeBody code={file.code} lang={file.lang} /> }))} />
 }
