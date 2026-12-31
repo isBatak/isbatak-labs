@@ -49,9 +49,25 @@ const Frame = styled("div", {
   },
 })
 
+const ToolbarCover = styled("div", {
+  base: {
+    display: { lg: "none" },
+    position: "sticky",
+    top: "calc(100dvh - {spacing.2})",
+    flexShrink: "0",
+    h: "40",
+    mx: "-2",
+    mb: "-40",
+    bg: "bg.shell",
+    zIndex: "docked",
+    pointerEvents: "none",
+  },
+})
+
 export function DsPanel({ children }: { children: ReactNode }) {
   return (
     <Panel>
+      <ToolbarCover aria-hidden />
       <Overlay aria-hidden>
         <BottomBlur panel />
         <Frame />
