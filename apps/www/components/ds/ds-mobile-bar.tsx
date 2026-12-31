@@ -1,8 +1,8 @@
 "use client"
 
-import { Portal } from "@isbatak/react-ui/portal"
-import { Button } from "@isbatak/react-ui/button"
+import { Button, CloseButton } from "@isbatak/react-ui/button"
 import { Drawer } from "@isbatak/react-ui/drawer"
+import { Portal } from "@isbatak/react-ui/portal"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { styled } from "styled-system/jsx"
@@ -28,19 +28,26 @@ function NavDrawer({ sections }: { sections: DsNavSections }) {
       </Drawer.Trigger>
       <Portal>
         <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content>
+        <Drawer.Positioner p="2">
+          <Drawer.Content rounded="2xl" h="calc(100dvh - {sizes.header} - {sizes.subnav} - {spacing.2})">
             <Drawer.Grabber>
               <Drawer.GrabberIndicator />
             </Drawer.Grabber>
-            <Drawer.Header>
-              <Drawer.CloseTrigger asChild>
-                <Button variant="ghost" size="xs" px="0" aspectRatio="square" aria-label="Close navigation">
+            <Drawer.Header pt="0">
+              <Drawer.Title>Design system</Drawer.Title>
+              <Drawer.CloseTrigger asChild position="static">
+                <CloseButton
+                  variant="subtle"
+                  size="xs"
+                  bg="colorPalette.muted.alpha"
+                  _hover={{ bg: "colorPalette.emphasized.alpha" }}
+                  aria-label="Close navigation"
+                >
                   <Icon size="sm" name="close" />
-                </Button>
+                </CloseButton>
               </Drawer.CloseTrigger>
             </Drawer.Header>
-            <Drawer.Body h="70dvh" pb="0">
+            <Drawer.Body pb="0">
               <DsNav sections={sections} />
             </Drawer.Body>
           </Drawer.Content>
