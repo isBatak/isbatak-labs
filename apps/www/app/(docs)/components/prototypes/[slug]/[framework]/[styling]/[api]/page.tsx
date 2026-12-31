@@ -4,8 +4,8 @@ import { notFound } from "next/navigation"
 
 import { DocFooter } from "../../../../../../../../components/docs/doc-footer"
 import { ExampleSource } from "../../../../../../../../components/docs/framework-code"
-import { markdownPath } from "../../../../../../../../components/docs/markdown"
-import { SITE_URL } from "../../../../../../../../components/docs/site-url"
+import { pageMetadata } from "../../../../../../../../components/docs/page-metadata"
+import { markdownPath, SITE_URL } from "../../../../../../../../components/docs/site-url"
 import { type DocVariant, variantParams } from "../../../../../../../../components/docs/variant"
 import { PreviewSource } from "../../../../../../../../components/examples/preview-context"
 import { MDXContent } from "../../../../../../../../components/mdx-content"
@@ -28,11 +28,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ComponentPageProps): Promise<Metadata> {
   const doc = getDoc((await params).slug)
   if (!doc) return {}
-  return {
-    title: doc.title,
-    description: doc.description,
-    alternates: { canonical: `${SITE_URL}${doc.permalink}` },
-  }
+  return pageMetadata({ path: doc.permalink, title: doc.title, description: doc.description })
 }
 
 export default async function ComponentPage({ params }: ComponentPageProps) {

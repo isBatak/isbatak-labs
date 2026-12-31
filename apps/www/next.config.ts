@@ -5,6 +5,8 @@ import { withSourcery } from "@isbatak/sourcery/next"
 
 const exposeTestingApi = process.env.EXPOSE_TESTING_API === "1"
 
+const acceptsMarkdown = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }]
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   reactCompiler: true,
@@ -68,25 +70,29 @@ const nextConfig: NextConfig = {
           "/components/prototypes/:slug/:framework(react|vue|svelte|solid|preact|lit|vanilla)/:styling(panda|css)",
         destination: "/components/prototypes/:slug/:framework/:styling/zag",
         permanent: false,
-        missing: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
+        missing: acceptsMarkdown,
       },
     ]
   },
   async rewrites() {
-    return [
-      { source: "/components/prototypes/:slug.md", destination: "/md/prototypes/:slug" },
-      { source: "/components/prototypes/:slug/:section.md", destination: "/md/prototypes/:slug/:section" },
-      {
-        source: "/components/prototypes/:slug/:framework/:styling/:api?",
-        destination: "/md/prototypes/:slug",
-        has: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
-      },
-      {
-        source: "/components/prototypes/:path+",
-        destination: "/md/prototypes/:path+",
-        has: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
-      },
-    ]
+    return {
+      beforeFiles: [
+        { source: "/:path((?!md/).*).md", destination: "/md/:path" },
+        {
+          source: "/components/prototypes/:slug/:framework/:styling/:api?",
+          destination: "/md/components/prototypes/:slug",
+          has: acceptsMarkdown,
+        },
+        { source: "/", destination: "/md", has: acceptsMarkdown },
+        {
+          source: "/:path((?!(?:_next|md|r|studio)(?:/|$))[^.]+)",
+          destination: "/md/:path",
+          has: acceptsMarkdown,
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
   },
 }
 

@@ -1,16 +1,14 @@
 import { styles } from "#site/content"
-import type { Metadata } from "next"
 import Link from "next/link"
 import { styled } from "styled-system/jsx"
 
+import { pageMetadata } from "../../../../components/docs/page-metadata"
+import { getSection } from "../../../../components/docs/site-pages"
 import { DsDocLayout } from "../../../../components/ds/ds-doc-layout"
 import { Eyebrow } from "../../../../components/home/section"
 import { Icon } from "../../../../components/ui/icon"
 
-export const metadata: Metadata = {
-  title: "Design system styles",
-  description: "Presets and layer styles on top of the Panda design system.",
-}
+export const metadata = pageMetadata(getSection("/ds/styles"))
 
 const StyleLink = styled(Link, {
   base: {

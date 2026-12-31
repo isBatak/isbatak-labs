@@ -21,10 +21,3 @@ Draw specs over live UI. Renamed from Spec and split like text-flip.
 - Rejected: a `/react` binding with hard-coded `caliper__<slot>` classes and a `palette` prop that set palette vars
   inline. It duplicated `colorPalette`, hard-coded panda-ds palette keys and broke with `prefix` or `hash`.
 - React only for now. Solid, Vue and Svelte can follow the text-flip layout.
-
-## Todo
-
-- [x] zag, ark, panda packages; delete `packages/tools/spec`
-- [x] www: config, deps, demos, blog figures, docs page at `/tools/caliper`
-- [x] Logo and wordmark
-- [x] Changeset, typecheck, oxlint, check the page renders

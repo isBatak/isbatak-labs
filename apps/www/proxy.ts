@@ -32,7 +32,10 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/ds/components/:slug((?!react$|vue$|svelte$|solid$)[^/.]+)",
+    {
+      source: "/ds/components/:slug((?!react$|vue$|svelte$|solid$)[^/.]+)",
+      missing: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],
+    },
     {
       source: "/components/prototypes/:slug([^/.]+)",
       missing: [{ type: "header", key: "accept", value: "(.*)text/markdown(.*)" }],

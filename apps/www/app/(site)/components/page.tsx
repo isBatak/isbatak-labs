@@ -1,15 +1,12 @@
-import type { Metadata } from "next"
 import { styled } from "styled-system/jsx"
 
 import { prototypeItems } from "../../../components/catalog/catalog-items"
 import { ComponentCatalog } from "../../../components/catalog/component-catalog"
+import { pageMetadata } from "../../../components/docs/page-metadata"
+import { getSection } from "../../../components/docs/site-pages"
 import { Eyebrow, Section } from "../../../components/home/section"
 
-export const metadata: Metadata = {
-  title: "Experiments",
-  description:
-    "Prototypes: new headless components built as Zag.js state machines and proposed upstream, with copy-paste code for six frameworks.",
-}
+export const metadata = pageMetadata(getSection("/components"))
 
 export default function ComponentsPage() {
   return (

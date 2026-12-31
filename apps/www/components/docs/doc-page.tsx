@@ -9,7 +9,7 @@ import { PreviewProvider } from "../examples/preview-context"
 import { Icon } from "../ui/icon"
 import { CopyPage } from "./copy-page"
 import { DocLinks } from "./doc-links"
-import { markdownPath } from "./markdown"
+import { markdownPath } from "./site-url"
 
 const BreadcrumbLink = styled(Link, {
   base: {
