@@ -7,15 +7,6 @@ const exposeTestingApi = process.env.EXPOSE_TESTING_API === "1"
 
 const acceptsMarkdown = [{ type: "header" as const, key: "accept", value: "(.*)text/markdown(.*)" }]
 
-const negotiatedPath = "/:path((?!(?:_next|md|r|studio)(?:/|$))[^.]+)"
-
-const varyAccept = [
-  {
-    key: "Vary",
-    value: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept",
-  },
-]
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   reactCompiler: true,
@@ -50,12 +41,6 @@ const nextConfig: NextConfig = {
     "@isbatak/compositions",
     "@isbatak/react-ui",
   ],
-  async headers() {
-    return [
-      { source: "/", headers: varyAccept },
-      { source: negotiatedPath, headers: varyAccept },
-    ]
-  },
   async redirects() {
     return [
       { source: "/ds", destination: "/ds/components", permanent: false },
@@ -100,7 +85,7 @@ const nextConfig: NextConfig = {
         },
         { source: "/", destination: "/md", has: acceptsMarkdown },
         {
-          source: negotiatedPath,
+          source: "/:path((?!(?:_next|md|r|studio)(?:/|$))[^.]+)",
           destination: "/md/:path",
           has: acceptsMarkdown,
         },
