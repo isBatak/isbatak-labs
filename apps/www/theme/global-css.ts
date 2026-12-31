@@ -4,7 +4,7 @@ export const globalCss = defineGlobalStyles({
   html: {
     colorPalette: "gray",
   },
-  "html:has([data-shell])": {
+  "html:has([data-shell]:not([style*='display: none']))": {
     bg: "bg.shell",
   },
   ".button--variant_solid": {

@@ -18,7 +18,7 @@ const Cover = styled("div", {
     bg: "bg.shell",
     zIndex: "docked",
     pointerEvents: "none",
-    "&[data-pulling]": { visibility: "hidden" },
+    "&[data-pulling], &[data-at-end]": { visibility: "hidden" },
   },
 })
 
@@ -44,6 +44,14 @@ export function ToolbarCover() {
       settleTimer = window.setTimeout(() => setPulling(false), BOUNCE_BACK_MS)
     }
 
+    const onScroll = () => {
+      const { scrollHeight } = document.documentElement
+      ref.current?.toggleAttribute("data-at-end", window.scrollY + window.innerHeight >= scrollHeight - 1)
+    }
+
+    onScroll()
+    window.addEventListener("scroll", onScroll, options)
+    window.addEventListener("resize", onScroll, options)
     window.addEventListener("touchstart", onTouchStart, options)
     window.addEventListener("touchmove", onTouchMove, options)
     window.addEventListener("touchend", onTouchEnd, options)
@@ -52,7 +60,7 @@ export function ToolbarCover() {
       controller.abort()
       window.clearTimeout(settleTimer)
     }
-  }, [])
+  }, [resolvedTheme])
 
   return <Cover key={resolvedTheme} ref={ref} aria-hidden />
 }
