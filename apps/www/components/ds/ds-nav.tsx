@@ -5,12 +5,13 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { styled } from "styled-system/jsx"
 
+import { DocsPageNav } from "../layout/docs-page/nav"
+import type { NavNode } from "../layout/docs-page/nav-node"
 import { Icon } from "../ui/icon"
-import type { DsNavNode, DsSection } from "./ds-nav-data"
-import { DsNavTree } from "./ds-nav-tree"
-import { sectionLabels, sectionOf } from "./ds-sections"
+import { dsPermalink } from "./ds-framework"
+import { type DsSection, sectionLabels, sectionOf } from "./ds-sections"
 
-export type DsNavSections = Record<DsSection, DsNavNode[]>
+export type DsNavSections = Record<DsSection, NavNode[]>
 
 interface DsNavProps {
   sections: DsNavSections
@@ -58,9 +59,13 @@ export function DsNav({ sections, variant }: DsNavProps) {
           </Item.Root>
         </nav>
       </Item.Group>
-      <styled.nav aria-label={sectionLabels[section]} flex="1" minH="0">
-        <DsNavTree key={section} nodes={sections[section]} label={sectionLabels[section]} variant={variant} />
-      </styled.nav>
+      <DocsPageNav
+        key={section}
+        nodes={sections[section]}
+        label={sectionLabels[section]}
+        current={dsPermalink(pathname)}
+        variant={variant}
+      />
     </styled.div>
   )
 }

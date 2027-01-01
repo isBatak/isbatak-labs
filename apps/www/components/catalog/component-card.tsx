@@ -13,6 +13,17 @@ function ComponentLink({ prototype, ...props }: ComponentProps<typeof Link> & { 
   return prototype ? <DocLink {...props} /> : <Link prefetch {...props} />
 }
 
+export const CardGrid = styled("div", {
+  base: {
+    display: "grid",
+    gridTemplateColumns: "minmax(0, 1fr)",
+    gap: "4",
+    pb: "24",
+    "@container (min-width: 36rem)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
+    "@container (min-width: 54rem)": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
+  },
+})
+
 const Card = styled("article", {
   base: {
     "--card-inset": "{spacing.2}",
@@ -137,6 +148,7 @@ export interface ComponentCardProps {
   category: string
   prototype: boolean
   example?: string | undefined
+  action?: string
 }
 
 function StaticThumbnail({ slug }: { slug: string }) {
@@ -151,14 +163,14 @@ function StaticThumbnail({ slug }: { slug: string }) {
 }
 
 export function ComponentCard(props: ComponentCardProps) {
-  const { slug, href, title, description, category, prototype, example } = props
+  const { slug, href, title, description, category, prototype, example, action = "View component" } = props
 
   return (
     <Card className="group">
       <Header>
         <Category>{category}</Category>
         <Action>
-          View component
+          {action}
           <Icon name="chevron-right" />
         </Action>
       </Header>

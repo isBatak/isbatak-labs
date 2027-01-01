@@ -975,9 +975,6 @@ importers:
 
   apps/www:
     dependencies:
-      '@internationalized/date':
-        specifier: 3.12.4
-        version: 3.12.4
       '@isbatak/ark-caliper':
         specifier: workspace:*
         version: link:../../packages/ark/caliper

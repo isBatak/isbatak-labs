@@ -18,7 +18,6 @@
     "studio:analog": "panda-studio --config ../../packages/panda/themes/analog/panda.config.ts"
   },
   "dependencies": {
-    "@internationalized/date": "3.12.4",
     "@isbatak/ark-caliper": "workspace:*",
     "@isbatak/ark-code-preview": "workspace:*",
     "@isbatak/ark-kit": "workspace:*",

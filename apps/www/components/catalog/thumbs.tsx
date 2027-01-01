@@ -827,12 +827,109 @@ function CodePreviewThumb() {
   )
 }
 
+function DashboardThumb() {
+  return (
+    <span className={frame()}>
+      <styled.span
+        display="grid"
+        gridTemplateColumns="repeat(3, minmax(0, 1fr))"
+        gridTemplateRows="1fr 1fr"
+        gap="1.5"
+        h="full"
+        p="2.5"
+      >
+        <styled.span
+          gridColumn="span 2"
+          display="flex"
+          flexDirection="column"
+          gap="2"
+          p="2"
+          borderRadius="md"
+          bg="bg.muted"
+        >
+          <styled.span display="flex" alignItems="center" justifyContent="space-between">
+            <span className={bar({ w: "12", tone: "strong" })} />
+            <styled.span display="block" w="6" h="3" borderRadius="sm" bg="colorPalette.solid" />
+          </styled.span>
+          <styled.span display="block" h="3" borderWidth="1px" borderRadius="sm" bg="bg.panel" />
+        </styled.span>
+        <styled.span display="flex" flexDirection="column" gap="1.5" p="2" borderRadius="md" bg="bg.muted">
+          <span className={bar({ w: "3/4", tone: "strong" })} />
+          <span className={bar({ w: "full" })} />
+          <span className={bar({ w: "2/3" })} />
+        </styled.span>
+        <styled.span display="flex" flexDirection="column" gap="1.5" p="2" borderRadius="md" bg="bg.muted">
+          <span className={bar({ w: "1/2" })} />
+          <span className={bar({ w: "3/4", tone: "strong", size: "md" })} />
+        </styled.span>
+        <styled.span
+          gridColumn="span 2"
+          display="flex"
+          alignItems="flex-end"
+          gap="1"
+          p="2"
+          borderRadius="md"
+          bg="bg.muted"
+        >
+          <styled.span display="block" flex="1" h="1/3" borderRadius="xs" bg="colorPalette.solid" />
+          <styled.span display="block" flex="1" h="1/2" borderRadius="xs" bg="colorPalette.solid" />
+          <styled.span display="block" flex="1" h="2/5" borderRadius="xs" bg="colorPalette.solid" />
+          <styled.span display="block" flex="1" h="3/4" borderRadius="xs" bg="colorPalette.solid" />
+          <styled.span display="block" flex="1" h="3/5" borderRadius="xs" bg="colorPalette.solid" />
+          <styled.span display="block" flex="1" h="full" borderRadius="xs" bg="colorPalette.solid" />
+        </styled.span>
+      </styled.span>
+    </span>
+  )
+}
+
+function FolderTabsThumb() {
+  return (
+    <span className={frame()}>
+      <styled.span display="flex" flexDirection="column" h="full" pt="2.5" bg="bg.sunken">
+        <styled.span display="flex" alignItems="center" px="3">
+          <styled.span
+            display="flex"
+            alignItems="center"
+            h="7"
+            px="3"
+            mb="-px"
+            position="relative"
+            zIndex="1"
+            borderWidth="1px"
+            borderBottomWidth="0"
+            borderTopRadius="md"
+            bg="bg.panel"
+          >
+            <span className={bar({ w: "8", tone: "strong" })} />
+          </styled.span>
+          <styled.span display="flex" alignItems="center" h="7" px="3">
+            <span className={bar({ w: "8", tone: "subtle" })} />
+          </styled.span>
+          <styled.span display="block" w="1px" h="3" bg="border.emphasized" />
+          <styled.span display="flex" alignItems="center" h="7" px="3">
+            <span className={bar({ w: "6", tone: "subtle" })} />
+          </styled.span>
+        </styled.span>
+        <styled.span display="flex" flexDirection="column" flex="1" gap="2" p="4" borderTopWidth="1px" bg="bg.panel">
+          <span className={bar({ w: "1/3", tone: "strong", size: "md" })} />
+          <span className={bar({ w: "full" })} />
+          <span className={bar({ w: "3/4" })} />
+          <styled.span display="block" flex="1" mt="1" borderRadius="sm" bg="gray.muted.alpha" />
+        </styled.span>
+      </styled.span>
+    </span>
+  )
+}
+
 export const staticThumbnails: Record<string, ComponentType> = {
   accordion: AccordionThumb,
   badge: BadgeThumb,
   button: ButtonThumb,
   "code-preview": CodePreviewThumb,
+  dashboard: DashboardThumb,
   drawer: DrawerThumb,
+  "folder-tabs": FolderTabsThumb,
   "grid-table": GridTableThumb,
   group: GroupThumb,
   "hover-card": HoverCardThumb,

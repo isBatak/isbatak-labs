@@ -1,12 +1,9 @@
 import type { ReactNode } from "react"
-import { styled } from "styled-system/jsx"
 
-import { DsMobileBar } from "../../components/ds/ds-mobile-bar"
-import type { DsNavSections } from "../../components/ds/ds-nav"
+import { DsMobileTitle } from "../../components/ds/ds-mobile-title"
+import { DsNav, type DsNavSections } from "../../components/ds/ds-nav"
 import { dsNavNodes } from "../../components/ds/ds-nav-data"
-import { DsPanel } from "../../components/ds/ds-panel"
-import { DsSidebar } from "../../components/ds/ds-sidebar"
-import { SiteHeader } from "../../components/layout/site-header"
+import { DocsPage } from "../../components/layout/docs-page"
 
 export default function DesignSystemLayout({ children }: { children: ReactNode }) {
   const sections: DsNavSections = {
@@ -16,13 +13,25 @@ export default function DesignSystemLayout({ children }: { children: ReactNode }
   }
 
   return (
-    <styled.div data-shell bg="bg.shell" pt={{ base: "calc({sizes.header} + {sizes.subnav})", lg: "0" }}>
-      <SiteHeader size="full" shell />
-      <DsMobileBar sections={sections} />
-      <styled.div display="grid" gridTemplateColumns={{ base: "minmax(0, 1fr)", lg: "{sizes.60} minmax(0, 1fr)" }}>
-        <DsSidebar sections={sections} />
-        <DsPanel>{children}</DsPanel>
-      </styled.div>
-    </styled.div>
+    <DocsPage.Root>
+      <DocsPage.Header />
+      <DocsPage.MobileBar>
+        <DocsPage.NavDrawer title="Design system">
+          <DsNav sections={sections} variant="subtle" />
+        </DocsPage.NavDrawer>
+        <DocsPage.MobileTitle>
+          <DsMobileTitle />
+        </DocsPage.MobileTitle>
+      </DocsPage.MobileBar>
+      <DocsPage.Body>
+        <DocsPage.Sidebar>
+          <DsNav sections={sections} variant="raised" />
+        </DocsPage.Sidebar>
+        <DocsPage.Panel>
+          <DocsPage.Content>{children}</DocsPage.Content>
+          <DocsPage.Footer />
+        </DocsPage.Panel>
+      </DocsPage.Body>
+    </DocsPage.Root>
   )
 }

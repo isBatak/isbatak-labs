@@ -4,12 +4,12 @@ import { SearchInput } from "@isbatak/react-ui/search-input"
 import { TreeView, createTreeCollection } from "@isbatak/react-ui/tree-view"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useMemo, useState } from "react"
+import { type ComponentProps, useMemo, useState } from "react"
 import { styled } from "styled-system/jsx"
 
-import { Icon } from "../ui/icon"
-import type { DsNavNode } from "./ds-nav-data"
-import { dsPermalink } from "./ds-framework"
+import { DocLink } from "../../docs/doc-link"
+import { Icon } from "../../ui/icon"
+import type { NavNode } from "./nav-node"
 
 const Count = styled("span", {
   base: {
@@ -29,17 +29,17 @@ const Empty = styled("p", {
   },
 })
 
-const matchNodes = (nodes: DsNavNode[], term: string): DsNavNode[] =>
+const matchNodes = (nodes: NavNode[], term: string): NavNode[] =>
   nodes.flatMap((node) => {
     if (node.title.toLowerCase().includes(term)) return [node]
     const children = node.children ? matchNodes(node.children, term) : []
     return children.length > 0 ? [{ ...node, children }] : []
   })
 
-const branchIds = (nodes: DsNavNode[]): string[] =>
+const branchIds = (nodes: NavNode[]): string[] =>
   nodes.flatMap((node) => (node.children ? [node.id, ...branchIds(node.children)] : []))
 
-const branchesOf = (nodes: DsNavNode[], permalink: string): string[] =>
+const branchesOf = (nodes: NavNode[], permalink: string): string[] =>
   nodes.flatMap((node) => {
     if (!node.children) return []
     const inner = branchesOf(node.children, permalink)
@@ -47,28 +47,37 @@ const branchesOf = (nodes: DsNavNode[], permalink: string): string[] =>
     return contains ? [node.id, ...inner] : []
   })
 
-interface DsNavTreeProps {
-  nodes: DsNavNode[]
+function NodeLink({
+  prototype,
+  ...props
+}: ComponentProps<typeof Link> & { href: string; prototype?: boolean | undefined }) {
+  return prototype ? <DocLink {...props} /> : <Link prefetch {...props} />
+}
+
+export interface DocsPageNavProps {
+  nodes: NavNode[]
   label: string
+  current?: string
   variant: "raised" | "subtle"
 }
 
-export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
-  const pathname = dsPermalink(usePathname())
+export function DocsPageNav({ nodes, label, current, variant }: DocsPageNavProps) {
+  const path = usePathname()
+  const pathname = current ?? path
   const [query, setQuery] = useState("")
   const [expanded, setExpanded] = useState(() => branchesOf(nodes, pathname))
   const [expandedFor, setExpandedFor] = useState(pathname)
 
   if (expandedFor !== pathname) {
     setExpandedFor(pathname)
-    setExpanded((current) => [...new Set([...current, ...branchesOf(nodes, pathname)])])
+    setExpanded((previous) => [...new Set([...previous, ...branchesOf(nodes, pathname)])])
   }
 
   const term = query.trim().toLowerCase()
   const visible = useMemo(() => (term ? matchNodes(nodes, term) : nodes), [nodes, term])
   const collection = useMemo(
     () =>
-      createTreeCollection<DsNavNode>({
+      createTreeCollection<NavNode>({
         nodeToValue: (node) => node.id,
         nodeToString: (node) => node.title,
         rootNode: {
@@ -82,7 +91,7 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
   )
 
   return (
-    <styled.div display="flex" flexDirection="column" gap="3" minH="0" h="full">
+    <styled.nav aria-label={label} display="flex" flexDirection="column" gap="3" flex="1" minH="0" h="full">
       <SearchInput.Root size="sm" variant="subtle" value={query} onValueChange={(details) => setQuery(details.value)}>
         <SearchInput.Control>
           <SearchInput.Icon>
@@ -113,7 +122,7 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
             aria-label={label}
           >
             <TreeView.Tree>
-              <TreeView.Nodes<DsNavNode>
+              <TreeView.Nodes<NavNode>
                 indentGuide={<TreeView.IndentGuide />}
                 render={({ node, nodeState }) =>
                   nodeState.isBranch ? (
@@ -125,14 +134,14 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
                     </TreeView.Node>
                   ) : (
                     <TreeView.Node asChild>
-                      <Link
+                      <NodeLink
                         href={node.permalink ?? "#"}
-                        prefetch
+                        prototype={node.prototype}
                         aria-current={node.permalink === pathname ? "page" : undefined}
                       >
                         <Icon name={node.icon} />
                         <TreeView.NodeText>{node.title}</TreeView.NodeText>
-                      </Link>
+                      </NodeLink>
                     </TreeView.Node>
                   )
                 }
@@ -141,6 +150,6 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
           </TreeView.Root>
         )}
       </styled.div>
-    </styled.div>
+    </styled.nav>
   )
 }
