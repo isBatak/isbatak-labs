@@ -6,7 +6,7 @@ export const itemSlotRecipe = defineSlotRecipe({
   className: "item",
   jsx: ["Item", /^Item\./, "ItemGroup"],
   description:
-    "Row with media, a title, a description and actions, for settings, lists and nav links. Render it as a link or button to make it interactive; variant sets the look of the current item and surface the look at rest",
+    "Row with media, a title, a description and actions, for settings, lists and nav links. Render it as a link or button to make it interactive; variant sets the look of the current item and surface the look at rest. Use variant raised only on a tinted background such as bg.subtle; on bg or bg.panel, such as in a drawer, dialog or card, use subtle, because the white raised fill doesn't show there",
   slots: ["root", "media", "content", "title", "description", "actions"],
   base: {
     root: {
