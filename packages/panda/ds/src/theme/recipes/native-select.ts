@@ -71,7 +71,7 @@ export const nativeSelectSlotRecipe = defineSlotRecipe({
         field: {
           borderWidth: "1px",
           borderColor: "transparent",
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
         },
       },
       plain: {

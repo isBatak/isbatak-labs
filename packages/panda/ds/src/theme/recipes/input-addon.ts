@@ -59,7 +59,7 @@ export const inputAddonRecipe = defineRecipe({
       subtle: {
         borderWidth: "1px",
         borderColor: "transparent",
-        bg: "bg.emphasized",
+        bg: "colorPalette.emphasized.alpha",
       },
       plain: {
         borderWidth: "1px",

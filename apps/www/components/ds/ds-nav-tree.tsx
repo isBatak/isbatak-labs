@@ -89,7 +89,6 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
             <Icon name="search" />
           </SearchInput.Icon>
           <SearchInput.Input
-            bg="colorPalette.muted.alpha"
             placeholder={`Filter ${label.toLowerCase()}`}
             aria-label={`Filter ${label.toLowerCase()}`}
           />
