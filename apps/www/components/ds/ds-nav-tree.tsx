@@ -50,9 +50,10 @@ const branchesOf = (nodes: DsNavNode[], permalink: string): string[] =>
 interface DsNavTreeProps {
   nodes: DsNavNode[]
   label: string
+  variant: "raised" | "subtle"
 }
 
-export function DsNavTree({ nodes, label }: DsNavTreeProps) {
+export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
   const pathname = dsPermalink(usePathname())
   const [query, setQuery] = useState("")
   const [expanded, setExpanded] = useState(() => branchesOf(nodes, pathname))
@@ -104,7 +105,7 @@ export function DsNavTree({ nodes, label }: DsNavTreeProps) {
         ) : (
           <TreeView.Root
             collection={collection}
-            variant="raised"
+            variant={variant}
             selectedValue={[pathname]}
             expandedValue={term ? branchIds(visible) : expanded}
             onExpandedChange={(details) => {

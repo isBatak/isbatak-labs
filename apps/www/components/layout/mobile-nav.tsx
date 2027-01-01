@@ -54,7 +54,7 @@ export function MobileNav() {
             <Drawer.Grabber>
               <Drawer.GrabberIndicator />
             </Drawer.Grabber>
-            <Drawer.Header pt="0">
+            <Drawer.Header pt="0" pe="3">
               <Drawer.Title>Menu</Drawer.Title>
               <Drawer.CloseTrigger asChild position="static">
                 <CloseButton
@@ -68,7 +68,7 @@ export function MobileNav() {
                 </CloseButton>
               </Drawer.CloseTrigger>
             </Drawer.Header>
-            <Drawer.Body>
+            <Drawer.Body px="3">
               <styled.nav aria-label="Main" display="flex" flexDirection="column" gap="1" pb="4">
                 <NavLink href="/components" aria-current={pathname.startsWith("/components") ? "page" : undefined}>
                   Experiments

@@ -44,6 +44,9 @@ readable width.
   `bg.subtle` and `bg.muted` for quieter areas; `bg.sunken` for wells.
 - Fills: the `fill.*` and `outline.*` layer styles paint a part from its `colorPalette` the same way the recipes do.
   `indicator.*` draws a selected-state bar on one edge. `disabled` is the disabled look.
+- Current item in a nav or list (`item`, `tree-view`, `sidebar`): use `raised` only on a tinted background such as
+  `bg.subtle`. On `bg` or `bg.panel`, such as in a drawer, use `subtle` (`indicator` in `sidebar`), because the white
+  `raised` fill doesn't show there.
 - Images and avatars: `layerStyle: "imageOutline"` keeps pale images from blending into the page.
 - Status: `fg.error`, `bg.error`, `border.error` and their `warning`, `success` and `info` siblings, or the `alert`
   recipe with a `status`.
