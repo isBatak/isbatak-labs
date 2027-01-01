@@ -12,14 +12,19 @@ import { sectionLabels, sectionOf } from "./ds-sections"
 
 export type DsNavSections = Record<DsSection, DsNavNode[]>
 
-export function DsNav({ sections }: { sections: DsNavSections }) {
+interface DsNavProps {
+  sections: DsNavSections
+  variant: "raised" | "subtle"
+}
+
+export function DsNav({ sections, variant }: DsNavProps) {
   const pathname = usePathname()
   const section = sectionOf(pathname)
   const current = (href: string) => (pathname.startsWith(href) ? "page" : undefined)
 
   return (
     <styled.div display="flex" flexDirection="column" gap="6" h="full" minH="0">
-      <Item.Group asChild size="sm" variant="raised" gap="0.5">
+      <Item.Group asChild size="sm" variant={variant} gap="0.5">
         <nav aria-label="Design system">
           <Item.Root asChild>
             <Link href="/ds/components" aria-current={current("/ds/components")}>
@@ -54,7 +59,7 @@ export function DsNav({ sections }: { sections: DsNavSections }) {
         </nav>
       </Item.Group>
       <styled.nav aria-label={sectionLabels[section]} flex="1" minH="0">
-        <DsNavTree key={section} nodes={sections[section]} label={sectionLabels[section]} />
+        <DsNavTree key={section} nodes={sections[section]} label={sectionLabels[section]} variant={variant} />
       </styled.nav>
     </styled.div>
   )

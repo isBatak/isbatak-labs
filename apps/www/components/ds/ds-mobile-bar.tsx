@@ -33,7 +33,7 @@ function NavDrawer({ sections }: { sections: DsNavSections }) {
             <Drawer.Grabber>
               <Drawer.GrabberIndicator />
             </Drawer.Grabber>
-            <Drawer.Header pt="0">
+            <Drawer.Header pt="0" pe="3">
               <Drawer.Title>Design system</Drawer.Title>
               <Drawer.CloseTrigger asChild position="static">
                 <CloseButton
@@ -47,8 +47,8 @@ function NavDrawer({ sections }: { sections: DsNavSections }) {
                 </CloseButton>
               </Drawer.CloseTrigger>
             </Drawer.Header>
-            <Drawer.Body pb="0">
-              <DsNav sections={sections} />
+            <Drawer.Body px="3" pb="0">
+              <DsNav sections={sections} variant="subtle" />
             </Drawer.Body>
           </Drawer.Content>
         </Drawer.Positioner>
