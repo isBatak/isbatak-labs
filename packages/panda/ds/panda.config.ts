@@ -14,7 +14,7 @@ export default defineConfig({
   preflight: true,
   jsxFramework: "react",
   include: ["./src/**/*.{ts,tsx}"],
-  exclude: ["./src/theme/**"],
+  exclude: ["./src/theme/**", "./src/agents/**"],
   dependencies: ["./src/**/*.ts"],
   outdir: "styled-system",
   forceImportExtension: true,

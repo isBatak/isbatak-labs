@@ -25,6 +25,7 @@
   "exports": {
     "./theme": "./src/theme/index.ts",
     "./radius": "./src/theme/radius.ts",
+    "./agents": "./src/agents/index.ts",
     "./panda/*": "./dist/panda/*",
     "./package.json": "./package.json",
     "./css": {
@@ -74,6 +75,7 @@
   "scripts": {
     "codegen": "panda codegen",
     "build": "panda codegen && panda lib -o dist && tsup && node scripts/skill-catalog.mts",
+    "test": "vitest run",
     "typecheck": "panda codegen && panda lib -o dist && tsc --noEmit"
   },
   "publishConfig": {
@@ -86,6 +88,10 @@
       "./radius": {
         "types": "./dist/theme/radius.d.ts",
         "default": "./dist/theme/radius.js"
+      },
+      "./agents": {
+        "types": "./dist/agents/index.d.ts",
+        "default": "./dist/agents/index.js"
       },
       "./panda/*": "./dist/panda/*",
       "./package.json": "./package.json",
@@ -149,6 +155,7 @@
     "@pandacss/preset-typography": "catalog:",
     "@pandacss/types": "catalog:",
     "@types/react": "catalog:",
-    "react": "catalog:"
+    "react": "catalog:",
+    "vitest": "catalog:"
   }
 }

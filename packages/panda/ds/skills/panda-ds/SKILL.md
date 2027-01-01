@@ -17,6 +17,8 @@ The catalogs for the installed version ship next to this file:
   variants with defaults. Read it before you style any component.
 - [tokens.md](references/generated/tokens.md): semantic colors, palettes, radii, shadows, text styles, layer styles and
   cursors, with what each one is for.
+- [visual-rules.md](references/visual-rules.md): how an interface should look, such as how to align elements. Follow it
+  whenever you write or change UI.
 - `node_modules/@isbatak/panda-ds/styled-system/` holds the types: `recipes/<name>.d.ts` for a recipe's variant types,
   `tokens/tokens.d.ts` for every token. Treat its `.js` files as generated runtime, not as docs.
 
