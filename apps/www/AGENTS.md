@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+<!-- BEGIN:panda-ds-agent-rules -->
+
+## Visual rules
+
+Before you write or change UI, read `node_modules/@isbatak/panda-ds/skills/panda-ds/references/visual-rules.md` (resolved from this file's directory) and follow every rule in it.
+
+This block is written by `agentRules()` in the Panda config when `panda codegen` runs. Commit it with your work. To stop it, remove the plugin and then the block.
+
+<!-- END:panda-ds-agent-rules -->

@@ -1,3 +1,4 @@
+import { agentRules } from "@isbatak/panda-ds/agents"
 import { caliperPreset } from "@isbatak/panda-caliper"
 import { codePreviewPreset } from "@isbatak/panda-code-preview"
 import { concentricPreset } from "@isbatak/panda-concentric-preset"
@@ -12,6 +13,7 @@ import { globalCss } from "./theme/global-css"
 export default defineConfig({
   designSystem: "@isbatak/panda-ds",
   presets: [concentricPreset, codePreviewPreset, masonryPreset, textFlipPreset, wheelPickerPreset, caliperPreset],
+  plugins: [agentRules()],
   preflight: true,
   cssVarRoot: ":where(:root, :host, .light)",
   jsxFramework: "react",

@@ -1,6 +1,6 @@
 {
   "extends": "../../../tsconfig.json",
-  "include": ["src", "styled-system", "scripts", "panda.config.ts"],
+  "include": ["src", "tests", "styled-system", "scripts", "panda.config.ts"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "exactOptionalPropertyTypes": false,
