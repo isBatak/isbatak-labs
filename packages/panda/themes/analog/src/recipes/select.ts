@@ -298,6 +298,9 @@ export const selectSlotRecipe = defineSlotRecipe({
           "--select-content-padding": "spacing.1",
           textStyle: "xs",
         },
+        search: {
+          textStyle: "field.xs",
+        },
         item: {
           px: "1.5",
           py: "1",
@@ -327,6 +330,9 @@ export const selectSlotRecipe = defineSlotRecipe({
           "--select-content-padding": "spacing.1",
           textStyle: "sm",
         },
+        search: {
+          textStyle: "field.sm",
+        },
         item: {
           px: "1.5",
           py: "1",
@@ -355,6 +361,9 @@ export const selectSlotRecipe = defineSlotRecipe({
           "--select-indicator-size": "sizes.6",
           "--select-content-padding": "spacing.1",
           textStyle: "sm",
+        },
+        search: {
+          textStyle: "field.sm",
         },
         item: {
           px: "2",

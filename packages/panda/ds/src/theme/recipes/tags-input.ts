@@ -136,6 +136,12 @@ export const tagsInputSlotRecipe = defineSlotRecipe({
           "--tags-input-item-px": "spacing.2",
           textStyle: "xs",
         },
+        input: {
+          fontSize: "field.xs",
+        },
+        itemInput: {
+          fontSize: "field.xs",
+        },
       },
       sm: {
         root: {
@@ -147,6 +153,12 @@ export const tagsInputSlotRecipe = defineSlotRecipe({
           "--tags-input-item-px": "spacing.2",
           textStyle: "sm",
         },
+        input: {
+          fontSize: "field.sm",
+        },
+        itemInput: {
+          fontSize: "field.sm",
+        },
       },
       md: {
         root: {
@@ -157,6 +169,12 @@ export const tagsInputSlotRecipe = defineSlotRecipe({
           "--tags-input-item-height": "sizes.7",
           "--tags-input-item-px": "spacing.2",
           textStyle: "sm",
+        },
+        input: {
+          fontSize: "field.sm",
+        },
+        itemInput: {
+          fontSize: "field.sm",
         },
       },
       lg: {

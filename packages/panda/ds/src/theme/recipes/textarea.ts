@@ -26,19 +26,19 @@ export const textareaRecipe = defineRecipe({
   variants: {
     size: {
       xs: {
-        textStyle: "xs",
+        textStyle: "field.xs",
         px: "2",
         py: "1.5",
         scrollPaddingBottom: "1.5",
       },
       sm: {
-        textStyle: "sm",
+        textStyle: "field.sm",
         px: "2.5",
         py: "2",
         scrollPaddingBottom: "2",
       },
       md: {
-        textStyle: "sm",
+        textStyle: "field.sm",
         px: "3",
         py: "2",
         scrollPaddingBottom: "2",

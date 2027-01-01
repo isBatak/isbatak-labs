@@ -15,22 +15,22 @@ export const inputAddonRecipe = defineRecipe({
   variants: {
     size: {
       "2xs": {
-        textStyle: "xs",
+        textStyle: "field.xs",
         px: "2",
         "--input-height": "sizes.7",
       },
       xs: {
-        textStyle: "xs",
+        textStyle: "field.xs",
         px: "2",
         "--input-height": "sizes.8",
       },
       sm: {
-        textStyle: "sm",
+        textStyle: "field.sm",
         px: "2.5",
         "--input-height": "sizes.9",
       },
       md: {
-        textStyle: "sm",
+        textStyle: "field.sm",
         px: "3",
         "--input-height": "sizes.10",
       },

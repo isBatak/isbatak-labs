@@ -209,7 +209,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
       },
     },
     formatSelect: {
-      textStyle: "xs",
+      textStyle: "field.xs",
       textTransform: "uppercase",
       borderWidth: "1px",
       minH: "6",
@@ -229,7 +229,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
     size: {
       "2xs": {
         channelInput: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "2",
           "--input-height": "sizes.7",
         },
@@ -249,7 +249,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
       },
       xs: {
         channelInput: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "2",
           "--input-height": "sizes.8",
         },
@@ -269,7 +269,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
       },
       sm: {
         channelInput: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "2.5",
           "--input-height": "sizes.9",
         },
@@ -289,7 +289,7 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
       },
       md: {
         channelInput: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "3",
           "--input-height": "sizes.10",
         },

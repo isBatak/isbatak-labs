@@ -43,6 +43,22 @@ export const textStyles = defineTextStyles({
       lineHeight: "1.875rem",
     },
   },
+  field: {
+    xs: {
+      description: "Text in xs fields: 16px below lg, so iOS doesn't zoom in on focus",
+      value: {
+        fontSize: "field.xs",
+        lineHeight: { base: "1.5rem", lg: "1rem" },
+      },
+    },
+    sm: {
+      description: "Text in sm and md fields: 16px below lg, so iOS doesn't zoom in on focus",
+      value: {
+        fontSize: "field.sm",
+        lineHeight: { base: "1.5rem", lg: "1.25rem" },
+      },
+    },
+  },
   "2xl": {
     description: "Section headings",
     value: {

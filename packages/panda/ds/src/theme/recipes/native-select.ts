@@ -96,7 +96,7 @@ export const nativeSelectSlotRecipe = defineSlotRecipe({
           "--select-field-height": "sizes.8",
         },
         field: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           ps: "2",
           pe: "6",
         },
@@ -110,7 +110,7 @@ export const nativeSelectSlotRecipe = defineSlotRecipe({
           "--select-field-height": "sizes.9",
         },
         field: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           ps: "2.5",
           pe: "8",
         },
@@ -124,7 +124,7 @@ export const nativeSelectSlotRecipe = defineSlotRecipe({
           "--select-field-height": "sizes.10",
         },
         field: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           ps: "3",
           pe: "8",
         },

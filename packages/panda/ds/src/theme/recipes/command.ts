@@ -224,6 +224,9 @@ export const commandSlotRecipe = defineSlotRecipe({
           "--command-item-padding-y": "spacing.1.5",
           "--command-item-gap": "spacing.2",
         },
+        input: {
+          textStyle: "field.sm",
+        },
         list: {
           maxH: "72",
         },
@@ -242,7 +245,7 @@ export const commandSlotRecipe = defineSlotRecipe({
           "--command-item-gap": "spacing.2",
         },
         input: {
-          textStyle: "sm",
+          textStyle: "field.sm",
         },
         list: {
           maxH: "96",

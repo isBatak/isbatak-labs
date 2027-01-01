@@ -253,7 +253,7 @@ export const comboboxSlotRecipe = defineSlotRecipe({
           "--combobox-indicator-size": "sizes.4",
         },
         input: {
-          textStyle: "xs",
+          textStyle: "field.xs",
         },
         content: {
           "--combobox-content-padding": "spacing.1",
@@ -278,7 +278,7 @@ export const comboboxSlotRecipe = defineSlotRecipe({
           "--combobox-indicator-size": "sizes.5",
         },
         input: {
-          textStyle: "sm",
+          textStyle: "field.sm",
         },
         content: {
           "--combobox-content-padding": "spacing.1",
@@ -303,7 +303,7 @@ export const comboboxSlotRecipe = defineSlotRecipe({
           "--combobox-indicator-size": "sizes.6",
         },
         input: {
-          textStyle: "sm",
+          textStyle: "field.sm",
         },
         content: {
           "--combobox-content-padding": "spacing.1",

@@ -148,9 +148,9 @@ export const queryInputSlotRecipe = defineSlotRecipe({
       },
     },
     size: {
-      xs: { ...suggestionFieldSizes.xs, control: { fontSize: "xs" } },
-      sm: { ...suggestionFieldSizes.sm, control: { fontSize: "sm" } },
-      md: { ...suggestionFieldSizes.md, control: { fontSize: "sm" } },
+      xs: { ...suggestionFieldSizes.xs, control: { fontSize: "field.xs" } },
+      sm: { ...suggestionFieldSizes.sm, control: { fontSize: "field.sm" } },
+      md: { ...suggestionFieldSizes.md, control: { fontSize: "field.sm" } },
       lg: { ...suggestionFieldSizes.lg, control: { fontSize: "md" } },
     },
   },

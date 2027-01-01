@@ -146,14 +146,17 @@ export const toolbarSlotRecipe = defineSlotRecipe({
     size: {
       xs: {
         root: { "--toolbar-item-size": "sizes.6", "--toolbar-icon-size": "sizes.3.5", textStyle: "xs" },
+        input: { fontSize: "field.xs" },
         item: { px: "1.5", gap: "1" },
       },
       sm: {
         root: { "--toolbar-item-size": "sizes.7", "--toolbar-icon-size": "sizes.4", textStyle: "sm" },
+        input: { fontSize: "field.sm" },
         item: { px: "1.5", gap: "1" },
       },
       md: {
         root: { "--toolbar-item-size": "sizes.8", "--toolbar-icon-size": "sizes.4", textStyle: "sm" },
+        input: { fontSize: "field.sm" },
         item: { px: "2", gap: "1.5" },
       },
       lg: {

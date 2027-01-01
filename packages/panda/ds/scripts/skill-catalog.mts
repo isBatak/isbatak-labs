@@ -37,9 +37,6 @@ const recipeEntry = (name: string, recipe: CatalogRecipe) => {
 
 const sorted = <T,>(record: Record<string, T>) => Object.entries(record).sort(([a], [b]) => a.localeCompare(b))
 
-const describedList = (record: Record<string, Described>) =>
-  sorted(record).map(([name, style]) => `- \`${name}\`${style.description ? `: ${style.description}` : ""}`)
-
 const codeList = (record: object) =>
   Object.keys(record)
     .map((name) => `\`${name}\``)
@@ -83,7 +80,7 @@ const tokensMd = [
   ...tokenList(theme.semanticTokens.radii, ["radii"]),
   `\n## Shadows\n\n${codeList(theme.semanticTokens.shadows)}\n`,
   "## Text styles\n",
-  ...describedList(theme.textStyles),
+  ...tokenList(theme.textStyles, []),
   "\n## Layer styles\n",
   ...tokenList(theme.layerStyles, []),
   `\n## Cursors\n\n${codeList(theme.tokens.cursor)}\n`,

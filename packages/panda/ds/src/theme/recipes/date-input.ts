@@ -54,28 +54,28 @@ export const dateInputSlotRecipe = defineSlotRecipe({
     size: {
       "2xs": {
         segmentGroup: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "1.5",
           "--input-height": "sizes.7",
         },
       },
       xs: {
         segmentGroup: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "1.5",
           "--input-height": "sizes.8",
         },
       },
       sm: {
         segmentGroup: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "2",
           "--input-height": "sizes.9",
         },
       },
       md: {
         segmentGroup: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "2.5",
           "--input-height": "sizes.10",
         },

@@ -32,25 +32,25 @@ export const inputBase = defineStyles({
 
 export const inputSizes = {
   "2xs": defineStyles({
-    textStyle: "xs",
+    textStyle: "field.xs",
     px: "2",
     "--input-height": "sizes.7",
     ...groupPadding,
   }),
   xs: defineStyles({
-    textStyle: "xs",
+    textStyle: "field.xs",
     px: "2",
     "--input-height": "sizes.8",
     ...groupPadding,
   }),
   sm: defineStyles({
-    textStyle: "sm",
+    textStyle: "field.sm",
     px: "2.5",
     "--input-height": "sizes.9",
     ...groupPadding,
   }),
   md: defineStyles({
-    textStyle: "sm",
+    textStyle: "field.sm",
     px: "3",
     "--input-height": "sizes.10",
     ...groupPadding,
