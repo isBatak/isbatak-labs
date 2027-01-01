@@ -76,7 +76,7 @@ export const editableSlotRecipe = defineSlotRecipe({
     size: {
       sm: {
         root: {
-          textStyle: "sm",
+          textStyle: "field.sm",
         },
         preview: {
           minH: "8",
@@ -87,7 +87,7 @@ export const editableSlotRecipe = defineSlotRecipe({
       },
       md: {
         root: {
-          textStyle: "sm",
+          textStyle: "field.sm",
         },
         preview: {
           minH: "9",

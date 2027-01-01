@@ -45,28 +45,28 @@ export const pinInputSlotRecipe = defineSlotRecipe({
     size: {
       "2xs": {
         input: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "1",
           "--input-height": "sizes.7",
         },
       },
       xs: {
         input: {
-          textStyle: "xs",
+          textStyle: "field.xs",
           px: "1",
           "--input-height": "sizes.8",
         },
       },
       sm: {
         input: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "1",
           "--input-height": "sizes.9",
         },
       },
       md: {
         input: {
-          textStyle: "sm",
+          textStyle: "field.sm",
           px: "1",
           "--input-height": "sizes.10",
         },

@@ -130,9 +130,9 @@ export const autocompleteSlotRecipe = defineSlotRecipe({
       },
     },
     size: {
-      xs: { ...suggestionFieldSizes.xs, input: { textStyle: "xs" } },
-      sm: { ...suggestionFieldSizes.sm, input: { textStyle: "sm" } },
-      md: { ...suggestionFieldSizes.md, input: { textStyle: "sm" } },
+      xs: { ...suggestionFieldSizes.xs, input: { textStyle: "field.xs" } },
+      sm: { ...suggestionFieldSizes.sm, input: { textStyle: "field.sm" } },
+      md: { ...suggestionFieldSizes.md, input: { textStyle: "field.sm" } },
       lg: { ...suggestionFieldSizes.lg, input: { textStyle: "md" } },
     },
   },

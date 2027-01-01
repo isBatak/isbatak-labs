@@ -39,7 +39,7 @@ readable width.
 - Style props on the patterns, or `css()` when the element only takes `className`, when several elements share a class,
   or for a lookup of classes picked at runtime.
 - Text: set `textStyle` (`xs` to `7xl`, `label`, `overline`) instead of `fontSize`, `lineHeight` and `fontWeight` one by
-  one.
+  one. On a text field use `field.xs` or `field.sm`, which stay at 16px on phones so iOS doesn't zoom in on focus.
 - Surfaces: `bg: "bg.panel"` with `borderColor: "border"`, `borderRadius: "l3"` and a `shadow` for raised containers;
   `bg.subtle` and `bg.muted` for quieter areas; `bg.sunken` for wells.
 - Fills: the `fill.*` and `outline.*` layer styles paint a part from its `colorPalette` the same way the recipes do.

@@ -147,6 +147,9 @@ export const treeViewSlotRecipe = defineSlotRecipe({
           "--tree-padding-inline": "spacing.3",
           "--tree-padding-block": "spacing.1.5",
         },
+        nodeRenameInput: {
+          fontSize: "field.sm",
+        },
       },
       sm: {
         tree: {
@@ -156,6 +159,9 @@ export const treeViewSlotRecipe = defineSlotRecipe({
           "--tree-padding-inline": "spacing.3",
           "--tree-padding-block": "spacing.1",
         },
+        nodeRenameInput: {
+          fontSize: "field.sm",
+        },
       },
       xs: {
         tree: {
@@ -164,6 +170,9 @@ export const treeViewSlotRecipe = defineSlotRecipe({
           "--tree-icon-size": "spacing.3",
           "--tree-padding-inline": "spacing.2",
           "--tree-padding-block": "spacing.1",
+        },
+        nodeRenameInput: {
+          fontSize: "field.xs",
         },
       },
     },
