@@ -1,5 +1,8 @@
 import type { Block } from "#site/content"
 
+import { LockedCodeTabs } from "../auth/locked-code-tabs"
+import { blockInstallSource } from "../auth/locked-source"
+import { loginEnabled } from "../auth/login-enabled"
 import { CodeBlock, CodeBody } from "../code/code-block"
 import { CodeTabs } from "../code/code-tabs"
 import { InstallMethodTabs } from "../docs/install-method"
@@ -107,12 +110,16 @@ export async function BlockInstallation({ block }: { block: Block }) {
             )}
             <li>
               Copy these files into <code>{blockTarget("")}</code>:
-              <CodeTabs
-                files={files.map((file) => ({
-                  ...file,
-                  body: <CodeBody code={file.code} lang="tsx" scrollable />,
-                }))}
-              />
+              {loginEnabled ? (
+                <LockedCodeTabs source={blockInstallSource(block.slug)} scrollable />
+              ) : (
+                <CodeTabs
+                  files={files.map((file) => ({
+                    ...file,
+                    body: <CodeBody code={file.code} lang="tsx" scrollable />,
+                  }))}
+                />
+              )}
               <StyledSystemNote uses={styledSystem} />
             </li>
           </ol>

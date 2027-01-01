@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
     turbopackGc: true,
     exposeTestingApiInProductionBuild: exposeTestingApi,
   },
+  outputFileTracingIncludes: {
+    "/api/code/**": ["./components/blocks/*.tsx", "./components/ds-demos/**/*.tsx"],
+  },
   // Workspace packages that export their TypeScript source
   transpilePackages: [
     "@isbatak/icons",
@@ -88,7 +91,7 @@ const nextConfig: NextConfig = {
         },
         { source: "/", destination: "/md", has: acceptsMarkdown },
         {
-          source: "/:path((?!(?:_next|md|r|studio)(?:/|$))[^.]+)",
+          source: "/:path((?!(?:_next|api|md|r|studio)(?:/|$))[^.]+)",
           destination: "/md/:path",
           has: acceptsMarkdown,
         },

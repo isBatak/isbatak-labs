@@ -1,6 +1,7 @@
 import manifest from "@isbatak/compositions/manifest.json"
 import { styled } from "styled-system/jsx"
 
+import { dsSource } from "../auth/locked-source"
 import type { DemoCalloutsConfig } from "./demo-callouts"
 import { DemoPreview } from "./demo-preview"
 import { DsDemoView } from "./ds-demo-view"
@@ -47,7 +48,7 @@ export function DsDemo({ id, framework, callouts }: DsDemoProps) {
   if (!file) return <NotAvailable framework={framework} />
 
   return (
-    <DemoPreview code={file.code} lang={file.lang} callouts={callouts}>
+    <DemoPreview source={dsSource(framework, id)} code={file.code} lang={file.lang} callouts={callouts}>
       <DsDemoView id={id} framework={framework} />
     </DemoPreview>
   )

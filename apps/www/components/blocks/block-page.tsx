@@ -59,7 +59,9 @@ export function BlockPage({ block }: { block: Block }) {
         </styled.p>
 
         <styled.div mt="10" mb="8">
-          <BlockExample files={codeFiles}>{blockDemos[block.slug]}</BlockExample>
+          <BlockExample slug={block.slug} files={codeFiles}>
+            {blockDemos[block.slug]}
+          </BlockExample>
         </styled.div>
 
         <Prose>
