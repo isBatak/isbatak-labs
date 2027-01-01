@@ -88,7 +88,7 @@ export const siteSections: SiteSection[] = [
       path: "/blocks",
       title: "Blocks",
       description:
-        "Compositions to copy into your app and make your own, from an app shell with folder tabs to time pickers.",
+        "Compositions to copy into your app and make your own, from an app shell with folder tabs to a dashboard.",
     },
     blocks.toSorted(byOrder).map(toPage),
   ),

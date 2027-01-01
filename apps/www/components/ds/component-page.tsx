@@ -11,7 +11,7 @@ import { Prose } from "../ui/prose"
 import { DsApi, RecipeVariants } from "./ds-api"
 import type { DemoCalloutsConfig } from "./demo-callouts"
 import { DsDemo, hasDsDemo } from "./ds-demo"
-import { DsDocLayout } from "./ds-doc-layout"
+import { DocsPage } from "../layout/docs-page"
 import { DsExample } from "./ds-example"
 import type { DsFrameworkId } from "./ds-framework"
 import { DsFrameworkPicker } from "./ds-framework-picker"
@@ -48,65 +48,68 @@ export function ComponentPage({ component, framework }: ComponentPageProps) {
   }
 
   return (
-    <DsDocLayout toc={component.toc}>
-      <Breadcrumb.Root>
-        <Breadcrumb.List>
-          <Breadcrumb.Item>
-            <Breadcrumb.Link asChild>
-              <Link href="/ds/components">Components</Link>
-            </Breadcrumb.Link>
-          </Breadcrumb.Item>
-          <Breadcrumb.Separator>/</Breadcrumb.Separator>
-          <Breadcrumb.Item>
-            <DsFrameworkPicker slug={component.slug} framework={framework} />
-          </Breadcrumb.Item>
-          <Breadcrumb.Separator>/</Breadcrumb.Separator>
-          <Breadcrumb.Item>
-            <Breadcrumb.CurrentLink>{title}</Breadcrumb.CurrentLink>
-          </Breadcrumb.Item>
-        </Breadcrumb.List>
-      </Breadcrumb.Root>
+    <DocsPage.Columns>
+      <DocsPage.Article>
+        <Breadcrumb.Root>
+          <Breadcrumb.List>
+            <Breadcrumb.Item>
+              <Breadcrumb.Link asChild>
+                <Link href="/ds/components">Components</Link>
+              </Breadcrumb.Link>
+            </Breadcrumb.Item>
+            <Breadcrumb.Separator>/</Breadcrumb.Separator>
+            <Breadcrumb.Item>
+              <DsFrameworkPicker slug={component.slug} framework={framework} />
+            </Breadcrumb.Item>
+            <Breadcrumb.Separator>/</Breadcrumb.Separator>
+            <Breadcrumb.Item>
+              <Breadcrumb.CurrentLink>{title}</Breadcrumb.CurrentLink>
+            </Breadcrumb.Item>
+          </Breadcrumb.List>
+        </Breadcrumb.Root>
 
-      <styled.h1 mt="8" textStyle={{ base: "4xl", md: "5xl" }} fontWeight="semibold" letterSpacing="tight">
-        {title}
-      </styled.h1>
-      <styled.p mt="4" color="fg.muted" textStyle="md" lineHeight="1.8" maxW="2xl">
-        {description}
-      </styled.p>
+        <styled.h1 mt="8" textStyle={{ base: "4xl", md: "5xl" }} fontWeight="semibold" letterSpacing="tight">
+          {title}
+        </styled.h1>
+        <styled.p mt="4" color="fg.muted" textStyle="md" lineHeight="1.8" maxW="2xl">
+          {description}
+        </styled.p>
 
-      <styled.div display="flex" flexWrap="wrap" gap="2" mt="6">
-        <ResourceLink href={repoUrl(links.source)} icon="brand-github">
-          Source
-        </ResourceLink>
-        {links.recipe && (
-          <ResourceLink href={repoUrl(links.recipe)} icon="brand-github">
-            Recipe
+        <styled.div display="flex" flexWrap="wrap" gap="2" mt="6">
+          <ResourceLink href={repoUrl(links.source)} icon="brand-github">
+            Source
           </ResourceLink>
-        )}
-        {links.zag && (
-          <ResourceLink href={links.zag} icon="file-text">
-            Zag docs
-          </ResourceLink>
-        )}
-        {hasDsDemo(component.slug) && (
-          <ResourceLink
-            href={`${STORYBOOK_URL}/?path=/story/${framework}_ds-${component.slug}--usage`}
-            icon="brand-storybook"
-          >
-            Storybook
-          </ResourceLink>
-        )}
-      </styled.div>
-
-      {component.hero && (hasDsDemo(component.slug) || component.slug in demos) && (
-        <styled.div mt="10" mb="8">
-          <Demo id={component.slug} framework={framework} />
+          {links.recipe && (
+            <ResourceLink href={repoUrl(links.recipe)} icon="brand-github">
+              Recipe
+            </ResourceLink>
+          )}
+          {links.zag && (
+            <ResourceLink href={links.zag} icon="file-text">
+              Zag docs
+            </ResourceLink>
+          )}
+          {hasDsDemo(component.slug) && (
+            <ResourceLink
+              href={`${STORYBOOK_URL}/?path=/story/${framework}_ds-${component.slug}--usage`}
+              icon="brand-storybook"
+            >
+              Storybook
+            </ResourceLink>
+          )}
         </styled.div>
-      )}
 
-      <Prose>
-        <MDXContent code={component.code} components={mdxComponents} />
-      </Prose>
-    </DsDocLayout>
+        {component.hero && (hasDsDemo(component.slug) || component.slug in demos) && (
+          <styled.div mt="10" mb="8">
+            <Demo id={component.slug} framework={framework} />
+          </styled.div>
+        )}
+
+        <Prose>
+          <MDXContent code={component.code} components={mdxComponents} />
+        </Prose>
+      </DocsPage.Article>
+      <DocsPage.Toc toc={component.toc} />
+    </DocsPage.Columns>
   )
 }

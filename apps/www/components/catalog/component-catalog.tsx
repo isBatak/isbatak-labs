@@ -7,7 +7,7 @@ import { styled } from "styled-system/jsx"
 import { REQUEST_URL } from "../layout/site-links"
 import { Icon } from "../ui/icon"
 import type { CatalogItem } from "./catalog-items"
-import { ComponentCard } from "./component-card"
+import { CardGrid, ComponentCard } from "./component-card"
 
 type Filter = "All" | CatalogItem["category"]
 
@@ -49,17 +49,6 @@ const SearchInput = styled("input", {
     _hover: { borderColor: "border.emphasized" },
     _focusVisible: { borderColor: "colorPalette.solid", boxShadow: "0 0 0 1px {colors.colorPalette.solid}" },
     "&::-webkit-search-cancel-button": { display: "none" },
-  },
-})
-
-const CardGrid = styled("div", {
-  base: {
-    display: "grid",
-    gridTemplateColumns: "minmax(0, 1fr)",
-    gap: "4",
-    pb: "24",
-    "@container (min-width: 36rem)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" },
-    "@container (min-width: 54rem)": { gridTemplateColumns: "repeat(3, minmax(0, 1fr))" },
   },
 })
 

@@ -250,6 +250,7 @@ const blocks = defineCollection({
       description: s.string().max(999),
       metaDescription: s.string().max(160).optional(),
       order: s.number().default(0),
+      category,
       icon: s.string().default("components"),
       component: s.string(),
       files: s.array(s.string()).min(1),

@@ -33,7 +33,7 @@ const Aside = styled("aside", {
   },
 })
 
-export function DsToc({ toc }: { toc: TocEntry[] }) {
+export function DocsPageToc({ toc }: { toc: TocEntry[] }) {
   const items = flatten(toc)
   if (items.length === 0) return <Aside aria-hidden />
 
