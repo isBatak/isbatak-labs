@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { afterEach, beforeEach, expect, test } from "vitest"
 
-import { writeAgentRules } from "../src/theme/agents"
+import { writeAgentRules } from "../src/agents"
 
 let directory: string
 let path: string

@@ -25,7 +25,7 @@
   "exports": {
     "./theme": "./src/theme/index.ts",
     "./radius": "./src/theme/radius.ts",
-    "./agents": "./src/theme/agents.ts",
+    "./agents": "./src/agents/index.ts",
     "./panda/*": "./dist/panda/*",
     "./package.json": "./package.json",
     "./css": {
@@ -90,8 +90,8 @@
         "default": "./dist/theme/radius.js"
       },
       "./agents": {
-        "types": "./dist/theme/agents.d.ts",
-        "default": "./dist/theme/agents.js"
+        "types": "./dist/agents/index.d.ts",
+        "default": "./dist/agents/index.js"
       },
       "./panda/*": "./dist/panda/*",
       "./package.json": "./package.json",

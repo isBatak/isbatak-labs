@@ -8,9 +8,9 @@ const endMarker = "<!-- END:panda-ds-agent-rules -->"
 
 const block = `${startMarker}
 
-## Visual rules
+## Design system
 
-Before you write or change UI, read \`node_modules/@isbatak/panda-ds/skills/panda-ds/references/visual-rules.md\` (resolved from this file's directory) and follow every rule in it.
+Before you write or change UI, read \`node_modules/@isbatak/panda-ds/skills/panda-ds/SKILL.md\` (resolved from this file's directory). It links the guides for this version, including the visual rules. Read the ones your change needs and follow them.
 
 This block is written by \`agentRules()\` in the Panda config when \`panda codegen\` runs. Commit it with your work. To stop it, remove the plugin and then the block.
 
