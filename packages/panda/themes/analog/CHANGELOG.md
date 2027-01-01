@@ -1,5 +1,17 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.4
+
+### Patch Changes
+
+- 5331ad6: Show text fields at 16px or larger below the `lg` breakpoint, so iOS doesn't zoom in on focus. Adds the
+  `field.xs` and `field.sm` font size tokens and text styles
+- Updated dependencies [2fda7b7]
+- Updated dependencies [1d720ef]
+- Updated dependencies [5331ad6]
+- Updated dependencies [178f465]
+  - @isbatak/panda-ds@1.3.2
+
 ## 0.3.3
 
 ### Patch Changes
