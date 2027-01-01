@@ -1,5 +1,14 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.5
+
+### Patch Changes
+
+- 7b654ee: Show `subtle` fields on any background by giving them a transparent fill, which follows `colorPalette`
+- Updated dependencies [25daaab]
+- Updated dependencies [7b654ee]
+  - @isbatak/panda-ds@1.3.3
+
 ## 0.3.4
 
 ### Patch Changes
