@@ -66,7 +66,7 @@ export const textareaRecipe = defineRecipe({
       subtle: {
         borderWidth: "1px",
         borderColor: "transparent",
-        bg: "bg.muted",
+        bg: "colorPalette.muted.alpha",
         focusVisibleRing: "inside",
       },
       plain: inputVariants.plain,

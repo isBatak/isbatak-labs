@@ -122,7 +122,7 @@ export const dateInputSlotRecipe = defineSlotRecipe({
         segmentGroup: {
           borderWidth: "1px",
           borderColor: "transparent",
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
           focusRing: "inside",
           focusRingColor: "var(--focus-color)",
         },

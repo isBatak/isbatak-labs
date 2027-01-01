@@ -385,14 +385,14 @@ export const colorPickerSlotRecipe = defineSlotRecipe({
         channelInput: {
           borderWidth: "1px",
           borderColor: "transparent",
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
           focusVisibleRing: "inside",
           focusRingColor: "var(--focus-color)",
         },
         trigger: {
           borderWidth: "1px",
           borderColor: "transparent",
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
         },
       },
     },

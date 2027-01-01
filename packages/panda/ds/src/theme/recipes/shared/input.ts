@@ -86,7 +86,7 @@ export const inputVariants = {
   subtle: defineStyles({
     borderWidth: "1px",
     borderColor: "transparent",
-    bg: "bg.muted",
+    bg: "colorPalette.muted.alpha",
     focusVisibleRing: "inside",
     focusRingColor: "var(--focus-color)",
   }),

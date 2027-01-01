@@ -263,9 +263,9 @@ export const selectSlotRecipe = defineSlotRecipe({
         trigger: {
           "--input-border-color": "transparent",
           "--input-border-hover-color": "transparent",
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
           _hover: {
-            bg: "bg.emphasized",
+            bg: "colorPalette.emphasized.alpha",
           },
         },
       },
