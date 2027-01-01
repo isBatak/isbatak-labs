@@ -98,7 +98,6 @@ export function DocsPageNav({ nodes, label, current, variant }: DocsPageNavProps
             <Icon name="search" />
           </SearchInput.Icon>
           <SearchInput.Input
-            bg="colorPalette.muted.alpha"
             placeholder={`Filter ${label.toLowerCase()}`}
             aria-label={`Filter ${label.toLowerCase()}`}
           />

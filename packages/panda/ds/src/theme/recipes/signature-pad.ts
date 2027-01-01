@@ -92,7 +92,7 @@ export const signaturePadSlotRecipe = defineSlotRecipe({
       },
       subtle: {
         control: {
-          bg: "bg.muted",
+          bg: "colorPalette.muted.alpha",
           borderWidth: "1px",
           borderColor: "transparent",
         },
