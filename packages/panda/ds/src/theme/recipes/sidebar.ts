@@ -22,7 +22,7 @@ const elementBase = {
 export const sidebarSlotRecipe = defineSlotRecipe({
   className: "sidebar",
   description:
-    "App navigation column with sections of nav links and menu buttons; mark the active link with aria-current=page and set colorPalette for its indicator",
+    "App navigation column with sections of nav links and menu buttons; mark the active link with aria-current=page and set colorPalette for its indicator. Use itemVariant raised only on a tinted background such as bg.subtle; on bg or bg.panel, such as in a drawer, use indicator, because the white raised fill doesn't show there",
   slots: [
     "root",
     "section",

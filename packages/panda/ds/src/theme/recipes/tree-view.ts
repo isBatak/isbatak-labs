@@ -46,7 +46,7 @@ export const treeViewSlotRecipe = defineSlotRecipe({
   ],
   className: "tree-view",
   description:
-    "Expandable hierarchical list of nodes, such as a file explorer or nested navigation. Use Accordion for a flat list of collapsible sections.",
+    "Expandable hierarchical list of nodes, such as a file explorer or nested navigation. Use Accordion for a flat list of collapsible sections. Use variant raised only on a tinted background such as bg.subtle; on bg or bg.panel, such as in a drawer, dialog or card, use subtle, because the white raised fill doesn't show there",
   base: {
     root: {
       width: "full",

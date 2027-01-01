@@ -17,7 +17,7 @@ const Aside = styled("aside", {
 export function DsSidebar({ sections }: { sections: DsNavSections }) {
   return (
     <Aside>
-      <DsNav sections={sections} />
+      <DsNav sections={sections} variant="raised" />
     </Aside>
   )
 }

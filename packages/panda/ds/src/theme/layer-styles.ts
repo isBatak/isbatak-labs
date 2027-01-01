@@ -30,7 +30,7 @@ export const layerStyles = defineLayerStyles({
     },
     raised: {
       description:
-        "Current item in a nav or list: a neutral fill that stands out from a tinted sidebar with a small shadow",
+        "Current item in a nav or list on a tinted background such as bg.subtle: a white fill with a small shadow. On bg or bg.panel, such as in a drawer, dialog or card, it doesn't show, so use colorPalette.muted.alpha there",
       value: {
         background: "bg.panel",
         color: "fg",
