@@ -98,8 +98,10 @@ export default defineConfig({
 </CodeFile>
 
 The next `panda codegen` adds a short section to the `AGENTS.md` next to your Panda config, or creates the file. The
-section links to `SKILL.md` in `node_modules`, so your agent gets new guides when you update the package. The plugin
-only touches its own section, and puts it back if you delete it. To stop that, remove the plugin first.
+section tells your agent to use the `panda-ds` skill if it's installed, or to read the same `SKILL.md` from
+`node_modules` if it isn't, so the guides load only once. The copy in `node_modules` updates with the package; update an
+installed skill separately. The plugin only touches its own section, and puts it back if you delete it. To stop that,
+remove the plugin first.
 
 To set it up by hand, skip the plugin and paste this into your `AGENTS.md`:
 
@@ -108,8 +110,9 @@ To set it up by hand, skip the plugin and paste this into your `AGENTS.md`:
 ```md
 ## Design system
 
-Before you write or change UI, read `node_modules/@isbatak/panda-ds/skills/panda-ds/SKILL.md`. It links the guides for
-this version, including the visual rules. Read the ones your change needs and follow them.
+Before you write or change UI, use the `panda-ds` skill. If you don't have it, read
+`node_modules/@isbatak/panda-ds/skills/panda-ds/SKILL.md` instead. Follow the guides it links that your change needs,
+including the visual rules.
 ```
 
 </CodeFile>

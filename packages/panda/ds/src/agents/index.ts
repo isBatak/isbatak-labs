@@ -10,7 +10,7 @@ const block = `${startMarker}
 
 ## Design system
 
-Before you write or change UI, read \`node_modules/@isbatak/panda-ds/skills/panda-ds/SKILL.md\` (resolved from this file's directory). It links the guides for this version, including the visual rules. Read the ones your change needs and follow them.
+Before you write or change UI, use the \`panda-ds\` skill. If you don't have it, read \`node_modules/@isbatak/panda-ds/skills/panda-ds/SKILL.md\` (resolved from this file's directory) instead. Follow the guides it links that your change needs, including the visual rules.
 
 This block is written by \`agentRules()\` in the Panda config when \`panda codegen\` runs. Commit it with your work. To stop it, remove the plugin and then the block.
 
