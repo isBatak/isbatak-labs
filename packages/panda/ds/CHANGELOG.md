@@ -1,5 +1,12 @@
 # @isbatak/panda-ds
 
+## 1.3.3
+
+### Patch Changes
+
+- 25daaab: Show the current link in `navigation-menu` dropdowns in dark mode
+- 7b654ee: Show `subtle` fields on any background by giving them a transparent fill, which follows `colorPalette`
+
 ## 1.3.2
 
 ### Patch Changes
