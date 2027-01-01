@@ -20,8 +20,8 @@ const NavLink = styled(Link, {
     textStyle: "md",
     fontWeight: "medium",
     color: "fg.muted",
-    _hover: { bg: "bg.muted", color: "fg" },
-    _currentPage: { bg: "bg.muted", color: "fg" },
+    _hover: { bg: "colorPalette.subtle.alpha", color: "fg" },
+    _currentPage: { bg: "colorPalette.muted.alpha", color: "fg" },
   },
 })
 

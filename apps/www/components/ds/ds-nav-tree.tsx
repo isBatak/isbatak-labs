@@ -83,13 +83,13 @@ export function DsNavTree({ nodes, label, variant }: DsNavTreeProps) {
 
   return (
     <styled.div display="flex" flexDirection="column" gap="3" minH="0" h="full">
-      <SearchInput.Root size="sm" value={query} onValueChange={(details) => setQuery(details.value)}>
+      <SearchInput.Root size="sm" variant="subtle" value={query} onValueChange={(details) => setQuery(details.value)}>
         <SearchInput.Control>
           <SearchInput.Icon>
             <Icon name="search" />
           </SearchInput.Icon>
           <SearchInput.Input
-            bg="bg.panel"
+            bg="colorPalette.muted.alpha"
             placeholder={`Filter ${label.toLowerCase()}`}
             aria-label={`Filter ${label.toLowerCase()}`}
           />
