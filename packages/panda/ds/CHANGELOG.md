@@ -1,5 +1,17 @@
 # @isbatak/panda-ds
 
+## 1.3.2
+
+### Patch Changes
+
+- 2fda7b7: Add visual rules for coding agents, and an `agentRules` plugin from `@isbatak/panda-ds/agents` that links the
+  package's guides in your `AGENTS.md`
+- 1d720ef: Make the `drawer` grabber indicator narrower and move it closer to the edge
+- 5331ad6: Show text fields at 16px or larger below the `lg` breakpoint, so iOS doesn't zoom in on focus. Adds the
+  `field.xs` and `field.sm` font size tokens and text styles
+- 178f465: Describe when to use the `raised` variant of `item`, `tree-view` and `sidebar`, and when to use `subtle` or
+  `indicator` instead
+
 ## 1.3.1
 
 ### Patch Changes
