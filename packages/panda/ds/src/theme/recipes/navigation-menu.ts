@@ -153,7 +153,7 @@ export const navigationMenuSlotRecipe = defineSlotRecipe({
         transitionProperty: "background",
         _hover: { bg: "colorPalette.muted.alpha" },
         _active: { bg: "colorPalette.emphasized.alpha" },
-        _currentPage: { bg: "bg.muted" },
+        _currentPage: { bg: "colorPalette.muted.alpha" },
       },
     },
     viewportPositioner: {
