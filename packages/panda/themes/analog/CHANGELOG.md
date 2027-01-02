@@ -1,5 +1,12 @@
 # @isbatak/panda-theme-analog
 
+## 0.3.6
+
+### Patch Changes
+
+- Updated dependencies [608f3af]
+  - @isbatak/panda-ds@1.3.4
+
 ## 0.3.5
 
 ### Patch Changes

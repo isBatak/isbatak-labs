@@ -1,5 +1,12 @@
 # @isbatak/lit-ui
 
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [608f3af]
+  - @isbatak/panda-ds@1.3.4
+
 ## 0.0.7
 
 ### Patch Changes

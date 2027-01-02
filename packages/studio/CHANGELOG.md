@@ -1,5 +1,13 @@
 # @isbatak/panda-studio
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [608f3af]
+  - @isbatak/panda-ds@1.3.4
+  - @isbatak/react-ui@0.6.3
+
 ## 0.0.10
 
 ### Patch Changes
