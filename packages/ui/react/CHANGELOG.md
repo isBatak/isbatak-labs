@@ -1,5 +1,12 @@
 # @isbatak/react-ui
 
+## 0.6.3
+
+### Patch Changes
+
+- Updated dependencies [608f3af]
+  - @isbatak/panda-ds@1.3.4
+
 ## 0.6.2
 
 ### Patch Changes
