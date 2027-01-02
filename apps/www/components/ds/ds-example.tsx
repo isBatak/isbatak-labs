@@ -1,3 +1,4 @@
+import { demoFileSource } from "../auth/locked-source"
 import { demos } from "../ds-demos"
 import type { DemoCalloutsConfig } from "./demo-callouts"
 import { DemoPreview } from "./demo-preview"
@@ -8,7 +9,7 @@ export async function DsExample({ id, callouts }: { id: string; callouts?: DemoC
   if (!Demo) throw new Error(`No design system demo is registered as "${id}"`)
 
   return (
-    <DemoPreview code={await demoSource(id)} lang="tsx" callouts={callouts}>
+    <DemoPreview source={demoFileSource(id)} code={await demoSource(id)} lang="tsx" callouts={callouts}>
       <Demo />
     </DemoPreview>
   )

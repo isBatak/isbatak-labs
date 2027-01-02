@@ -2,6 +2,9 @@ import manifest from "@isbatak/compositions/manifest.json"
 import type { ReactNode } from "react"
 import { styled } from "styled-system/jsx"
 
+import { LockedCodeTabs } from "../auth/locked-code-tabs"
+import { exampleSource } from "../auth/locked-source"
+import { loginEnabled } from "../auth/login-enabled"
 import { CodeBlock, CodeBody } from "../code/code-block"
 import { CodeTabs } from "../code/code-tabs"
 import type { ExampleSettings } from "../examples/controls"
@@ -160,6 +163,8 @@ export function ExampleSource({ scrollable, ...props }: VariantProps & { scrolla
   if (!example) return <NotAvailable {...props} />
 
   const { id, framework, styling, api } = props
+  if (loginEnabled)
+    return <LockedCodeTabs source={exampleSource(framework, styling, api, id)} scrollable={scrollable} />
 
   return (
     <CodeTabs

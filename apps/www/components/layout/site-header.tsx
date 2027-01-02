@@ -5,6 +5,8 @@ import Link from "next/link"
 import { styled } from "styled-system/jsx"
 import type { LayoutContainerVariant } from "styled-system/recipes"
 
+import { AccountMenu } from "../auth/account-menu"
+import { loginEnabled } from "../auth/login-enabled"
 import { ColorModeButton } from "../color-mode-button"
 import { Icon, type IconName } from "../ui/icon"
 import { HeaderNav, type NavEntry } from "./header-nav"
@@ -91,6 +93,7 @@ export function SiteHeader({ size, shell }: SiteHeaderProps) {
           </Button>
           <Separator aria-hidden mx="2" />
           <ColorModeButton />
+          {loginEnabled && <AccountMenu />}
           <MobileNav />
         </styled.div>
       </LayoutContainer>

@@ -2,6 +2,9 @@ import type { ReactNode } from "react"
 import { Tabs } from "@isbatak/react-ui/tabs"
 import { styled } from "styled-system/jsx"
 
+import { LockedCodeTabs } from "../auth/locked-code-tabs"
+import { blockExampleSource } from "../auth/locked-source"
+import { loginEnabled } from "../auth/login-enabled"
 import { CodeBody } from "../code/code-block"
 import { CodeTabs } from "../code/code-tabs"
 import { blockSource } from "./block-source"
@@ -16,7 +19,15 @@ const Preview = styled("div", {
   },
 })
 
-export async function BlockExample({ files: names, children }: { files: string[]; children: ReactNode }) {
+export async function BlockExample({
+  slug,
+  files: names,
+  children,
+}: {
+  slug: string
+  files: string[]
+  children: ReactNode
+}) {
   const files = await Promise.all(names.map(async (name) => ({ name, code: await blockSource(name) })))
 
   return (
@@ -29,12 +40,16 @@ export async function BlockExample({ files: names, children }: { files: string[]
         <Preview>{children}</Preview>
       </Tabs.Content>
       <Tabs.Content value="code" p="0">
-        <CodeTabs
-          files={files.map((file) => ({
-            ...file,
-            body: <CodeBody code={file.code} lang="tsx" scrollable />,
-          }))}
-        />
+        {loginEnabled ? (
+          <LockedCodeTabs source={blockExampleSource(slug)} scrollable flush />
+        ) : (
+          <CodeTabs
+            files={files.map((file) => ({
+              ...file,
+              body: <CodeBody code={file.code} lang="tsx" scrollable />,
+            }))}
+          />
+        )}
       </Tabs.Content>
     </Tabs.Root>
   )
